@@ -1,0 +1,3223 @@
+{
+  "inputs": {
+    "node_modules/readdirp/index.js": {
+      "bytes": 13638,
+      "imports": [
+        {
+          "path": "node:fs/promises",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:stream",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/chokidar/runtime.js": {
+      "bytes": 6558,
+      "imports": [
+        {
+          "path": "node:os",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/chokidar/backend.js": {
+      "bytes": 21166,
+      "imports": [
+        {
+          "path": "node:fs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:fs/promises",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/chokidar/runtime.js",
+          "kind": "import-statement",
+          "original": "./runtime.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/chokidar/tree.js": {
+      "bytes": 11465,
+      "imports": [
+        {
+          "path": "node:path",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/chokidar/runtime.js",
+          "kind": "import-statement",
+          "original": "./runtime.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/chokidar/policy.js": {
+      "bytes": 15900,
+      "imports": [
+        {
+          "path": "node:fs/promises",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/chokidar/runtime.js",
+          "kind": "import-statement",
+          "original": "./runtime.js"
+        },
+        {
+          "path": "node_modules/chokidar/tree.js",
+          "kind": "import-statement",
+          "original": "./tree.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/chokidar/reconcile.js": {
+      "bytes": 69600,
+      "imports": [
+        {
+          "path": "node:fs/promises",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/chokidar/backend.js",
+          "kind": "import-statement",
+          "original": "./backend.js"
+        },
+        {
+          "path": "node_modules/chokidar/runtime.js",
+          "kind": "import-statement",
+          "original": "./runtime.js"
+        },
+        {
+          "path": "node_modules/chokidar/tree.js",
+          "kind": "import-statement",
+          "original": "./tree.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/chokidar/index.js": {
+      "bytes": 30211,
+      "imports": [
+        {
+          "path": "node:events",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:fs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:fs/promises",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/readdirp/index.js",
+          "kind": "import-statement",
+          "original": "readdirp"
+        },
+        {
+          "path": "node_modules/chokidar/backend.js",
+          "kind": "import-statement",
+          "original": "./backend.js"
+        },
+        {
+          "path": "node_modules/chokidar/policy.js",
+          "kind": "import-statement",
+          "original": "./policy.js"
+        },
+        {
+          "path": "node_modules/chokidar/reconcile.js",
+          "kind": "import-statement",
+          "original": "./reconcile.js"
+        },
+        {
+          "path": "node_modules/chokidar/runtime.js",
+          "kind": "import-statement",
+          "original": "./runtime.js"
+        },
+        {
+          "path": "node_modules/chokidar/tree.js",
+          "kind": "import-statement",
+          "original": "./tree.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "srcWatcher/config.ts": {
+      "bytes": 6164,
+      "imports": [
+        {
+          "path": "vscode",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "srcWatcher/constants.ts": {
+      "bytes": 2478,
+      "imports": [
+        {
+          "path": "node:path",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "./watcher.types",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "srcWatcher/config.ts",
+          "kind": "import-statement",
+          "original": "./config"
+        }
+      ],
+      "format": "esm"
+    },
+    "srcWatcher/paths.ts": {
+      "bytes": 2607,
+      "imports": [
+        {
+          "path": "node:path",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:fs/promises",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "./watcher.types",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "srcWatcher/constants.ts",
+          "kind": "import-statement",
+          "original": "./constants"
+        }
+      ],
+      "format": "esm"
+    },
+    "srcWatcher/fileManagement.ts": {
+      "bytes": 8403,
+      "imports": [
+        {
+          "path": "node:crypto",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:fs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:fs/promises",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "srcWatcher/paths.ts",
+          "kind": "import-statement",
+          "original": "./paths"
+        },
+        {
+          "path": "./watcher.types",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "srcWatcher/constants.ts",
+          "kind": "import-statement",
+          "original": "./constants"
+        }
+      ],
+      "format": "esm"
+    },
+    "srcWatcher/indexers.ts": {
+      "bytes": 2640,
+      "imports": [
+        {
+          "path": "srcWatcher/constants.ts",
+          "kind": "import-statement",
+          "original": "./constants"
+        },
+        {
+          "path": "./watcher.types",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "srcWatcher/indexing.ts": {
+      "bytes": 1490,
+      "imports": [
+        {
+          "path": "node:path",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "srcWatcher/constants.ts",
+          "kind": "import-statement",
+          "original": "./constants"
+        },
+        {
+          "path": "srcWatcher/indexers.ts",
+          "kind": "import-statement",
+          "original": "./indexers"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@ts-morph/common/dist/typescript.js": {
+      "bytes": 9143384,
+      "imports": [
+        {
+          "path": "perf_hooks",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "fs",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "fs",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "path",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "os",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "crypto",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "source-map-support",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "inspector",
+          "kind": "require-call",
+          "external": true
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/balanced-match/dist/commonjs/index.js": {
+      "bytes": 1779,
+      "imports": [],
+      "format": "cjs"
+    },
+    "node_modules/brace-expansion/dist/commonjs/index.js": {
+      "bytes": 22976,
+      "imports": [
+        {
+          "path": "node_modules/balanced-match/dist/commonjs/index.js",
+          "kind": "require-call",
+          "original": "balanced-match"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@isaacs/nonrecursive-glob-match/dist/commonjs/numeric-range.js": {
+      "bytes": 2765,
+      "imports": [],
+      "format": "cjs"
+    },
+    "node_modules/@isaacs/nonrecursive-glob-match/dist/commonjs/parse-class.js": {
+      "bytes": 5220,
+      "imports": [],
+      "format": "cjs"
+    },
+    "node_modules/@isaacs/nonrecursive-glob-match/dist/commonjs/index.js": {
+      "bytes": 27342,
+      "imports": [
+        {
+          "path": "node_modules/@isaacs/nonrecursive-glob-match/dist/commonjs/numeric-range.js",
+          "kind": "require-call",
+          "original": "./numeric-range.js"
+        },
+        {
+          "path": "node_modules/@isaacs/nonrecursive-glob-match/dist/commonjs/parse-class.js",
+          "kind": "require-call",
+          "original": "./parse-class.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/minimatch/dist/commonjs/assert-valid-pattern.js": {
+      "bytes": 492,
+      "imports": [],
+      "format": "cjs"
+    },
+    "node_modules/minimatch/dist/commonjs/escape.js": {
+      "bytes": 2092,
+      "imports": [],
+      "format": "cjs"
+    },
+    "node_modules/minimatch/dist/commonjs/unescape.js": {
+      "bytes": 1627,
+      "imports": [],
+      "format": "cjs"
+    },
+    "node_modules/minimatch/dist/commonjs/index.js": {
+      "bytes": 76602,
+      "imports": [
+        {
+          "path": "node_modules/brace-expansion/dist/commonjs/index.js",
+          "kind": "require-call",
+          "original": "brace-expansion"
+        },
+        {
+          "path": "node_modules/@isaacs/nonrecursive-glob-match/dist/commonjs/index.js",
+          "kind": "require-call",
+          "original": "@isaacs/nonrecursive-glob-match"
+        },
+        {
+          "path": "node_modules/minimatch/dist/commonjs/assert-valid-pattern.js",
+          "kind": "require-call",
+          "original": "./assert-valid-pattern.js"
+        },
+        {
+          "path": "node_modules/minimatch/dist/commonjs/escape.js",
+          "kind": "require-call",
+          "original": "./escape.js"
+        },
+        {
+          "path": "node_modules/minimatch/dist/commonjs/unescape.js",
+          "kind": "require-call",
+          "original": "./unescape.js"
+        },
+        {
+          "path": "node_modules/minimatch/dist/commonjs/escape.js",
+          "kind": "require-call",
+          "original": "./escape.js"
+        },
+        {
+          "path": "node_modules/minimatch/dist/commonjs/unescape.js",
+          "kind": "require-call",
+          "original": "./unescape.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/path-browserify/index.js": {
+      "bytes": 16166,
+      "imports": [],
+      "format": "cjs"
+    },
+    "node_modules/picomatch/lib/constants.js": {
+      "bytes": 4552,
+      "imports": [],
+      "format": "cjs"
+    },
+    "node_modules/picomatch/lib/utils.js": {
+      "bytes": 1994,
+      "imports": [
+        {
+          "path": "node_modules/picomatch/lib/constants.js",
+          "kind": "require-call",
+          "original": "./constants"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/picomatch/lib/scan.js": {
+      "bytes": 9483,
+      "imports": [
+        {
+          "path": "node_modules/picomatch/lib/utils.js",
+          "kind": "require-call",
+          "original": "./utils"
+        },
+        {
+          "path": "node_modules/picomatch/lib/constants.js",
+          "kind": "require-call",
+          "original": "./constants"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/picomatch/lib/parse.js": {
+      "bytes": 35144,
+      "imports": [
+        {
+          "path": "node_modules/picomatch/lib/constants.js",
+          "kind": "require-call",
+          "original": "./constants"
+        },
+        {
+          "path": "node_modules/picomatch/lib/utils.js",
+          "kind": "require-call",
+          "original": "./utils"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/picomatch/lib/picomatch.js": {
+      "bytes": 10722,
+      "imports": [
+        {
+          "path": "node_modules/picomatch/lib/scan.js",
+          "kind": "require-call",
+          "original": "./scan"
+        },
+        {
+          "path": "node_modules/picomatch/lib/parse.js",
+          "kind": "require-call",
+          "original": "./parse"
+        },
+        {
+          "path": "node_modules/picomatch/lib/utils.js",
+          "kind": "require-call",
+          "original": "./utils"
+        },
+        {
+          "path": "node_modules/picomatch/lib/constants.js",
+          "kind": "require-call",
+          "original": "./constants"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/picomatch/index.js": {
+      "bytes": 479,
+      "imports": [
+        {
+          "path": "node_modules/picomatch/lib/picomatch.js",
+          "kind": "require-call",
+          "original": "./lib/picomatch"
+        },
+        {
+          "path": "node_modules/picomatch/lib/utils.js",
+          "kind": "require-call",
+          "original": "./lib/utils"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/fdir/dist/index.cjs": {
+      "bytes": 18210,
+      "imports": [
+        {
+          "path": "path",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "fs",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "picomatch",
+          "kind": "require-resolve",
+          "external": true
+        },
+        {
+          "path": "node_modules/picomatch/index.js",
+          "kind": "require-call",
+          "original": "picomatch"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/tinyglobby/dist/index.cjs": {
+      "bytes": 13706,
+      "imports": [
+        {
+          "path": "fs",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "path",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "url",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node_modules/fdir/dist/index.cjs",
+          "kind": "require-call",
+          "original": "fdir"
+        },
+        {
+          "path": "node_modules/picomatch/index.js",
+          "kind": "require-call",
+          "original": "picomatch"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@ts-morph/common/dist/ts-morph-common.js": {
+      "bytes": 3016503,
+      "imports": [
+        {
+          "path": "node_modules/@ts-morph/common/dist/typescript.js",
+          "kind": "require-call",
+          "original": "./typescript"
+        },
+        {
+          "path": "node_modules/minimatch/dist/commonjs/index.js",
+          "kind": "require-call",
+          "original": "minimatch"
+        },
+        {
+          "path": "node_modules/path-browserify/index.js",
+          "kind": "require-call",
+          "original": "path-browserify"
+        },
+        {
+          "path": "node:fs",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:fs/promises",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:os",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node_modules/tinyglobby/dist/index.cjs",
+          "kind": "require-call",
+          "original": "tinyglobby"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/code-block-writer/script/utils/string_utils.js": {
+      "bytes": 989,
+      "imports": [],
+      "format": "cjs"
+    },
+    "node_modules/code-block-writer/script/mod.js": {
+      "bytes": 30480,
+      "imports": [
+        {
+          "path": "node_modules/code-block-writer/script/utils/string_utils.js",
+          "kind": "require-call",
+          "original": "./utils/string_utils.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/ts-morph/dist/ts-morph.js": {
+      "bytes": 954468,
+      "imports": [
+        {
+          "path": "node_modules/@ts-morph/common/dist/ts-morph-common.js",
+          "kind": "require-call",
+          "original": "@ts-morph/common"
+        },
+        {
+          "path": "node_modules/code-block-writer/script/mod.js",
+          "kind": "require-call",
+          "original": "code-block-writer"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/nodes/identity.js": {
+      "bytes": 1794,
+      "imports": [],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/visit.js": {
+      "bytes": 9253,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/nodes/identity.js",
+          "kind": "require-call",
+          "original": "./nodes/identity.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/doc/directives.js": {
+      "bytes": 6237,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/nodes/identity.js",
+          "kind": "require-call",
+          "original": "../nodes/identity.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/visit.js",
+          "kind": "require-call",
+          "original": "../visit.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/doc/anchors.js": {
+      "bytes": 2386,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/nodes/identity.js",
+          "kind": "require-call",
+          "original": "../nodes/identity.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/visit.js",
+          "kind": "require-call",
+          "original": "../visit.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/doc/applyReviver.js": {
+      "bytes": 1950,
+      "imports": [],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/nodes/toJS.js": {
+      "bytes": 1292,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/nodes/identity.js",
+          "kind": "require-call",
+          "original": "./identity.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/nodes/Node.js": {
+      "bytes": 1382,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/doc/applyReviver.js",
+          "kind": "require-call",
+          "original": "../doc/applyReviver.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/identity.js",
+          "kind": "require-call",
+          "original": "./identity.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/toJS.js",
+          "kind": "require-call",
+          "original": "./toJS.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/nodes/Alias.js": {
+      "bytes": 4042,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/doc/anchors.js",
+          "kind": "require-call",
+          "original": "../doc/anchors.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/visit.js",
+          "kind": "require-call",
+          "original": "../visit.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/identity.js",
+          "kind": "require-call",
+          "original": "./identity.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/Node.js",
+          "kind": "require-call",
+          "original": "./Node.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/toJS.js",
+          "kind": "require-call",
+          "original": "./toJS.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/nodes/Scalar.js": {
+      "bytes": 759,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/nodes/identity.js",
+          "kind": "require-call",
+          "original": "./identity.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/Node.js",
+          "kind": "require-call",
+          "original": "./Node.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/toJS.js",
+          "kind": "require-call",
+          "original": "./toJS.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/doc/createNode.js": {
+      "bytes": 3138,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/nodes/Alias.js",
+          "kind": "require-call",
+          "original": "../nodes/Alias.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/identity.js",
+          "kind": "require-call",
+          "original": "../nodes/identity.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/Scalar.js",
+          "kind": "require-call",
+          "original": "../nodes/Scalar.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/nodes/Collection.js": {
+      "bytes": 5221,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/doc/createNode.js",
+          "kind": "require-call",
+          "original": "../doc/createNode.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/identity.js",
+          "kind": "require-call",
+          "original": "./identity.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/Node.js",
+          "kind": "require-call",
+          "original": "./Node.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/stringify/stringifyComment.js": {
+      "bytes": 801,
+      "imports": [],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/stringify/foldFlowLines.js": {
+      "bytes": 4885,
+      "imports": [],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/stringify/stringifyString.js": {
+      "bytes": 13345,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/nodes/Scalar.js",
+          "kind": "require-call",
+          "original": "../nodes/Scalar.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/stringify/foldFlowLines.js",
+          "kind": "require-call",
+          "original": "./foldFlowLines.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/stringify/stringify.js": {
+      "bytes": 4534,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/doc/anchors.js",
+          "kind": "require-call",
+          "original": "../doc/anchors.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/identity.js",
+          "kind": "require-call",
+          "original": "../nodes/identity.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/stringify/stringifyComment.js",
+          "kind": "require-call",
+          "original": "./stringifyComment.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/stringify/stringifyString.js",
+          "kind": "require-call",
+          "original": "./stringifyString.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/stringify/stringifyPair.js": {
+      "bytes": 5470,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/nodes/identity.js",
+          "kind": "require-call",
+          "original": "../nodes/identity.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/Scalar.js",
+          "kind": "require-call",
+          "original": "../nodes/Scalar.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/stringify/stringify.js",
+          "kind": "require-call",
+          "original": "./stringify.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/stringify/stringifyComment.js",
+          "kind": "require-call",
+          "original": "./stringifyComment.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/log.js": {
+      "bytes": 459,
+      "imports": [
+        {
+          "path": "process",
+          "kind": "require-call",
+          "external": true
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/schema/yaml-1.1/merge.js": {
+      "bytes": 2616,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/nodes/identity.js",
+          "kind": "require-call",
+          "original": "../../nodes/identity.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/Scalar.js",
+          "kind": "require-call",
+          "original": "../../nodes/Scalar.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/nodes/addPairToJSMap.js": {
+      "bytes": 2338,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/log.js",
+          "kind": "require-call",
+          "original": "../log.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/yaml-1.1/merge.js",
+          "kind": "require-call",
+          "original": "../schema/yaml-1.1/merge.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/stringify/stringify.js",
+          "kind": "require-call",
+          "original": "../stringify/stringify.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/identity.js",
+          "kind": "require-call",
+          "original": "./identity.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/toJS.js",
+          "kind": "require-call",
+          "original": "./toJS.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/nodes/Pair.js": {
+      "bytes": 1232,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/doc/createNode.js",
+          "kind": "require-call",
+          "original": "../doc/createNode.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/stringify/stringifyPair.js",
+          "kind": "require-call",
+          "original": "../stringify/stringifyPair.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/addPairToJSMap.js",
+          "kind": "require-call",
+          "original": "./addPairToJSMap.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/identity.js",
+          "kind": "require-call",
+          "original": "./identity.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/stringify/stringifyCollection.js": {
+      "bytes": 5718,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/nodes/identity.js",
+          "kind": "require-call",
+          "original": "../nodes/identity.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/stringify/stringify.js",
+          "kind": "require-call",
+          "original": "./stringify.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/stringify/stringifyComment.js",
+          "kind": "require-call",
+          "original": "./stringifyComment.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/nodes/YAMLMap.js": {
+      "bytes": 5105,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/stringify/stringifyCollection.js",
+          "kind": "require-call",
+          "original": "../stringify/stringifyCollection.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/addPairToJSMap.js",
+          "kind": "require-call",
+          "original": "./addPairToJSMap.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/Collection.js",
+          "kind": "require-call",
+          "original": "./Collection.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/identity.js",
+          "kind": "require-call",
+          "original": "./identity.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/Pair.js",
+          "kind": "require-call",
+          "original": "./Pair.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/Scalar.js",
+          "kind": "require-call",
+          "original": "./Scalar.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/schema/common/map.js": {
+      "bytes": 483,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/nodes/identity.js",
+          "kind": "require-call",
+          "original": "../../nodes/identity.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/YAMLMap.js",
+          "kind": "require-call",
+          "original": "../../nodes/YAMLMap.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/nodes/YAMLSeq.js": {
+      "bytes": 3667,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/doc/createNode.js",
+          "kind": "require-call",
+          "original": "../doc/createNode.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/stringify/stringifyCollection.js",
+          "kind": "require-call",
+          "original": "../stringify/stringifyCollection.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/Collection.js",
+          "kind": "require-call",
+          "original": "./Collection.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/identity.js",
+          "kind": "require-call",
+          "original": "./identity.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/Scalar.js",
+          "kind": "require-call",
+          "original": "./Scalar.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/toJS.js",
+          "kind": "require-call",
+          "original": "./toJS.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/schema/common/seq.js": {
+      "bytes": 484,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/nodes/identity.js",
+          "kind": "require-call",
+          "original": "../../nodes/identity.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/YAMLSeq.js",
+          "kind": "require-call",
+          "original": "../../nodes/YAMLSeq.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/schema/common/string.js": {
+      "bytes": 457,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/stringify/stringifyString.js",
+          "kind": "require-call",
+          "original": "../../stringify/stringifyString.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/schema/common/null.js": {
+      "bytes": 469,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/nodes/Scalar.js",
+          "kind": "require-call",
+          "original": "../../nodes/Scalar.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/schema/core/bool.js": {
+      "bytes": 635,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/nodes/Scalar.js",
+          "kind": "require-call",
+          "original": "../../nodes/Scalar.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/stringify/stringifyNumber.js": {
+      "bytes": 808,
+      "imports": [],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/schema/core/float.js": {
+      "bytes": 1510,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/nodes/Scalar.js",
+          "kind": "require-call",
+          "original": "../../nodes/Scalar.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/stringify/stringifyNumber.js",
+          "kind": "require-call",
+          "original": "../../stringify/stringifyNumber.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/schema/core/int.js": {
+      "bytes": 1407,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/stringify/stringifyNumber.js",
+          "kind": "require-call",
+          "original": "../../stringify/stringifyNumber.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/schema/core/schema.js": {
+      "bytes": 509,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/schema/common/map.js",
+          "kind": "require-call",
+          "original": "../common/map.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/common/null.js",
+          "kind": "require-call",
+          "original": "../common/null.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/common/seq.js",
+          "kind": "require-call",
+          "original": "../common/seq.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/common/string.js",
+          "kind": "require-call",
+          "original": "../common/string.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/core/bool.js",
+          "kind": "require-call",
+          "original": "./bool.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/core/float.js",
+          "kind": "require-call",
+          "original": "./float.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/core/int.js",
+          "kind": "require-call",
+          "original": "./int.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/schema/json/schema.js": {
+      "bytes": 1900,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/nodes/Scalar.js",
+          "kind": "require-call",
+          "original": "../../nodes/Scalar.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/common/map.js",
+          "kind": "require-call",
+          "original": "../common/map.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/common/seq.js",
+          "kind": "require-call",
+          "original": "../common/seq.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/schema/yaml-1.1/binary.js": {
+      "bytes": 2800,
+      "imports": [
+        {
+          "path": "buffer",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/Scalar.js",
+          "kind": "require-call",
+          "original": "../../nodes/Scalar.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/stringify/stringifyString.js",
+          "kind": "require-call",
+          "original": "../../stringify/stringifyString.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/schema/yaml-1.1/pairs.js": {
+      "bytes": 2854,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/nodes/identity.js",
+          "kind": "require-call",
+          "original": "../../nodes/identity.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/Pair.js",
+          "kind": "require-call",
+          "original": "../../nodes/Pair.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/Scalar.js",
+          "kind": "require-call",
+          "original": "../../nodes/Scalar.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/YAMLSeq.js",
+          "kind": "require-call",
+          "original": "../../nodes/YAMLSeq.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/schema/yaml-1.1/omap.js": {
+      "bytes": 2581,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/nodes/identity.js",
+          "kind": "require-call",
+          "original": "../../nodes/identity.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/toJS.js",
+          "kind": "require-call",
+          "original": "../../nodes/toJS.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/YAMLMap.js",
+          "kind": "require-call",
+          "original": "../../nodes/YAMLMap.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/YAMLSeq.js",
+          "kind": "require-call",
+          "original": "../../nodes/YAMLSeq.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/yaml-1.1/pairs.js",
+          "kind": "require-call",
+          "original": "./pairs.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/schema/yaml-1.1/bool.js": {
+      "bytes": 841,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/nodes/Scalar.js",
+          "kind": "require-call",
+          "original": "../../nodes/Scalar.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/schema/yaml-1.1/float.js": {
+      "bytes": 1626,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/nodes/Scalar.js",
+          "kind": "require-call",
+          "original": "../../nodes/Scalar.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/stringify/stringifyNumber.js",
+          "kind": "require-call",
+          "original": "../../stringify/stringifyNumber.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/schema/yaml-1.1/int.js": {
+      "bytes": 2232,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/stringify/stringifyNumber.js",
+          "kind": "require-call",
+          "original": "../../stringify/stringifyNumber.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/schema/yaml-1.1/set.js": {
+      "bytes": 3114,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/nodes/identity.js",
+          "kind": "require-call",
+          "original": "../../nodes/identity.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/Pair.js",
+          "kind": "require-call",
+          "original": "../../nodes/Pair.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/YAMLMap.js",
+          "kind": "require-call",
+          "original": "../../nodes/YAMLMap.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/schema/yaml-1.1/timestamp.js": {
+      "bytes": 3775,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/stringify/stringifyNumber.js",
+          "kind": "require-call",
+          "original": "../../stringify/stringifyNumber.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/schema/yaml-1.1/schema.js": {
+      "bytes": 912,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/schema/common/map.js",
+          "kind": "require-call",
+          "original": "../common/map.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/common/null.js",
+          "kind": "require-call",
+          "original": "../common/null.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/common/seq.js",
+          "kind": "require-call",
+          "original": "../common/seq.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/common/string.js",
+          "kind": "require-call",
+          "original": "../common/string.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/yaml-1.1/binary.js",
+          "kind": "require-call",
+          "original": "./binary.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/yaml-1.1/bool.js",
+          "kind": "require-call",
+          "original": "./bool.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/yaml-1.1/float.js",
+          "kind": "require-call",
+          "original": "./float.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/yaml-1.1/int.js",
+          "kind": "require-call",
+          "original": "./int.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/yaml-1.1/merge.js",
+          "kind": "require-call",
+          "original": "./merge.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/yaml-1.1/omap.js",
+          "kind": "require-call",
+          "original": "./omap.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/yaml-1.1/pairs.js",
+          "kind": "require-call",
+          "original": "./pairs.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/yaml-1.1/set.js",
+          "kind": "require-call",
+          "original": "./set.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/yaml-1.1/timestamp.js",
+          "kind": "require-call",
+          "original": "./timestamp.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/schema/tags.js": {
+      "bytes": 3239,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/schema/common/map.js",
+          "kind": "require-call",
+          "original": "./common/map.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/common/null.js",
+          "kind": "require-call",
+          "original": "./common/null.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/common/seq.js",
+          "kind": "require-call",
+          "original": "./common/seq.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/common/string.js",
+          "kind": "require-call",
+          "original": "./common/string.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/core/bool.js",
+          "kind": "require-call",
+          "original": "./core/bool.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/core/float.js",
+          "kind": "require-call",
+          "original": "./core/float.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/core/int.js",
+          "kind": "require-call",
+          "original": "./core/int.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/core/schema.js",
+          "kind": "require-call",
+          "original": "./core/schema.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/json/schema.js",
+          "kind": "require-call",
+          "original": "./json/schema.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/yaml-1.1/binary.js",
+          "kind": "require-call",
+          "original": "./yaml-1.1/binary.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/yaml-1.1/merge.js",
+          "kind": "require-call",
+          "original": "./yaml-1.1/merge.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/yaml-1.1/omap.js",
+          "kind": "require-call",
+          "original": "./yaml-1.1/omap.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/yaml-1.1/pairs.js",
+          "kind": "require-call",
+          "original": "./yaml-1.1/pairs.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/yaml-1.1/schema.js",
+          "kind": "require-call",
+          "original": "./yaml-1.1/schema.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/yaml-1.1/set.js",
+          "kind": "require-call",
+          "original": "./yaml-1.1/set.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/yaml-1.1/timestamp.js",
+          "kind": "require-call",
+          "original": "./yaml-1.1/timestamp.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/schema/Schema.js": {
+      "bytes": 1547,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/nodes/identity.js",
+          "kind": "require-call",
+          "original": "../nodes/identity.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/common/map.js",
+          "kind": "require-call",
+          "original": "./common/map.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/common/seq.js",
+          "kind": "require-call",
+          "original": "./common/seq.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/common/string.js",
+          "kind": "require-call",
+          "original": "./common/string.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/tags.js",
+          "kind": "require-call",
+          "original": "./tags.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/stringify/stringifyDocument.js": {
+      "bytes": 3104,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/nodes/identity.js",
+          "kind": "require-call",
+          "original": "../nodes/identity.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/stringify/stringify.js",
+          "kind": "require-call",
+          "original": "./stringify.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/stringify/stringifyComment.js",
+          "kind": "require-call",
+          "original": "./stringifyComment.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/doc/Document.js": {
+      "bytes": 13114,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/nodes/Alias.js",
+          "kind": "require-call",
+          "original": "../nodes/Alias.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/Collection.js",
+          "kind": "require-call",
+          "original": "../nodes/Collection.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/identity.js",
+          "kind": "require-call",
+          "original": "../nodes/identity.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/Pair.js",
+          "kind": "require-call",
+          "original": "../nodes/Pair.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/toJS.js",
+          "kind": "require-call",
+          "original": "../nodes/toJS.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/Schema.js",
+          "kind": "require-call",
+          "original": "../schema/Schema.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/stringify/stringifyDocument.js",
+          "kind": "require-call",
+          "original": "../stringify/stringifyDocument.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/doc/anchors.js",
+          "kind": "require-call",
+          "original": "./anchors.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/doc/applyReviver.js",
+          "kind": "require-call",
+          "original": "./applyReviver.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/doc/createNode.js",
+          "kind": "require-call",
+          "original": "./createNode.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/doc/directives.js",
+          "kind": "require-call",
+          "original": "./directives.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/errors.js": {
+      "bytes": 2118,
+      "imports": [],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/compose/resolve-props.js": {
+      "bytes": 5579,
+      "imports": [],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/compose/util-contains-newline.js": {
+      "bytes": 1081,
+      "imports": [],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/compose/util-flow-indent-check.js": {
+      "bytes": 547,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/compose/util-contains-newline.js",
+          "kind": "require-call",
+          "original": "./util-contains-newline.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/compose/util-map-includes.js": {
+      "bytes": 471,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/nodes/identity.js",
+          "kind": "require-call",
+          "original": "../nodes/identity.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/compose/resolve-block-map.js": {
+      "bytes": 5071,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/nodes/Pair.js",
+          "kind": "require-call",
+          "original": "../nodes/Pair.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/YAMLMap.js",
+          "kind": "require-call",
+          "original": "../nodes/YAMLMap.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/compose/resolve-props.js",
+          "kind": "require-call",
+          "original": "./resolve-props.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/compose/util-contains-newline.js",
+          "kind": "require-call",
+          "original": "./util-contains-newline.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/compose/util-flow-indent-check.js",
+          "kind": "require-call",
+          "original": "./util-flow-indent-check.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/compose/util-map-includes.js",
+          "kind": "require-call",
+          "original": "./util-map-includes.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/compose/resolve-block-seq.js": {
+      "bytes": 1812,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/nodes/YAMLSeq.js",
+          "kind": "require-call",
+          "original": "../nodes/YAMLSeq.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/compose/resolve-props.js",
+          "kind": "require-call",
+          "original": "./resolve-props.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/compose/util-flow-indent-check.js",
+          "kind": "require-call",
+          "original": "./util-flow-indent-check.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/compose/resolve-end.js": {
+      "bytes": 1264,
+      "imports": [],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/compose/resolve-flow-collection.js": {
+      "bytes": 8927,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/nodes/identity.js",
+          "kind": "require-call",
+          "original": "../nodes/identity.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/Pair.js",
+          "kind": "require-call",
+          "original": "../nodes/Pair.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/YAMLMap.js",
+          "kind": "require-call",
+          "original": "../nodes/YAMLMap.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/YAMLSeq.js",
+          "kind": "require-call",
+          "original": "../nodes/YAMLSeq.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/compose/resolve-end.js",
+          "kind": "require-call",
+          "original": "./resolve-end.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/compose/resolve-props.js",
+          "kind": "require-call",
+          "original": "./resolve-props.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/compose/util-contains-newline.js",
+          "kind": "require-call",
+          "original": "./util-contains-newline.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/compose/util-map-includes.js",
+          "kind": "require-call",
+          "original": "./util-map-includes.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/compose/compose-collection.js": {
+      "bytes": 3613,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/nodes/identity.js",
+          "kind": "require-call",
+          "original": "../nodes/identity.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/Scalar.js",
+          "kind": "require-call",
+          "original": "../nodes/Scalar.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/YAMLMap.js",
+          "kind": "require-call",
+          "original": "../nodes/YAMLMap.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/YAMLSeq.js",
+          "kind": "require-call",
+          "original": "../nodes/YAMLSeq.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/compose/resolve-block-map.js",
+          "kind": "require-call",
+          "original": "./resolve-block-map.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/compose/resolve-block-seq.js",
+          "kind": "require-call",
+          "original": "./resolve-block-seq.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/compose/resolve-flow-collection.js",
+          "kind": "require-call",
+          "original": "./resolve-flow-collection.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/compose/resolve-block-scalar.js": {
+      "bytes": 7500,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/nodes/Scalar.js",
+          "kind": "require-call",
+          "original": "../nodes/Scalar.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/compose/resolve-flow-scalar.js": {
+      "bytes": 7417,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/nodes/Scalar.js",
+          "kind": "require-call",
+          "original": "../nodes/Scalar.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/compose/resolve-end.js",
+          "kind": "require-call",
+          "original": "./resolve-end.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/compose/compose-scalar.js": {
+      "bytes": 3446,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/nodes/identity.js",
+          "kind": "require-call",
+          "original": "../nodes/identity.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/Scalar.js",
+          "kind": "require-call",
+          "original": "../nodes/Scalar.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/compose/resolve-block-scalar.js",
+          "kind": "require-call",
+          "original": "./resolve-block-scalar.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/compose/resolve-flow-scalar.js",
+          "kind": "require-call",
+          "original": "./resolve-flow-scalar.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/compose/util-empty-scalar-position.js": {
+      "bytes": 850,
+      "imports": [],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/compose/compose-node.js": {
+      "bytes": 4269,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/nodes/Alias.js",
+          "kind": "require-call",
+          "original": "../nodes/Alias.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/identity.js",
+          "kind": "require-call",
+          "original": "../nodes/identity.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/compose/compose-collection.js",
+          "kind": "require-call",
+          "original": "./compose-collection.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/compose/compose-scalar.js",
+          "kind": "require-call",
+          "original": "./compose-scalar.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/compose/resolve-end.js",
+          "kind": "require-call",
+          "original": "./resolve-end.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/compose/util-empty-scalar-position.js",
+          "kind": "require-call",
+          "original": "./util-empty-scalar-position.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/compose/compose-doc.js": {
+      "bytes": 1615,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/doc/Document.js",
+          "kind": "require-call",
+          "original": "../doc/Document.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/compose/compose-node.js",
+          "kind": "require-call",
+          "original": "./compose-node.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/compose/resolve-end.js",
+          "kind": "require-call",
+          "original": "./resolve-end.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/compose/resolve-props.js",
+          "kind": "require-call",
+          "original": "./resolve-props.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/compose/composer.js": {
+      "bytes": 8692,
+      "imports": [
+        {
+          "path": "process",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node_modules/yaml/dist/doc/directives.js",
+          "kind": "require-call",
+          "original": "../doc/directives.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/doc/Document.js",
+          "kind": "require-call",
+          "original": "../doc/Document.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/errors.js",
+          "kind": "require-call",
+          "original": "../errors.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/identity.js",
+          "kind": "require-call",
+          "original": "../nodes/identity.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/compose/compose-doc.js",
+          "kind": "require-call",
+          "original": "./compose-doc.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/compose/resolve-end.js",
+          "kind": "require-call",
+          "original": "./resolve-end.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/parse/cst-scalar.js": {
+      "bytes": 9382,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/compose/resolve-block-scalar.js",
+          "kind": "require-call",
+          "original": "../compose/resolve-block-scalar.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/compose/resolve-flow-scalar.js",
+          "kind": "require-call",
+          "original": "../compose/resolve-flow-scalar.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/errors.js",
+          "kind": "require-call",
+          "original": "../errors.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/stringify/stringifyString.js",
+          "kind": "require-call",
+          "original": "../stringify/stringifyString.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/parse/cst-stringify.js": {
+      "bytes": 1799,
+      "imports": [],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/parse/cst-visit.js": {
+      "bytes": 3986,
+      "imports": [],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/parse/cst.js": {
+      "bytes": 3242,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/parse/cst-scalar.js",
+          "kind": "require-call",
+          "original": "./cst-scalar.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/parse/cst-stringify.js",
+          "kind": "require-call",
+          "original": "./cst-stringify.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/parse/cst-visit.js",
+          "kind": "require-call",
+          "original": "./cst-visit.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/parse/lexer.js": {
+      "bytes": 24149,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/parse/cst.js",
+          "kind": "require-call",
+          "original": "./cst.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/parse/line-counter.js": {
+      "bytes": 1445,
+      "imports": [],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/parse/parser.js": {
+      "bytes": 35551,
+      "imports": [
+        {
+          "path": "process",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node_modules/yaml/dist/parse/cst.js",
+          "kind": "require-call",
+          "original": "./cst.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/parse/lexer.js",
+          "kind": "require-call",
+          "original": "./lexer.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/public-api.js": {
+      "bytes": 4187,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/compose/composer.js",
+          "kind": "require-call",
+          "original": "./compose/composer.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/doc/Document.js",
+          "kind": "require-call",
+          "original": "./doc/Document.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/errors.js",
+          "kind": "require-call",
+          "original": "./errors.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/log.js",
+          "kind": "require-call",
+          "original": "./log.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/identity.js",
+          "kind": "require-call",
+          "original": "./nodes/identity.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/parse/line-counter.js",
+          "kind": "require-call",
+          "original": "./parse/line-counter.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/parse/parser.js",
+          "kind": "require-call",
+          "original": "./parse/parser.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/yaml/dist/index.js": {
+      "bytes": 1769,
+      "imports": [
+        {
+          "path": "node_modules/yaml/dist/compose/composer.js",
+          "kind": "require-call",
+          "original": "./compose/composer.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/doc/Document.js",
+          "kind": "require-call",
+          "original": "./doc/Document.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/schema/Schema.js",
+          "kind": "require-call",
+          "original": "./schema/Schema.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/errors.js",
+          "kind": "require-call",
+          "original": "./errors.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/Alias.js",
+          "kind": "require-call",
+          "original": "./nodes/Alias.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/identity.js",
+          "kind": "require-call",
+          "original": "./nodes/identity.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/Pair.js",
+          "kind": "require-call",
+          "original": "./nodes/Pair.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/Scalar.js",
+          "kind": "require-call",
+          "original": "./nodes/Scalar.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/YAMLMap.js",
+          "kind": "require-call",
+          "original": "./nodes/YAMLMap.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/nodes/YAMLSeq.js",
+          "kind": "require-call",
+          "original": "./nodes/YAMLSeq.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/parse/cst.js",
+          "kind": "require-call",
+          "original": "./parse/cst.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/parse/lexer.js",
+          "kind": "require-call",
+          "original": "./parse/lexer.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/parse/line-counter.js",
+          "kind": "require-call",
+          "original": "./parse/line-counter.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/parse/parser.js",
+          "kind": "require-call",
+          "original": "./parse/parser.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/public-api.js",
+          "kind": "require-call",
+          "original": "./public-api.js"
+        },
+        {
+          "path": "node_modules/yaml/dist/visit.js",
+          "kind": "require-call",
+          "original": "./visit.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "srcWatcher/stringHandling.ts": {
+      "bytes": 4898,
+      "imports": [
+        {
+          "path": "node:path",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/yaml/dist/index.js",
+          "kind": "import-statement",
+          "original": "yaml"
+        },
+        {
+          "path": "./watcher.types",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "srcWatcher/constants.ts",
+          "kind": "import-statement",
+          "original": "./constants"
+        }
+      ],
+      "format": "esm"
+    },
+    "srcWatcher/srcHandling.ts": {
+      "bytes": 8311,
+      "imports": [
+        {
+          "path": "node:path",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/ts-morph/dist/ts-morph.js",
+          "kind": "import-statement",
+          "original": "ts-morph"
+        },
+        {
+          "path": "./watcher.types",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "srcWatcher/stringHandling.ts",
+          "kind": "import-statement",
+          "original": "./stringHandling"
+        },
+        {
+          "path": "srcWatcher/constants.ts",
+          "kind": "import-statement",
+          "original": "./constants"
+        }
+      ],
+      "format": "esm"
+    },
+    "srcWatcher/fileHashing.ts": {
+      "bytes": 2376,
+      "imports": [
+        {
+          "path": "node:crypto",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:fs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:fs/promises",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:timers/promises",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "srcWatcher/srcHandling.ts",
+          "kind": "import-statement",
+          "original": "./srcHandling"
+        },
+        {
+          "path": "srcWatcher/fileEvents.ts",
+          "kind": "import-statement",
+          "original": "./fileEvents"
+        },
+        {
+          "path": "node:fs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "srcWatcher/constants.ts",
+          "kind": "import-statement",
+          "original": "./constants"
+        }
+      ],
+      "format": "esm"
+    },
+    "srcWatcher/fileEvents.ts": {
+      "bytes": 11817,
+      "imports": [
+        {
+          "path": "node:crypto",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:fs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:fs/promises",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:os",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "srcWatcher/fileManagement.ts",
+          "kind": "import-statement",
+          "original": "./fileManagement"
+        },
+        {
+          "path": "srcWatcher/constants.ts",
+          "kind": "import-statement",
+          "original": "./constants"
+        },
+        {
+          "path": "srcWatcher/indexers.ts",
+          "kind": "import-statement",
+          "original": "./indexers"
+        },
+        {
+          "path": "srcWatcher/indexing.ts",
+          "kind": "import-statement",
+          "original": "./indexing"
+        },
+        {
+          "path": "srcWatcher/fileHashing.ts",
+          "kind": "import-statement",
+          "original": "./fileHashing"
+        },
+        {
+          "path": "srcWatcher/srcHandling.ts",
+          "kind": "import-statement",
+          "original": "./srcHandling"
+        },
+        {
+          "path": "srcWatcher/stringHandling.ts",
+          "kind": "import-statement",
+          "original": "./stringHandling"
+        },
+        {
+          "path": "srcWatcher/paths.ts",
+          "kind": "import-statement",
+          "original": "./paths"
+        },
+        {
+          "path": "./watcher.types",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "srcWatcher/config.ts",
+          "kind": "import-statement",
+          "original": "./config"
+        }
+      ],
+      "format": "esm"
+    },
+    "srcWatcher/scheduling.ts": {
+      "bytes": 3632,
+      "imports": [
+        {
+          "path": "node:fs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "srcWatcher/fileEvents.ts",
+          "kind": "import-statement",
+          "original": "./fileEvents"
+        },
+        {
+          "path": "./watcher.types",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "srcWatcher/fileManagement.ts",
+          "kind": "import-statement",
+          "original": "./fileManagement"
+        },
+        {
+          "path": "srcWatcher/indexers.ts",
+          "kind": "import-statement",
+          "original": "./indexers"
+        },
+        {
+          "path": "srcWatcher/indexing.ts",
+          "kind": "import-statement",
+          "original": "./indexing"
+        },
+        {
+          "path": "srcWatcher/fileHashing.ts",
+          "kind": "import-statement",
+          "original": "./fileHashing"
+        },
+        {
+          "path": "srcWatcher/constants.ts",
+          "kind": "import-statement",
+          "original": "./constants"
+        }
+      ],
+      "format": "esm"
+    },
+    "srcWatcher/srcWatcher.ts": {
+      "bytes": 3602,
+      "imports": [
+        {
+          "path": "vscode",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/chokidar/index.js",
+          "kind": "import-statement",
+          "original": "chokidar"
+        },
+        {
+          "path": "node:path",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "srcWatcher/fileEvents.ts",
+          "kind": "import-statement",
+          "original": "./fileEvents"
+        },
+        {
+          "path": "srcWatcher/scheduling.ts",
+          "kind": "import-statement",
+          "original": "./scheduling"
+        },
+        {
+          "path": "srcWatcher/paths.ts",
+          "kind": "import-statement",
+          "original": "./paths"
+        },
+        {
+          "path": "srcWatcher/constants.ts",
+          "kind": "import-statement",
+          "original": "./constants"
+        }
+      ],
+      "format": "esm"
+    },
+    "extension.ts": {
+      "bytes": 1766,
+      "imports": [
+        {
+          "path": "vscode",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "srcWatcher/srcWatcher.ts",
+          "kind": "import-statement",
+          "original": "./srcWatcher/srcWatcher"
+        }
+      ],
+      "format": "esm"
+    }
+  },
+  "outputs": {
+    "extension.js": {
+      "imports": [
+        {
+          "path": "perf_hooks",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "fs",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "fs",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "path",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "os",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "crypto",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "source-map-support",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "inspector",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "path",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "fs",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "picomatch",
+          "kind": "require-resolve",
+          "external": true
+        },
+        {
+          "path": "fs",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "path",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "url",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:fs",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:fs/promises",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:os",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "process",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "buffer",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "process",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "process",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "vscode",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "vscode",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:events",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:fs",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:fs/promises",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:fs/promises",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:stream",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:fs",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:fs/promises",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:os",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:fs/promises",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:fs/promises",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:crypto",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:fs/promises",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:os",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:crypto",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:fs/promises",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:fs/promises",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "vscode",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:fs/promises",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:timers/promises",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "require-call",
+          "external": true
+        }
+      ],
+      "exports": [],
+      "entryPoint": "extension.ts",
+      "inputs": {
+        "node_modules/@ts-morph/common/dist/typescript.js": {
+          "bytesInOutput": 3583780
+        },
+        "node_modules/balanced-match/dist/commonjs/index.js": {
+          "bytesInOutput": 809
+        },
+        "node_modules/brace-expansion/dist/commonjs/index.js": {
+          "bytesInOutput": 5235
+        },
+        "node_modules/@isaacs/nonrecursive-glob-match/dist/commonjs/numeric-range.js": {
+          "bytesInOutput": 1147
+        },
+        "node_modules/@isaacs/nonrecursive-glob-match/dist/commonjs/parse-class.js": {
+          "bytesInOutput": 1729
+        },
+        "node_modules/@isaacs/nonrecursive-glob-match/dist/commonjs/index.js": {
+          "bytesInOutput": 9432
+        },
+        "node_modules/minimatch/dist/commonjs/assert-valid-pattern.js": {
+          "bytesInOutput": 285
+        },
+        "node_modules/minimatch/dist/commonjs/escape.js": {
+          "bytesInOutput": 419
+        },
+        "node_modules/minimatch/dist/commonjs/unescape.js": {
+          "bytesInOutput": 494
+        },
+        "node_modules/minimatch/dist/commonjs/index.js": {
+          "bytesInOutput": 20375
+        },
+        "node_modules/path-browserify/index.js": {
+          "bytesInOutput": 4312
+        },
+        "node_modules/picomatch/lib/constants.js": {
+          "bytesInOutput": 2710
+        },
+        "node_modules/picomatch/lib/utils.js": {
+          "bytesInOutput": 1119
+        },
+        "node_modules/picomatch/lib/scan.js": {
+          "bytesInOutput": 3439
+        },
+        "node_modules/picomatch/lib/parse.js": {
+          "bytesInOutput": 15591
+        },
+        "node_modules/picomatch/lib/picomatch.js": {
+          "bytesInOutput": 2305
+        },
+        "node_modules/picomatch/index.js": {
+          "bytesInOutput": 219
+        },
+        "node_modules/fdir/dist/index.cjs": {
+          "bytesInOutput": 8791
+        },
+        "node_modules/tinyglobby/dist/index.cjs": {
+          "bytesInOutput": 6218
+        },
+        "node_modules/@ts-morph/common/dist/ts-morph-common.js": {
+          "bytesInOutput": 2902160
+        },
+        "node_modules/code-block-writer/script/utils/string_utils.js": {
+          "bytesInOutput": 428
+        },
+        "node_modules/code-block-writer/script/mod.js": {
+          "bytesInOutput": 12290
+        },
+        "node_modules/ts-morph/dist/ts-morph.js": {
+          "bytesInOutput": 485859
+        },
+        "node_modules/yaml/dist/nodes/identity.js": {
+          "bytesInOutput": 971
+        },
+        "node_modules/yaml/dist/visit.js": {
+          "bytesInOutput": 2389
+        },
+        "node_modules/yaml/dist/doc/directives.js": {
+          "bytesInOutput": 2427
+        },
+        "node_modules/yaml/dist/doc/anchors.js": {
+          "bytesInOutput": 868
+        },
+        "node_modules/yaml/dist/doc/applyReviver.js": {
+          "bytesInOutput": 593
+        },
+        "node_modules/yaml/dist/nodes/toJS.js": {
+          "bytesInOutput": 422
+        },
+        "node_modules/yaml/dist/nodes/Node.js": {
+          "bytesInOutput": 716
+        },
+        "node_modules/yaml/dist/nodes/Alias.js": {
+          "bytesInOutput": 1790
+        },
+        "node_modules/yaml/dist/nodes/Scalar.js": {
+          "bytesInOutput": 472
+        },
+        "node_modules/yaml/dist/doc/createNode.js": {
+          "bytesInOutput": 1322
+        },
+        "node_modules/yaml/dist/nodes/Collection.js": {
+          "bytesInOutput": 2067
+        },
+        "node_modules/yaml/dist/stringify/stringifyComment.js": {
+          "bytesInOutput": 325
+        },
+        "node_modules/yaml/dist/stringify/foldFlowLines.js": {
+          "bytesInOutput": 1456
+        },
+        "node_modules/yaml/dist/stringify/stringifyString.js": {
+          "bytesInOutput": 4657
+        },
+        "node_modules/yaml/dist/stringify/stringify.js": {
+          "bytesInOutput": 2256
+        },
+        "node_modules/yaml/dist/stringify/stringifyPair.js": {
+          "bytesInOutput": 2252
+        },
+        "node_modules/yaml/dist/log.js": {
+          "bytesInOutput": 255
+        },
+        "node_modules/yaml/dist/schema/yaml-1.1/merge.js": {
+          "bytesInOutput": 1062
+        },
+        "node_modules/yaml/dist/nodes/addPairToJSMap.js": {
+          "bytesInOutput": 1066
+        },
+        "node_modules/yaml/dist/nodes/Pair.js": {
+          "bytesInOutput": 599
+        },
+        "node_modules/yaml/dist/stringify/stringifyCollection.js": {
+          "bytesInOutput": 2381
+        },
+        "node_modules/yaml/dist/nodes/YAMLMap.js": {
+          "bytesInOutput": 2074
+        },
+        "node_modules/yaml/dist/schema/common/map.js": {
+          "bytesInOutput": 267
+        },
+        "node_modules/yaml/dist/nodes/YAMLSeq.js": {
+          "bytesInOutput": 1402
+        },
+        "node_modules/yaml/dist/schema/common/seq.js": {
+          "bytesInOutput": 268
+        },
+        "node_modules/yaml/dist/schema/common/string.js": {
+          "bytesInOutput": 241
+        },
+        "node_modules/yaml/dist/schema/common/null.js": {
+          "bytesInOutput": 308
+        },
+        "node_modules/yaml/dist/schema/core/bool.js": {
+          "bytesInOutput": 380
+        },
+        "node_modules/yaml/dist/stringify/stringifyNumber.js": {
+          "bytesInOutput": 473
+        },
+        "node_modules/yaml/dist/schema/core/float.js": {
+          "bytesInOutput": 936
+        },
+        "node_modules/yaml/dist/schema/core/int.js": {
+          "bytesInOutput": 764
+        },
+        "node_modules/yaml/dist/schema/core/schema.js": {
+          "bytesInOutput": 241
+        },
+        "node_modules/yaml/dist/schema/json/schema.js": {
+          "bytesInOutput": 1081
+        },
+        "node_modules/yaml/dist/schema/yaml-1.1/binary.js": {
+          "bytesInOutput": 1284
+        },
+        "node_modules/yaml/dist/schema/yaml-1.1/pairs.js": {
+          "bytesInOutput": 1321
+        },
+        "node_modules/yaml/dist/schema/yaml-1.1/omap.js": {
+          "bytesInOutput": 1184
+        },
+        "node_modules/yaml/dist/schema/yaml-1.1/bool.js": {
+          "bytesInOutput": 515
+        },
+        "node_modules/yaml/dist/schema/yaml-1.1/float.js": {
+          "bytesInOutput": 1007
+        },
+        "node_modules/yaml/dist/schema/yaml-1.1/int.js": {
+          "bytesInOutput": 1164
+        },
+        "node_modules/yaml/dist/schema/yaml-1.1/set.js": {
+          "bytesInOutput": 1493
+        },
+        "node_modules/yaml/dist/schema/yaml-1.1/timestamp.js": {
+          "bytesInOutput": 1677
+        },
+        "node_modules/yaml/dist/schema/yaml-1.1/schema.js": {
+          "bytesInOutput": 413
+        },
+        "node_modules/yaml/dist/schema/tags.js": {
+          "bytesInOutput": 1608
+        },
+        "node_modules/yaml/dist/schema/Schema.js": {
+          "bytesInOutput": 821
+        },
+        "node_modules/yaml/dist/stringify/stringifyDocument.js": {
+          "bytesInOutput": 1246
+        },
+        "node_modules/yaml/dist/doc/Document.js": {
+          "bytesInOutput": 4821
+        },
+        "node_modules/yaml/dist/errors.js": {
+          "bytesInOutput": 1036
+        },
+        "node_modules/yaml/dist/compose/resolve-props.js": {
+          "bytesInOutput": 2261
+        },
+        "node_modules/yaml/dist/compose/util-contains-newline.js": {
+          "bytesInOutput": 508
+        },
+        "node_modules/yaml/dist/compose/util-flow-indent-check.js": {
+          "bytesInOutput": 288
+        },
+        "node_modules/yaml/dist/compose/util-map-includes.js": {
+          "bytesInOutput": 256
+        },
+        "node_modules/yaml/dist/compose/resolve-block-map.js": {
+          "bytesInOutput": 2289
+        },
+        "node_modules/yaml/dist/compose/resolve-block-seq.js": {
+          "bytesInOutput": 847
+        },
+        "node_modules/yaml/dist/compose/resolve-end.js": {
+          "bytesInOutput": 485
+        },
+        "node_modules/yaml/dist/compose/resolve-flow-collection.js": {
+          "bytesInOutput": 3724
+        },
+        "node_modules/yaml/dist/compose/compose-collection.js": {
+          "bytesInOutput": 1470
+        },
+        "node_modules/yaml/dist/compose/resolve-block-scalar.js": {
+          "bytesInOutput": 3124
+        },
+        "node_modules/yaml/dist/compose/resolve-flow-scalar.js": {
+          "bytesInOutput": 2875
+        },
+        "node_modules/yaml/dist/compose/compose-scalar.js": {
+          "bytesInOutput": 1597
+        },
+        "node_modules/yaml/dist/compose/util-empty-scalar-position.js": {
+          "bytesInOutput": 296
+        },
+        "node_modules/yaml/dist/compose/compose-node.js": {
+          "bytesInOutput": 2061
+        },
+        "node_modules/yaml/dist/compose/compose-doc.js": {
+          "bytesInOutput": 827
+        },
+        "node_modules/yaml/dist/compose/composer.js": {
+          "bytesInOutput": 3439
+        },
+        "node_modules/yaml/dist/parse/cst-scalar.js": {
+          "bytesInOutput": 3571
+        },
+        "node_modules/yaml/dist/parse/cst-stringify.js": {
+          "bytesInOutput": 707
+        },
+        "node_modules/yaml/dist/parse/cst-visit.js": {
+          "bytesInOutput": 949
+        },
+        "node_modules/yaml/dist/parse/cst.js": {
+          "bytesInOutput": 1466
+        },
+        "node_modules/yaml/dist/parse/lexer.js": {
+          "bytesInOutput": 9545
+        },
+        "node_modules/yaml/dist/parse/line-counter.js": {
+          "bytesInOutput": 381
+        },
+        "node_modules/yaml/dist/parse/parser.js": {
+          "bytesInOutput": 13921
+        },
+        "node_modules/yaml/dist/public-api.js": {
+          "bytesInOutput": 1745
+        },
+        "node_modules/yaml/dist/index.js": {
+          "bytesInOutput": 890
+        },
+        "extension.ts": {
+          "bytesInOutput": 881
+        },
+        "srcWatcher/srcWatcher.ts": {
+          "bytesInOutput": 922
+        },
+        "node_modules/chokidar/index.js": {
+          "bytesInOutput": 10713
+        },
+        "node_modules/readdirp/index.js": {
+          "bytesInOutput": 4393
+        },
+        "node_modules/chokidar/backend.js": {
+          "bytesInOutput": 6335
+        },
+        "node_modules/chokidar/runtime.js": {
+          "bytesInOutput": 3035
+        },
+        "node_modules/chokidar/policy.js": {
+          "bytesInOutput": 6632
+        },
+        "node_modules/chokidar/tree.js": {
+          "bytesInOutput": 4609
+        },
+        "node_modules/chokidar/reconcile.js": {
+          "bytesInOutput": 25286
+        },
+        "srcWatcher/fileEvents.ts": {
+          "bytesInOutput": 4181
+        },
+        "srcWatcher/fileManagement.ts": {
+          "bytesInOutput": 3269
+        },
+        "srcWatcher/paths.ts": {
+          "bytesInOutput": 1202
+        },
+        "srcWatcher/constants.ts": {
+          "bytesInOutput": 964
+        },
+        "srcWatcher/config.ts": {
+          "bytesInOutput": 2923
+        },
+        "srcWatcher/indexers.ts": {
+          "bytesInOutput": 690
+        },
+        "srcWatcher/indexing.ts": {
+          "bytesInOutput": 453
+        },
+        "srcWatcher/fileHashing.ts": {
+          "bytesInOutput": 697
+        },
+        "srcWatcher/srcHandling.ts": {
+          "bytesInOutput": 3552
+        },
+        "srcWatcher/stringHandling.ts": {
+          "bytesInOutput": 1833
+        },
+        "srcWatcher/scheduling.ts": {
+          "bytesInOutput": 1009
+        }
+      },
+      "bytes": 7272367
+    }
+  }
+}

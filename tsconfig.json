@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "module": "commonjs",
+    "target": "ES2025",
+    "outDir": ".",
+    "lib": ["ES2025"],
+    "sourceMap": true,
+    "strict": true,
+    "rootDir": ".",
+    "types": ["vscode", "node"]
+  },
+  "include": ["**/*.ts"],
+  "exclude": ["node_modules"]
+}

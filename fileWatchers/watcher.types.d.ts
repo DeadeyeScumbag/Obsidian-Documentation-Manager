@@ -1,0 +1,129 @@
+// --- Filesystem & Scheduler Types ---
+
+import type {
+  ArrowFunction,
+  FunctionDeclaration,
+  FunctionExpression,
+} from "ts-morph";
+
+type Identified = { id: string };
+
+export interface LanguageProfile {
+  sourceFileExtensions: string[];
+  ignoreFileExtensions: string[];
+  blockCommentStart: string;
+  blockCommentEnd: string;
+}
+export type SourceLanguage = "typescript" | "javascript";
+export type TargetType = "directory" | "file";
+export type ActionType = "rename" | "delete" | "create" | "update" | undefined;
+export type FileMap = Map<string, string>;
+export type TimerReturn = ReturnType<typeof setTimeout>;
+export type TimerMap = Map<string, TimerReturn>;
+export type TagList = Map<string, string>;
+
+export type ExtractedFunctionNode =
+  | FunctionDeclaration
+  | ArrowFunction
+  | FunctionExpression;
+
+// --- Utility Types ---
+
+type Enumerate<
+  N extends number,
+  Acc extends number[] = [],
+> = Acc["length"] extends N
+  ? Acc[number]
+  : Enumerate<N, [...Acc, Acc["length"]]>;
+
+export type IntRange<Min extends number, Max extends number> =
+  | Exclude<Enumerate<Max>, Enumerate<Min>>
+  | Max;
+
+// --- Markdown & Table Types ---
+
+export type TableCell = Identified & {
+  value: string;
+  style?: string;
+};
+
+export type TableRow = Identified & {
+  header?: boolean;
+  content: TableCell[];
+};
+
+export type Table = Identified & {
+  content: TableRow[];
+};
+
+export type Bug = Identified & {
+  title: string;
+  link: string;
+  description: string;
+};
+
+// --- Documentation Metadata Types ---
+
+type DocStatus = string;
+type TargetPlatform = string;
+type ComponentKind = string;
+type Placeholder = `{{${string}}}`;
+type FileName = `${string}.${"ts" | "tsx"}`;
+type MDSrcLink = `[${Placeholder | FileName}](vscode:${string})`;
+
+export type DocProps = {
+  fileName: MDSrcLink;
+  componentType: ComponentKind;
+  Author: string;
+  Status: DocStatus;
+  Platforms: TargetPlatform;
+  lastReviewed: string;
+  reviewedBy: string;
+  whereUsed: string | string[];
+  [key: string]: string | string[];
+};
+
+export type SupportedExtension = ".ts" | ".tsx" | ".md";
+
+type PropDefinition = {
+  propName: string;
+  propType: string;
+  required: boolean;
+  default: string;
+  description: string;
+};
+
+type ExtractedProps = {
+  argumentType: string;
+  extends: string | undefined;
+  properties: PropDefinition[];
+};
+
+type ArgDefinition = {
+  name: string;
+  type: string;
+  required: boolean;
+  default: string;
+  description: string;
+};
+
+type ExtractedArgs = ExtractedProps | ArgDefinition;
+
+export type FunctionMetaData = {
+  name: string;
+  arguments: ExtractedArgs[];
+  return: string;
+};
+
+export type PropsTable = {
+  table: Table;
+  extends?: string | undefined;
+  returns: string;
+};
+
+type ReversePathIndex = Map<string, Set<string>>;
+
+export type BidirectionalIndex = {
+  forward: FileMap;
+  reverse: ReversePathIndex;
+};

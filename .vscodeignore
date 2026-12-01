@@ -1,0 +1,24 @@
+.directory
+.gitignore
+.vscode-test/**
+.vscode/**
+.vscodeignore
+*.ts
+**/*.map
+**/*.ts
+dist/**/*.map
+esbuild.js
+fileWatchers/**
+out/**
+scripts/**
+src/**
+test/**
+tests/**
+tsconfig.json
+webpack.config.js
+templates/**
+
+# Already bundled by esbuild:
+node_modules/chokidar/**
+node_modules/readdirp/**
+node_modules/yaml/**

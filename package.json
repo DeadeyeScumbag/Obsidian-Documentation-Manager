@@ -1,0 +1,355 @@
+{
+  "name": "obsidian-doc-manager",
+  "displayName": "Obsidian Documentation Manager",
+  "version": "0.0.2",
+  "publisher": "local",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/your-repository.git"
+  },
+  "engines": {
+    "vscode": "^1.143.0"
+  },
+  "main": "./dist/extension.js",
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onLanguage:typescript",
+    "onLanguage:typescriptreact",
+    "onStartupFinished"
+  ],
+  "scripts": {
+    "compile": "npm run typecheck && npm run bundle",
+    "typecheck": "tsc --noUnusedLocals --noUnusedParameters --noEmit",
+    "bundle:dev": "esbuild ./extension.ts --bundle --platform=node --format=cjs --target=node18 --external:vscode --sourcemap --outfile=dist/extension.js",
+    "compile:dev": "npm run typecheck && npm run bundle:dev",
+    "bundle:analyze": "esbuild ./extension.ts --bundle --platform=node --format=cjs --target=node18 --external:vscode --minify --analyze=verbose --outfile=dist/extension.js",
+    "bundle": "node -e \"require('node:fs').mkdirSync('dist', { recursive: true })\" && esbuild ./extension.ts --bundle --platform=node --format=cjs --target=node18 --external:vscode --external:ts-morph --minify --outfile=dist/extension.js",
+    "package:vsix": "npm run compile && node scripts/package-vsix.js",
+    "package:vsix:trace": "cross-env NODE_OPTIONS=--trace-deprecation npm run package:vsix",
+    "install:local": "node -e \"const { execFileSync } = require('node:child_process'); const { name, version } = require('./package.json'); execFileSync('codium', ['--install-extension', 'dist/' + name + '-' + version + '.vsix', '--force'], { stdio: 'inherit' })\""
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/vscode": "^1.143.0",
+    "cross-env": "^10.1.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "chokidar": "^6.0.0",
+    "ts-morph": "^28.0.0",
+    "yaml": "^2.9.1"
+  },
+  "contributes": {
+    "configuration": {
+      "title": "Source Documentation Watcher",
+      "properties": {
+        "source-doc-watcher.sourceRoots": {
+          "type": "array",
+          "default": [
+            "admin",
+            "mobile"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "Workspace-relative source directories to watch."
+        },
+        "source-doc-watcher.sourceFileExtensions": {
+          "type": "array",
+          "default": [
+            ".ts",
+            ".tsx"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "Source filename extensions to include."
+        },
+        "source-doc-watcher.ignoreFileExtensions": {
+          "type": "array",
+          "default": [
+            ".spec.ts",
+            ".test.tsx",
+            ".d.ts",
+            ".config.ts",
+            ".setup.ts"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "Filename suffixes to exclude."
+        },
+        "source-doc-watcher.ignoredFiles": {
+          "type": "array",
+          "default": [
+            "types.ts",
+            "legacy.tsx",
+            "redirect.ts"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "Source filenames to exclude."
+        },
+        "source-doc-watcher.docDir": {
+          "type": "string",
+          "default": "docs",
+          "description": "Workspace-relative output directory for generated documentation."
+        },
+        "source-doc-watcher.ignoredDirectories": {
+          "type": "array",
+          "default": [
+            "node_modules",
+            "vendor",
+            "generated",
+            ".vscode",
+            ".expo",
+            "android",
+            ".next",
+            "public",
+            "assets"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "Directory names to exclude while scanning source roots."
+        },
+        "source-doc-watcher.defaultSourceTags": {
+          "type": "object",
+          "default": {
+            "Component Type": "",
+            "Author": "{{author}}",
+            "Description": "",
+            "Status": "",
+            "Platform": "",
+            "Last Reviewed": ""
+          },
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Default source-header tags and values added to files that do not yet have a tag block."
+        },
+        "source-doc-watcher.sourceLanguage": {
+          "type": "string",
+          "enum": [
+            "typescript",
+            "javascript"
+          ],
+          "default": "typescript",
+          "description": "Language profile used to choose source extensions and generated comment syntax."
+        },
+        "source-doc-watcher.hashAlgorithm": {
+          "type": "string",
+          "enum": [
+            "sha256",
+            "sha512",
+            "sha384",
+            "sha224",
+            "sha3-256",
+            "sha3-512",
+            "sha3-384",
+            "sha3-224",
+            "blake2b512",
+            "blake2s256",
+            "sha1",
+            "md5"
+          ],
+          "default": "sha256",
+          "description": "Hash algorithm used for source file change detection."
+        },
+        "source-doc-watcher.maxReadAttempts": {
+          "type": "integer",
+          "default": 5,
+          "minimum": 1,
+          "description": "Maximum attempts to read a changing source file."
+        },
+        "source-doc-watcher.retryDelayMs": {
+          "type": "integer",
+          "default": 100,
+          "minimum": 0,
+          "description": "Delay in milliseconds between source file read attempts."
+        },
+        "source-doc-watcher.hashStreamChunkSize": {
+          "type": "integer",
+          "default": 65536,
+          "minimum": 1024,
+          "description": "Read chunk size in bytes when hashing large files."
+        },
+        "source-doc-watcher.renameMarkDurationMs": {
+          "type": "integer",
+          "default": 1500,
+          "minimum": 0,
+          "description": "Duration in milliseconds to treat files under a renamed directory as recently renamed."
+        },
+        "source-doc-watcher.cellStyleLeft": {
+          "type": "string",
+          "default": "vertical-align: middle;",
+          "description": "Inline style used for left-aligned documentation table cells."
+        },
+        "source-doc-watcher.cellStyleCenter": {
+          "type": "string",
+          "default": "vertical-align: middle; text-align: center;",
+          "description": "Inline style used for centered documentation table cells."
+        },
+        "source-doc-watcher.propsTableHeader": {
+          "type": "object",
+          "default": {
+            "id": "header",
+            "header": true,
+            "content": [
+              {
+                "id": "name",
+                "value": "Name",
+                "style": "vertical-align: middle;"
+              },
+              {
+                "id": "type",
+                "value": "Type",
+                "style": "vertical-align: middle; text-align: center;"
+              },
+              {
+                "id": "required",
+                "value": "Required",
+                "style": "vertical-align: middle; text-align: center;"
+              },
+              {
+                "id": "default",
+                "value": "Default",
+                "style": "vertical-align: middle; text-align: center;"
+              },
+              {
+                "id": "description",
+                "value": "Description",
+                "style": "vertical-align: middle;"
+              }
+            ]
+          },
+          "description": "Header row for generated property tables."
+        },
+        "source-doc-watcher.defaultDocProps": {
+          "type": "object",
+          "default": {
+            "fileName": "[{{fileName}}](vscode:{{sourcePath}})",
+            "componentType": "",
+            "Author": "{{author}}",
+            "Status": "alpha",
+            "Platforms": "Both",
+            "lastReviewed": "1991-05-12",
+            "reviewedBy": "{{reviewer}}",
+            "whereUsed": [
+              "[{{parentName}}]({{parentDoc}})"
+            ]
+          },
+          "additionalProperties": {
+            "type": [
+              "string",
+              "array"
+            ]
+          },
+          "description": "Default metadata values used when generating documentation."
+        },
+        "source-doc-watcher.writeStabilityMs": {
+          "type": "integer",
+          "default": 500,
+          "minimum": 0,
+          "description": "Time in milliseconds a file must remain stable before processing."
+        },
+        "source-doc-watcher.writePollIntervalMs": {
+          "type": "integer",
+          "default": 100,
+          "minimum": 1,
+          "description": "Interval in milliseconds between checks for file stability."
+        },
+        "source-doc-watcher.templateRoot": {
+          "type": "string",
+          "default": "docs/templates",
+          "description": "Workspace-relative directory containing Markdown templates."
+        },
+        "source-doc-watcher.mdCheckboxString": {
+          "type": "string",
+          "default": "- [ ]",
+          "description": "Markdown checkbox prefix used for generated bug entries."
+        },
+        "source-doc-watcher.maxRetries": {
+          "type": "integer",
+          "default": 3,
+          "minimum": 1,
+          "description": "Maximum number of retries for watcher operations."
+        },
+        "source-doc-watcher.baseRetryDelayMs": {
+          "type": "integer",
+          "default": 200,
+          "minimum": 0,
+          "description": "Base delay in milliseconds between watcher retries."
+        },
+        "source-doc-watcher.cleanupDebounceMs": {
+          "type": "integer",
+          "default": 1000,
+          "minimum": 0,
+          "description": "Debounce delay in milliseconds before cleaning up documentation."
+        },
+        "source-doc-watcher.docBodyMarker": {
+          "type": "string",
+          "default": "\n<!-- DOC-BODY -->\n",
+          "description": "Marker separating the generated documentation header from its editable body."
+        },
+        "source-doc-watcher.docStatuses": {
+          "type": "array",
+          "default": [
+            "alpha",
+            "beta",
+            "in-review",
+            "active",
+            "deprecated"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "Allowed documentation status values for the @Status tag."
+        },
+        "source-doc-watcher.platforms": {
+          "type": "array",
+          "default": [
+            "iOS",
+            "Android",
+            "Both",
+            "Web"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "Allowed target platform values for the @Platform tag."
+        },
+        "source-doc-watcher.defaultComponentType": {
+          "type": "string",
+          "default": "generic",
+          "description": "Fallback component type and template name when @Component Type is omitted or unrecognized."
+        },
+        "source-doc-watcher.rootPlatforms": {
+          "type": "object",
+          "default": {
+            "admin": "Web",
+            "mobile": "Both"
+          },
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Default target platform mapped by workspace-relative source root prefix."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "source-doc-watcher.generate",
+        "title": "Source Docs: Generate or Update"
+      },
+      {
+        "command": "source-doc-watcher.syncAll",
+        "title": "Source Doc Watcher: Sync All Documentation"
+      }
+    ]
+  }
+}
