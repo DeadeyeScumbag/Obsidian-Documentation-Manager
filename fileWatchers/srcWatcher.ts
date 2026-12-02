@@ -18,7 +18,7 @@ import {
   WRITE_POLL_INTERVAL_MS,
   WRITE_STABILITY_MS,
 } from "./constants";
-import { getBaseName, getRelPath, toRelPath, pathSep } from "./paths";
+import { getBaseName, getRelPath, toRelPath, pathSep } from "@Paths";
 
 let isInitialScanComplete = false;
 

@@ -25,7 +25,7 @@ import {
   TYPE_FORMAT_FLAGS,
 } from "./constants";
 import { normalizeTypeText } from "./stringParsing/normalization";
-import { getRelPath, pathSep, isAbsolute, getAbsPath } from "./paths";
+import { getRelPath, pathSep, isAbsolute, getAbsPath } from "@Paths";
 
 function formatResolvedType(type: Type, node: Node): string {
   return type.getText(node, TYPE_FORMAT_FLAGS);

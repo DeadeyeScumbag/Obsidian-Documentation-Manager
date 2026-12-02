@@ -1,5 +1,5 @@
 import { getSourceProjects, projectRoot } from "../constants";
-import { getRelPath, getAbsPath, isAbsolute } from "../paths";
+import { getRelPath, getAbsPath, isAbsolute } from "@Paths";
 
 export function getDirectDependencies(targetPath: string): Set<string> {
   const absolutePath = getAbsPath(projectRoot, targetPath);

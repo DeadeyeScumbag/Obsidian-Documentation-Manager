@@ -1,5 +1,5 @@
 import { SOURCE_FILE_EXTENSIONS } from "../constants";
-import { getDirName, getBaseName } from "../paths/mutations";
+import { getDirName, getBaseName } from "@Paths";
 import { FileName } from "../watcher.types";
 
 export function getDocumentName(markdownPath: string): string {

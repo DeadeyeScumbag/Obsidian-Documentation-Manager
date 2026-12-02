@@ -13,7 +13,7 @@ import {
 } from "./constants";
 import { refreshWhereUsedField } from "./fileParsing/tags";
 import { handleEventError } from "./errorHandling/handlers";
-import { getAbsPath } from "./paths";
+import { getAbsPath } from "@Paths";
 
 let eventQueue: Promise<void> = Promise.resolve();
 let isAcceptingEvents = true;

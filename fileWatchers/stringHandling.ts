@@ -18,7 +18,7 @@ import {
   SOURCE_FILE_EXTENSIONS,
 } from "./constants";
 import { isSrcFileType } from "./fileParsing/meta";
-import { getBaseName } from "./paths/mutations";
+import { getBaseName } from "@Paths";
 
 function createLeftCell(id: string, value: string): TableCell {
   return { id, value, style: CELL_STYLE_LEFT };

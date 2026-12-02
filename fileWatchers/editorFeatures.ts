@@ -9,7 +9,7 @@ import {
   projectRoot,
 } from "./constants";
 import { extractTagBlock } from "./fileParsing/extractors";
-import { getRelPath, repExt, isAbsolute, joinPath, pathSep } from "./paths";
+import { getRelPath, repExt, isAbsolute, joinPath, pathSep } from "@Paths";
 
 const HEADER_TAG_VALUE_REGEX =
   /^\s*\*\s*@?(Component Type|Status|Platform):\s*([^\r\n]*)$/i;

@@ -8,7 +8,7 @@ import {
   WRITE_STABILITY_MS,
 } from "./constants";
 import { refreshHeaderCodeLenses } from "./editorFeatures";
-import { getExt, getRelPath, isAbsolute } from "./paths";
+import { getExt, getRelPath, isAbsolute } from "@Paths";
 
 function isTemplateFile(filePath: string): boolean {
   const relative = getRelPath(templateRoot, filePath);

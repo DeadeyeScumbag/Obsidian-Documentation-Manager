@@ -61,7 +61,7 @@ import {
   joinPath,
   resolveInsideRoot,
   isAbsolute,
-} from "./paths";
+} from "@Paths";
 let initializationPromise: Promise<void> | undefined;
 
 function resolveComponentKind(

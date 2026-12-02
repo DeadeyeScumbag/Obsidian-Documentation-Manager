@@ -22,7 +22,7 @@ import {
   toPosixPath,
   getAbsPath,
   resolveInsideRoot,
-} from "../paths";
+} from "@Paths";
 
 export async function refreshWhereUsedField(targetPath: string): Promise<void> {
   const markdownPath = await resolveInsideRoot(

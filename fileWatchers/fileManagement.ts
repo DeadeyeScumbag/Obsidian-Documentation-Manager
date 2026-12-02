@@ -15,7 +15,7 @@ import {
   ensureRegularFileDestination,
   isInsideRoot,
   isSupportedExtension,
-} from "./paths";
+} from "@Paths";
 import { errorCode, isMissingPathError } from "./errorHandling/checks";
 import { safeLstat } from "./fileSystem/validation";
 
@@ -125,10 +125,7 @@ async function containsMatchingFile(dirPath: string): Promise<boolean> {
 
     if (entry.isDirectory()) {
       if (await containsMatchingFile(fullPath)) return true;
-    } else if (
-      entry.isFile() &&
-      isSupportedExtension(getExt(entry.name))
-    ) {
+    } else if (entry.isFile() && isSupportedExtension(getExt(entry.name))) {
       return true;
     }
   }
@@ -153,10 +150,7 @@ export async function update(
   extension: SupportedExtension,
   contents = "",
 ): Promise<string> {
-  const fullPath = await resolveInsideRoot(
-    root,
-    repExt(relFile, extension),
-  );
+  const fullPath = await resolveInsideRoot(root, repExt(relFile, extension));
   const stats = await fs.lstat(fullPath);
 
   if (!stats.isFile() || stats.isSymbolicLink()) {
@@ -192,10 +186,7 @@ export async function createMDFile(
   relFile: string,
   contents = "",
 ): Promise<string> {
-  const fullPath = await resolveInsideRoot(
-    root,
-    repExt(relFile, ".md"),
-  );
+  const fullPath = await resolveInsideRoot(root, repExt(relFile, ".md"));
 
   await fs.mkdir(getDirName(fullPath), { recursive: true });
 

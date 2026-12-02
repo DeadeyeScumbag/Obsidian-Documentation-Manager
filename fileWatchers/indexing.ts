@@ -5,7 +5,7 @@ import {
   setKnownFile,
   setKnownHash,
 } from "./indexers";
-import { pathSep } from "./paths";
+import { pathSep } from "@Paths";
 
 const isPathInSubtree = (targetPath: string, rootDir: string) =>
   targetPath === rootDir || targetPath.startsWith(rootDir + pathSep);
