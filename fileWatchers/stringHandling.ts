@@ -1,9 +1,7 @@
-import path from "node:path";
 import YAML from "yaml";
 import type {
   Bug,
   DocProps,
-  FileName,
   IntRange,
   MDSrcLink,
   PropDefinition,
@@ -19,6 +17,8 @@ import {
   PROPS_TABLE_HEADER,
   SOURCE_FILE_EXTENSIONS,
 } from "./constants";
+import { isSrcFileType } from "./fileParsing/meta";
+import { getBaseName } from "./paths/mutations";
 
 function createLeftCell(id: string, value: string): TableCell {
   return { id, value, style: CELL_STYLE_LEFT };
@@ -128,16 +128,10 @@ function mdBugs(bugList?: Bug[]): string {
     : `${heading}${mdIDTag("bugs", "")}`;
 }
 
-function isSrcFileName(fileName: string): fileName is FileName {
-  return SOURCE_FILE_EXTENSIONS.entries().some(([, extension]) =>
-    fileName.endsWith(extension),
-  );
-}
-
 export function mdSrcLink(filePath: string): MDSrcLink {
-  const fileName = path.basename(filePath);
+  const fileName = getBaseName(filePath);
 
-  if (!isSrcFileName(fileName)) {
+  if (!isSrcFileType(fileName)) {
     throw new Error(
       `Expected a ${SOURCE_FILE_EXTENSIONS.keys()} file: ${fileName}`,
     );

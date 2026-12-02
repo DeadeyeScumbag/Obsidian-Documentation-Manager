@@ -1,4 +1,3 @@
-import path from "node:path";
 import {
   SyntaxKind,
   type Node,
@@ -17,7 +16,6 @@ import {
   PropDefinition,
   PropsTable,
   TableRow,
-  TagList,
 } from "./watcher.types";
 import { propToTableRow } from "./stringHandling";
 import {
@@ -26,25 +24,23 @@ import {
   srcRoots,
   TYPE_FORMAT_FLAGS,
 } from "./constants";
+import { normalizeTypeText } from "./stringParsing/normalization";
+import { getRelPath, pathSep, isAbsolute, getAbsPath } from "./paths";
 
 function formatResolvedType(type: Type, node: Node): string {
   return type.getText(node, TYPE_FORMAT_FLAGS);
 }
 
-function normalizeTypeText(text: string): string {
-  return text.replace(/\s*\|\s*/g, " | ").trim();
-}
-
 function getSourceFile(targetPath: string): SourceFile | undefined {
-  const absolutePath = path.resolve(projectRoot, targetPath);
+  const absolutePath = getAbsPath(projectRoot, targetPath);
   const rootIndex = srcRoots.findIndex((root) => {
-    const relativePath = path.relative(root, absolutePath);
+    const relativePath = getRelPath(root, absolutePath);
 
     return (
       relativePath === "" ||
-      (!relativePath.startsWith(`..${path.sep}`) &&
+      (!relativePath.startsWith(`..${pathSep}`) &&
         relativePath !== ".." &&
-        !path.isAbsolute(relativePath))
+        !isAbsolute(relativePath))
     );
   });
 
@@ -234,25 +230,4 @@ export function metaToPropTable(meta: FunctionMetaData): PropsTable {
       singleArg && "extends" in singleArg ? singleArg.extends : undefined,
     returns: meta.return,
   };
-}
-
-export function extractTagBlock(source: string): string | null {
-  return source.match(/^(?:\uFEFF)?[ \t]*\/\*[\s\S]*?\*\//)?.[0] ?? null;
-}
-
-export function extractTags(commentBlock: string): TagList {
-  const results: TagList = new Map();
-
-  for (const line of commentBlock.split(/\r?\n/).slice(1, -1)) {
-    const cleanedLine = line.replace(/^\s*\*\s?@?/, "");
-    const separatorIndex = cleanedLine.indexOf(":");
-    if (separatorIndex === -1) continue;
-
-    results.set(
-      cleanedLine.slice(0, separatorIndex).trim(),
-      cleanedLine.slice(separatorIndex + 1).trim(),
-    );
-  }
-
-  return results;
 }

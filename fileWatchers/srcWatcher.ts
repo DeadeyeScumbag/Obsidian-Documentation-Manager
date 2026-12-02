@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 import * as vscode from "vscode";
 import chokidar, { type FSWatcher } from "chokidar";
-import path from "node:path";
 import { initialize } from "./fileEvents";
 import {
   isSuppressedWrite,
@@ -9,7 +8,6 @@ import {
   scheduleCleanup,
   shutdownScheduling,
 } from "./scheduling";
-import { normalizeWatcherPath } from "./paths";
 import {
   IGNORE_FILE_EXTENSIONS,
   IGNORED_DIRECTORIES,
@@ -20,6 +18,7 @@ import {
   WRITE_POLL_INTERVAL_MS,
   WRITE_STABILITY_MS,
 } from "./constants";
+import { getBaseName, getRelPath, toRelPath, pathSep } from "./paths";
 
 let isInitialScanComplete = false;
 
@@ -28,14 +27,14 @@ function isWatchedFile(filePath: string): boolean {
 }
 
 function shouldIgnorePath(filePath: string): boolean {
-  const relativePath = path.relative(projectRoot, filePath);
-  const segments = relativePath.split(path.sep);
+  const relativePath = getRelPath(projectRoot, filePath);
+  const segments = relativePath.split(pathSep);
 
   if (segments.some((segment) => IGNORED_DIRECTORIES.has(segment))) {
     return true;
   }
 
-  const fileName = path.basename(filePath);
+  const fileName = getBaseName(filePath);
 
   return (
     IGNORED_FILES.has(fileName) ||
@@ -43,10 +42,6 @@ function shouldIgnorePath(filePath: string): boolean {
       fileName.endsWith(extension),
     )
   );
-}
-
-function toRelativePath(targetPath: string): string {
-  return normalizeWatcherPath(projectRoot, targetPath);
 }
 
 function queueWatchedFile(
@@ -58,7 +53,7 @@ function queueWatchedFile(
   if (!isInitialScanEvent && isSuppressedWrite(filePath)) return;
 
   queueFileEvent(
-    toRelativePath(filePath),
+    toRelPath(filePath),
     stats,
     isInitialScanEvent ? isInitialScanComplete : undefined,
   );
@@ -69,21 +64,21 @@ function registerWatcherListeners(fsWatcher: FSWatcher): void {
     .on("ready", () => {
       isInitialScanComplete = true;
       const watchedLabels = srcRoots
-        .map((root) => `@/${path.relative(projectRoot, root)}/*`)
+        .map((root) => `@/${getRelPath(projectRoot, root)}/*`)
         .join(" & ");
       console.log(`Watching ${watchedLabels}`);
     })
     .on("add", (filePath, stats) => queueWatchedFile(filePath, stats, true))
     .on("unlink", (filePath) => {
       if (isWatchedFile(filePath)) {
-        scheduleCleanup(toRelativePath(filePath), "file");
+        scheduleCleanup(toRelPath(filePath), "file");
       }
     })
     .on("addDir", (dirPath, stats) => {
-      if (stats) queueFileEvent(toRelativePath(dirPath), stats);
+      if (stats) queueFileEvent(toRelPath(dirPath), stats);
     })
     .on("unlinkDir", (dirPath) => {
-      scheduleCleanup(toRelativePath(dirPath), "directory");
+      scheduleCleanup(toRelPath(dirPath), "directory");
     })
     .on("change", (filePath, stats) => queueWatchedFile(filePath, stats))
     .on("error", (error) => {

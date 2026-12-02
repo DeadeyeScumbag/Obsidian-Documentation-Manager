@@ -1,7 +1,6 @@
 import type { Stats } from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
-import path from "node:path";
 import {
   createDir,
   createMDFile,
@@ -14,21 +13,17 @@ import {
   DEFAULT_COMPONENT_TYPE,
   DEFAULT_DOC_PROPS,
   deleteTimers,
-  directImportsByFile,
   DOC_BODY_MARKER,
-  DOC_STATUSES,
   docRoot,
-  getSourceProjects,
+  FRONT_MATTER_REGEX,
   IGNORE_FILE_EXTENSIONS,
   IGNORED_DIRECTORIES,
   IGNORED_FILES,
   knownHashes,
-  PLATFORMS,
   projectRoot,
   recentlyRenamedDirs,
   RENAME_MARK_DURATION_MS,
   renamedDirTimers,
-  ROOT_PLATFORMS,
   srcRoots,
   WATCHED_FILE_PATTERN,
 } from "./constants";
@@ -41,112 +36,33 @@ import {
   setKnownHash,
 } from "./indexers";
 import { remapKnownSubtree } from "./indexing";
-import {
-  computeHash,
-  readStableFile,
-} from "./fileHashing";
-import {
-  extractTagBlock,
-  extractTags,
-  metaToPropTable,
-  parseFile,
-} from "./srcHandling";
-import { mdHeader, mdLink, mdSrcLink } from "./stringHandling";
-import { extractExtension, replaceExtension, resolveInsideRoot } from "./paths";
+import { computeHash, readStableFile } from "./fileHashing";
+import { metaToPropTable, parseFile } from "./srcHandling";
+import { mdHeader, mdSrcLink } from "./stringHandling";
 import type { DocProps, PropsTable } from "./watcher.types";
 import { getWatcherConfig } from "./config";
 import YAML from "yaml";
 import { markInternalWrite, queueFileEvent } from "./scheduling";
+import {
+  getDefaultPlatformForPath,
+  getWhereUsed,
+  syncDependentWhereUsed,
+} from "./fileParsing/tags";
+import {
+  normalizeDocStatus,
+  normalizePlatform,
+} from "./stringParsing/normalization";
+import { extractTagBlock, extractTags } from "./fileParsing/extractors";
+import {
+  extractExt,
+  getRelPath,
+  repExt,
+  getAbsPath,
+  joinPath,
+  resolveInsideRoot,
+  isAbsolute,
+} from "./paths";
 let initializationPromise: Promise<void> | undefined;
-
-const FRONT_MATTER_REGEX = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---/;
-
-function getDirectDependencies(targetPath: string): Set<string> {
-  const absolutePath = path.resolve(projectRoot, targetPath);
-  const sourceFile = getSourceProjects()
-    .map((project) => project.getSourceFile(absolutePath))
-    .find(Boolean);
-
-  if (!sourceFile) return new Set();
-
-  const dependencies = new Set<string>();
-  const declarations = [
-    ...sourceFile.getImportDeclarations(),
-    ...sourceFile.getExportDeclarations(),
-  ];
-
-  for (const declaration of declarations) {
-    const resolvedFile = declaration.getModuleSpecifierSourceFile();
-    if (!resolvedFile) continue;
-
-    const depAbsolutePath = resolvedFile.getFilePath();
-    const depRelativePath = path.relative(projectRoot, depAbsolutePath);
-
-    if (
-      depRelativePath &&
-      !depRelativePath.startsWith("..") &&
-      !path.isAbsolute(depRelativePath)
-    ) {
-      dependencies.add(depRelativePath);
-    }
-  }
-
-  return dependencies;
-}
-
-export async function refreshWhereUsedField(targetPath: string): Promise<void> {
-  const markdownPath = await resolveInsideRoot(
-    docRoot,
-    replaceExtension(targetPath, ".md"),
-  );
-
-  let existingContent: string;
-  try {
-    existingContent = await fs.readFile(markdownPath, "utf8");
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
-    throw error;
-  }
-
-  const frontMatterMatch = FRONT_MATTER_REGEX.exec(existingContent);
-  if (!frontMatterMatch?.[1]) return;
-
-  const parsed: unknown = YAML.parse(frontMatterMatch[1]);
-  if (!parsed || typeof parsed !== "object") return;
-
-  const docProps = parsed as Record<string, unknown>;
-  const updatedWhereUsed = getWhereUsed(targetPath);
-
-  if (JSON.stringify(docProps.whereUsed) === JSON.stringify(updatedWhereUsed)) {
-    return;
-  }
-
-  docProps.whereUsed = updatedWhereUsed;
-  const updatedFrontMatter = `---\n${YAML.stringify(docProps)}---`;
-  const updatedContent =
-    updatedFrontMatter + existingContent.slice(frontMatterMatch[0].length);
-
-  markInternalWrite(markdownPath);
-  await update(docRoot, targetPath, ".md", updatedContent);
-}
-
-async function syncDependentWhereUsed(targetPath: string): Promise<void> {
-  const previousDeps = directImportsByFile.get(targetPath) ?? new Set<string>();
-  const currentDeps = getDirectDependencies(targetPath);
-  directImportsByFile.set(targetPath, currentDeps);
-
-  const changedDeps = new Set<string>();
-  for (const dep of previousDeps) {
-    if (!currentDeps.has(dep)) changedDeps.add(dep);
-  }
-  for (const dep of currentDeps) {
-    if (!previousDeps.has(dep)) changedDeps.add(dep);
-  }
-
-  for (const depPath of changedDeps) {
-    await refreshWhereUsedField(depPath);
-  }
-}
 
 function resolveComponentKind(
   value: string | undefined,
@@ -157,36 +73,6 @@ function resolveComponentKind(
   for (const kind of COMPONENT_KINDS) {
     if (kind.toLowerCase() === normalized) {
       return kind;
-    }
-  }
-
-  return undefined;
-}
-
-function normalizeDocStatus(
-  value: string | undefined,
-): DocProps["Status"] | undefined {
-  const normalized = value?.trim().toLowerCase();
-  if (!normalized) return undefined;
-
-  for (const status of DOC_STATUSES) {
-    if (status.toLowerCase() === normalized) {
-      return status;
-    }
-  }
-
-  return undefined;
-}
-
-function normalizePlatform(
-  value: string | undefined,
-): DocProps["Platforms"] | undefined {
-  const normalized = value?.trim().toLowerCase();
-  if (!normalized) return undefined;
-
-  for (const platform of PLATFORMS) {
-    if (platform.toLowerCase() === normalized) {
-      return platform;
     }
   }
 
@@ -249,10 +135,9 @@ function markRenamedDir(dirPath: string): void {
 
 function isUnderRecentlyRenamedDir(filePath: string): boolean {
   return [...recentlyRenamedDirs].some((dirPath) => {
-    const relative = path.relative(dirPath, filePath);
+    const relative = getRelPath(dirPath, filePath);
     return (
-      relative === "" ||
-      (!relative.startsWith("..") && !path.isAbsolute(relative))
+      relative === "" || (!relative.startsWith("..") && !isAbsolute(relative))
     );
   });
 }
@@ -273,7 +158,7 @@ async function findRenameSource(
 
   // Handle cases where the unlink event was not observed.
   const [candidate] = candidates;
-  return (await targType(path.resolve(projectRoot, candidate)))
+  return (await targType(getAbsPath(projectRoot, candidate)))
     ? undefined
     : candidate;
 }
@@ -321,103 +206,10 @@ function prependSourceTagBlock(sourceText: string, targetPath: string): string {
   )}\n${sourceText}`;
 }
 
-function getDefaultPlatformForPath(targetPath: string): DocProps["Platforms"] {
-  const normalizedPath = toPosixPath(targetPath).replace(/^\/+/, "");
-
-  // Sort longest prefix first so more specific subpaths win (e.g., "mobile/ios" over "mobile").
-  const sortedRoots = [...ROOT_PLATFORMS.entries()].sort(
-    ([a], [b]) => b.length - a.length,
-  );
-
-  for (const [rootPrefix, platform] of sortedRoots) {
-    if (
-      normalizedPath === rootPrefix ||
-      normalizedPath.startsWith(`${rootPrefix}/`)
-    ) {
-      return normalizePlatform(platform) ?? platform;
-    }
-  }
-
-  return DEFAULT_DOC_PROPS.Platforms;
-}
-
-function toPosixPath(filePath: string): string {
-  return filePath.split(path.sep).join("/");
-}
-
-function getDocumentName(markdownPath: string): string {
-  const fileName = path.basename(markdownPath, ".md");
-  return fileName === "index"
-    ? path.basename(path.dirname(markdownPath))
-    : fileName;
-}
-
-function getWhereUsed(targetPath: string): string[] {
-  const targetAbsolutePath = path.resolve(projectRoot, targetPath);
-  const sourceFiles = getSourceProjects().flatMap((project) =>
-    project.getSourceFiles(),
-  );
-  const reExportChain = new Set([targetAbsolutePath]);
-
-  // Walk backwards through barrels that re-export the target.
-  let addedReExport = true;
-  while (addedReExport) {
-    addedReExport = false;
-
-    for (const sourceFile of sourceFiles) {
-      if (reExportChain.has(sourceFile.getFilePath())) continue;
-
-      const reExportsTarget = sourceFile
-        .getExportDeclarations()
-        .some((declaration) =>
-          reExportChain.has(
-            declaration.getModuleSpecifierSourceFile()?.getFilePath() ?? "",
-          ),
-        );
-
-      if (reExportsTarget) {
-        reExportChain.add(sourceFile.getFilePath());
-        addedReExport = true;
-      }
-    }
-  }
-
-  const linksByPath = new Map<string, string>();
-
-  for (const sourceFile of sourceFiles) {
-    const sourcePath = sourceFile.getFilePath();
-
-    // The target and its barrel files aren't consumer documents.
-    if (reExportChain.has(sourcePath)) continue;
-
-    const importsTargetOrBarrel = sourceFile
-      .getImportDeclarations()
-      .some((declaration) =>
-        reExportChain.has(
-          declaration.getModuleSpecifierSourceFile()?.getFilePath() ?? "",
-        ),
-      );
-
-    if (!importsTargetOrBarrel) continue;
-
-    const markdownPath = replaceExtension(sourcePath, ".md");
-    const relativeMarkdownPath = toPosixPath(
-      path.relative(docRoot, markdownPath),
-    );
-
-    linksByPath.set(
-      relativeMarkdownPath,
-      mdLink(getDocumentName(markdownPath), relativeMarkdownPath),
-    );
-  }
-
-  return [...linksByPath.values()];
-}
-
 async function buildInitialDocProps(targetPath: string): Promise<DocProps> {
   return {
     ...DEFAULT_DOC_PROPS,
-    fileName: mdSrcLink(path.join(projectRoot, targetPath)),
+    fileName: mdSrcLink(joinPath(projectRoot, targetPath)),
     componentType: DEFAULT_DOC_PROPS.componentType || DEFAULT_COMPONENT_TYPE,
     Author: os.userInfo().username,
     Platforms: getDefaultPlatformForPath(targetPath),
@@ -440,21 +232,16 @@ async function scaffoldNewDocumentation(
     docProps.componentType,
   );
 
-  const templatePath = path.join(
+  const templatePath = joinPath(
     docRoot,
     "templates",
     `${docProps.componentType}.md`,
   );
   const template = await fs.readFile(templatePath, "utf8").catch(() => "");
 
-  markInternalWrite(path.resolve(projectRoot, targetPath));
-  await update(
-    projectRoot,
-    targetPath,
-    extractExtension(targetPath),
-    updatedSource,
-  );
-  markInternalWrite(path.resolve(docRoot, replaceExtension(targetPath, ".md")));
+  markInternalWrite(getAbsPath(projectRoot, targetPath));
+  await update(projectRoot, targetPath, extractExt(targetPath), updatedSource);
+  markInternalWrite(getAbsPath(docRoot, repExt(targetPath, ".md")));
   await createMDFile(
     docRoot,
     targetPath,
@@ -499,7 +286,7 @@ async function updateDocumentation(
     resolveComponentKind(tags.get("Component Type")) ?? DEFAULT_COMPONENT_TYPE;
   const markdownPath = await resolveInsideRoot(
     docRoot,
-    replaceExtension(targetPath, ".md"),
+    repExt(targetPath, ".md"),
   );
 
   const buildDocProps = (existingReviewedBy = ""): DocProps => ({
@@ -515,7 +302,7 @@ async function updateDocumentation(
 
   const readTemplate = (type: string) =>
     fs
-      .readFile(path.join(docRoot, "templates", `${type}.md`), "utf8")
+      .readFile(joinPath(docRoot, "templates", `${type}.md`), "utf8")
       .catch(() => "");
 
   let existingContent: string;
@@ -644,7 +431,7 @@ async function handleFile(
 ): Promise<void> {
   setKnownFile(targetPath, inodeId);
 
-  const absolutePath = path.resolve(projectRoot, targetPath);
+  const absolutePath = getAbsPath(projectRoot, targetPath);
   const fileBuffer = await readStableFile(absolutePath);
   const contentHash = computeHash(fileBuffer);
   const copiedFrom = findOtherPathByHash(contentHash, targetPath);
@@ -714,7 +501,7 @@ async function collectWatchedFiles(dirPath: string): Promise<string[]> {
   const results: string[] = [];
 
   for (const entry of entries) {
-    const fullPath = path.join(dirPath, entry.name);
+    const fullPath = joinPath(dirPath, entry.name);
 
     if (entry.isDirectory()) {
       if (!IGNORED_DIRECTORIES.has(entry.name)) {
@@ -747,7 +534,7 @@ export async function syncAllDocumentation(): Promise<number> {
       const stats = await fs.stat(absolutePath).catch(() => undefined);
       if (!stats) continue;
 
-      queueFileEvent(path.relative(projectRoot, absolutePath), stats, false);
+      queueFileEvent(getRelPath(projectRoot, absolutePath), stats, false);
       count++;
     }
   }

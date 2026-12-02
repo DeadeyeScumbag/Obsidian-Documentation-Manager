@@ -1,4 +1,3 @@
-import * as path from "node:path";
 import { existsSync, readdirSync } from "node:fs";
 import { Project, TypeFormatFlags } from "ts-morph";
 import type {
@@ -11,6 +10,7 @@ import type {
 } from "./watcher.types";
 
 import { getWatcherConfig } from "./config";
+import { getAbsPath, getBaseName, joinPath } from "@Paths";
 
 export let projectRoot!: string;
 export let docDir!: string;
@@ -56,6 +56,7 @@ export const deleteTimers: TimerMap = new Map();
 export const knownHashes: FileMap = new Map();
 export const knownFiles: FileMap = new Map();
 export const directImportsByFile = new Map<string, Set<string>>();
+export const FRONT_MATTER_REGEX = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---/;
 
 export let DOC_BODY_MARKER!: string;
 export let MAX_RETRIES!: number;
@@ -84,7 +85,7 @@ export function refreshComponentKinds(): void {
     COMPONENT_KINDS = new Set(
       readdirSync(templateRoot, { withFileTypes: true })
         .filter((entry) => entry.isFile() && entry.name.endsWith(".md"))
-        .map(({ name }) => path.basename(name, ".md")),
+        .map(({ name }) => getBaseName(name, ".md")),
     );
   } catch {
     COMPONENT_KINDS = new Set();
@@ -94,17 +95,17 @@ export function refreshComponentKinds(): void {
 export function reloadConstants(): void {
   const config = getWatcherConfig();
 
-  projectRoot = path.resolve(config.projectRoot);
+  projectRoot = getAbsPath(config.projectRoot);
   docDir = config.docDir;
-  docRoot = path.resolve(projectRoot, docDir);
-  srcRoots = config.srcRoots.map((root) => path.resolve(projectRoot, root));
+  docRoot = getAbsPath(projectRoot, docDir);
+  srcRoots = config.srcRoots.map((root) => getAbsPath(projectRoot, root));
 
   SOURCE_LANGUAGE = config.sourceLanguage;
   SOURCE_FILE_EXTENSIONS = new Set(config.sourceFileExtensions);
   IGNORE_FILE_EXTENSIONS = new Set(config.ignoreFileExtensions);
   IGNORED_FILES = new Set(config.ignoredFiles);
   IGNORED_DIRECTORIES = new Set(config.ignoredDirectories);
-  templateRoot = path.resolve(projectRoot, config.templateRoot);
+  templateRoot = getAbsPath(projectRoot, config.templateRoot);
   mdCheckboxString = config.mdCheckboxString;
 
   refreshComponentKinds();
@@ -149,10 +150,10 @@ export function initConstants(): void {
 let cachedSourceProjects: Project[] | undefined;
 
 function resolveTsConfigPath(root: string): string | undefined {
-  const rootTsConfig = path.join(root, "tsconfig.json");
+  const rootTsConfig = joinPath(root, "tsconfig.json");
   if (existsSync(rootTsConfig)) return rootTsConfig;
 
-  const workspaceTsConfig = path.join(projectRoot, "tsconfig.json");
+  const workspaceTsConfig = joinPath(projectRoot, "tsconfig.json");
   if (existsSync(workspaceTsConfig)) return workspaceTsConfig;
 
   return undefined;

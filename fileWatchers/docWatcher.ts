@@ -1,6 +1,5 @@
 import * as vscode from "vscode";
 import chokidar from "chokidar";
-import path from "node:path";
 import {
   docRoot,
   refreshComponentKinds,
@@ -9,14 +8,15 @@ import {
   WRITE_STABILITY_MS,
 } from "./constants";
 import { refreshHeaderCodeLenses } from "./editorFeatures";
+import { getExt, getRelPath, isAbsolute } from "./paths";
 
 function isTemplateFile(filePath: string): boolean {
-  const relative = path.relative(templateRoot, filePath);
+  const relative = getRelPath(templateRoot, filePath);
   return (
-    path.extname(filePath).toLowerCase() === ".md" &&
+    getExt(filePath).toLowerCase() === ".md" &&
     relative !== "" &&
     !relative.startsWith("..") &&
-    !path.isAbsolute(relative)
+    !isAbsolute(relative)
   );
 }
 
@@ -33,7 +33,7 @@ export function startDocumentationWatcher(
   });
 
   const handleMarkdownEvent = (filePath: string) => {
-    if (path.extname(filePath).toLowerCase() !== ".md") return;
+    if (getExt(filePath).toLowerCase() !== ".md") return;
 
     if (isTemplateFile(filePath)) {
       refreshComponentKinds();

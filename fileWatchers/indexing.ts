@@ -1,4 +1,3 @@
-import path from "node:path";
 import { deleteTimers, knownFiles, knownHashes } from "./constants";
 import {
   deleteKnownFile,
@@ -6,9 +5,10 @@ import {
   setKnownFile,
   setKnownHash,
 } from "./indexers";
+import { pathSep } from "./paths";
 
 const isPathInSubtree = (targetPath: string, rootDir: string) =>
-  targetPath === rootDir || targetPath.startsWith(rootDir + path.sep);
+  targetPath === rootDir || targetPath.startsWith(rootDir + pathSep);
 
 function clearDeleteTimer(filePath: string): void {
   const timer = deleteTimers.get(filePath);

@@ -7,8 +7,12 @@
     "sourceMap": true,
     "strict": true,
     "rootDir": ".",
-    "types": ["vscode", "node"]
+    "types": ["vscode", "node"],
+    "paths": {
+      "@/*": ["/*"],
+      "@Paths": ["./fileWatchers/paths/index.ts"]
+    }
   },
   "include": ["**/*.ts"],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules"],
 }

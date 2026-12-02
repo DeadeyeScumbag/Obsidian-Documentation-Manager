@@ -1,48 +1,29 @@
 import { randomUUID } from "node:crypto";
-import type { Dirent, Stats } from "node:fs";
+import type { Dirent } from "node:fs";
 import fs from "node:fs/promises";
-import path from "node:path";
-import { replaceExtension, resolveInsideRoot } from "./paths";
 import type { SupportedExtension, TargetType } from "./watcher.types";
-import { MISSING_PATH_CODES, SOURCE_FILE_EXTENSIONS } from "./constants";
-
-const errorCode = (error: unknown) => (error as NodeJS.ErrnoException).code;
-
-const isMissingPathError = (error: unknown) =>
-  MISSING_PATH_CODES.has(errorCode(error) ?? "");
-
-function isInsideRoot(root: string, target: string): boolean {
-  const relative = path.relative(root, target);
-  return (
-    relative === "" ||
-    (!relative.startsWith("..") && !path.isAbsolute(relative))
-  );
-}
-
-async function safeLstat(targetPath: string): Promise<Stats | undefined> {
-  try {
-    return await fs.lstat(targetPath);
-  } catch (error) {
-    if (isMissingPathError(error)) return undefined;
-    throw error;
-  }
-}
+import {
+  getDirName,
+  getExt,
+  getBaseName,
+  repExt,
+  getAbsPath,
+  joinPath,
+  resolveInsideRoot,
+  resolvePath,
+  ensurePathDoesNotExist,
+  ensureRegularFileDestination,
+  isInsideRoot,
+  isSupportedExtension,
+} from "./paths";
+import { errorCode, isMissingPathError } from "./errorHandling/checks";
+import { safeLstat } from "./fileSystem/validation";
 
 function createSiblingTempPath(targetPath: string, suffix: string): string {
-  return path.join(
-    path.dirname(targetPath),
-    `.${path.basename(targetPath)}.${randomUUID()}.${suffix}`,
+  return joinPath(
+    getDirName(targetPath),
+    `.${getBaseName(targetPath)}.${randomUUID()}.${suffix}`,
   );
-}
-
-async function resolveTargetDocPath(
-  root: string,
-  targetPath: string,
-  kind: TargetType,
-): Promise<string> {
-  const relativePath =
-    kind === "file" ? replaceExtension(targetPath, ".md") : targetPath;
-  return resolveInsideRoot(root, relativePath);
 }
 
 async function rollbackStagedRename(
@@ -95,7 +76,7 @@ async function replaceFileWithStagedRename(
   const stagedPath = createSiblingTempPath(toPath, "tmp");
   const backupPath = createSiblingTempPath(toPath, "bak");
 
-  await fs.mkdir(path.dirname(toPath), { recursive: true });
+  await fs.mkdir(getDirName(toPath), { recursive: true });
 
   let sourceStaged = false;
   let destinationBackedUp = false;
@@ -126,21 +107,6 @@ async function replaceFileWithStagedRename(
   if (destinationBackedUp) await cleanupBackupFile(backupPath);
 }
 
-async function ensureRegularFileDestination(targetPath: string): Promise<void> {
-  const stats = await safeLstat(targetPath);
-  if (!stats) return;
-
-  if (!stats.isFile() || stats.isSymbolicLink()) {
-    throw new Error(`Destination already exists: ${targetPath}`);
-  }
-}
-
-async function ensurePathDoesNotExist(targetPath: string): Promise<void> {
-  if (await safeLstat(targetPath)) {
-    throw new Error(`Destination already exists: ${targetPath}`);
-  }
-}
-
 async function containsMatchingFile(dirPath: string): Promise<boolean> {
   let entries: Dirent<string>[];
 
@@ -155,13 +121,13 @@ async function containsMatchingFile(dirPath: string): Promise<boolean> {
   }
 
   for (const entry of entries) {
-    const fullPath = path.join(dirPath, entry.name);
+    const fullPath = joinPath(dirPath, entry.name);
 
     if (entry.isDirectory()) {
       if (await containsMatchingFile(fullPath)) return true;
     } else if (
       entry.isFile() &&
-      SOURCE_FILE_EXTENSIONS.has(path.extname(entry.name))
+      isSupportedExtension(getExt(entry.name))
     ) {
       return true;
     }
@@ -189,7 +155,7 @@ export async function update(
 ): Promise<string> {
   const fullPath = await resolveInsideRoot(
     root,
-    replaceExtension(relFile, extension),
+    repExt(relFile, extension),
   );
   const stats = await fs.lstat(fullPath);
 
@@ -228,10 +194,10 @@ export async function createMDFile(
 ): Promise<string> {
   const fullPath = await resolveInsideRoot(
     root,
-    replaceExtension(relFile, ".md"),
+    repExt(relFile, ".md"),
   );
 
-  await fs.mkdir(path.dirname(fullPath), { recursive: true });
+  await fs.mkdir(getDirName(fullPath), { recursive: true });
 
   try {
     await fs.writeFile(fullPath, contents, { flag: "wx" });
@@ -248,9 +214,9 @@ export async function rename(
   toRelativePath: string,
   kind: TargetType,
 ): Promise<string | false> {
-  const rootPath = path.resolve(root);
-  const fromPath = await resolveTargetDocPath(root, fromRelativePath, kind);
-  const toPath = await resolveTargetDocPath(root, toRelativePath, kind);
+  const rootPath = getAbsPath(root);
+  const fromPath = await resolvePath(root, fromRelativePath, kind);
+  const toPath = await resolvePath(root, toRelativePath, kind);
 
   if (!isInsideRoot(rootPath, fromPath) || !isInsideRoot(rootPath, toPath)) {
     throw new Error("Path must stay inside root");
@@ -269,7 +235,7 @@ export async function rename(
 
   if (fromPath === toPath) return toPath;
 
-  await fs.mkdir(path.dirname(toPath), { recursive: true });
+  await fs.mkdir(getDirName(toPath), { recursive: true });
   await ensurePathDoesNotExist(toPath);
   await fs.rename(fromPath, toPath);
 
@@ -290,7 +256,7 @@ export async function remove(
   relPath: string,
   kind: TargetType,
 ): Promise<boolean> {
-  const outputPath = await resolveTargetDocPath(root, relPath, kind);
+  const outputPath = await resolvePath(root, relPath, kind);
   if ((await targType(outputPath)) !== kind) return false;
 
   await fs.rm(outputPath, { recursive: kind === "directory" });

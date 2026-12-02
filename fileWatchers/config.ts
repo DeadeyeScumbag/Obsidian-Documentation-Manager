@@ -5,6 +5,7 @@ import type {
   SourceLanguage,
   TableRow,
 } from "./watcher.types";
+import { normalizeExtension } from "./stringParsing/normalization";
 
 const LANGUAGE_PROFILES: Record<SourceLanguage, LanguageProfile> = {
   typescript: {
@@ -70,12 +71,6 @@ export interface WatcherConfig {
   platforms: string[];
   defaultComponentType: string;
   rootPlatforms: Record<string, string>;
-}
-
-function normalizeExtension(value: string): string {
-  const trimmed = value.trim().toLowerCase();
-  if (!trimmed) return "";
-  return trimmed.startsWith(".") ? trimmed : `.${trimmed}`;
 }
 
 export function getWatcherConfig(): WatcherConfig {

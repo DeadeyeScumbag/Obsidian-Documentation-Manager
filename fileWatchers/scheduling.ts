@@ -1,48 +1,22 @@
 import type { Stats } from "node:fs";
-import { eventRouter, refreshWhereUsedField } from "./fileEvents";
+import { eventRouter } from "./fileEvents";
 import type { TargetType } from "./watcher.types";
 import { remove, targType } from "./fileManagement";
 import { deleteKnownFile, deleteKnownHash } from "./indexers";
 import { clearKnownSubtree } from "./indexing";
-import { FileKeptChangingError } from "./fileHashing";
 import {
-  BASE_RETRY_DELAY_MS,
   CLEANUP_DEBOUNCE_MS,
   deleteTimers,
   directImportsByFile,
   docRoot,
-  MAX_RETRIES,
   projectRoot,
 } from "./constants";
-import path from "node:path";
+import { refreshWhereUsedField } from "./fileParsing/tags";
+import { handleEventError } from "./errorHandling/handlers";
+import { getAbsPath } from "./paths";
 
 let eventQueue: Promise<void> = Promise.resolve();
 let isAcceptingEvents = true;
-
-function isMissingFileError(error: unknown): boolean {
-  const code = (error as NodeJS.ErrnoException)?.code;
-  return code === "ENOENT" || code === "ENOTDIR";
-}
-
-function handleEventError(
-  error: unknown,
-  targetPath: string,
-  stats: Stats,
-  detectCopies: boolean,
-  attempt: number,
-): void {
-  if (error instanceof FileKeptChangingError && attempt < MAX_RETRIES) {
-    setTimeout(
-      () => queueFileEvent(targetPath, stats, detectCopies, attempt + 1),
-      BASE_RETRY_DELAY_MS * 2 ** attempt,
-    );
-    return;
-  }
-
-  if (!isMissingFileError(error)) {
-    console.error("Filesystem event failed:", error);
-  }
-}
 
 function clearKnownTarget(targetPath: string, kind: TargetType): void {
   switch (kind) {
@@ -70,12 +44,12 @@ const SUPPRESSION_TTL_MS = 1500;
 const suppressedWrites = new Map<string, number>();
 
 export function markInternalWrite(absoluteOrRelativePath: string): void {
-  const key = path.resolve(projectRoot, absoluteOrRelativePath);
+  const key = getAbsPath(projectRoot, absoluteOrRelativePath);
   suppressedWrites.set(key, Date.now() + SUPPRESSION_TTL_MS);
 }
 
 export function isSuppressedWrite(absoluteOrRelativePath: string): boolean {
-  const key = path.resolve(projectRoot, absoluteOrRelativePath);
+  const key = getAbsPath(projectRoot, absoluteOrRelativePath);
   const expiresAt = suppressedWrites.get(key);
   if (!expiresAt) return false;
 

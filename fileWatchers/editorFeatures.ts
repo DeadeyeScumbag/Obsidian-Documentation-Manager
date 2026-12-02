@@ -1,6 +1,5 @@
 import * as vscode from "vscode";
 import fs from "node:fs/promises";
-import path from "node:path";
 import {
   COMPONENT_KINDS,
   DOC_STATUSES,
@@ -9,8 +8,8 @@ import {
   PLATFORMS,
   projectRoot,
 } from "./constants";
-import { extractTagBlock } from "./srcHandling";
-import { replaceExtension } from "./paths";
+import { extractTagBlock } from "./fileParsing/extractors";
+import { getRelPath, repExt, isAbsolute, joinPath, pathSep } from "./paths";
 
 const HEADER_TAG_VALUE_REGEX =
   /^\s*\*\s*@?(Component Type|Status|Platform):\s*([^\r\n]*)$/i;
@@ -21,16 +20,16 @@ function getPairedMarkdownPath(
 ): string | undefined {
   if (document.uri.scheme !== "file") return undefined;
 
-  const relativePath = path.relative(projectRoot, document.uri.fsPath);
+  const relativePath = getRelPath(projectRoot, document.uri.fsPath);
   if (
     !relativePath ||
     relativePath.startsWith("..") ||
-    path.isAbsolute(relativePath)
+    isAbsolute(relativePath)
   ) {
     return undefined;
   }
 
-  return path.join(docRoot, replaceExtension(relativePath, ".md"));
+  return joinPath(docRoot, repExt(relativePath, ".md"));
 }
 
 async function readCompletionStats(
@@ -78,9 +77,8 @@ export function createHeaderCodeLensProvider(): vscode.CodeLensProvider {
         ? `$(checklist) Docs: ${stats.percent}% (${stats.checked}/${stats.total} tasks)`
         : "$(markdown) Open Markdown Doc";
 
-      const relativeDocPath = path
-        .relative(docRoot, markdownPath)
-        .split(path.sep)
+      const relativeDocPath = getRelPath(docRoot, markdownPath)
+        .split(pathSep)
         .join("/");
       const obsidianUri = `obsidian://open?vault=${encodeURIComponent(docDir)}&file=${encodeURIComponent(relativeDocPath)}`;
 
