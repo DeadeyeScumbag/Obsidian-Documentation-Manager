@@ -1,20 +1,14 @@
 import * as vscode from "vscode";
-import { startSourceWatcher } from "./fileWatchers/srcWatcher";
-import { startDocumentationWatcher } from "./fileWatchers/docWatcher";
-import {
-  initConstants,
-  knownHashes,
-  //knownDocInputHashes,
-  reloadConstants,
-  resetSourceProjects,
-} from "./fileWatchers/constants";
+import { initConstants, reloadConstants, resetSourceProjects } from "@Config";
+import { syncAllDocumentation } from "@Commands";
+import { knownHashes } from "@Indexing";
+import { startDocumentationWatcher, startSourceWatcher } from "@FileWatchers";
 import {
   createHeaderCodeLensProvider,
   createHeaderCompletionProvider,
   createHeaderQuickFixProvider,
   updateHeaderDiagnostics,
-} from "./fileWatchers/editorFeatures";
-import { syncAllDocumentation } from "./fileWatchers/fileEvents";
+} from "@EditorFeatures";
 
 const COMMENT_PATTERN = /\/\/[^\r\n]*|\/\*[\s\S]*?\*\//g;
 const OBSIDIAN_URI_PATTERN = /obsidian:\/\/[^\s*]+/g;

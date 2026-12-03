@@ -1,11 +1,11 @@
 {
   "name": "obsidian-doc-manager",
   "displayName": "Obsidian Documentation Manager",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "publisher": "local",
   "repository": {
     "type": "git",
-    "url": "https://github.com/your-username/your-repository.git"
+    "url": "https://github.com/DeadeyeScumbag/Obsidian-Documentation-Manager"
   },
   "engines": {
     "vscode": "^1.143.0"

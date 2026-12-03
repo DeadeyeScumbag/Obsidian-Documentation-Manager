@@ -10,7 +10,20 @@
     "types": ["vscode", "node"],
     "paths": {
       "@/*": ["/*"],
-      "@Paths": ["./fileWatchers/paths/index.ts"]
+      "@Paths": ["./fileSync/paths/index.ts"],
+      "@FileSystem": ["./fileSync/fileSystem/index.ts"],
+      "@TsParsing": ["./fileSync/tsParsing/index.ts"],
+      "@Scheduling": ["./fileSync/scheduling/index.ts"],
+      "@Indexing": ["./fileSync/indexing/index.ts"],
+      "@Commands": ["./commands/index.ts"],
+      "@Config": ["./config/index.ts"],
+      "@ErrorHandling": ["./fileSync/errorHandling/index.ts"],
+      "@FileParsing": ["./fileSync/fileParsing/index.ts"],
+      "@FileWatchers": ["./fileSync/fileWatchers/index.ts"],
+      "@Markdown": ["./fileSync/markdown/index.ts"],
+      "@Source": ["./fileSync/source/index.ts"],
+      "@Types": ["./types/index.ts"],
+      "@EditorFeatures": ["./editorFeatures/index.ts"]
     }
   },
   "include": ["**/*.ts"],

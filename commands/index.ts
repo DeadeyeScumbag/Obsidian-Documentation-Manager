@@ -1,0 +1,1 @@
+export { syncAllDocumentation } from "./docSync";
