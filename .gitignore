@@ -4,6 +4,8 @@ node_modules/**
 src/**
 out/**
 **/*.ts
+!vitest.config.ts
+!tests/**/*.test.ts
 **/*.map
 tsconfig.json
 esbuild.js

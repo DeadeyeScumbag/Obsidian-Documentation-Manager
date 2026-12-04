@@ -10,21 +10,21 @@
     "types": ["vscode", "node"],
     "paths": {
       "@/*": ["/*"],
-      "@Paths": ["./fileSync/paths/index.ts"],
-      "@FileSystem": ["./fileSync/fileSystem/index.ts"],
-      "@TsParsing": ["./fileSync/tsParsing/index.ts"],
-      "@Scheduling": ["./fileSync/scheduling/index.ts"],
-      "@Indexing": ["./fileSync/indexing/index.ts"],
-      "@Commands": ["./commands/index.ts"],
-      "@Config": ["./config/index.ts"],
-      "@ErrorHandling": ["./fileSync/errorHandling/index.ts"],
-      "@FileParsing": ["./fileSync/fileParsing/index.ts"],
-      "@FileWatchers": ["./fileSync/fileWatchers/index.ts"],
-      "@Markdown": ["./fileSync/markdown/index.ts"],
-      "@Types": ["./types/index.ts"],
-      "@EditorFeatures": ["./editorFeatures/index.ts"]
+      "@Paths": ["./src/fileSync/paths/index.ts"],
+      "@FileSystem": ["./src/fileSync/fileSystem/index.ts"],
+      "@TsParsing": ["./src/fileSync/tsParsing/index.ts"],
+      "@Scheduling": ["./src/fileSync/scheduling/index.ts"],
+      "@Indexing": ["./src/fileSync/indexing/index.ts"],
+      "@Commands": ["./src/commands/index.ts"],
+      "@Config": ["./src/config/index.ts"],
+      "@ErrorHandling": ["./src/fileSync/errorHandling/index.ts"],
+      "@FileParsing": ["./src/fileSync/fileParsing/index.ts"],
+      "@FileWatchers": ["./src/fileSync/fileWatchers/index.ts"],
+      "@Markdown": ["./src/fileSync/markdown/index.ts"],
+      "@Types": ["./src/types/index.ts"],
+      "@EditorFeatures": ["./src/editorFeatures/index.ts"]
     }
   },
   "include": ["**/*.ts"],
-  "exclude": ["node_modules"],
+  "exclude": ["node_modules"]
 }

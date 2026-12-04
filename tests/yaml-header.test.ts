@@ -1,0 +1,69 @@
+import { describe, expect, it } from "vitest";
+import {
+  parseYamlHeader,
+  updateYamlHeader,
+} from "../src/fileSync/markdown/blocks/yamlHeader";
+
+describe("updateYamlHeader", () => {
+  it("surfaces invalid YAML while parsing", () => {
+    expect(() => parseYamlHeader("fileName: [")).toThrow();
+  });
+
+  it("updates changed properties while preserving the other YAML values and formatting", () => {
+    const existingYaml = [
+      "# User-managed metadata",
+      'fileName: "[old.ts](vscode:/old.ts)"',
+      "Platforms: Both # selected in the properties editor",
+      "customCount: 2",
+      "whereUsed:",
+      "  - src/old.ts",
+      "",
+    ].join("\n");
+
+    expect(
+      updateYamlHeader(
+        { fileName: "[new.ts](vscode:/new.ts)" },
+        parseYamlHeader(existingYaml),
+        "\n",
+      ),
+    ).toBe(
+      [
+        "# User-managed metadata",
+        'fileName: "[new.ts](vscode:/new.ts)"',
+        "Platforms: Both # selected in the properties editor",
+        "customCount: 2",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  it("updates whereUsed without changing other properties", () => {
+    const existingYaml =
+      'fileName: "[current.ts](vscode:/current.ts)"\nPlatforms: Both\nwhereUsed:\n  - src/old.ts\n';
+
+    expect(
+      updateYamlHeader(
+        {
+          fileName: "[current.ts](vscode:/current.ts)",
+          whereUsed: ["src/new.ts"],
+        },
+        parseYamlHeader(existingYaml),
+        "\n",
+      ),
+    ).toBe(
+      'fileName: "[current.ts](vscode:/current.ts)"\nPlatforms: Both\nwhereUsed:\n  - src/new.ts\n',
+    );
+  });
+
+  it("preserves CRLF line endings", () => {
+    const existingYaml = "fileName: old.md\r\nPlatforms: Both";
+
+    expect(
+      updateYamlHeader(
+        { fileName: "[new.ts](vscode:/new.ts)" },
+        parseYamlHeader(existingYaml),
+        "\r\n",
+      ),
+    ).toBe('fileName: "[new.ts](vscode:/new.ts)"\r\nPlatforms: Both\r\n');
+  });
+});
