@@ -1,11 +1,12 @@
 import * as vscode from "vscode";
 import type {
-  DocProps,
+  DefaultDocProps,
   LanguageProfile,
   SourceLanguage,
   TableRow,
 } from "@Types";
 import { normalizeExtension } from "@Paths";
+import os from "node:os";
 
 const LANGUAGE_PROFILES: Record<SourceLanguage, LanguageProfile> = {
   typescript: {
@@ -19,8 +20,6 @@ const LANGUAGE_PROFILES: Record<SourceLanguage, LanguageProfile> = {
       ".config.ts",
       ".setup.ts",
     ],
-    blockCommentStart: "/*",
-    blockCommentEnd: "*/",
   },
   javascript: {
     sourceFileExtensions: [".js", ".jsx"],
@@ -32,23 +31,18 @@ const LANGUAGE_PROFILES: Record<SourceLanguage, LanguageProfile> = {
       ".config.js",
       ".setup.js",
     ],
-    blockCommentStart: "/*",
-    blockCommentEnd: "*/",
   },
 };
 
 export interface WatcherConfig {
   projectRoot: string;
-  docDir: string;
+  docRoot: string;
   srcRoots: string[];
   sourceLanguage: SourceLanguage;
   sourceFileExtensions: string[];
   ignoreFileExtensions: string[];
   ignoredFiles: string[];
   ignoredDirectories: string[];
-  defaultSourceTags: Record<string, string>;
-  blockCommentStart: string;
-  blockCommentEnd: string;
   hashAlgorithm: string;
   maxReadAttempts: number;
   retryDelayMs: number;
@@ -58,7 +52,10 @@ export interface WatcherConfig {
   cellStyleCenter: string;
   cellStyleRight: string;
   propsTableHeader: TableRow;
-  defaultDocProps: DocProps;
+  defaultDocProps: DefaultDocProps;
+  includeWhereUsed: boolean;
+  customDocProps: Record<string, string>;
+  customDocPropOptions: Record<string, string[]>;
   writeStabilityMs: number;
   writePollIntervalMs: number;
   templateRoot: string;
@@ -86,12 +83,19 @@ export function getWatcherConfig(): WatcherConfig {
     folder.uri,
   );
 
+  const customDocPropOptionsSetting =
+    settings.inspect<Record<string, string[]>>("customDocPropOptions");
+  const configuredCustomDocPropOptions = {
+    ...(customDocPropOptionsSetting?.globalValue ?? {}),
+    ...(customDocPropOptionsSetting?.workspaceValue ?? {}),
+    ...(customDocPropOptionsSetting?.workspaceFolderValue ?? {}),
+  };
   const language = settings.get<SourceLanguage>("sourceLanguage", "typescript");
   const profile = LANGUAGE_PROFILES[language] ?? LANGUAGE_PROFILES.typescript;
 
   return {
     projectRoot: folder.uri.fsPath,
-    docDir: settings.get<string>("docDir", "docs"),
+    docRoot: settings.get<string>("docRoot", "docs"),
     srcRoots: settings
       .get<string[]>("sourceRoots", ["admin", "mobile"])
       .map((root) => root.trim())
@@ -124,21 +128,6 @@ export function getWatcherConfig(): WatcherConfig {
       "public",
       "assets",
     ]),
-    defaultSourceTags: settings.get<Record<string, string>>(
-      "defaultSourceTags",
-      {
-        "Component Type": "",
-        Completion: "0%",
-        Author: "{{author}}",
-        "Doc Path": "obsidian://open?vault=docs&file={{docPath}}",
-        Description: "",
-        Status: "",
-        Platform: "",
-        "Last Reviewed": "",
-      },
-    ),
-    blockCommentStart: profile.blockCommentStart,
-    blockCommentEnd: profile.blockCommentEnd,
     hashAlgorithm: settings.get<string>("hashAlgorithm", "sha256"),
     maxReadAttempts: settings.get<number>("maxReadAttempts", 5),
     retryDelayMs: settings.get<number>("retryDelayMs", 100),
@@ -186,16 +175,27 @@ export function getWatcherConfig(): WatcherConfig {
       ],
     }),
 
-    defaultDocProps: settings.get<DocProps>("defaultDocProps", {
+    defaultDocProps: settings.get<DefaultDocProps>("defaultDocProps", {
       fileName: "[{{fileName}}](vscode:{{sourcePath}})",
       componentType: "",
-      Author: "{{author}}",
+      Author: os.userInfo().username,
       Status: "alpha",
       Platforms: "Both",
-      lastReviewed: "1991-05-12",
+      lastReviewed: new Date().toISOString().slice(0, 10),
       reviewedBy: "{{reviewer}}",
-      whereUsed: ["[{{parentName}}]({{parentDoc}})"],
     }),
+    includeWhereUsed: settings.get<boolean>("includeWhereUsed", true),
+    customDocProps: settings.get<Record<string, string>>("customDocProps", {}),
+    customDocPropOptions: Object.fromEntries(
+      Object.entries(
+        configuredCustomDocPropOptions,
+      )
+        .map(([key, options]) => [
+          key,
+          options.map((option) => option.trim()).filter(Boolean),
+        ])
+        .filter(([, options]) => options.length > 0),
+    ),
     writeStabilityMs: settings.get<number>("writeStabilityMs", 500),
     writePollIntervalMs: settings.get<number>("writePollIntervalMs", 100),
     templateRoot: settings.get<string>("templateRoot", "docs/templates"),

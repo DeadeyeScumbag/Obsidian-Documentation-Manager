@@ -21,7 +21,6 @@
       "@FileParsing": ["./fileSync/fileParsing/index.ts"],
       "@FileWatchers": ["./fileSync/fileWatchers/index.ts"],
       "@Markdown": ["./fileSync/markdown/index.ts"],
-      "@Source": ["./fileSync/source/index.ts"],
       "@Types": ["./types/index.ts"],
       "@EditorFeatures": ["./editorFeatures/index.ts"]
     }

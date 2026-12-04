@@ -1,3 +1,15 @@
+.vscode/**
+.vscode-test/**
+node_modules/**
+src/**
+out/**
+**/*.ts
+**/*.map
+tsconfig.json
+esbuild.js
+webpack.config.js
+.gitignore
 /.directory
 /TestDir
 /node_modules
+/.github

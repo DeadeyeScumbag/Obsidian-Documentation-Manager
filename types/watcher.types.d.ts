@@ -11,8 +11,6 @@ type Identified = { id: string };
 export interface LanguageProfile {
   sourceFileExtensions: string[];
   ignoreFileExtensions: string[];
-  blockCommentStart: string;
-  blockCommentEnd: string;
 }
 export type SourceLanguage = "typescript" | "javascript";
 export type TargetType = "directory" | "file";
@@ -79,8 +77,18 @@ export type DocProps = {
   Platforms: TargetPlatform;
   lastReviewed: string;
   reviewedBy: string;
-  whereUsed: string | string[];
-  [key: string]: string | string[];
+  whereUsed?: string | string[];
+  [key: string]: string | string[] | undefined;
+};
+
+export type DefaultDocProps = {
+  fileName: DocProps["fileName"];
+  componentType: DocProps["componentType"];
+  Author: string;
+  Status: DocProps["Status"];
+  Platforms: DocProps["Platforms"];
+  lastReviewed: string;
+  reviewedBy: string;
 };
 
 export type SupportedExtension = ".ts" | ".tsx" | ".md";

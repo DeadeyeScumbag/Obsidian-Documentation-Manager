@@ -2,10 +2,12 @@ import YAML from "yaml";
 import os from "node:os";
 import {
   COMPONENT_KINDS,
+  CUSTOM_DOC_PROPS,
   DEFAULT_COMPONENT_TYPE,
   DEFAULT_DOC_PROPS,
   DOC_STATUSES,
   FRONT_MATTER_REGEX,
+  INCLUDE_WHERE_USED,
   PLATFORMS,
   projectRoot,
 } from "@Config";
@@ -16,16 +18,23 @@ import { mdHeading, mdSrcLink } from "@Markdown";
 export async function buildInitialDocProps(
   targetPath: string,
 ): Promise<DocProps> {
-  return {
+  const props: DocProps = {
     ...DEFAULT_DOC_PROPS,
+    ...CUSTOM_DOC_PROPS,
     fileName: mdSrcLink(joinPath(projectRoot, targetPath)),
     componentType: DEFAULT_DOC_PROPS.componentType || DEFAULT_COMPONENT_TYPE,
     Author: os.userInfo().username,
+    Status: DEFAULT_DOC_PROPS.Status,
     Platforms: getDefaultPlatformForPath(targetPath),
     lastReviewed: new Date().toISOString().slice(0, 10),
     reviewedBy: "",
-    whereUsed: getWhereUsed(targetPath),
   };
+
+  if (INCLUDE_WHERE_USED) {
+    props.whereUsed = getWhereUsed(targetPath);
+  }
+
+  return props;
 }
 
 export function mdYAMLHeader(props: DocProps): string {

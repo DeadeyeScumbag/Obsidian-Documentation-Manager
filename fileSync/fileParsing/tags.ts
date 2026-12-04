@@ -3,6 +3,7 @@ import {
   directImportsByFile,
   docRoot,
   FRONT_MATTER_REGEX,
+  INCLUDE_WHERE_USED,
   getSourceProjects,
   projectRoot,
   ROOT_PLATFORMS,
@@ -16,6 +17,8 @@ import { readFile, updateFile } from "@FileSystem";
 import { mdLink, normalizePlatform } from "@Markdown";
 
 export async function refreshWhereUsedField(targetPath: string): Promise<void> {
+  if (!INCLUDE_WHERE_USED) return;
+
   const markdownPath = await resInRoot(docRoot, repExt(targetPath, ".md"));
 
   let existingContent: string;

@@ -1,15 +1,10 @@
 import * as vscode from "vscode";
 import {
   codeLensChangeEmitter,
-  COMPONENT_KINDS,
-  DOC_STATUSES,
   docRoot,
-  HEADER_LINE_REGEX,
-  PLATFORMS,
   projectRoot,
   TASK_CHECKBOX_REGEX,
 } from "@Config";
-import { extractTagBlock } from "@FileParsing";
 import { getRelPath, repExt, isAbsolute, joinPath } from "@Paths";
 import { readFile } from "@FileSystem";
 
@@ -55,73 +50,4 @@ export async function readCompletionStats(
 
 export function refreshHeaderCodeLenses(): void {
   codeLensChangeEmitter.fire();
-}
-
-function hasCaseInsensitiveMatch(
-  allowed: Iterable<string>,
-  value: string,
-): boolean {
-  const target = value.trim().toLowerCase();
-  for (const item of allowed) {
-    if (item.toLowerCase() === target) return true;
-  }
-  return false;
-}
-
-export function updateHeaderDiagnostics(
-  document: vscode.TextDocument,
-  collection: vscode.DiagnosticCollection,
-): void {
-  if (
-    document.languageId !== "typescript" &&
-    document.languageId !== "typescriptreact"
-  ) {
-    return;
-  }
-
-  const tagBlock = extractTagBlock(document.getText());
-  if (!tagBlock) {
-    collection.delete(document.uri);
-    return;
-  }
-
-  const diagnostics: vscode.Diagnostic[] = [];
-  const blockLines = tagBlock.split(/\r?\n/);
-
-  for (let lineIndex = 0; lineIndex < blockLines.length; lineIndex++) {
-    const match = HEADER_LINE_REGEX.exec(blockLines[lineIndex]);
-    if (!match) continue;
-
-    const [, prefix, rawTagName, rawValue] = match;
-    const trimmedValue = rawValue.trim();
-    if (!trimmedValue) continue;
-
-    const tagName = rawTagName.toLowerCase();
-    let allowedValues: Iterable<string> = [];
-
-    if (tagName === "component type") {
-      allowedValues = COMPONENT_KINDS;
-    } else if (tagName === "status") {
-      allowedValues = DOC_STATUSES;
-    } else if (tagName === "platform") {
-      allowedValues = PLATFORMS;
-    }
-
-    if (!hasCaseInsensitiveMatch(allowedValues, trimmedValue)) {
-      const startCol = prefix.length;
-      const endCol = prefix.length + rawValue.length;
-      const range = new vscode.Range(lineIndex, startCol, lineIndex, endCol);
-
-      const diagnostic = new vscode.Diagnostic(
-        range,
-        `Unknown ${rawTagName} "${trimmedValue}". Allowed: ${[...allowedValues].join(", ")}`,
-        vscode.DiagnosticSeverity.Warning,
-      );
-      diagnostic.source = "source-doc-watcher";
-      diagnostic.code = `invalid-${tagName.replace(/\s+/g, "-")}`;
-      diagnostics.push(diagnostic);
-    }
-  }
-
-  collection.set(document.uri, diagnostics);
 }

@@ -1,18 +1,16 @@
-import { extractExt, getAbsPath, joinPath, repExt, resInRoot } from "@Paths";
+import fs from "node:fs/promises";
+import { joinPath, repExt, resInRoot } from "@Paths";
 import { DocProps, PropsTable } from "@Types";
 import {
   DEFAULT_COMPONENT_TYPE,
   DOC_BODY_MARKER,
   docRoot,
-  projectRoot,
 } from "@Config";
 import { createMDFile, readFile, updateFile } from "@FileSystem";
 import { markInternalWrite } from "@Scheduling";
 import {
   buildInitialDocProps,
   extractDocProps,
-  normalizeDocStatus,
-  normalizePlatform,
   resolveComponentKind,
   extractExistingPropDescriptions,
   mergePropDescriptions,
@@ -21,14 +19,19 @@ import {
   extractIdBlock,
   mdHeader,
 } from "@Markdown";
-import { prependSourceTagBlock } from "@Source";
+
+function isDocPropValue(value: unknown): value is string | string[] {
+  return (
+    typeof value === "string" ||
+    (Array.isArray(value) &&
+      value.every((item: unknown) => typeof item === "string"))
+  );
+}
 
 export async function scaffoldNewDocumentation(
   targetPath: string,
-  sourceText: string,
   propTables: PropsTable[],
 ): Promise<void> {
-  const updatedSource = prependSourceTagBlock(sourceText, targetPath);
   const docProps = await buildInitialDocProps(targetPath);
   const tables = propTables.length === 1 ? propTables[0] : propTables;
   const header = addComponentTypeMarker(
@@ -43,14 +46,8 @@ export async function scaffoldNewDocumentation(
   );
   const template = await readFile(templatePath, "utf8");
 
-  markInternalWrite(getAbsPath(projectRoot, targetPath));
-  await updateFile(
-    projectRoot,
-    targetPath,
-    extractExt(targetPath),
-    updatedSource,
-  );
-  markInternalWrite(getAbsPath(docRoot, repExt(targetPath, ".md")));
+  const markdownPath = await resInRoot(docRoot, repExt(targetPath, ".md"));
+  markInternalWrite(markdownPath);
   await createMDFile(
     docRoot,
     targetPath,
@@ -60,24 +57,10 @@ export async function scaffoldNewDocumentation(
 
 export async function updateDocumentation(
   targetPath: string,
-  tags: Map<string, string>,
   propTables: PropsTable[],
 ): Promise<void> {
   const initialProps = await buildInitialDocProps(targetPath);
-  const resolvedComponentType =
-    resolveComponentKind(tags.get("Component Type")) ?? DEFAULT_COMPONENT_TYPE;
   const markdownPath = await resInRoot(docRoot, repExt(targetPath, ".md"));
-
-  const buildDocProps = (existingReviewedBy = ""): DocProps => ({
-    ...initialProps,
-    componentType: resolvedComponentType,
-    Author: tags.get("Author") || initialProps.Author,
-    Status: normalizeDocStatus(tags.get("Status")) ?? initialProps.Status,
-    Platforms:
-      normalizePlatform(tags.get("Platform")) ?? initialProps.Platforms,
-    lastReviewed: tags.get("Last Reviewed") || initialProps.lastReviewed,
-    reviewedBy: tags.get("Reviewed By") || existingReviewedBy,
-  });
 
   const readTemplate = (type: string) =>
     readFile(joinPath(docRoot, "templates", `${type}.md`), "utf8");
@@ -85,23 +68,11 @@ export async function updateDocumentation(
   let existingContent: string;
 
   try {
-    existingContent = await readFile(markdownPath, "utf8");
+    existingContent = await fs.readFile(markdownPath, "utf8");
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
 
-    const docProps = buildDocProps();
-    const tables = propTables.length === 1 ? propTables[0] : propTables;
-    const header = addComponentTypeMarker(
-      mdHeader(docProps, tables, tags.get("Description") ?? "", ""),
-      docProps.componentType,
-    );
-    const template = await readTemplate(docProps.componentType);
-
-    await createMDFile(
-      docRoot,
-      targetPath,
-      `${header}${DOC_BODY_MARKER}${template}`,
-    );
+    await scaffoldNewDocumentation(targetPath, propTables);
     return;
   }
 
@@ -116,13 +87,18 @@ export async function updateDocumentation(
   );
 
   const existingYaml = extractDocProps(existingHeader);
-  const preservedReviewer =
-    typeof existingYaml.reviewedBy === "string" &&
-    existingYaml.reviewedBy !== "{{reviewer}}"
-      ? existingYaml.reviewedBy
-      : "";
-
-  const docProps = buildDocProps(preservedReviewer);
+  const docProps: DocProps = { ...initialProps };
+  for (const [key, value] of Object.entries(existingYaml)) {
+    if (isDocPropValue(value)) docProps[key] = value;
+  }
+  docProps.fileName = initialProps.fileName;
+  if (initialProps.whereUsed === undefined) {
+    delete docProps.whereUsed;
+  } else {
+    docProps.whereUsed = initialProps.whereUsed;
+  }
+  docProps.componentType =
+    resolveComponentKind(docProps.componentType) ?? DEFAULT_COMPONENT_TYPE;
 
   const mergedPropTables = mergePropDescriptions(
     propTables,
@@ -132,10 +108,12 @@ export async function updateDocumentation(
     mergedPropTables.length === 1 ? mergedPropTables[0] : mergedPropTables;
 
   const existingNotes = extractIdBlock(existingHeader, "notes") ?? "";
+  const existingDescription =
+    extractIdBlock(existingHeader, "description") ?? "";
   let regeneratedHeader = mdHeader(
     docProps,
     tables,
-    tags.get("Description") ?? "",
+    existingDescription === "{{description}}" ? "" : existingDescription,
     existingNotes === "{{notes}}" ? "" : existingNotes,
   );
 

@@ -32,11 +32,7 @@ import {
 import { clearPendingDelete, markRenamedDir } from "@Scheduling";
 import { computeHash, hasSameSnapshot } from "@FileWatchers";
 import { parseFile } from "@TsParsing";
-import {
-  syncDependentWhereUsed,
-  extractTagBlock,
-  extractTags,
-} from "@FileParsing";
+import { syncDependentWhereUsed } from "@FileParsing";
 import {
   deleteKnownFile,
   deleteKnownHash,
@@ -46,11 +42,7 @@ import {
   setKnownHash,
   knownHashes,
 } from "@Indexing";
-import {
-  metaToPropTable,
-  scaffoldNewDocumentation,
-  updateDocumentation,
-} from "@Markdown";
+import { metaToPropTable, updateDocumentation } from "@Markdown";
 
 export async function createDir(
   root: string,
@@ -250,8 +242,6 @@ export async function handleFile(
     console.log("Copied file detected:", copiedFrom, "→", targetPath);
   }
 
-  const sourceText = fileBuffer.toString("utf-8");
-
   if (knownHashes.get(targetPath) === contentHash) {
     setKnownHash(targetPath, contentHash);
     return;
@@ -262,14 +252,9 @@ export async function handleFile(
 
   await syncDependentWhereUsed(targetPath);
 
-  const tagBlock = extractTagBlock(sourceText);
   const propTables = metadata.map(metaToPropTable);
 
-  if (!tagBlock) {
-    await scaffoldNewDocumentation(targetPath, sourceText, propTables);
-  } else {
-    await updateDocumentation(targetPath, extractTags(tagBlock), propTables);
-  }
+  await updateDocumentation(targetPath, propTables);
 
   // Record hashes only after documentation processing succeeds.
   setKnownHash(targetPath, contentHash);

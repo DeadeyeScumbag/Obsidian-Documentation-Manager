@@ -1,13 +1,16 @@
 import * as vscode from "vscode";
-import { initConstants, reloadConstants, resetSourceProjects } from "@Config";
-import { syncAllDocumentation } from "@Commands";
+import {
+  codeLensChangeEmitter,
+  initConstants,
+  reloadConstants,
+  resetSourceProjects,
+} from "@Config";
+import { syncAllDocumentation, openPropsEditor } from "@Commands";
 import { knownHashes } from "@Indexing";
 import { startDocumentationWatcher, startSourceWatcher } from "@FileWatchers";
 import {
   createHeaderCodeLensProvider,
-  createHeaderCompletionProvider,
-  createHeaderQuickFixProvider,
-  updateHeaderDiagnostics,
+  getPairedMarkdownPath,
 } from "@EditorFeatures";
 
 const COMMENT_PATTERN = /\/\/[^\r\n]*|\/\*[\s\S]*?\*\//g;
@@ -49,6 +52,7 @@ function createDocumentLinks(
 export async function activate(
   context: vscode.ExtensionContext,
 ): Promise<void> {
+  initConstants();
   const startWatchers = async () => {
     if (!vscode.workspace.workspaceFolders?.length) {
       return false;
@@ -75,12 +79,6 @@ export async function activate(
       LANGUAGE_SELECTORS,
       createHeaderCodeLensProvider(),
     ),
-    vscode.languages.registerCompletionItemProvider(
-      LANGUAGE_SELECTORS,
-      createHeaderCompletionProvider(),
-      ":",
-      " ",
-    ),
   );
 
   context.subscriptions.push(
@@ -93,12 +91,44 @@ export async function activate(
   );
 
   context.subscriptions.push(
+    vscode.commands.registerCommand(
+      "source-doc-watcher.noopCodeLens",
+      () => undefined,
+    ),
+  );
+
+  context.subscriptions.push(
+    vscode.commands.registerCommand(
+      "source-doc-watcher.openPropEditor",
+      (markdownPath?: string) => {
+        const activeDocument = vscode.window.activeTextEditor?.document;
+        const pairedPath =
+          markdownPath ??
+          (activeDocument &&
+          (activeDocument.languageId === "typescript" ||
+            activeDocument.languageId === "typescriptreact")
+            ? getPairedMarkdownPath(activeDocument)
+            : undefined);
+        if (!pairedPath) {
+          void vscode.window.showErrorMessage(
+            "Open a source file with a paired Markdown document first.",
+          );
+          return;
+        }
+        return openPropsEditor(pairedPath);
+      },
+    ),
+  );
+
+  context.subscriptions.push(
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (!event.affectsConfiguration("source-doc-watcher")) return;
 
       reloadConstants();
       //knownDocInputHashes.clear();
       knownHashes.clear();
+      resetSourceProjects();
+      codeLensChangeEmitter.fire();
     }),
   );
 
@@ -114,29 +144,7 @@ export async function activate(
     vscode.languages.registerDocumentLinkProvider(LANGUAGE_SELECTORS, provider),
   );
 
-  const diagnostics =
-    vscode.languages.createDiagnosticCollection("source-doc-watcher");
-  context.subscriptions.push(diagnostics);
-
-  for (const doc of vscode.workspace.textDocuments) {
-    updateHeaderDiagnostics(doc, diagnostics);
-  }
-
   context.subscriptions.push(
-    vscode.workspace.onDidOpenTextDocument((doc) =>
-      updateHeaderDiagnostics(doc, diagnostics),
-    ),
-    vscode.workspace.onDidChangeTextDocument((event) =>
-      updateHeaderDiagnostics(event.document, diagnostics),
-    ),
-    vscode.workspace.onDidCloseTextDocument((doc) =>
-      diagnostics.delete(doc.uri),
-    ),
-    vscode.languages.registerCodeActionsProvider(
-      LANGUAGE_SELECTORS,
-      createHeaderQuickFixProvider(),
-      { providedCodeActionKinds: [vscode.CodeActionKind.QuickFix] },
-    ),
     vscode.commands.registerCommand("source-doc-watcher.syncAll", async () => {
       if (!vscode.workspace.workspaceFolders?.length) return;
       const count = await syncAllDocumentation();

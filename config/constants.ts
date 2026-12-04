@@ -1,4 +1,4 @@
-import type { DocProps, TableRow } from "@Types";
+import type { DefaultDocProps, TableRow } from "@Types";
 import * as vscode from "vscode";
 import { getWatcherConfig } from "@Config";
 import { getAbsPath } from "@Paths";
@@ -6,7 +6,7 @@ import { refreshComponentKinds, resolveTsConfigPath } from "@FileSystem";
 import { Project } from "ts-morph";
 
 export let projectRoot!: string;
-export let docDir!: string;
+export let docVault!: string;
 export let docRoot!: string;
 export let srcRoots!: string[];
 
@@ -28,13 +28,12 @@ export let RENAME_MARK_DURATION_MS!: number;
 export let CELL_STYLE_LEFT!: string;
 export let CELL_STYLE_CENTER!: string;
 export let PROPS_TABLE_HEADER!: TableRow;
-export let DEFAULT_DOC_PROPS!: DocProps;
+export let DEFAULT_DOC_PROPS!: DefaultDocProps;
+export let INCLUDE_WHERE_USED!: boolean;
+export let CUSTOM_DOC_PROPS!: Record<string, string>;
+export let CUSTOM_DOC_PROP_OPTIONS!: Record<string, string[]>;
 
-export const HEADER_TAG_VALUE_REGEX =
-  /^\s*\*\s*@?(Component Type|Status|Platform):\s*([^\r\n]*)$/i;
 export const TASK_CHECKBOX_REGEX = /^\s*[-*+]\s+\[([ x])\](?:\s|$)/i;
-export const HEADER_LINE_REGEX =
-  /^(\s*\*\s*@?(Component Type|Status|Platform):\s*)([^\r\n]*)$/i;
 export const MISSING_PATH_CODES = new Set(["ENOENT", "ENOTDIR"]);
 export const codeLensChangeEmitter = new vscode.EventEmitter<void>();
 export let WRITE_STABILITY_MS!: number;
@@ -66,8 +65,8 @@ export function reloadConstants(): void {
   const config = getWatcherConfig();
 
   projectRoot = getAbsPath(config.projectRoot);
-  docDir = config.docDir;
-  docRoot = getAbsPath(projectRoot, docDir);
+  docVault = config.docRoot;
+  docRoot = getAbsPath(projectRoot, config.docRoot);
   srcRoots = config.srcRoots.map((root) => getAbsPath(projectRoot, root));
 
   SOURCE_LANGUAGE = config.sourceLanguage;
@@ -94,6 +93,9 @@ export function reloadConstants(): void {
   CELL_STYLE_CENTER = config.cellStyleCenter;
   PROPS_TABLE_HEADER = config.propsTableHeader;
   DEFAULT_DOC_PROPS = config.defaultDocProps;
+  INCLUDE_WHERE_USED = config.includeWhereUsed;
+  CUSTOM_DOC_PROPS = config.customDocProps;
+  CUSTOM_DOC_PROP_OPTIONS = config.customDocPropOptions;
 
   WRITE_STABILITY_MS = config.writeStabilityMs;
   WRITE_POLL_INTERVAL_MS = config.writePollIntervalMs;
