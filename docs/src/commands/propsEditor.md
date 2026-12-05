@@ -2,7 +2,8 @@
 fileName: "[propsEditor.ts](vscode:/storage/Projects/Obsidian Documentation
   Manager/src/commands/propsEditor.ts)"
 componentType: generic
-Author: deadman
+Author:
+  - deadman
 Status: alpha
 Platforms: Both
 lastReviewed: 2026-12-04

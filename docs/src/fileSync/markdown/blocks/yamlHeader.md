@@ -2,16 +2,17 @@
 fileName: "[yamlHeader.ts](vscode:/storage/Projects/Obsidian Documentation
   Manager/src/fileSync/markdown/blocks/yamlHeader.ts)"
 componentType: generic
-Author: deadman
+Author:
+  - deadman
 Status: alpha
 Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
-  - "[yaml-header.test](../tests/yaml-header.test.md)"
-  - "[crud](../src/fileSync/markdown/crud.md)"
-  - "[docProps](../src/fileSync/markdown/blocks/docProps.md)"
-  - "[header](../src/fileSync/markdown/blocks/header.md)"
+  - "[yaml-header.test](tests/yaml-header.test.md)"
+  - "[crud](src/fileSync/markdown/crud.md)"
+  - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
+  - "[header](src/fileSync/markdown/blocks/header.md)"
 ---
 # Documentation
 ---
@@ -105,7 +106,7 @@ whereUsed:
 <td style="vertical-align: middle;"><code>props</code></td>
 <!-- /id:propsTable.props.name -->
 <!-- id:propsTable.props.type -->
-<td style="vertical-align: middle; text-align: center;"><code>SourceYamlProps</code></td>
+<td style="vertical-align: middle; text-align: center;"><code>YamlHeaderUpdates</code></td>
 <!-- /id:propsTable.props.type -->
 <!-- id:propsTable.props.req -->
 <td style="vertical-align: middle; text-align: center;"><code>true</code></td>

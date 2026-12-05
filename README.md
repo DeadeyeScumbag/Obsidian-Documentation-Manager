@@ -10,13 +10,19 @@ Obsidian Documentation Manager is a VSCode / VSCodium extension that automates m
 
 CodeLens subscriptions to the markdown files display current completion percentage of all todo checkbox lists, a link that opens the linked markdown file in Obsidian, and a webview to control Obsidian YAML header properties from within VSCode
 
-### Obsidian Document Properties Webview
+### ODM Dashboard
+#### Obsidian Document Properties Tab
 
 The web view compiles all Document Properties configured in the extension into fields, and automatically inserts / updates the fields and their entered values in the YAML header for each document, preserving manually entered fields.
+
+#### ODM Settings Tab
+
+The Dashboard's Settings tab groups the extension settings into expandable sections and lets you choose the default component type from scanned Markdown templates. Text lists are edited as individual entries, and directory settings include a folder browser.
 
 ### Automatic Parent / Child Linking
 
 When you save a source file, ODM analyzes the import headers and adds a link to the component's markdown file into the whereUsed field, and removes it if the import is removed.
+Generated `Author` and `whereUsed` frontmatter properties can be enabled or disabled independently with the `source-doc-watcher.includeAuthor` and `source-doc-watcher.includeWhereUsed` settings.
 
 ### Typescript Parsing
 
@@ -32,7 +38,7 @@ ODM calculates completion percentage by compiling the total number of checkboxes
 
 ### Codebase File Tree Mirroring
 
-On startup, ODM traverses your source directories searching for files with extensions in the configured list, and compares the source path to the documentation path, and creates the directories and markdown files. If you rename, move, copy, or delete a source file, the same operation is executed on the linked markdown file to keep your documentation in sync with your source code.
+On startup, ODM traverses your source directories searching for files with extensions in the configured list, and compares the source path to the documentation path, and creates the directories and markdown files. If you rename, move, copy, or delete a source file, the same operation is executed on the linked markdown file to keep your documentation in sync with your source code. Renaming a configured source directory or one of its parent directories in VS Code updates the tracked root and moves its documentation directory.
 
 ### Automatic Backups
 
@@ -57,5 +63,7 @@ Editable notes
 ## Quick Start
 
 ## Configuration
+
+On first startup, ODM detects directories named `src`, `source`, or `lib` that contain supported TypeScript or JavaScript files and saves them to the editable `source-doc-watcher.sourceRoots` workspace setting. Edit or remove entries there; set the list to `[]` to disable tracking. Run **ODM: Rescan Source Directories** to replace the list with newly detected roots. A root such as `admin/src` is mirrored under `docs/admin`; renaming that root or its parent in VS Code updates the setting and moves the corresponding documentation.
 
 ## Commands

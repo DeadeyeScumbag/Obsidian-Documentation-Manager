@@ -2,13 +2,14 @@
 fileName: "[docSync.ts](vscode:/storage/Projects/Obsidian Documentation
   Manager/src/commands/docSync.ts)"
 componentType: generic
-Author: deadman
+Author:
+  - deadman
 Status: alpha
 Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
-  - "[sync-backpressure.test](../tests/sync-backpressure.test.md)"
+  - "[sync-backpressure.test](tests/sync-backpressure.test.md)"
 ---
 # Documentation
 ---

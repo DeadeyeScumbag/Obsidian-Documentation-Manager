@@ -2,14 +2,15 @@
 fileName: "[providers.ts](vscode:/storage/Projects/Obsidian Documentation
   Manager/src/editorFeatures/providers.ts)"
 componentType: generic
-Author: deadman
+Author:
+  - deadman
 Status: alpha
 Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
-  - "[documentationPanel](../src/views/documentationPanel.md)"
-  - "[docWatcher](../src/fileSync/fileWatchers/docWatcher.md)"
+  - "[documentationPanel](src/views/documentationPanel.md)"
+  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
 ---
 # Documentation
 ---

@@ -2,27 +2,28 @@
 fileName: "[validation.ts](vscode:/storage/Projects/Obsidian Documentation
   Manager/src/fileSync/fileSystem/validation.ts)"
 componentType: generic
-Author: deadman
+Author:
+  - deadman
 Status: alpha
 Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
-  - "[docSync](../src/commands/docSync.md)"
-  - "[propsEditor](../src/commands/propsEditor.md)"
-  - "[constants](../src/config/constants.md)"
-  - "[helpers](../src/editorFeatures/helpers.md)"
-  - "[documentationPanel](../src/views/documentationPanel.md)"
-  - "[handlers](../src/fileSync/errorHandling/handlers.md)"
-  - "[tags](../src/fileSync/fileParsing/tags.md)"
-  - "[crud](../src/fileSync/fileSystem/crud.md)"
-  - "[resolution](../src/fileSync/fileSystem/resolution.md)"
-  - "[fileTracking](../src/fileSync/fileWatchers/fileTracking.md)"
-  - "[crud](../src/fileSync/markdown/crud.md)"
-  - "[resolution](../src/fileSync/paths/resolution.md)"
-  - "[validation](../src/fileSync/paths/validation.md)"
-  - "[cleanup](../src/fileSync/scheduling/cleanup.md)"
-  - "[queue](../src/fileSync/scheduling/queue.md)"
+  - "[docSync](src/commands/docSync.md)"
+  - "[propsEditor](src/commands/propsEditor.md)"
+  - "[constants](src/config/constants.md)"
+  - "[helpers](src/editorFeatures/helpers.md)"
+  - "[documentationPanel](src/views/documentationPanel.md)"
+  - "[handlers](src/fileSync/errorHandling/handlers.md)"
+  - "[tags](src/fileSync/fileParsing/tags.md)"
+  - "[crud](src/fileSync/fileSystem/crud.md)"
+  - "[resolution](src/fileSync/fileSystem/resolution.md)"
+  - "[fileTracking](src/fileSync/fileWatchers/fileTracking.md)"
+  - "[crud](src/fileSync/markdown/crud.md)"
+  - "[resolution](src/fileSync/paths/resolution.md)"
+  - "[validation](src/fileSync/paths/validation.md)"
+  - "[cleanup](src/fileSync/scheduling/cleanup.md)"
+  - "[queue](src/fileSync/scheduling/queue.md)"
 ---
 # Documentation
 ---

@@ -2,21 +2,22 @@
 fileName: "[index.ts](vscode:/storage/Projects/Obsidian Documentation
   Manager/src/fileSync/indexing/index.ts)"
 componentType: generic
-Author: deadman
+Author:
+  - deadman
 Status: alpha
 Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
-  - "[subtree-index.test](../tests/subtree-index.test.md)"
-  - "[docSync](../src/commands/docSync.md)"
-  - "[tags](../src/fileSync/fileParsing/tags.md)"
-  - "[crud](../src/fileSync/fileSystem/crud.md)"
-  - "[resolution](../src/fileSync/fileSystem/resolution.md)"
-  - "[mutation](../src/fileSync/indexing/mutation.md)"
-  - "[cleanup](../src/fileSync/scheduling/cleanup.md)"
-  - "[locking](../src/fileSync/scheduling/locking.md)"
-  - "[queue](../src/fileSync/scheduling/queue.md)"
+  - "[subtree-index.test](tests/subtree-index.test.md)"
+  - "[docSync](src/commands/docSync.md)"
+  - "[tags](src/fileSync/fileParsing/tags.md)"
+  - "[crud](src/fileSync/fileSystem/crud.md)"
+  - "[resolution](src/fileSync/fileSystem/resolution.md)"
+  - "[mutation](src/fileSync/indexing/mutation.md)"
+  - "[cleanup](src/fileSync/scheduling/cleanup.md)"
+  - "[locking](src/fileSync/scheduling/locking.md)"
+  - "[queue](src/fileSync/scheduling/queue.md)"
 ---
 # Documentation
 ---

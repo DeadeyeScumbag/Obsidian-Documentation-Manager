@@ -55,6 +55,46 @@ describe("updateYamlHeader", () => {
     );
   });
 
+  it("adds the current author while preserving existing authors", () => {
+    const existingYaml = "Author:\n  - previous\n";
+
+    expect(
+      updateYamlHeader(
+        { fileName: "[current.ts](vscode:/current.ts)", Author: ["current"] },
+        parseYamlHeader(existingYaml),
+        "\n",
+      ),
+    ).toBe(
+      'Author:\n  - previous\n  - current\nfileName: "[current.ts](vscode:/current.ts)"\n',
+    );
+  });
+
+  it("does not add the same author more than once", () => {
+    const existingYaml = "Author:\n  - current\n";
+
+    expect(
+      updateYamlHeader(
+        { fileName: "[current.ts](vscode:/current.ts)", Author: ["current"] },
+        parseYamlHeader(existingYaml),
+        "\n",
+      ),
+    ).toBe(
+      'Author:\n  - current\nfileName: "[current.ts](vscode:/current.ts)"\n',
+    );
+  });
+
+  it("removes generated Author when no author is provided", () => {
+    const existingYaml = "Author:\n  - previous\nfileName: current.md\n";
+
+    expect(
+      updateYamlHeader(
+        { fileName: "[current.ts](vscode:/current.ts)" },
+        parseYamlHeader(existingYaml),
+        "\n",
+      ),
+    ).toBe('fileName: "[current.ts](vscode:/current.ts)"\n');
+  });
+
   it("removes whereUsed while preserving other YAML properties", () => {
     const existingYaml =
       'fileName: "[current.ts](vscode:/current.ts)"\nPlatforms: Both\nwhereUsed:\n  - src/current.ts\ncustomCount: 2\n';

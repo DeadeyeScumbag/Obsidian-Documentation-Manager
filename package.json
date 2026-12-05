@@ -1,7 +1,7 @@
 {
   "name": "obsidian-doc-manager",
   "displayName": "Obsidian Documentation Manager",
-  "version": "0.0.8",
+  "version": "0.0.9",
   "publisher": "local",
   "repository": {
     "type": "git",
@@ -73,14 +73,11 @@
           "source-doc-watcher.sourceRoots": {
             "order": 0,
             "type": "array",
-            "default": [
-              "admin",
-              "mobile"
-            ],
+            "default": [],
             "items": {
               "type": "string"
             },
-            "description": "Workspace-relative source directories to watch."
+            "description": "Workspace-relative source directories to watch. Detected once from `src`, `source`, or `lib` directories when unset; edit this list to add or remove roots, or set it to [] to disable tracking. Renaming a tracked directory or its parent in VS Code updates the list automatically. Run ODM: Rescan Source Directories to replace it with newly detected roots."
           },
           "source-doc-watcher.docRoot": {
             "order": 1,
@@ -97,15 +94,11 @@
           "source-doc-watcher.sourceFileExtensions": {
             "order": 3,
             "type": "array",
-            "minItems": 1,
-            "default": [
-              ".ts",
-              ".tsx"
-            ],
+            "default": [],
             "items": {
               "type": "string"
             },
-            "description": "Source filename extensions to include."
+            "description": "Source filename extensions to include. Detected extensions are added to this list; manually configured extensions are preserved."
           },
           "source-doc-watcher.sourceLanguage": {
             "order": 4,
@@ -115,7 +108,7 @@
               "javascript"
             ],
             "default": "typescript",
-            "description": "Source-language profile used to choose file extensions."
+            "description": "Fallback source-language profile. Automatically detected from sourceRoots unless explicitly configured."
           },
           "source-doc-watcher.hashAlgorithm": {
             "order": 5,
@@ -196,7 +189,6 @@
             "default": {
               "fileName": "[{{fileName}}](vscode:{{sourcePath}})",
               "componentType": "",
-              "Author": ["{{author}}"],
               "Status": "alpha",
               "Platforms": "Both",
               "lastReviewed": "{{date}}",
@@ -209,7 +201,7 @@
           },
           "source-doc-watcher.customDocProps": {
             "type": "object",
-            "order": 2,
+            "order": 3,
             "default": {},
             "additionalProperties": {
               "type": "string"
@@ -222,9 +214,15 @@
             "default": true,
             "description": "Include the generated whereUsed property in Markdown frontmatter."
           },
+          "source-doc-watcher.includeAuthor": {
+            "type": "boolean",
+            "order": 2,
+            "default": true,
+            "description": "Include the generated Author property in Markdown frontmatter."
+          },
           "source-doc-watcher.customDocPropOptions": {
             "type": "object",
-            "order": 3,
+            "order": 4,
             "default": {
               "example": [
                 "opt1",
@@ -241,7 +239,7 @@
           },
           "source-doc-watcher.docStatuses": {
             "type": "array",
-            "order": 4,
+            "order": 5,
             "default": [
               "alpha",
               "beta",
@@ -256,7 +254,7 @@
           },
           "source-doc-watcher.platforms": {
             "type": "array",
-            "order": 5,
+            "order": 6,
             "default": [
               "iOS",
               "Android",
@@ -270,13 +268,13 @@
           },
           "source-doc-watcher.defaultComponentType": {
             "type": "string",
-            "order": 6,
+            "order": 7,
             "default": "generic",
-            "description": "Default component type and template name for generated documentation."
+            "description": "Default component type and template name for generated documentation. Choose a scanned template in the ODM Dashboard Settings tab."
           },
           "source-doc-watcher.rootPlatforms": {
             "type": "object",
-            "order": 7,
+            "order": 8,
             "default": {
               "admin": "Web",
               "mobile": "Both"
@@ -447,6 +445,10 @@
       {
         "command": "source-doc-watcher.openPropEditor",
         "title": "ODM: Open Documentation Properties Editor"
+      },
+      {
+        "command": "source-doc-watcher.rescanSourceRoots",
+        "title": "ODM: Rescan Source Directories"
       }
     ]
   }

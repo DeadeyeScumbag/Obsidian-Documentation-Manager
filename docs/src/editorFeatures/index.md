@@ -2,15 +2,16 @@
 fileName: "[index.ts](vscode:/storage/Projects/Obsidian Documentation
   Manager/src/editorFeatures/index.ts)"
 componentType: generic
-Author: deadman
+Author:
+  - deadman
 Status: alpha
 Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
-  - "[providers](../src/editorFeatures/providers.md)"
-  - "[documentationPanel](../src/views/documentationPanel.md)"
-  - "[docWatcher](../src/fileSync/fileWatchers/docWatcher.md)"
+  - "[providers](src/editorFeatures/providers.md)"
+  - "[documentationPanel](src/views/documentationPanel.md)"
+  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
 ---
 # Documentation
 ---

@@ -1,4 +1,5 @@
 import * as vscode from "vscode";
+import path from "node:path";
 
 const COMMENT_PATTERN = /\/\/[^\r\n]*|\/\*[\s\S]*?\*\//g;
 const OBSIDIAN_URI_PATTERN = /obsidian:\/\/[^\s*]+/g;
@@ -114,6 +115,31 @@ export async function activate(
     vscode.commands.registerCommand("source-doc-watcher.generateAll", () =>
       runFullSync(getRuntime),
     ),
+    vscode.commands.registerCommand(
+      "source-doc-watcher.rescanSourceRoots",
+      async () => {
+        try {
+          const runtime = await getRuntime();
+          const roots = await runtime.config.rescanSourceRoots(
+            vscode.window.activeTextEditor?.document.uri,
+          );
+          if (!roots.length) {
+            void vscode.window.showWarningMessage(
+              "No source directories were detected; the tracked directory list was not changed.",
+            );
+            return;
+          }
+          void vscode.window.showInformationMessage(
+            `Tracked source directories: ${roots.join(", ")}`,
+          );
+        } catch (error) {
+          console.error("Failed to rescan source directories:", error);
+          void vscode.window.showErrorMessage(
+            "Failed to rescan source directories. Check the Extension Host output.",
+          );
+        }
+      },
+    ),
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (!event.affectsConfiguration("source-doc-watcher")) return;
       if (!vscode.workspace.workspaceFolders?.length) return;
@@ -130,6 +156,11 @@ export async function activate(
             event.affectsConfiguration("source-doc-watcher.templateRoot");
 
           try {
+            if (sourceRootsChanged) {
+              await runtime.config.initializeSourceRoots(
+                vscode.window.activeTextEditor?.document.uri,
+              );
+            }
             runtime.reloadWorkspaceState(
               vscode.window.activeTextEditor?.document.uri,
             );
@@ -143,6 +174,8 @@ export async function activate(
 
           if (sourceRootsChanged) {
             await runtime.watchers.reconfigureSourceWatcher();
+          } else {
+            await runtime.watchers.refreshSourceDetection();
           }
           if (documentationPathsChanged) {
             await runtime.watchers.reconfigureDocumentationWatcher();
@@ -254,7 +287,9 @@ async function initializeRuntime(
   context.subscriptions.push(
     vscode.window.registerWebviewViewProvider(
       "source-doc-watcher.dashboard",
-      new runtime.views.DocumentationPanelProvider(),
+      new runtime.views.DocumentationPanelProvider(
+        context.extension.packageJSON.contributes.configuration,
+      ),
     ),
     vscode.languages.registerCodeLensProvider(
       LANGUAGE_SELECTORS,
@@ -265,6 +300,9 @@ async function initializeRuntime(
 
   const startWatchers = async () => {
     if (!vscode.workspace.workspaceFolders?.length) return false;
+    await runtime.config.initializeSourceRoots(
+      vscode.window.activeTextEditor?.document.uri,
+    );
     runtime.reloadWorkspaceState(
       vscode.window.activeTextEditor?.document.uri,
     );
@@ -306,6 +344,7 @@ async function initializeRuntime(
 
       activeProjectRoot = nextProjectRoot;
       void (async () => {
+        await runtime.config.initializeSourceRoots(editor?.document.uri);
         runtime.reloadWorkspaceState(editor?.document.uri);
         await runtime.watchers.reconfigureSourceWatcher();
         await runtime.watchers.reconfigureDocumentationWatcher();
@@ -320,5 +359,76 @@ async function initializeRuntime(
         );
       });
     }),
+    vscode.workspace.onDidRenameFiles((event) => {
+      void handleSourceRootRenames(event.files, runtime).catch(
+        (error: unknown) => {
+          console.error("Failed to update source roots after rename:", error);
+          void vscode.window.showErrorMessage(
+            "Failed to update source roots after rename. Check the Extension Host output.",
+          );
+        },
+      );
+    }),
   );
+}
+
+async function handleSourceRootRenames(
+  files: readonly { oldUri: vscode.Uri; newUri: vscode.Uri }[],
+  runtime: Awaited<ReturnType<typeof loadRuntime>>,
+): Promise<void> {
+  const {
+    mapSourcePathToDocumentationPath,
+    remapSourceRootsForDirectoryRename,
+  } = await import("./src/fileSync/paths");
+  const { rename } = await import("./src/fileSync/fileSystem");
+
+  for (const { oldUri, newUri } of files) {
+    const config = runtime.config.getWatcherConfig(newUri);
+    const nextRoots = remapSourceRootsForDirectoryRename(
+      config.srcRoots,
+      config.projectRoot,
+      oldUri.fsPath,
+      newUri.fsPath,
+    );
+    if (nextRoots.every((root, index) => root === config.srcRoots[index])) {
+      continue;
+    }
+
+    const oldAbsoluteRoots = config.srcRoots.map((root) =>
+      path.resolve(config.projectRoot, root),
+    );
+    const newAbsoluteRoots = nextRoots.map((root) =>
+      path.resolve(config.projectRoot, root),
+    );
+    const documentationMoves = new Map<string, string>();
+
+    for (let index = 0; index < config.srcRoots.length; index++) {
+      if (config.srcRoots[index] === nextRoots[index]) continue;
+
+      const oldDocumentationPath = mapSourcePathToDocumentationPath(
+        config.srcRoots[index],
+        config.projectRoot,
+        oldAbsoluteRoots,
+      );
+      const newDocumentationPath = mapSourcePathToDocumentationPath(
+        nextRoots[index],
+        config.projectRoot,
+        newAbsoluteRoots,
+      );
+      if (oldDocumentationPath !== newDocumentationPath) {
+        documentationMoves.set(oldDocumentationPath, newDocumentationPath);
+      }
+    }
+
+    for (const [oldPath, newPath] of documentationMoves) {
+      await rename(
+        path.resolve(config.projectRoot, config.docRoot),
+        oldPath,
+        newPath,
+        "directory",
+      );
+    }
+
+    await runtime.config.updateSourceRoots(nextRoots, newUri);
+  }
 }

@@ -2,40 +2,42 @@
 fileName: "[mutations.ts](vscode:/storage/Projects/Obsidian Documentation
   Manager/src/fileSync/paths/mutations.ts)"
 componentType: generic
-Author: deadman
+Author:
+  - deadman
 Status: alpha
 Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
-  - "[docSync](../src/commands/docSync.md)"
-  - "[propsEditor](../src/commands/propsEditor.md)"
-  - "[config](../src/config/config.md)"
-  - "[constants](../src/config/constants.md)"
-  - "[helpers](../src/editorFeatures/helpers.md)"
-  - "[providers](../src/editorFeatures/providers.md)"
-  - "[documentationPanel](../src/views/documentationPanel.md)"
-  - "[dependencies](../src/fileSync/fileParsing/dependencies.md)"
-  - "[meta](../src/fileSync/fileParsing/meta.md)"
-  - "[tags](../src/fileSync/fileParsing/tags.md)"
-  - "[backups](../src/fileSync/fileSystem/backups.md)"
-  - "[crud](../src/fileSync/fileSystem/crud.md)"
-  - "[resolution](../src/fileSync/fileSystem/resolution.md)"
-  - "[validation](../src/fileSync/fileSystem/validation.md)"
-  - "[docWatcher](../src/fileSync/fileWatchers/docWatcher.md)"
-  - "[fileTracking](../src/fileSync/fileWatchers/fileTracking.md)"
-  - "[srcWatcher](../src/fileSync/fileWatchers/srcWatcher.md)"
-  - "[validation](../src/fileSync/fileWatchers/validation.md)"
-  - "[validation](../src/fileSync/indexing/validation.md)"
-  - "[crud](../src/fileSync/markdown/crud.md)"
-  - "[validation](../src/fileSync/markdown/validation.md)"
-  - "[resolution](../src/fileSync/paths/resolution.md)"
-  - "[locking](../src/fileSync/scheduling/locking.md)"
-  - "[queue](../src/fileSync/scheduling/queue.md)"
-  - "[validation](../src/fileSync/scheduling/validation.md)"
-  - "[files](../src/fileSync/tsParsing/files.md)"
-  - "[docProps](../src/fileSync/markdown/blocks/docProps.md)"
-  - "[links](../src/fileSync/markdown/primitives/links.md)"
+  - "[docSync](src/commands/docSync.md)"
+  - "[propsEditor](src/commands/propsEditor.md)"
+  - "[config](src/config/config.md)"
+  - "[constants](src/config/constants.md)"
+  - "[helpers](src/editorFeatures/helpers.md)"
+  - "[providers](src/editorFeatures/providers.md)"
+  - "[documentationPanel](src/views/documentationPanel.md)"
+  - "[dependencies](src/fileSync/fileParsing/dependencies.md)"
+  - "[meta](src/fileSync/fileParsing/meta.md)"
+  - "[tags](src/fileSync/fileParsing/tags.md)"
+  - "[backups](src/fileSync/fileSystem/backups.md)"
+  - "[crud](src/fileSync/fileSystem/crud.md)"
+  - "[resolution](src/fileSync/fileSystem/resolution.md)"
+  - "[validation](src/fileSync/fileSystem/validation.md)"
+  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
+  - "[fileTracking](src/fileSync/fileWatchers/fileTracking.md)"
+  - "[srcWatcher](src/fileSync/fileWatchers/srcWatcher.md)"
+  - "[validation](src/fileSync/fileWatchers/validation.md)"
+  - "[validation](src/fileSync/indexing/validation.md)"
+  - "[crud](src/fileSync/markdown/crud.md)"
+  - "[validation](src/fileSync/markdown/validation.md)"
+  - "[resolution](src/fileSync/paths/resolution.md)"
+  - "[cleanup](src/fileSync/scheduling/cleanup.md)"
+  - "[locking](src/fileSync/scheduling/locking.md)"
+  - "[queue](src/fileSync/scheduling/queue.md)"
+  - "[validation](src/fileSync/scheduling/validation.md)"
+  - "[files](src/fileSync/tsParsing/files.md)"
+  - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
+  - "[links](src/fileSync/markdown/primitives/links.md)"
 ---
 # Documentation
 ---
@@ -44,6 +46,59 @@ whereUsed:
 <!-- id:description -->
 
 <!-- /id:description -->
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.sourcePath -->
+<tr>
+<!-- id:propsTable.sourcePath.name -->
+<td style="vertical-align: middle;"><code>sourcePath</code></td>
+<!-- /id:propsTable.sourcePath.name -->
+<!-- id:propsTable.sourcePath.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string</code></td>
+<!-- /id:propsTable.sourcePath.type -->
+<!-- id:propsTable.sourcePath.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.sourcePath.req -->
+<!-- id:propsTable.sourcePath.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.sourcePath.default -->
+<!-- id:propsTable.sourcePath.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.sourcePath.desciption -->
+</tr>
+<!-- /id:propsTable.sourcePath -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: string
+<!-- /id:returns -->
+
+
 ## Props
 ---
 <!-- id:extends -->

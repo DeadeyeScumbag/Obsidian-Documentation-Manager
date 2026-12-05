@@ -2,18 +2,19 @@
 fileName: "[handlers.ts](vscode:/storage/Projects/Obsidian Documentation
   Manager/src/fileSync/errorHandling/handlers.ts)"
 componentType: generic
-Author: deadman
+Author:
+  - deadman
 Status: alpha
 Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
-  - "[helpers](../src/editorFeatures/helpers.md)"
-  - "[backups](../src/fileSync/fileSystem/backups.md)"
-  - "[crud](../src/fileSync/fileSystem/crud.md)"
-  - "[resolution](../src/fileSync/fileSystem/resolution.md)"
-  - "[validation](../src/fileSync/fileSystem/validation.md)"
-  - "[queue](../src/fileSync/scheduling/queue.md)"
+  - "[helpers](src/editorFeatures/helpers.md)"
+  - "[backups](src/fileSync/fileSystem/backups.md)"
+  - "[crud](src/fileSync/fileSystem/crud.md)"
+  - "[resolution](src/fileSync/fileSystem/resolution.md)"
+  - "[validation](src/fileSync/fileSystem/validation.md)"
+  - "[queue](src/fileSync/scheduling/queue.md)"
 ---
 # Documentation
 ---

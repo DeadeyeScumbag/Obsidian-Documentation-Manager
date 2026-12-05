@@ -2,17 +2,18 @@
 fileName: "[index.ts](vscode:/storage/Projects/Obsidian Documentation
   Manager/src/fileSync/tsParsing/index.ts)"
 componentType: generic
-Author: deadman
+Author:
+  - deadman
 Status: alpha
 Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
-  - "[crud](../src/fileSync/fileSystem/crud.md)"
-  - "[comments](../src/fileSync/tsParsing/comments.md)"
-  - "[files](../src/fileSync/tsParsing/files.md)"
-  - "[functions](../src/fileSync/tsParsing/functions.md)"
-  - "[types](../src/fileSync/tsParsing/types.md)"
+  - "[crud](src/fileSync/fileSystem/crud.md)"
+  - "[comments](src/fileSync/tsParsing/comments.md)"
+  - "[files](src/fileSync/tsParsing/files.md)"
+  - "[functions](src/fileSync/tsParsing/functions.md)"
+  - "[types](src/fileSync/tsParsing/types.md)"
 ---
 # Documentation
 ---

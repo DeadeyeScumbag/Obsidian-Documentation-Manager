@@ -2,43 +2,45 @@
 fileName: "[constants.ts](vscode:/storage/Projects/Obsidian Documentation
   Manager/src/config/constants.ts)"
 componentType: generic
-Author: deadman
+Author:
+  - deadman
 Status: alpha
 Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
-  - "[docSync](../src/commands/docSync.md)"
-  - "[propsEditor](../src/commands/propsEditor.md)"
-  - "[helpers](../src/editorFeatures/helpers.md)"
-  - "[providers](../src/editorFeatures/providers.md)"
-  - "[documentationPanel](../src/views/documentationPanel.md)"
-  - "[checks](../src/fileSync/errorHandling/checks.md)"
-  - "[handlers](../src/fileSync/errorHandling/handlers.md)"
-  - "[dependencies](../src/fileSync/fileParsing/dependencies.md)"
-  - "[tags](../src/fileSync/fileParsing/tags.md)"
-  - "[crud](../src/fileSync/fileSystem/crud.md)"
-  - "[resolution](../src/fileSync/fileSystem/resolution.md)"
-  - "[validation](../src/fileSync/fileSystem/validation.md)"
-  - "[changeTracking](../src/fileSync/fileWatchers/changeTracking.md)"
-  - "[docWatcher](../src/fileSync/fileWatchers/docWatcher.md)"
-  - "[fileTracking](../src/fileSync/fileWatchers/fileTracking.md)"
-  - "[srcWatcher](../src/fileSync/fileWatchers/srcWatcher.md)"
-  - "[validation](../src/fileSync/fileWatchers/validation.md)"
-  - "[crud](../src/fileSync/markdown/crud.md)"
-  - "[validation](../src/fileSync/markdown/validation.md)"
-  - "[mutations](../src/fileSync/paths/mutations.md)"
-  - "[validation](../src/fileSync/paths/validation.md)"
-  - "[cleanup](../src/fileSync/scheduling/cleanup.md)"
-  - "[locking](../src/fileSync/scheduling/locking.md)"
-  - "[queue](../src/fileSync/scheduling/queue.md)"
-  - "[validation](../src/fileSync/scheduling/validation.md)"
-  - "[files](../src/fileSync/tsParsing/files.md)"
-  - "[docProps](../src/fileSync/markdown/blocks/docProps.md)"
-  - "[propTables](../src/fileSync/markdown/blocks/propTables.md)"
-  - "[tables](../src/fileSync/markdown/blocks/tables.md)"
-  - "[checkbox](../src/fileSync/markdown/primitives/checkbox.md)"
-  - "[links](../src/fileSync/markdown/primitives/links.md)"
+  - "[source-extension-watcher.test](tests/source-extension-watcher.test.md)"
+  - "[docSync](src/commands/docSync.md)"
+  - "[propsEditor](src/commands/propsEditor.md)"
+  - "[helpers](src/editorFeatures/helpers.md)"
+  - "[providers](src/editorFeatures/providers.md)"
+  - "[documentationPanel](src/views/documentationPanel.md)"
+  - "[checks](src/fileSync/errorHandling/checks.md)"
+  - "[handlers](src/fileSync/errorHandling/handlers.md)"
+  - "[dependencies](src/fileSync/fileParsing/dependencies.md)"
+  - "[tags](src/fileSync/fileParsing/tags.md)"
+  - "[crud](src/fileSync/fileSystem/crud.md)"
+  - "[resolution](src/fileSync/fileSystem/resolution.md)"
+  - "[validation](src/fileSync/fileSystem/validation.md)"
+  - "[changeTracking](src/fileSync/fileWatchers/changeTracking.md)"
+  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
+  - "[fileTracking](src/fileSync/fileWatchers/fileTracking.md)"
+  - "[srcWatcher](src/fileSync/fileWatchers/srcWatcher.md)"
+  - "[validation](src/fileSync/fileWatchers/validation.md)"
+  - "[crud](src/fileSync/markdown/crud.md)"
+  - "[validation](src/fileSync/markdown/validation.md)"
+  - "[mutations](src/fileSync/paths/mutations.md)"
+  - "[validation](src/fileSync/paths/validation.md)"
+  - "[cleanup](src/fileSync/scheduling/cleanup.md)"
+  - "[locking](src/fileSync/scheduling/locking.md)"
+  - "[queue](src/fileSync/scheduling/queue.md)"
+  - "[validation](src/fileSync/scheduling/validation.md)"
+  - "[files](src/fileSync/tsParsing/files.md)"
+  - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
+  - "[propTables](src/fileSync/markdown/blocks/propTables.md)"
+  - "[tables](src/fileSync/markdown/blocks/tables.md)"
+  - "[checkbox](src/fileSync/markdown/primitives/checkbox.md)"
+  - "[links](src/fileSync/markdown/primitives/links.md)"
 ---
 # Documentation
 ---
@@ -106,6 +108,150 @@ whereUsed:
 <!-- /id:propsTable.resource.desciption -->
 </tr>
 <!-- /id:propsTable.resource -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: void
+<!-- /id:returns -->
+
+
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.extensions -->
+<tr>
+<!-- id:propsTable.extensions.name -->
+<td style="vertical-align: middle;"><code>extensions</code></td>
+<!-- /id:propsTable.extensions.name -->
+<!-- id:propsTable.extensions.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string[]</code></td>
+<!-- /id:propsTable.extensions.type -->
+<!-- id:propsTable.extensions.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.extensions.req -->
+<!-- id:propsTable.extensions.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.extensions.default -->
+<!-- id:propsTable.extensions.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.extensions.desciption -->
+</tr>
+<!-- /id:propsTable.extensions -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: void
+<!-- /id:returns -->
+
+
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.languages -->
+<tr>
+<!-- id:propsTable.languages.name -->
+<td style="vertical-align: middle;"><code>languages</code></td>
+<!-- /id:propsTable.languages.name -->
+<!-- id:propsTable.languages.type -->
+<td style="vertical-align: middle; text-align: center;"><code>SourceLanguage[]</code></td>
+<!-- /id:propsTable.languages.type -->
+<!-- id:propsTable.languages.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.languages.req -->
+<!-- id:propsTable.languages.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.languages.default -->
+<!-- id:propsTable.languages.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.languages.desciption -->
+</tr>
+<!-- /id:propsTable.languages -->
+<!-- id:propsTable.sourceFileExtensions -->
+<tr>
+<!-- id:propsTable.sourceFileExtensions.name -->
+<td style="vertical-align: middle;"><code>sourceFileExtensions</code></td>
+<!-- /id:propsTable.sourceFileExtensions.name -->
+<!-- id:propsTable.sourceFileExtensions.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string[]</code></td>
+<!-- /id:propsTable.sourceFileExtensions.type -->
+<!-- id:propsTable.sourceFileExtensions.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.sourceFileExtensions.req -->
+<!-- id:propsTable.sourceFileExtensions.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.sourceFileExtensions.default -->
+<!-- id:propsTable.sourceFileExtensions.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.sourceFileExtensions.desciption -->
+</tr>
+<!-- /id:propsTable.sourceFileExtensions -->
+<!-- id:propsTable.ignoreFileExtensions -->
+<tr>
+<!-- id:propsTable.ignoreFileExtensions.name -->
+<td style="vertical-align: middle;"><code>ignoreFileExtensions</code></td>
+<!-- /id:propsTable.ignoreFileExtensions.name -->
+<!-- id:propsTable.ignoreFileExtensions.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string[]</code></td>
+<!-- /id:propsTable.ignoreFileExtensions.type -->
+<!-- id:propsTable.ignoreFileExtensions.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.ignoreFileExtensions.req -->
+<!-- id:propsTable.ignoreFileExtensions.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.ignoreFileExtensions.default -->
+<!-- id:propsTable.ignoreFileExtensions.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.ignoreFileExtensions.desciption -->
+</tr>
+<!-- /id:propsTable.ignoreFileExtensions -->
 </table>
 <!-- /id:propsTable -->
 

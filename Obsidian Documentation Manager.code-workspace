@@ -5,6 +5,12 @@
     },
   ],
   "settings": {
-    "source-doc-watcher.sourceRoots": ["src"],
+    "source-doc-watcher.sourceRoots": [
+      "src"
+    ],
+    "source-doc-watcher.sourceFileExtensions": [
+      ".ts",
+      ".tsx"
+    ],
   },
 }

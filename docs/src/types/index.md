@@ -2,37 +2,38 @@
 fileName: "[index.ts](vscode:/storage/Projects/Obsidian Documentation
   Manager/src/types/index.ts)"
 componentType: generic
-Author: deadman
+Author:
+  - deadman
 Status: alpha
 Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
-  - "[config](../src/config/config.md)"
-  - "[constants](../src/config/constants.md)"
-  - "[tags](../src/fileSync/fileParsing/tags.md)"
-  - "[crud](../src/fileSync/fileSystem/crud.md)"
-  - "[validation](../src/fileSync/fileSystem/validation.md)"
-  - "[indices](../src/fileSync/indexing/indices.md)"
-  - "[mutation](../src/fileSync/indexing/mutation.md)"
-  - "[crud](../src/fileSync/markdown/crud.md)"
-  - "[mutations](../src/fileSync/paths/mutations.md)"
-  - "[resolution](../src/fileSync/paths/resolution.md)"
-  - "[validation](../src/fileSync/paths/validation.md)"
-  - "[cleanup](../src/fileSync/scheduling/cleanup.md)"
-  - "[comments](../src/fileSync/tsParsing/comments.md)"
-  - "[files](../src/fileSync/tsParsing/files.md)"
-  - "[functions](../src/fileSync/tsParsing/functions.md)"
-  - "[docProps](../src/fileSync/markdown/blocks/docProps.md)"
-  - "[header](../src/fileSync/markdown/blocks/header.md)"
-  - "[markers](../src/fileSync/markdown/blocks/markers.md)"
-  - "[propTables](../src/fileSync/markdown/blocks/propTables.md)"
-  - "[sections](../src/fileSync/markdown/blocks/sections.md)"
-  - "[tables](../src/fileSync/markdown/blocks/tables.md)"
-  - "[yamlHeader](../src/fileSync/markdown/blocks/yamlHeader.md)"
-  - "[bug](../src/fileSync/markdown/primitives/bug.md)"
-  - "[headings](../src/fileSync/markdown/primitives/headings.md)"
-  - "[links](../src/fileSync/markdown/primitives/links.md)"
+  - "[config](src/config/config.md)"
+  - "[constants](src/config/constants.md)"
+  - "[tags](src/fileSync/fileParsing/tags.md)"
+  - "[crud](src/fileSync/fileSystem/crud.md)"
+  - "[validation](src/fileSync/fileSystem/validation.md)"
+  - "[indices](src/fileSync/indexing/indices.md)"
+  - "[mutation](src/fileSync/indexing/mutation.md)"
+  - "[crud](src/fileSync/markdown/crud.md)"
+  - "[mutations](src/fileSync/paths/mutations.md)"
+  - "[resolution](src/fileSync/paths/resolution.md)"
+  - "[validation](src/fileSync/paths/validation.md)"
+  - "[cleanup](src/fileSync/scheduling/cleanup.md)"
+  - "[comments](src/fileSync/tsParsing/comments.md)"
+  - "[files](src/fileSync/tsParsing/files.md)"
+  - "[functions](src/fileSync/tsParsing/functions.md)"
+  - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
+  - "[header](src/fileSync/markdown/blocks/header.md)"
+  - "[markers](src/fileSync/markdown/blocks/markers.md)"
+  - "[propTables](src/fileSync/markdown/blocks/propTables.md)"
+  - "[sections](src/fileSync/markdown/blocks/sections.md)"
+  - "[tables](src/fileSync/markdown/blocks/tables.md)"
+  - "[yamlHeader](src/fileSync/markdown/blocks/yamlHeader.md)"
+  - "[bug](src/fileSync/markdown/primitives/bug.md)"
+  - "[headings](src/fileSync/markdown/primitives/headings.md)"
+  - "[links](src/fileSync/markdown/primitives/links.md)"
 ---
 # Documentation
 ---

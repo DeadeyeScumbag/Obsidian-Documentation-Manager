@@ -2,45 +2,48 @@
 fileName: "[config.ts](vscode:/storage/Projects/Obsidian Documentation
   Manager/src/config/config.ts)"
 componentType: generic
-Author: deadman
+Author:
+  - deadman
 Status: alpha
 Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
-  - "[workspace-folder.test](../tests/workspace-folder.test.md)"
-  - "[docSync](../src/commands/docSync.md)"
-  - "[propsEditor](../src/commands/propsEditor.md)"
-  - "[constants](../src/config/constants.md)"
-  - "[helpers](../src/editorFeatures/helpers.md)"
-  - "[providers](../src/editorFeatures/providers.md)"
-  - "[documentationPanel](../src/views/documentationPanel.md)"
-  - "[checks](../src/fileSync/errorHandling/checks.md)"
-  - "[handlers](../src/fileSync/errorHandling/handlers.md)"
-  - "[dependencies](../src/fileSync/fileParsing/dependencies.md)"
-  - "[tags](../src/fileSync/fileParsing/tags.md)"
-  - "[crud](../src/fileSync/fileSystem/crud.md)"
-  - "[resolution](../src/fileSync/fileSystem/resolution.md)"
-  - "[validation](../src/fileSync/fileSystem/validation.md)"
-  - "[changeTracking](../src/fileSync/fileWatchers/changeTracking.md)"
-  - "[docWatcher](../src/fileSync/fileWatchers/docWatcher.md)"
-  - "[fileTracking](../src/fileSync/fileWatchers/fileTracking.md)"
-  - "[srcWatcher](../src/fileSync/fileWatchers/srcWatcher.md)"
-  - "[validation](../src/fileSync/fileWatchers/validation.md)"
-  - "[crud](../src/fileSync/markdown/crud.md)"
-  - "[validation](../src/fileSync/markdown/validation.md)"
-  - "[mutations](../src/fileSync/paths/mutations.md)"
-  - "[validation](../src/fileSync/paths/validation.md)"
-  - "[cleanup](../src/fileSync/scheduling/cleanup.md)"
-  - "[locking](../src/fileSync/scheduling/locking.md)"
-  - "[queue](../src/fileSync/scheduling/queue.md)"
-  - "[validation](../src/fileSync/scheduling/validation.md)"
-  - "[files](../src/fileSync/tsParsing/files.md)"
-  - "[docProps](../src/fileSync/markdown/blocks/docProps.md)"
-  - "[propTables](../src/fileSync/markdown/blocks/propTables.md)"
-  - "[tables](../src/fileSync/markdown/blocks/tables.md)"
-  - "[checkbox](../src/fileSync/markdown/primitives/checkbox.md)"
-  - "[links](../src/fileSync/markdown/primitives/links.md)"
+  - "[source-extension-detection.test](tests/source-extension-detection.test.md)"
+  - "[source-extension-watcher.test](tests/source-extension-watcher.test.md)"
+  - "[workspace-folder.test](tests/workspace-folder.test.md)"
+  - "[docSync](src/commands/docSync.md)"
+  - "[propsEditor](src/commands/propsEditor.md)"
+  - "[constants](src/config/constants.md)"
+  - "[helpers](src/editorFeatures/helpers.md)"
+  - "[providers](src/editorFeatures/providers.md)"
+  - "[documentationPanel](src/views/documentationPanel.md)"
+  - "[checks](src/fileSync/errorHandling/checks.md)"
+  - "[handlers](src/fileSync/errorHandling/handlers.md)"
+  - "[dependencies](src/fileSync/fileParsing/dependencies.md)"
+  - "[tags](src/fileSync/fileParsing/tags.md)"
+  - "[crud](src/fileSync/fileSystem/crud.md)"
+  - "[resolution](src/fileSync/fileSystem/resolution.md)"
+  - "[validation](src/fileSync/fileSystem/validation.md)"
+  - "[changeTracking](src/fileSync/fileWatchers/changeTracking.md)"
+  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
+  - "[fileTracking](src/fileSync/fileWatchers/fileTracking.md)"
+  - "[srcWatcher](src/fileSync/fileWatchers/srcWatcher.md)"
+  - "[validation](src/fileSync/fileWatchers/validation.md)"
+  - "[crud](src/fileSync/markdown/crud.md)"
+  - "[validation](src/fileSync/markdown/validation.md)"
+  - "[mutations](src/fileSync/paths/mutations.md)"
+  - "[validation](src/fileSync/paths/validation.md)"
+  - "[cleanup](src/fileSync/scheduling/cleanup.md)"
+  - "[locking](src/fileSync/scheduling/locking.md)"
+  - "[queue](src/fileSync/scheduling/queue.md)"
+  - "[validation](src/fileSync/scheduling/validation.md)"
+  - "[files](src/fileSync/tsParsing/files.md)"
+  - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
+  - "[propTables](src/fileSync/markdown/blocks/propTables.md)"
+  - "[tables](src/fileSync/markdown/blocks/tables.md)"
+  - "[checkbox](src/fileSync/markdown/primitives/checkbox.md)"
+  - "[links](src/fileSync/markdown/primitives/links.md)"
 ---
 # Documentation
 ---
@@ -166,6 +169,362 @@ whereUsed:
 
 <!-- id:returns -->
 ### Returns: WatcherConfig
+<!-- /id:returns -->
+
+
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.resource -->
+<tr>
+<!-- id:propsTable.resource.name -->
+<td style="vertical-align: middle;"><code>resource</code></td>
+<!-- /id:propsTable.resource.name -->
+<!-- id:propsTable.resource.type -->
+<td style="vertical-align: middle; text-align: center;"><code>vscode.Uri | undefined</code></td>
+<!-- /id:propsTable.resource.type -->
+<!-- id:propsTable.resource.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.resource.req -->
+<!-- id:propsTable.resource.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.resource.default -->
+<!-- id:propsTable.resource.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.resource.desciption -->
+</tr>
+<!-- /id:propsTable.resource -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: Promise<DetectedSourceConfiguration>
+<!-- /id:returns -->
+
+
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.extensions -->
+<tr>
+<!-- id:propsTable.extensions.name -->
+<td style="vertical-align: middle;"><code>extensions</code></td>
+<!-- /id:propsTable.extensions.name -->
+<!-- id:propsTable.extensions.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string[]</code></td>
+<!-- /id:propsTable.extensions.type -->
+<!-- id:propsTable.extensions.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.extensions.req -->
+<!-- id:propsTable.extensions.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.extensions.default -->
+<!-- id:propsTable.extensions.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.extensions.desciption -->
+</tr>
+<!-- /id:propsTable.extensions -->
+<!-- id:propsTable.resource -->
+<tr>
+<!-- id:propsTable.resource.name -->
+<td style="vertical-align: middle;"><code>resource</code></td>
+<!-- /id:propsTable.resource.name -->
+<!-- id:propsTable.resource.type -->
+<td style="vertical-align: middle; text-align: center;"><code>vscode.Uri | undefined</code></td>
+<!-- /id:propsTable.resource.type -->
+<!-- id:propsTable.resource.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.resource.req -->
+<!-- id:propsTable.resource.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.resource.default -->
+<!-- id:propsTable.resource.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.resource.desciption -->
+</tr>
+<!-- /id:propsTable.resource -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: Promise<string[]>
+<!-- /id:returns -->
+
+
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.resource -->
+<tr>
+<!-- id:propsTable.resource.name -->
+<td style="vertical-align: middle;"><code>resource</code></td>
+<!-- /id:propsTable.resource.name -->
+<!-- id:propsTable.resource.type -->
+<td style="vertical-align: middle; text-align: center;"><code>vscode.Uri | undefined</code></td>
+<!-- /id:propsTable.resource.type -->
+<!-- id:propsTable.resource.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.resource.req -->
+<!-- id:propsTable.resource.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.resource.default -->
+<!-- id:propsTable.resource.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.resource.desciption -->
+</tr>
+<!-- /id:propsTable.resource -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: Promise<string[]>
+<!-- /id:returns -->
+
+
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.resource -->
+<tr>
+<!-- id:propsTable.resource.name -->
+<td style="vertical-align: middle;"><code>resource</code></td>
+<!-- /id:propsTable.resource.name -->
+<!-- id:propsTable.resource.type -->
+<td style="vertical-align: middle; text-align: center;"><code>vscode.Uri | undefined</code></td>
+<!-- /id:propsTable.resource.type -->
+<!-- id:propsTable.resource.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.resource.req -->
+<!-- id:propsTable.resource.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.resource.default -->
+<!-- id:propsTable.resource.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.resource.desciption -->
+</tr>
+<!-- /id:propsTable.resource -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: Promise<string[]>
+<!-- /id:returns -->
+
+
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.resource -->
+<tr>
+<!-- id:propsTable.resource.name -->
+<td style="vertical-align: middle;"><code>resource</code></td>
+<!-- /id:propsTable.resource.name -->
+<!-- id:propsTable.resource.type -->
+<td style="vertical-align: middle; text-align: center;"><code>vscode.Uri | undefined</code></td>
+<!-- /id:propsTable.resource.type -->
+<!-- id:propsTable.resource.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.resource.req -->
+<!-- id:propsTable.resource.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.resource.default -->
+<!-- id:propsTable.resource.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.resource.desciption -->
+</tr>
+<!-- /id:propsTable.resource -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: Promise<string[]>
+<!-- /id:returns -->
+
+
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.roots -->
+<tr>
+<!-- id:propsTable.roots.name -->
+<td style="vertical-align: middle;"><code>roots</code></td>
+<!-- /id:propsTable.roots.name -->
+<!-- id:propsTable.roots.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string[]</code></td>
+<!-- /id:propsTable.roots.type -->
+<!-- id:propsTable.roots.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.roots.req -->
+<!-- id:propsTable.roots.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.roots.default -->
+<!-- id:propsTable.roots.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.roots.desciption -->
+</tr>
+<!-- /id:propsTable.roots -->
+<!-- id:propsTable.resource -->
+<tr>
+<!-- id:propsTable.resource.name -->
+<td style="vertical-align: middle;"><code>resource</code></td>
+<!-- /id:propsTable.resource.name -->
+<!-- id:propsTable.resource.type -->
+<td style="vertical-align: middle; text-align: center;"><code>vscode.Uri | undefined</code></td>
+<!-- /id:propsTable.resource.type -->
+<!-- id:propsTable.resource.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.resource.req -->
+<!-- id:propsTable.resource.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.resource.default -->
+<!-- id:propsTable.resource.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.resource.desciption -->
+</tr>
+<!-- /id:propsTable.resource -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: Promise<void>
 <!-- /id:returns -->
 
 ## Notes

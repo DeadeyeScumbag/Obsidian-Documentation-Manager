@@ -2,14 +2,15 @@
 fileName: "[templateBody.ts](vscode:/storage/Projects/Obsidian Documentation
   Manager/src/fileSync/markdown/templateBody.ts)"
 componentType: generic
-Author: deadman
+Author:
+  - deadman
 Status: alpha
 Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
-  - "[template-body.test](../tests/template-body.test.md)"
-  - "[crud](../src/fileSync/markdown/crud.md)"
+  - "[template-body.test](tests/template-body.test.md)"
+  - "[crud](src/fileSync/markdown/crud.md)"
 ---
 # Documentation
 ---

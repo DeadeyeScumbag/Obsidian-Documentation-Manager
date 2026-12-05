@@ -2,24 +2,25 @@
 fileName: "[idBlocks.ts](vscode:/storage/Projects/Obsidian Documentation
   Manager/src/fileSync/markdown/blocks/idBlocks.ts)"
 componentType: generic
-Author: deadman
+Author:
+  - deadman
 Status: alpha
 Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
-  - "[docSync](../src/commands/docSync.md)"
-  - "[documentationPanel](../src/views/documentationPanel.md)"
-  - "[tags](../src/fileSync/fileParsing/tags.md)"
-  - "[crud](../src/fileSync/fileSystem/crud.md)"
-  - "[docWatcher](../src/fileSync/fileWatchers/docWatcher.md)"
-  - "[crud](../src/fileSync/markdown/crud.md)"
-  - "[docProps](../src/fileSync/markdown/blocks/docProps.md)"
-  - "[header](../src/fileSync/markdown/blocks/header.md)"
-  - "[propTables](../src/fileSync/markdown/blocks/propTables.md)"
-  - "[sections](../src/fileSync/markdown/blocks/sections.md)"
-  - "[tables](../src/fileSync/markdown/blocks/tables.md)"
-  - "[bug](../src/fileSync/markdown/primitives/bug.md)"
+  - "[docSync](src/commands/docSync.md)"
+  - "[documentationPanel](src/views/documentationPanel.md)"
+  - "[tags](src/fileSync/fileParsing/tags.md)"
+  - "[crud](src/fileSync/fileSystem/crud.md)"
+  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
+  - "[crud](src/fileSync/markdown/crud.md)"
+  - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
+  - "[header](src/fileSync/markdown/blocks/header.md)"
+  - "[propTables](src/fileSync/markdown/blocks/propTables.md)"
+  - "[sections](src/fileSync/markdown/blocks/sections.md)"
+  - "[tables](src/fileSync/markdown/blocks/tables.md)"
+  - "[bug](src/fileSync/markdown/primitives/bug.md)"
 ---
 # Documentation
 ---

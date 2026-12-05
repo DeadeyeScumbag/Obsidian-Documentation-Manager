@@ -2,16 +2,18 @@
 fileName: "[srcWatcher.ts](vscode:/storage/Projects/Obsidian Documentation
   Manager/src/fileSync/fileWatchers/srcWatcher.ts)"
 componentType: generic
-Author: deadman
+Author:
+  - deadman
 Status: alpha
 Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
-  - "[docSync](../src/commands/docSync.md)"
-  - "[documentationPanel](../src/views/documentationPanel.md)"
-  - "[crud](../src/fileSync/fileSystem/crud.md)"
-  - "[queue](../src/fileSync/scheduling/queue.md)"
+  - "[source-extension-watcher.test](tests/source-extension-watcher.test.md)"
+  - "[docSync](src/commands/docSync.md)"
+  - "[documentationPanel](src/views/documentationPanel.md)"
+  - "[crud](src/fileSync/fileSystem/crud.md)"
+  - "[queue](src/fileSync/scheduling/queue.md)"
 ---
 # Documentation
 ---
@@ -133,6 +135,20 @@ whereUsed:
 </tr>
 <!-- /id:propsTable.context -->
 </table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: Promise<void>
+<!-- /id:returns -->
+
+
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+
 <!-- /id:propsTable -->
 
 <!-- id:returns -->

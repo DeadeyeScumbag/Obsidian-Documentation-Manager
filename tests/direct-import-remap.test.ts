@@ -11,6 +11,7 @@ vi.mock("../src/config", () => ({
   DEFAULT_DOC_PROPS: { Platforms: "Both" },
   docRoot: "/workspace/docs",
   FRONT_MATTER_REGEX: /^---[ \t]*\r?\n([\s\S]*?)\r?\n---/,
+  INCLUDE_AUTHOR: true,
   INCLUDE_WHERE_USED: true,
   getSourceProjects: () => [],
   projectRoot: "/workspace",

@@ -2,17 +2,18 @@
 fileName: "[index.ts](vscode:/storage/Projects/Obsidian Documentation
   Manager/src/fileSync/fileWatchers/index.ts)"
 componentType: generic
-Author: deadman
+Author:
+  - deadman
 Status: alpha
 Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
-  - "[docSync](../src/commands/docSync.md)"
-  - "[documentationPanel](../src/views/documentationPanel.md)"
-  - "[crud](../src/fileSync/fileSystem/crud.md)"
-  - "[srcWatcher](../src/fileSync/fileWatchers/srcWatcher.md)"
-  - "[queue](../src/fileSync/scheduling/queue.md)"
+  - "[docSync](src/commands/docSync.md)"
+  - "[documentationPanel](src/views/documentationPanel.md)"
+  - "[crud](src/fileSync/fileSystem/crud.md)"
+  - "[srcWatcher](src/fileSync/fileWatchers/srcWatcher.md)"
+  - "[queue](src/fileSync/scheduling/queue.md)"
 ---
 # Documentation
 ---
