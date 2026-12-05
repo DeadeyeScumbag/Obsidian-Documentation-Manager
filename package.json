@@ -1,7 +1,7 @@
 {
   "name": "obsidian-doc-manager",
   "displayName": "Obsidian Documentation Manager",
-  "version": "0.0.7",
+  "version": "0.0.8",
   "publisher": "local",
   "repository": {
     "type": "git",
@@ -46,6 +46,25 @@
     "yaml": "^2.9.1"
   },
   "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "source-doc-watcher",
+          "title": "ODM",
+          "icon": "media/source-docs.svg"
+        }
+      ]
+    },
+    "views": {
+      "source-doc-watcher": [
+        {
+          "id": "source-doc-watcher.dashboard",
+          "name": "Dashboard",
+          "type": "webview",
+          "icon": "media/source-docs.svg"
+        }
+      ]
+    },
     "configuration": [
       {
         "title": "File Watcher",
@@ -177,7 +196,7 @@
             "default": {
               "fileName": "[{{fileName}}](vscode:{{sourcePath}})",
               "componentType": "",
-              "Author": "{{author}}",
+              "Author": ["{{author}}"],
               "Status": "alpha",
               "Platforms": "Both",
               "lastReviewed": "{{date}}",
@@ -415,19 +434,19 @@
     "commands": [
       {
         "command": "source-doc-watcher.sync",
-        "title": "Source Docs: Generate or Update"
+        "title": "ODM: Generate or Update"
       },
       {
         "command": "source-doc-watcher.generateAll",
-        "title": "Source Docs: Generate or Update All"
+        "title": "ODM: Generate or Update All"
       },
       {
         "command": "source-doc-watcher.syncAll",
-        "title": "Source Doc Watcher: Sync All Documentation"
+        "title": "ODM: Sync All Documentation"
       },
       {
         "command": "source-doc-watcher.openPropEditor",
-        "title": "Source Doc Watcher: Open Documentation Properties Editor"
+        "title": "ODM: Open Documentation Properties Editor"
       }
     ]
   }

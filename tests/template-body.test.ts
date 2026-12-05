@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { mergeTemplateSections } from "../src/fileSync/markdown/templateBody";
+import {
+  mergeTemplateSections,
+  updateComponentTemplate,
+} from "../src/fileSync/markdown/templateBody";
 
 describe("mergeTemplateSections", () => {
   it("preserves matching sections and regenerates the rest of the body", () => {
@@ -42,6 +45,48 @@ describe("mergeTemplateSections", () => {
 
     expect(mergeTemplateSections(existingBody, "New template")).toBe(
       "New template",
+    );
+  });
+
+  it("updates the component marker and template while preserving shared sections", () => {
+    const bodyMarker = "\n<!-- DOC-BODY -->\n";
+    const markdown =
+      [
+      "---",
+      "componentType: view",
+      "---",
+      "<!-- component-type:view -->",
+      ].join("\n") +
+      bodyMarker +
+      [
+      "Old template",
+      "<!-- section:notes -->",
+      "User notes",
+      "<!-- /section:notes -->",
+      ].join("\n");
+    const template = [
+      "New template",
+      "<!-- section:notes -->",
+      "Default notes",
+      "<!-- /section:notes -->",
+    ].join("\n");
+
+    expect(
+      updateComponentTemplate(markdown, bodyMarker, "text", template),
+    ).toBe(
+      [
+        "---",
+        "componentType: view",
+        "---",
+        "<!-- component-type:text -->",
+      ].join("\n") +
+        bodyMarker +
+        [
+        "New template",
+        "<!-- section:notes -->",
+        "User notes",
+        "<!-- /section:notes -->",
+        ].join("\n"),
     );
   });
 });

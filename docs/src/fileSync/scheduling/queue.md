@@ -11,6 +11,7 @@ whereUsed:
   - "[file-event-queue.test](../tests/file-event-queue.test.md)"
   - "[docSync](../src/commands/docSync.md)"
   - "[propsEditor](../src/commands/propsEditor.md)"
+  - "[documentationPanel](../src/views/documentationPanel.md)"
   - "[handlers](../src/fileSync/errorHandling/handlers.md)"
   - "[tags](../src/fileSync/fileParsing/tags.md)"
   - "[crud](../src/fileSync/fileSystem/crud.md)"
@@ -332,6 +333,20 @@ whereUsed:
 
 <!-- id:returns -->
 ### Returns: Promise<void>
+<!-- /id:returns -->
+
+
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: string[]
 <!-- /id:returns -->
 
 

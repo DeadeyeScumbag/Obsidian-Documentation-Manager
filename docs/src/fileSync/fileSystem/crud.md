@@ -12,6 +12,7 @@ whereUsed:
   - "[propsEditor](../src/commands/propsEditor.md)"
   - "[constants](../src/config/constants.md)"
   - "[helpers](../src/editorFeatures/helpers.md)"
+  - "[documentationPanel](../src/views/documentationPanel.md)"
   - "[handlers](../src/fileSync/errorHandling/handlers.md)"
   - "[tags](../src/fileSync/fileParsing/tags.md)"
   - "[resolution](../src/fileSync/fileSystem/resolution.md)"

@@ -8,9 +8,9 @@ Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
-  - "[extension](../extension.md)"
   - "[watcher-validation.test](../tests/watcher-validation.test.md)"
   - "[docSync](../src/commands/docSync.md)"
+  - "[documentationPanel](../src/views/documentationPanel.md)"
   - "[crud](../src/fileSync/fileSystem/crud.md)"
   - "[srcWatcher](../src/fileSync/fileWatchers/srcWatcher.md)"
   - "[queue](../src/fileSync/scheduling/queue.md)"

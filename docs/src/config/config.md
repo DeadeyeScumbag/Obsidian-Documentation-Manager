@@ -8,13 +8,13 @@ Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
-  - "[extension](../extension.md)"
   - "[workspace-folder.test](../tests/workspace-folder.test.md)"
   - "[docSync](../src/commands/docSync.md)"
   - "[propsEditor](../src/commands/propsEditor.md)"
   - "[constants](../src/config/constants.md)"
   - "[helpers](../src/editorFeatures/helpers.md)"
   - "[providers](../src/editorFeatures/providers.md)"
+  - "[documentationPanel](../src/views/documentationPanel.md)"
   - "[checks](../src/fileSync/errorHandling/checks.md)"
   - "[handlers](../src/fileSync/errorHandling/handlers.md)"
   - "[dependencies](../src/fileSync/fileParsing/dependencies.md)"
@@ -99,6 +99,20 @@ whereUsed:
 
 <!-- id:returns -->
 ### Returns: vscode.WorkspaceFolder | undefined
+<!-- /id:returns -->
+
+
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: Promise<string>
 <!-- /id:returns -->
 
 

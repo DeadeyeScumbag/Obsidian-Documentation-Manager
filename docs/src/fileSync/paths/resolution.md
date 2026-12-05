@@ -14,6 +14,7 @@ whereUsed:
   - "[constants](../src/config/constants.md)"
   - "[helpers](../src/editorFeatures/helpers.md)"
   - "[providers](../src/editorFeatures/providers.md)"
+  - "[documentationPanel](../src/views/documentationPanel.md)"
   - "[dependencies](../src/fileSync/fileParsing/dependencies.md)"
   - "[meta](../src/fileSync/fileParsing/meta.md)"
   - "[tags](../src/fileSync/fileParsing/tags.md)"

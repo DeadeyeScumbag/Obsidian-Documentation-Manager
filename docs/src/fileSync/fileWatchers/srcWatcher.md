@@ -8,8 +8,8 @@ Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
-  - "[extension](../extension.md)"
   - "[docSync](../src/commands/docSync.md)"
+  - "[documentationPanel](../src/views/documentationPanel.md)"
   - "[crud](../src/fileSync/fileSystem/crud.md)"
   - "[queue](../src/fileSync/scheduling/queue.md)"
 ---
@@ -20,6 +20,20 @@ whereUsed:
 <!-- id:description -->
 
 <!-- /id:description -->
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: { status: SourceWatcherStatus; error?: string; }
+<!-- /id:returns -->
+
+
 ## Props
 ---
 <!-- id:extends -->

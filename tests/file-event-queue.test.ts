@@ -44,6 +44,7 @@ vi.mock("../src/fileSync/indexing", () => ({
 }));
 
 import {
+  getPendingFileEvents,
   queueFileEvent,
   serializeFilesystemTask,
 } from "../src/fileSync/scheduling/queue";
@@ -72,8 +73,10 @@ describe("file event queue", () => {
     const first = queueFileEvent("src/file.ts", makeStats(1, 2), false);
     const second = queueFileEvent("src/file.ts", makeStats(3, 4), true);
 
+    expect(getPendingFileEvents()).toEqual(["src/file.ts"]);
     await Promise.all([first, second]);
 
+    expect(getPendingFileEvents()).toEqual([]);
     expect(mocks.setKnownFile).toHaveBeenCalledTimes(1);
     expect(mocks.setKnownFile).toHaveBeenCalledWith("src/file.ts", "3:4");
     expect(mocks.handleFile).toHaveBeenCalledTimes(1);

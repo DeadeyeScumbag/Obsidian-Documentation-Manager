@@ -89,6 +89,116 @@ whereUsed:
 ### Returns: string
 <!-- /id:returns -->
 
+
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.markdown -->
+<tr>
+<!-- id:propsTable.markdown.name -->
+<td style="vertical-align: middle;"><code>markdown</code></td>
+<!-- /id:propsTable.markdown.name -->
+<!-- id:propsTable.markdown.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string</code></td>
+<!-- /id:propsTable.markdown.type -->
+<!-- id:propsTable.markdown.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.markdown.req -->
+<!-- id:propsTable.markdown.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.markdown.default -->
+<!-- id:propsTable.markdown.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.markdown.desciption -->
+</tr>
+<!-- /id:propsTable.markdown -->
+<!-- id:propsTable.bodyMarker -->
+<tr>
+<!-- id:propsTable.bodyMarker.name -->
+<td style="vertical-align: middle;"><code>bodyMarker</code></td>
+<!-- /id:propsTable.bodyMarker.name -->
+<!-- id:propsTable.bodyMarker.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string</code></td>
+<!-- /id:propsTable.bodyMarker.type -->
+<!-- id:propsTable.bodyMarker.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.bodyMarker.req -->
+<!-- id:propsTable.bodyMarker.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.bodyMarker.default -->
+<!-- id:propsTable.bodyMarker.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.bodyMarker.desciption -->
+</tr>
+<!-- /id:propsTable.bodyMarker -->
+<!-- id:propsTable.componentType -->
+<tr>
+<!-- id:propsTable.componentType.name -->
+<td style="vertical-align: middle;"><code>componentType</code></td>
+<!-- /id:propsTable.componentType.name -->
+<!-- id:propsTable.componentType.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string</code></td>
+<!-- /id:propsTable.componentType.type -->
+<!-- id:propsTable.componentType.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.componentType.req -->
+<!-- id:propsTable.componentType.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.componentType.default -->
+<!-- id:propsTable.componentType.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.componentType.desciption -->
+</tr>
+<!-- /id:propsTable.componentType -->
+<!-- id:propsTable.template -->
+<tr>
+<!-- id:propsTable.template.name -->
+<td style="vertical-align: middle;"><code>template</code></td>
+<!-- /id:propsTable.template.name -->
+<!-- id:propsTable.template.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string</code></td>
+<!-- /id:propsTable.template.type -->
+<!-- id:propsTable.template.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.template.req -->
+<!-- id:propsTable.template.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.template.default -->
+<!-- id:propsTable.template.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.template.desciption -->
+</tr>
+<!-- /id:propsTable.template -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: string
+<!-- /id:returns -->
+
 ## Notes
 ---
 <!-- id:notes -->

@@ -1,28 +1,4 @@
 import * as vscode from "vscode";
-import {
-  codeLensChangeEmitter,
-  getActiveWorkspaceFolder,
-  initConstants,
-  reloadConstants,
-  resetSourceProjects,
-} from "./src/config";
-import {
-  syncFileDocumentation,
-  syncAllDocumentation,
-  syncDocumentationForComponentType,
-  openPropsEditor,
-} from "./src/commands";
-import { clearKnownHashes } from "./src/fileSync/indexing";
-import {
-  reconfigureDocumentationWatcher,
-  reconfigureSourceWatcher,
-  startDocumentationWatcher,
-  startSourceWatcher,
-} from "./src/fileSync/fileWatchers";
-import {
-  createHeaderCodeLensProvider,
-  getPairedMarkdownPath,
-} from "./src/editorFeatures";
 
 const COMMENT_PATTERN = /\/\/[^\r\n]*|\/\*[\s\S]*?\*\//g;
 const OBSIDIAN_URI_PATTERN = /obsidian:\/\/[^\s*]+/g;
@@ -30,13 +6,6 @@ const LANGUAGE_SELECTORS = [
   { language: "typescript" },
   { language: "typescriptreact" },
 ];
-
-function reloadWorkspaceState(resource?: vscode.Uri): void {
-  reloadConstants(resource);
-  clearKnownHashes();
-  resetSourceProjects();
-  codeLensChangeEmitter.fire();
-}
 
 function createDocumentLinks(
   document: vscode.TextDocument,
@@ -70,71 +39,8 @@ function createDocumentLinks(
 export async function activate(
   context: vscode.ExtensionContext,
 ): Promise<void> {
-  const activeResource = vscode.window.activeTextEditor?.document.uri;
-  initConstants(activeResource);
-  context.subscriptions.push(
-    vscode.commands.registerCommand(
-      "source-doc-watcher.syncComponentDocumentation",
-      (componentType: string) =>
-        syncDocumentationForComponentType(componentType),
-    ),
-  );
-
-  const startWatchers = async () => {
-    if (!vscode.workspace.workspaceFolders?.length) {
-      return false;
-    }
-    reloadWorkspaceState(vscode.window.activeTextEditor?.document.uri);
-    await startSourceWatcher(context);
-    startDocumentationWatcher(context);
-    await syncAllDocumentation();
-    return true;
-  };
-
-  if (!(await startWatchers())) {
-    const disposable = vscode.workspace.onDidChangeWorkspaceFolders(
-      async () => {
-        if (await startWatchers()) {
-          disposable.dispose();
-        }
-      },
-    );
-    context.subscriptions.push(disposable);
-  }
-
-  let activeProjectRoot =
-    getActiveWorkspaceFolder()?.uri.fsPath;
-  context.subscriptions.push(
-    vscode.window.onDidChangeActiveTextEditor((editor) => {
-      const nextProjectRoot = getActiveWorkspaceFolder(
-        editor?.document.uri,
-      )?.uri.fsPath;
-      if (!nextProjectRoot || nextProjectRoot === activeProjectRoot) return;
-
-      activeProjectRoot = nextProjectRoot;
-      void (async () => {
-        reloadWorkspaceState(editor?.document.uri);
-        await reconfigureSourceWatcher();
-        await reconfigureDocumentationWatcher();
-        await syncAllDocumentation();
-      })().catch((error: unknown) => {
-        console.error(
-          "Failed to switch documentation workspace folder:",
-          error,
-        );
-        void vscode.window.showErrorMessage(
-          "Failed to switch the documentation workspace.",
-        );
-      });
-    }),
-  );
-
-  context.subscriptions.push(
-    vscode.languages.registerCodeLensProvider(
-      LANGUAGE_SELECTORS,
-      createHeaderCodeLensProvider(),
-    ),
-  );
+  let runtimePromise: ReturnType<typeof loadRuntime> | undefined;
+  const getRuntime = () => (runtimePromise ??= loadRuntime());
 
   context.subscriptions.push(
     vscode.commands.registerCommand(
@@ -143,26 +49,31 @@ export async function activate(
         await vscode.env.openExternal(vscode.Uri.parse(url));
       },
     ),
-  );
-
-  context.subscriptions.push(
     vscode.commands.registerCommand(
       "source-doc-watcher.noopCodeLens",
       () => undefined,
     ),
-  );
-
-  context.subscriptions.push(
+    vscode.languages.registerDocumentLinkProvider(LANGUAGE_SELECTORS, {
+      provideDocumentLinks: createDocumentLinks,
+    }),
+    vscode.commands.registerCommand(
+      "source-doc-watcher.syncComponentDocumentation",
+      async (componentType: string) => {
+        const { commands } = await getRuntime();
+        return commands.syncDocumentationForComponentType(componentType);
+      },
+    ),
     vscode.commands.registerCommand(
       "source-doc-watcher.openPropEditor",
-      (markdownPath?: string) => {
+      async (markdownPath?: string) => {
+        const { commands, editorFeatures } = await getRuntime();
         const activeDocument = vscode.window.activeTextEditor?.document;
         const pairedPath =
           markdownPath ??
           (activeDocument &&
           (activeDocument.languageId === "typescript" ||
             activeDocument.languageId === "typescriptreact")
-            ? getPairedMarkdownPath(activeDocument)
+            ? editorFeatures.getPairedMarkdownPath(activeDocument)
             : undefined);
         if (!pairedPath) {
           void vscode.window.showErrorMessage(
@@ -170,13 +81,11 @@ export async function activate(
           );
           return;
         }
-        return openPropsEditor(pairedPath);
+        return commands.openPropsEditor(pairedPath);
       },
     ),
-  );
-
-  context.subscriptions.push(
     vscode.commands.registerCommand("source-doc-watcher.sync", async () => {
+      const { commands } = await getRuntime();
       const document = vscode.window.activeTextEditor?.document;
       if (!document) {
         void vscode.window.showErrorMessage(
@@ -186,7 +95,7 @@ export async function activate(
       }
 
       try {
-        const relativePath = await syncFileDocumentation(document);
+        const relativePath = await commands.syncFileDocumentation(document);
         void vscode.window.showInformationMessage(
           `Queued documentation sync for ${relativePath}.`,
         );
@@ -199,98 +108,217 @@ export async function activate(
         );
       }
     }),
-  );
-
-  context.subscriptions.push(
+    vscode.commands.registerCommand("source-doc-watcher.syncAll", () =>
+      runFullSync(getRuntime),
+    ),
+    vscode.commands.registerCommand("source-doc-watcher.generateAll", () =>
+      runFullSync(getRuntime),
+    ),
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (!event.affectsConfiguration("source-doc-watcher")) return;
-
-      const includeWhereUsedChanged = event.affectsConfiguration(
-        "source-doc-watcher.includeWhereUsed",
-      );
-      const sourceRootsChanged = event.affectsConfiguration(
-        "source-doc-watcher.sourceRoots",
-      );
-      const documentationPathsChanged =
-        event.affectsConfiguration("source-doc-watcher.docRoot") ||
-        event.affectsConfiguration("source-doc-watcher.templateRoot");
-
-      try {
-        reloadWorkspaceState(vscode.window.activeTextEditor?.document.uri);
-      } catch (error) {
-        console.error("Failed to reload extension settings:", error);
-        void vscode.window.showErrorMessage(
-          "Failed to reload extension settings. Check the Extension Host output.",
-        );
-        return;
-      }
-
-      void (async () => {
-        if (sourceRootsChanged) await reconfigureSourceWatcher();
-        if (documentationPathsChanged) {
-          await reconfigureDocumentationWatcher();
-        }
-        const count = await syncAllDocumentation();
-        if (includeWhereUsedChanged) {
-          void vscode.window.showInformationMessage(
-            `Queued ${count} source files to apply the whereUsed setting.`,
+      if (!vscode.workspace.workspaceFolders?.length) return;
+      void getRuntime()
+        .then(async (runtime) => {
+          const includeWhereUsedChanged = event.affectsConfiguration(
+            "source-doc-watcher.includeWhereUsed",
           );
-        } else if (sourceRootsChanged || documentationPathsChanged) {
-          void vscode.window.showInformationMessage(
-            `Queued ${count} source files after watcher paths changed.`,
+          const sourceRootsChanged = event.affectsConfiguration(
+            "source-doc-watcher.sourceRoots",
           );
-        } else {
-          void vscode.window.showInformationMessage(
-            `Queued ${count} source files after configuration changed.`,
+          const documentationPathsChanged =
+            event.affectsConfiguration("source-doc-watcher.docRoot") ||
+            event.affectsConfiguration("source-doc-watcher.templateRoot");
+
+          try {
+            runtime.reloadWorkspaceState(
+              vscode.window.activeTextEditor?.document.uri,
+            );
+          } catch (error) {
+            console.error("Failed to reload extension settings:", error);
+            void vscode.window.showErrorMessage(
+              "Failed to reload extension settings. Check the Extension Host output.",
+            );
+            return;
+          }
+
+          if (sourceRootsChanged) {
+            await runtime.watchers.reconfigureSourceWatcher();
+          }
+          if (documentationPathsChanged) {
+            await runtime.watchers.reconfigureDocumentationWatcher();
+          }
+          const count = await runtime.commands.syncAllDocumentation();
+          if (includeWhereUsedChanged) {
+            void vscode.window.showInformationMessage(
+              `Queued ${count} source files to apply the whereUsed setting.`,
+            );
+          } else if (sourceRootsChanged || documentationPathsChanged) {
+            void vscode.window.showInformationMessage(
+              `Queued ${count} source files after watcher paths changed.`,
+            );
+          } else {
+            void vscode.window.showInformationMessage(
+              `Queued ${count} source files after configuration changed.`,
+            );
+          }
+        })
+        .catch((error: unknown) => {
+          console.error(
+            "Failed to apply watcher configuration and sync documentation:",
+            error,
           );
-        }
-      })().catch((error: unknown) => {
-        console.error(
-          "Failed to apply watcher configuration and sync documentation:",
-          error,
-        );
-        void vscode.window.showErrorMessage(
-          "Failed to apply watcher settings or queue documentation sync.",
-        );
-      });
+          void vscode.window.showErrorMessage(
+            "Failed to apply watcher settings or queue documentation sync.",
+          );
+        });
     }),
   );
 
-  context.subscriptions.push(
-    new vscode.Disposable(() => resetSourceProjects()),
-  );
-
-  const provider: vscode.DocumentLinkProvider = {
-    provideDocumentLinks: createDocumentLinks,
-  };
-
-  context.subscriptions.push(
-    vscode.languages.registerDocumentLinkProvider(LANGUAGE_SELECTORS, provider),
-  );
-
-  const generateAllDocumentation = async () => {
+  let workspaceListener: vscode.Disposable | undefined;
+  const initializeForOpenWorkspace = () => {
     if (!vscode.workspace.workspaceFolders?.length) return;
-    try {
-      const count = await syncAllDocumentation();
-      void vscode.window.showInformationMessage(
-        `Queued ${count} source files for documentation sync.`,
-      );
-    } catch (error) {
-      console.error("Failed to queue full documentation sync:", error);
-      void vscode.window.showErrorMessage(
-        "Failed to queue full documentation sync.",
-      );
-    }
+    workspaceListener?.dispose();
+    workspaceListener = undefined;
+    void getRuntime()
+      .then((runtime) => initializeRuntime(context, runtime))
+      .catch((error: unknown) => {
+        console.error(
+          "Failed to initialize the documentation extension:",
+          error,
+        );
+        void vscode.window.showErrorMessage(
+          "Failed to initialize the documentation extension.",
+        );
+      });
   };
 
+  setTimeout(initializeForOpenWorkspace, 0);
+  workspaceListener = vscode.workspace.onDidChangeWorkspaceFolders(() => {
+    initializeForOpenWorkspace();
+  });
+  context.subscriptions.push(workspaceListener);
+}
+
+async function loadRuntime() {
+  const [config, commands, indexing, watchers, editorFeatures, views] =
+    await Promise.all([
+      import("./src/config"),
+      import("./src/commands"),
+      import("./src/fileSync/indexing"),
+      import("./src/fileSync/fileWatchers"),
+      import("./src/editorFeatures"),
+      import("./src/views/documentationPanel"),
+    ]);
+  if (vscode.workspace.workspaceFolders?.length) {
+    config.initConstants(vscode.window.activeTextEditor?.document.uri);
+  }
+
+  return {
+    config,
+    commands,
+    indexing,
+    watchers,
+    editorFeatures,
+    views,
+    reloadWorkspaceState(resource?: vscode.Uri) {
+      config.reloadConstants(resource);
+      indexing.clearKnownHashes();
+      config.resetSourceProjects();
+      config.codeLensChangeEmitter.fire();
+    },
+  };
+}
+
+async function runFullSync(
+  getRuntime: () => ReturnType<typeof loadRuntime>,
+): Promise<void> {
+  if (!vscode.workspace.workspaceFolders?.length) return;
+  try {
+    const { commands } = await getRuntime();
+    const count = await commands.syncAllDocumentation();
+    void vscode.window.showInformationMessage(
+      `Queued ${count} source files for documentation sync.`,
+    );
+  } catch (error) {
+    console.error("Failed to queue full documentation sync:", error);
+    void vscode.window.showErrorMessage(
+      "Failed to queue full documentation sync.",
+    );
+  }
+}
+
+async function initializeRuntime(
+  context: vscode.ExtensionContext,
+  runtime: Awaited<ReturnType<typeof loadRuntime>>,
+): Promise<void> {
   context.subscriptions.push(
-    vscode.commands.registerCommand(
-      "source-doc-watcher.syncAll",
-      generateAllDocumentation,
+    vscode.window.registerWebviewViewProvider(
+      "source-doc-watcher.dashboard",
+      new runtime.views.DocumentationPanelProvider(),
     ),
-    vscode.commands.registerCommand(
-      "source-doc-watcher.generateAll",
-      generateAllDocumentation,
+    vscode.languages.registerCodeLensProvider(
+      LANGUAGE_SELECTORS,
+      runtime.editorFeatures.createHeaderCodeLensProvider(),
     ),
+    new vscode.Disposable(() => runtime.config.resetSourceProjects()),
+  );
+
+  const startWatchers = async () => {
+    if (!vscode.workspace.workspaceFolders?.length) return false;
+    runtime.reloadWorkspaceState(
+      vscode.window.activeTextEditor?.document.uri,
+    );
+    await runtime.watchers.startSourceWatcher(context);
+    runtime.watchers.startDocumentationWatcher(context);
+    void runtime.commands
+      .syncAllDocumentation()
+      .then((count) => {
+        void vscode.window.showInformationMessage(
+          `Queued ${count} source files for initial documentation sync.`,
+        );
+      })
+      .catch((error: unknown) => {
+        console.error("Failed to queue initial documentation sync:", error);
+        void vscode.window.showErrorMessage(
+          "Failed to queue initial documentation sync.",
+        );
+      });
+    return true;
+  };
+
+  if (!(await startWatchers())) {
+    const disposable = vscode.workspace.onDidChangeWorkspaceFolders(
+      async () => {
+        if (await startWatchers()) disposable.dispose();
+      },
+    );
+    context.subscriptions.push(disposable);
+  }
+
+  let activeProjectRoot =
+    runtime.config.getActiveWorkspaceFolder()?.uri.fsPath;
+  context.subscriptions.push(
+    vscode.window.onDidChangeActiveTextEditor((editor) => {
+      const nextProjectRoot = runtime.config.getActiveWorkspaceFolder(
+        editor?.document.uri,
+      )?.uri.fsPath;
+      if (!nextProjectRoot || nextProjectRoot === activeProjectRoot) return;
+
+      activeProjectRoot = nextProjectRoot;
+      void (async () => {
+        runtime.reloadWorkspaceState(editor?.document.uri);
+        await runtime.watchers.reconfigureSourceWatcher();
+        await runtime.watchers.reconfigureDocumentationWatcher();
+        await runtime.commands.syncAllDocumentation();
+      })().catch((error: unknown) => {
+        console.error(
+          "Failed to switch documentation workspace folder:",
+          error,
+        );
+        void vscode.window.showErrorMessage(
+          "Failed to switch the documentation workspace.",
+        );
+      });
+    }),
   );
 }

@@ -9,6 +9,7 @@ lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
   - "[docSync](../src/commands/docSync.md)"
+  - "[documentationPanel](../src/views/documentationPanel.md)"
   - "[tags](../src/fileSync/fileParsing/tags.md)"
   - "[crud](../src/fileSync/fileSystem/crud.md)"
   - "[docWatcher](../src/fileSync/fileWatchers/docWatcher.md)"
@@ -26,6 +27,78 @@ whereUsed:
 <!-- id:description -->
 
 <!-- /id:description -->
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.markdown -->
+<tr>
+<!-- id:propsTable.markdown.name -->
+<td style="vertical-align: middle;"><code>markdown</code></td>
+<!-- /id:propsTable.markdown.name -->
+<!-- id:propsTable.markdown.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string</code></td>
+<!-- /id:propsTable.markdown.type -->
+<!-- id:propsTable.markdown.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.markdown.req -->
+<!-- id:propsTable.markdown.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.markdown.default -->
+<!-- id:propsTable.markdown.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.markdown.desciption -->
+</tr>
+<!-- /id:propsTable.markdown -->
+<!-- id:propsTable.componentType -->
+<tr>
+<!-- id:propsTable.componentType.name -->
+<td style="vertical-align: middle;"><code>componentType</code></td>
+<!-- /id:propsTable.componentType.name -->
+<!-- id:propsTable.componentType.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string</code></td>
+<!-- /id:propsTable.componentType.type -->
+<!-- id:propsTable.componentType.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.componentType.req -->
+<!-- id:propsTable.componentType.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.componentType.default -->
+<!-- id:propsTable.componentType.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.componentType.desciption -->
+</tr>
+<!-- /id:propsTable.componentType -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: Promise<string>
+<!-- /id:returns -->
+
+
 ## Props
 ---
 <!-- id:extends -->

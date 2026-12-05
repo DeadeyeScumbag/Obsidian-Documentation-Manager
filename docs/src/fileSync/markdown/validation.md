@@ -9,6 +9,7 @@ lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
   - "[docSync](../src/commands/docSync.md)"
+  - "[documentationPanel](../src/views/documentationPanel.md)"
   - "[tags](../src/fileSync/fileParsing/tags.md)"
   - "[crud](../src/fileSync/fileSystem/crud.md)"
   - "[docWatcher](../src/fileSync/fileWatchers/docWatcher.md)"

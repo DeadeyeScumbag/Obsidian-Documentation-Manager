@@ -8,7 +8,7 @@ Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
-  - "[extension](../extension.md)"
+  - "[documentationPanel](../src/views/documentationPanel.md)"
   - "[docWatcher](../src/fileSync/fileWatchers/docWatcher.md)"
 ---
 # Documentation

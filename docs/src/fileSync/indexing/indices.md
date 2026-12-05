@@ -8,7 +8,6 @@ Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
-  - "[extension](../extension.md)"
   - "[hash-index.test](../tests/hash-index.test.md)"
   - "[subtree-index.test](../tests/subtree-index.test.md)"
   - "[docSync](../src/commands/docSync.md)"
