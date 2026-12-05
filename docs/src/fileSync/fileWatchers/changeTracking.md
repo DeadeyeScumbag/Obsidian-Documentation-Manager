@@ -9,6 +9,7 @@ lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
   - "[extension](../extension.md)"
+  - "[file-hash.test](../tests/file-hash.test.md)"
   - "[docSync](../src/commands/docSync.md)"
   - "[crud](../src/fileSync/fileSystem/crud.md)"
   - "[srcWatcher](../src/fileSync/fileWatchers/srcWatcher.md)"
@@ -71,6 +72,78 @@ whereUsed:
 
 <!-- id:returns -->
 ### Returns: string
+<!-- /id:returns -->
+
+
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.filePath -->
+<tr>
+<!-- id:propsTable.filePath.name -->
+<td style="vertical-align: middle;"><code>filePath</code></td>
+<!-- /id:propsTable.filePath.name -->
+<!-- id:propsTable.filePath.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string</code></td>
+<!-- /id:propsTable.filePath.type -->
+<!-- id:propsTable.filePath.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.filePath.req -->
+<!-- id:propsTable.filePath.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.filePath.default -->
+<!-- id:propsTable.filePath.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.filePath.desciption -->
+</tr>
+<!-- /id:propsTable.filePath -->
+<!-- id:propsTable.chunkSize -->
+<tr>
+<!-- id:propsTable.chunkSize.name -->
+<td style="vertical-align: middle;"><code>chunkSize</code></td>
+<!-- /id:propsTable.chunkSize.name -->
+<!-- id:propsTable.chunkSize.type -->
+<td style="vertical-align: middle; text-align: center;"><code>number</code></td>
+<!-- /id:propsTable.chunkSize.type -->
+<!-- id:propsTable.chunkSize.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.chunkSize.req -->
+<!-- id:propsTable.chunkSize.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.chunkSize.default -->
+<!-- id:propsTable.chunkSize.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.chunkSize.desciption -->
+</tr>
+<!-- /id:propsTable.chunkSize -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: Promise<string>
 <!-- /id:returns -->
 
 

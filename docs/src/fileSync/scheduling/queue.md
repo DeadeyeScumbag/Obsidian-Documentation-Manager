@@ -8,6 +8,7 @@ Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
+  - "[file-event-queue.test](../tests/file-event-queue.test.md)"
   - "[docSync](../src/commands/docSync.md)"
   - "[propsEditor](../src/commands/propsEditor.md)"
   - "[handlers](../src/fileSync/errorHandling/handlers.md)"
@@ -330,7 +331,7 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: void
+### Returns: Promise<void>
 <!-- /id:returns -->
 
 

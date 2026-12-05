@@ -9,6 +9,7 @@ lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
   - "[extension](../extension.md)"
+  - "[subtree-index.test](../tests/subtree-index.test.md)"
   - "[docSync](../src/commands/docSync.md)"
   - "[tags](../src/fileSync/fileParsing/tags.md)"
   - "[crud](../src/fileSync/fileSystem/crud.md)"

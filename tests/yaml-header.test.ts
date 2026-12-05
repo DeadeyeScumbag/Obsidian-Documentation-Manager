@@ -55,6 +55,21 @@ describe("updateYamlHeader", () => {
     );
   });
 
+  it("removes whereUsed while preserving other YAML properties", () => {
+    const existingYaml =
+      'fileName: "[current.ts](vscode:/current.ts)"\nPlatforms: Both\nwhereUsed:\n  - src/current.ts\ncustomCount: 2\n';
+
+    expect(
+      updateYamlHeader(
+        { fileName: "[current.ts](vscode:/current.ts)" },
+        parseYamlHeader(existingYaml),
+        "\n",
+      ),
+    ).toBe(
+      'fileName: "[current.ts](vscode:/current.ts)"\nPlatforms: Both\ncustomCount: 2\n',
+    );
+  });
+
   it("preserves CRLF line endings", () => {
     const existingYaml = "fileName: old.md\r\nPlatforms: Both";
 

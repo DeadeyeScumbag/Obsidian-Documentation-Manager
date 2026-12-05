@@ -10,6 +10,7 @@ reviewedBy: ""
 whereUsed:
   - "[extension](../extension.md)"
   - "[path-validation.test](../tests/path-validation.test.md)"
+  - "[subtree-index.test](../tests/subtree-index.test.md)"
   - "[docSync](../src/commands/docSync.md)"
   - "[tags](../src/fileSync/fileParsing/tags.md)"
   - "[crud](../src/fileSync/fileSystem/crud.md)"

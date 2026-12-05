@@ -624,7 +624,7 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<Buffer<ArrayBufferLike>>
+### Returns: Promise<string>
 <!-- /id:returns -->
 
 

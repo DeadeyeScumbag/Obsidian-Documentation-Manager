@@ -9,6 +9,7 @@ lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
   - "[extension](../extension.md)"
+  - "[workspace-folder.test](../tests/workspace-folder.test.md)"
   - "[docSync](../src/commands/docSync.md)"
   - "[propsEditor](../src/commands/propsEditor.md)"
   - "[constants](../src/config/constants.md)"
@@ -54,7 +55,99 @@ whereUsed:
 
 <!-- /id:extends -->
 <!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.resource -->
+<tr>
+<!-- id:propsTable.resource.name -->
+<td style="vertical-align: middle;"><code>resource</code></td>
+<!-- /id:propsTable.resource.name -->
+<!-- id:propsTable.resource.type -->
+<td style="vertical-align: middle; text-align: center;"><code>vscode.Uri | undefined</code></td>
+<!-- /id:propsTable.resource.type -->
+<!-- id:propsTable.resource.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.resource.req -->
+<!-- id:propsTable.resource.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.resource.default -->
+<!-- id:propsTable.resource.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.resource.desciption -->
+</tr>
+<!-- /id:propsTable.resource -->
+</table>
+<!-- /id:propsTable -->
 
+<!-- id:returns -->
+### Returns: vscode.WorkspaceFolder | undefined
+<!-- /id:returns -->
+
+
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.resource -->
+<tr>
+<!-- id:propsTable.resource.name -->
+<td style="vertical-align: middle;"><code>resource</code></td>
+<!-- /id:propsTable.resource.name -->
+<!-- id:propsTable.resource.type -->
+<td style="vertical-align: middle; text-align: center;"><code>vscode.Uri | undefined</code></td>
+<!-- /id:propsTable.resource.type -->
+<!-- id:propsTable.resource.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.resource.req -->
+<!-- id:propsTable.resource.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.resource.default -->
+<!-- id:propsTable.resource.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.resource.desciption -->
+</tr>
+<!-- /id:propsTable.resource -->
+</table>
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
