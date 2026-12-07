@@ -11,6 +11,7 @@ reviewedBy: ""
 whereUsed:
   - "[subtree-index.test](tests/subtree-index.test.md)"
   - "[docSync](src/commands/docSync.md)"
+  - "[startupSync](src/commands/startupSync.md)"
   - "[tags](src/fileSync/fileParsing/tags.md)"
   - "[crud](src/fileSync/fileSystem/crud.md)"
   - "[resolution](src/fileSync/fileSystem/resolution.md)"

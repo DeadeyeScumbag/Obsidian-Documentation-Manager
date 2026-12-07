@@ -11,6 +11,7 @@ reviewedBy: ""
 whereUsed:
   - "[docSync](src/commands/docSync.md)"
   - "[propsEditor](src/commands/propsEditor.md)"
+  - "[startupSync](src/commands/startupSync.md)"
   - "[constants](src/config/constants.md)"
   - "[helpers](src/editorFeatures/helpers.md)"
   - "[documentationPanel](src/views/documentationPanel.md)"

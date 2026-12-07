@@ -10,6 +10,7 @@ lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
   - "[docSync](src/commands/docSync.md)"
+  - "[propsEditor](src/commands/propsEditor.md)"
   - "[documentationPanel](src/views/documentationPanel.md)"
   - "[tags](src/fileSync/fileParsing/tags.md)"
   - "[crud](src/fileSync/fileSystem/crud.md)"
@@ -28,6 +29,112 @@ whereUsed:
 <!-- id:description -->
 
 <!-- /id:description -->
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.targetPath -->
+<tr>
+<!-- id:propsTable.targetPath.name -->
+<td style="vertical-align: middle;"><code>targetPath</code></td>
+<!-- /id:propsTable.targetPath.name -->
+<!-- id:propsTable.targetPath.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string</code></td>
+<!-- /id:propsTable.targetPath.type -->
+<!-- id:propsTable.targetPath.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.targetPath.req -->
+<!-- id:propsTable.targetPath.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.targetPath.default -->
+<!-- id:propsTable.targetPath.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.targetPath.desciption -->
+</tr>
+<!-- /id:propsTable.targetPath -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: string
+<!-- /id:returns -->
+
+
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.targetPath -->
+<tr>
+<!-- id:propsTable.targetPath.name -->
+<td style="vertical-align: middle;"><code>targetPath</code></td>
+<!-- /id:propsTable.targetPath.name -->
+<!-- id:propsTable.targetPath.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string</code></td>
+<!-- /id:propsTable.targetPath.type -->
+<!-- id:propsTable.targetPath.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.targetPath.req -->
+<!-- id:propsTable.targetPath.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.targetPath.default -->
+<!-- id:propsTable.targetPath.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.targetPath.desciption -->
+</tr>
+<!-- /id:propsTable.targetPath -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: Record<string, DocPropertyValue>
+<!-- /id:returns -->
+
+
 ## Props
 ---
 <!-- id:extends -->

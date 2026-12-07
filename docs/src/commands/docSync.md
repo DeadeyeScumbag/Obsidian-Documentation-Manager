@@ -9,6 +9,7 @@ Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
+  - "[startup-dependencies.test](tests/startup-dependencies.test.md)"
   - "[sync-backpressure.test](tests/sync-backpressure.test.md)"
 ---
 # Documentation
@@ -78,6 +79,73 @@ whereUsed:
 <!-- /id:extends -->
 <!-- id:propsTable -->
 
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: Promise<number>
+<!-- /id:returns -->
+
+
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: Promise<number>
+<!-- /id:returns -->
+
+
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.snapshot -->
+<tr>
+<!-- id:propsTable.snapshot.name -->
+<td style="vertical-align: middle;"><code>snapshot</code></td>
+<!-- /id:propsTable.snapshot.name -->
+<!-- id:propsTable.snapshot.type -->
+<td style="vertical-align: middle; text-align: center;"><code>SyncSnapshot | undefined</code></td>
+<!-- /id:propsTable.snapshot.type -->
+<!-- id:propsTable.snapshot.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.snapshot.req -->
+<!-- id:propsTable.snapshot.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.snapshot.default -->
+<!-- id:propsTable.snapshot.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.snapshot.desciption -->
+</tr>
+<!-- /id:propsTable.snapshot -->
+</table>
 <!-- /id:propsTable -->
 
 <!-- id:returns -->

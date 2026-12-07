@@ -2,19 +2,33 @@
 fileName: "[documentationPanel.ts](vscode:/storage/Projects/Obsidian
   Documentation Manager/src/views/documentationPanel.ts)"
 componentType: generic
-Author:
-  - deadman
 Status: alpha
 Platforms: Both
-lastReviewed: 2026-12-05
+lastReviewed: 2026-12-06
 reviewedBy: ""
-whereUsed: []
+Author:
+  - deadman
+whereUsed:
+  - "[dashboard-provider.test](tests/dashboard-provider.test.md)"
+  - "[root-completion-refresh.test](tests/root-completion-refresh.test.md)"
+  - "[dashboardProvider](src/views/dashboardProvider.md)"
+  - "[documentationPanelApp](src/views/documentationPanelApp.md)"
+  - "[taskChanges](src/views/taskChanges.md)"
+  - "[ActivityPanel](src/views/components/ActivityPanel.md)"
+  - "[SettingsPanel](src/views/components/SettingsPanel.md)"
+  - "[CompletionSummary](src/views/components/display/CompletionSummary.md)"
+  - "[WatcherStatus](src/views/components/display/WatcherStatus.md)"
+  - "[PropertyEditor](src/views/components/fields/PropertyEditor.md)"
+  - "[PropertiesForm](src/views/components/forms/PropertiesForm.md)"
+  - "[SettingEditor](src/views/components/forms/SettingEditor.md)"
 ---
 # Documentation
 ---
 ## Description
 ---
 <!-- id:description -->
+
+Provides dashboard state and message handling for the React webview.
 
 <!-- /id:description -->
 ## Notes

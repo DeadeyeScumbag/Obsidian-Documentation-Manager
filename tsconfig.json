@@ -3,10 +3,11 @@
     "module": "commonjs",
     "target": "ES2025",
     "outDir": ".",
-    "lib": ["ES2025"],
+    "lib": ["ES2025", "DOM", "DOM.Iterable"],
     "sourceMap": true,
     "strict": true,
     "rootDir": ".",
+    "jsx": "react-jsx",
     "types": ["vscode", "node"],
     "paths": {
       "@/*": ["/*"],
@@ -25,6 +26,6 @@
       "@EditorFeatures": ["./src/editorFeatures/index.ts"]
     }
   },
-  "include": ["**/*.ts"],
+  "include": ["**/*.ts", "**/*.tsx"],
   "exclude": ["node_modules"]
 }

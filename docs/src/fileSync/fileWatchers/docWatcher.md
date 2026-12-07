@@ -28,6 +28,73 @@ whereUsed:
 
 <!-- /id:extends -->
 <!-- id:propsTable -->
+
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: { status: DocumentationWatcherStatus; error?: string; }
+<!-- /id:returns -->
+
+
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.value -->
+<tr>
+<!-- id:propsTable.value.name -->
+<td style="vertical-align: middle;"><code>value</code></td>
+<!-- /id:propsTable.value.name -->
+<!-- id:propsTable.value.type -->
+<td style="vertical-align: middle; text-align: center;"><code>boolean</code></td>
+<!-- /id:propsTable.value.type -->
+<!-- id:propsTable.value.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.value.req -->
+<!-- id:propsTable.value.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.value.default -->
+<!-- id:propsTable.value.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.value.desciption -->
+</tr>
+<!-- /id:propsTable.value -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: Promise<void>
+<!-- /id:returns -->
+
+
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
 <table>
 <!-- id:propsTable.header -->
 <tr>

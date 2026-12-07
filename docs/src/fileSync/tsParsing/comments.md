@@ -9,6 +9,7 @@ Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
+  - "[docSync](src/commands/docSync.md)"
   - "[crud](src/fileSync/fileSystem/crud.md)"
   - "[files](src/fileSync/tsParsing/files.md)"
   - "[functions](src/fileSync/tsParsing/functions.md)"

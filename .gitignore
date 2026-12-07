@@ -15,3 +15,5 @@ webpack.config.js
 /TestDir
 /node_modules
 /.github
+/dist/**
+!/dist/*.vsix

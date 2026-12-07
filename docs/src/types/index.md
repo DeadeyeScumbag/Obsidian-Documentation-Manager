@@ -34,6 +34,8 @@ whereUsed:
   - "[bug](src/fileSync/markdown/primitives/bug.md)"
   - "[headings](src/fileSync/markdown/primitives/headings.md)"
   - "[links](src/fileSync/markdown/primitives/links.md)"
+  - "[PropsTableHeaderContent](src/views/components/forms/PropsTableHeaderConte\
+    nt.md)"
 ---
 # Documentation
 ---

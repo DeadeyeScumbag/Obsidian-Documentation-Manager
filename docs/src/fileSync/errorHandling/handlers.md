@@ -9,6 +9,7 @@ Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
+  - "[docSync](src/commands/docSync.md)"
   - "[helpers](src/editorFeatures/helpers.md)"
   - "[backups](src/fileSync/fileSystem/backups.md)"
   - "[crud](src/fileSync/fileSystem/crud.md)"

@@ -9,6 +9,7 @@ Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
+  - "[sync-cleanup-checkpoint.test](tests/sync-cleanup-checkpoint.test.md)"
   - "[docSync](src/commands/docSync.md)"
   - "[propsEditor](src/commands/propsEditor.md)"
   - "[documentationPanel](src/views/documentationPanel.md)"
@@ -261,7 +262,7 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: void
+### Returns: Promise<void>
 <!-- /id:returns -->
 
 

@@ -14,6 +14,7 @@ whereUsed:
   - "[workspace-folder.test](tests/workspace-folder.test.md)"
   - "[docSync](src/commands/docSync.md)"
   - "[propsEditor](src/commands/propsEditor.md)"
+  - "[startupSync](src/commands/startupSync.md)"
   - "[constants](src/config/constants.md)"
   - "[helpers](src/editorFeatures/helpers.md)"
   - "[providers](src/editorFeatures/providers.md)"

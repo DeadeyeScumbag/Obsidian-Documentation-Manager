@@ -3,20 +3,32 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   files: Array.from({ length: 130 }, (_, index) => `/workspace/src/${index}.ts`),
   queueFileEvent: vi.fn(),
+  hashes: new Map<string, string>(),
+  directImports: new Map<string, Set<string>>(),
+  readStableHash: vi.fn(),
+  fsStat: vi.fn(),
+  setKnownFile: vi.fn(),
+  getSourceFile: vi.fn(),
+  getDirectDependencies: vi.fn(),
+  setDeferredFiles: vi.fn(),
 }));
 
 vi.mock("../src/config", () => ({
   docRoot: "/workspace/docs",
   projectRoot: "/workspace",
   srcRoots: ["/workspace/src"],
+  directImportsByFile: mocks.directImports,
 }));
 
 vi.mock("../src/fileSync/fileSystem", () => ({
-  fsStat: async () => ({ isFile: () => true }),
+  FileKeptChangingError: class FileKeptChangingError extends Error {},
+  fsStat: mocks.fsStat,
   readFile: vi.fn(),
+  readStableHash: mocks.readStableHash,
 }));
 
 vi.mock("../src/fileSync/paths", () => ({
+  getDocRelativePath: (filePath: string) => filePath,
   getRelPath: (_root: string, filePath: string) => filePath,
   isInsideRoot: () => true,
   repExt: (filePath: string, extension: string) => filePath + extension,
@@ -24,13 +36,29 @@ vi.mock("../src/fileSync/paths", () => ({
 }));
 
 vi.mock("../src/fileSync/indexing", () => ({
-  clearKnownHashes: vi.fn(),
-  deleteKnownHash: vi.fn(),
+  clearKnownHashes: () => mocks.hashes.clear(),
+  deleteKnownHash: (file: string) => mocks.hashes.delete(file),
+  knownHashes: mocks.hashes,
+  setKnownFile: mocks.setKnownFile,
+  setKnownHash: (file: string, hash: string) => mocks.hashes.set(file, hash),
+}));
+
+vi.mock("../src/fileSync/tsParsing", () => ({
+  getSourceFile: mocks.getSourceFile,
+}));
+
+vi.mock("../src/fileSync/fileParsing", () => ({
+  getDirectDependencies: mocks.getDirectDependencies,
+}));
+
+vi.mock("../src/fileSync/errorHandling", () => ({
+  isMissingFileError: (error: NodeJS.ErrnoException) => error.code === "ENOENT",
 }));
 
 vi.mock("../src/fileSync/scheduling", () => ({
   initialize: async () => undefined,
   queueFileEvent: mocks.queueFileEvent,
+  setDeferredFileEvents: mocks.setDeferredFiles,
 }));
 
 vi.mock("../src/fileSync/markdown", () => ({
@@ -43,11 +71,163 @@ vi.mock("../src/fileSync/fileWatchers", () => ({
   shouldIgnorePath: () => false,
 }));
 
-import { syncAllDocumentation } from "../src/commands/docSync";
+import {
+  syncAllDocumentation,
+  syncChangedDocumentation,
+  deferDocumentPropertiesSync,
+} from "../src/commands/docSync";
 
 describe("syncAllDocumentation backpressure", () => {
   beforeEach(() => {
+    mocks.files = Array.from({ length: 130 }, (_, index) => `/workspace/src/${index}.ts`);
     mocks.queueFileEvent.mockReset();
+    mocks.queueFileEvent.mockResolvedValue(undefined);
+    mocks.fsStat.mockReset().mockResolvedValue({
+      dev: 1,
+      ino: 2,
+      isFile: () => true,
+    });
+
+    mocks.readStableHash.mockReset();
+    mocks.getSourceFile.mockReset().mockReturnValue({});
+    mocks.getDirectDependencies.mockReset().mockReturnValue(new Set());
+    mocks.setKnownFile.mockReset();
+    mocks.hashes.clear();
+    mocks.directImports.clear();
+  });
+
+  it("collects pending property syncs without scheduling them", async () => {
+    mocks.files = ["/workspace/src/a.ts", "/workspace/src/b.ts", "/workspace/src/a.ts"];
+    await expect(deferDocumentPropertiesSync()).resolves.toBe(2);
+    expect(mocks.setDeferredFiles).toHaveBeenCalledWith(
+      new Set(["/workspace/src/a.ts", "/workspace/src/b.ts"]),
+    );
+    expect(mocks.queueFileEvent).not.toHaveBeenCalled();
+  });
+
+  it("does not queue files when the previous session is unchanged", async () => {
+    mocks.files = ["/workspace/src/a.ts", "/workspace/src/b.ts"];
+    mocks.readStableHash.mockResolvedValue("saved hash");
+
+    await expect(syncChangedDocumentation({
+      fingerprint: "same",
+      hashes: mocks.files.map((file) => [file, "saved hash"]),
+      dependencies: mocks.files.map((file) => [file, []]),
+    })).resolves.toBe(0);
+
+    expect(mocks.queueFileEvent).not.toHaveBeenCalled();
+    expect([...mocks.hashes.keys()]).toEqual(mocks.files);
+    expect(mocks.setKnownFile).toHaveBeenCalledTimes(2);
+  });
+
+  it("only queues changed, new, or undocumented files from a previous session", async () => {
+    mocks.files = [
+      "/workspace/src/unchanged.ts",
+      "/workspace/src/changed.ts",
+      "/workspace/src/missing.ts",
+      "/workspace/src/new.ts",
+    ];
+    mocks.readStableHash.mockImplementation(async (file: string) =>
+      file.endsWith("changed.ts") && !file.endsWith("unchanged.ts")
+        ? "new hash"
+        : "saved hash",
+    );
+    mocks.fsStat.mockImplementation(async (file: string) =>
+      file.endsWith("missing.ts.md")
+        ? undefined
+        : { dev: 1, ino: 2, isFile: () => true },
+    );
+
+    const count = await syncChangedDocumentation({
+      fingerprint: "same",
+      hashes: [
+        [mocks.files[0], "saved hash"],
+        [mocks.files[1], "saved hash"],
+        [mocks.files[2], "saved hash"],
+      ],
+      dependencies: [
+        [mocks.files[0], []],
+        [mocks.files[1], ["src/previous-dependency.ts"]],
+        [mocks.files[2], []],
+      ],
+    });
+
+    expect(count).toBe(3);
+    expect(mocks.queueFileEvent.mock.calls.map(([path]) => path)).toEqual(
+      mocks.files.slice(1),
+    );
+    expect(mocks.hashes.get(mocks.files[0])).toBe("saved hash");
+    expect(mocks.setKnownFile).toHaveBeenCalledWith(mocks.files[0], "1:2");
+    expect(mocks.directImports.get(mocks.files[1]))
+      .toEqual(new Set(["src/previous-dependency.ts"]));
+    expect(mocks.getSourceFile).toHaveBeenCalledWith(mocks.files[0]);
+  });
+
+  it("queues transitive dependents of changed files but skips unrelated files", async () => {
+    mocks.files = ["dep", "barrel", "consumer", "unrelated"]
+      .map((name) => `/workspace/src/${name}.ts`);
+    const [dep, barrel, consumer] = mocks.files;
+    mocks.readStableHash.mockImplementation(async (file: string) =>
+      file === dep ? "changed" : "saved",
+    );
+    const dependencies = new Map([
+      [dep, []],
+      [barrel, [dep]],
+      [consumer, [barrel]],
+      [mocks.files[3], []],
+    ]);
+    mocks.getDirectDependencies.mockImplementation((file: string) =>
+      new Set(dependencies.get(file)),
+    );
+
+    await expect(syncChangedDocumentation({
+      fingerprint: "same",
+      hashes: mocks.files.map((file) => [file, "saved"]),
+      dependencies: [...dependencies],
+    })).resolves.toBe(3);
+
+    expect(mocks.queueFileEvent.mock.calls.map(([path]) => path))
+      .toEqual([dep, barrel, consumer]);
+    expect(mocks.hashes.get(mocks.files[3])).toBe("saved");
+  });
+
+  it("queues dependencies and dependents affected by a deleted source file", async () => {
+    const target = "/workspace/src/target.ts";
+    const dependent = "/workspace/src/dependent.ts";
+    const deleted = "/workspace/src/deleted.ts";
+    const unrelated = "/workspace/src/unrelated.ts";
+    mocks.files = [target, dependent, unrelated];
+    mocks.readStableHash.mockResolvedValue("saved");
+    const previousDependencies: [string, string[]][] = [
+      [target, []],
+      [dependent, [deleted]],
+      [deleted, [target]],
+      [unrelated, []],
+    ];
+
+    await expect(syncChangedDocumentation({
+      fingerprint: "same",
+      hashes: [...mocks.files, deleted].map((file) => [file, "saved"]),
+      dependencies: previousDependencies,
+    })).resolves.toBe(2);
+
+    expect(mocks.queueFileEvent.mock.calls.map(([path]) => path))
+      .toEqual([target, dependent]);
+    expect(mocks.directImports.has(deleted)).toBe(false);
+  });
+
+  it("queues a cached file if it cannot be loaded into the source project", async () => {
+    mocks.files = ["/workspace/src/file.ts"];
+    mocks.readStableHash.mockResolvedValue("saved hash");
+    mocks.getSourceFile.mockReturnValue(undefined);
+
+    await expect(syncChangedDocumentation({
+      fingerprint: "same",
+      hashes: [[mocks.files[0], "saved hash"]],
+      dependencies: [],
+    })).resolves.toBe(1);
+    expect(mocks.queueFileEvent).toHaveBeenCalledOnce();
+    expect(mocks.hashes.has(mocks.files[0])).toBe(false);
   });
 
   it("waits after 64 outstanding events before scanning more files", async () => {

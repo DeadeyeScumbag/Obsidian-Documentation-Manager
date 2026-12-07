@@ -377,6 +377,232 @@ whereUsed:
 <!-- /id:propsTable.header.description -->
 </tr>
 <!-- /id:propsTable.header -->
+<!-- id:propsTable.files -->
+<tr>
+<!-- id:propsTable.files.name -->
+<td style="vertical-align: middle;"><code>files</code></td>
+<!-- /id:propsTable.files.name -->
+<!-- id:propsTable.files.type -->
+<td style="vertical-align: middle; text-align: center;"><code>Iterable<string></code></td>
+<!-- /id:propsTable.files.type -->
+<!-- id:propsTable.files.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.files.req -->
+<!-- id:propsTable.files.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.files.default -->
+<!-- id:propsTable.files.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.files.desciption -->
+</tr>
+<!-- /id:propsTable.files -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: void
+<!-- /id:returns -->
+
+
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: string | undefined
+<!-- /id:returns -->
+
+
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.listener -->
+<tr>
+<!-- id:propsTable.listener.name -->
+<td style="vertical-align: middle;"><code>listener</code></td>
+<!-- /id:propsTable.listener.name -->
+<!-- id:propsTable.listener.type -->
+<td style="vertical-align: middle; text-align: center;"><code>() => void</code></td>
+<!-- /id:propsTable.listener.type -->
+<!-- id:propsTable.listener.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.listener.req -->
+<!-- id:propsTable.listener.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.listener.default -->
+<!-- id:propsTable.listener.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.listener.desciption -->
+</tr>
+<!-- /id:propsTable.listener -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: () => void
+<!-- /id:returns -->
+
+
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.callback -->
+<tr>
+<!-- id:propsTable.callback.name -->
+<td style="vertical-align: middle;"><code>callback</code></td>
+<!-- /id:propsTable.callback.name -->
+<!-- id:propsTable.callback.type -->
+<td style="vertical-align: middle; text-align: center;"><code>(() => Promise<void>) | undefined</code></td>
+<!-- /id:propsTable.callback.type -->
+<!-- id:propsTable.callback.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.callback.req -->
+<!-- id:propsTable.callback.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.callback.default -->
+<!-- id:propsTable.callback.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.callback.desciption -->
+</tr>
+<!-- /id:propsTable.callback -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: void
+<!-- /id:returns -->
+
+
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.listener -->
+<tr>
+<!-- id:propsTable.listener.name -->
+<td style="vertical-align: middle;"><code>listener</code></td>
+<!-- /id:propsTable.listener.name -->
+<!-- id:propsTable.listener.type -->
+<td style="vertical-align: middle; text-align: center;"><code>(success: boolean) => void</code></td>
+<!-- /id:propsTable.listener.type -->
+<!-- id:propsTable.listener.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.listener.req -->
+<!-- id:propsTable.listener.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.listener.default -->
+<!-- id:propsTable.listener.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.listener.desciption -->
+</tr>
+<!-- /id:propsTable.listener -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: () => void
+<!-- /id:returns -->
+
+
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
 <!-- id:propsTable.task -->
 <tr>
 <!-- id:propsTable.task.name -->
@@ -401,6 +627,59 @@ whereUsed:
 
 <!-- id:returns -->
 ### Returns: Promise<T>
+<!-- /id:returns -->
+
+
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.task -->
+<tr>
+<!-- id:propsTable.task.name -->
+<td style="vertical-align: middle;"><code>task</code></td>
+<!-- /id:propsTable.task.name -->
+<!-- id:propsTable.task.type -->
+<td style="vertical-align: middle; text-align: center;"><code>() => Promise<void></code></td>
+<!-- /id:propsTable.task.type -->
+<!-- id:propsTable.task.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.task.req -->
+<!-- id:propsTable.task.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.task.default -->
+<!-- id:propsTable.task.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.task.desciption -->
+</tr>
+<!-- /id:propsTable.task -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: Promise<void>
 <!-- /id:returns -->
 
 

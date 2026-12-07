@@ -12,6 +12,7 @@ whereUsed:
   - "[source-root-path-mapping.test](tests/source-root-path-mapping.test.md)"
   - "[docSync](src/commands/docSync.md)"
   - "[propsEditor](src/commands/propsEditor.md)"
+  - "[startupSync](src/commands/startupSync.md)"
   - "[config](src/config/config.md)"
   - "[constants](src/config/constants.md)"
   - "[helpers](src/editorFeatures/helpers.md)"

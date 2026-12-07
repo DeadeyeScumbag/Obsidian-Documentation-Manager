@@ -10,6 +10,7 @@ lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
   - "[direct-import-remap.test](tests/direct-import-remap.test.md)"
+  - "[docSync](src/commands/docSync.md)"
   - "[crud](src/fileSync/fileSystem/crud.md)"
   - "[cleanup](src/fileSync/scheduling/cleanup.md)"
   - "[docProps](src/fileSync/markdown/blocks/docProps.md)"

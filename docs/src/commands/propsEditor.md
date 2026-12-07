@@ -62,6 +62,25 @@ whereUsed: []
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
+<!-- id:propsTable.sourcePath -->
+<tr>
+<!-- id:propsTable.sourcePath.name -->
+<td style="vertical-align: middle;"><code>sourcePath</code></td>
+<!-- /id:propsTable.sourcePath.name -->
+<!-- id:propsTable.sourcePath.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string | undefined</code></td>
+<!-- /id:propsTable.sourcePath.type -->
+<!-- id:propsTable.sourcePath.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.sourcePath.req -->
+<!-- id:propsTable.sourcePath.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.sourcePath.default -->
+<!-- id:propsTable.sourcePath.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.sourcePath.desciption -->
+</tr>
+<!-- /id:propsTable.sourcePath -->
 </table>
 <!-- /id:propsTable -->
 

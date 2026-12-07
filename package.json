@@ -24,24 +24,33 @@
     "test:watch": "vitest",
     "compile": "npm run typecheck && npm run test && npm run bundle",
     "typecheck": "tsc --noUnusedLocals --noUnusedParameters --noEmit",
-    "bundle:dev": "esbuild ./extension.ts --bundle --platform=node --format=cjs --target=node18 --external:vscode --sourcemap --outfile=dist/extension.js",
+    "bundle:dev": "npm run bundle:webview && esbuild ./extension.ts --bundle --platform=node --format=cjs --target=node18 --external:vscode --external:ts-morph --sourcemap --outfile=dist/extension.js",
     "compile:dev": "npm run typecheck && npm run bundle:dev",
     "bundle:analyze": "esbuild ./extension.ts --bundle --platform=node --format=cjs --target=node18 --external:vscode --minify --analyze=verbose --outfile=dist/extension.js",
-    "bundle": "node -e \"require('node:fs').mkdirSync('dist', { recursive: true })\" && esbuild ./extension.ts --bundle --platform=node --format=cjs --target=node18 --external:vscode --external:ts-morph --minify --outfile=dist/extension.js",
+    "bundle:webview": "node -e \"require('node:fs').mkdirSync('dist/webview', { recursive: true })\" && esbuild ./src/views/documentationPanelApp.tsx --bundle --platform=browser --format=iife --target=es2022 --jsx=automatic --minify --outdir=dist/webview --entry-names=activityPanel",
+    "bundle": "npm run bundle:webview && node -e \"require('node:fs').mkdirSync('dist', { recursive: true })\" && esbuild ./extension.ts --bundle --platform=node --format=cjs --target=node18 --external:vscode --external:ts-morph --minify --outfile=dist/extension.js",
     "package:vsix": "npm run compile && node scripts/package-vsix.js",
     "package:vsix:trace": "cross-env NODE_OPTIONS=--trace-deprecation npm run package:vsix",
     "install:local": "node -e \"const { execFileSync } = require('node:child_process'); const { name, version } = require('./package.json'); execFileSync('code', ['--install-extension', 'dist/' + name + '-' + version + '.vsix', '--force'], { stdio: 'inherit' })\""
   },
   "devDependencies": {
+    "@testing-library/react": "^16.3.3",
+    "@types/css-tree": "^3.2.0",
     "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@types/vscode": "^1.143.0",
     "cross-env": "^10.1.0",
     "esbuild": "^0.28.2",
+    "jsdom": "^31.0.1",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   },
   "dependencies": {
     "chokidar": "^6.0.0",
+    "css-tree": "^3.2.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "ts-morph": "^28.0.0",
     "yaml": "^2.9.1"
   },
@@ -183,42 +192,49 @@
         "title": "Document Properties",
         "order": 1,
         "properties": {
-          "source-doc-watcher.defaultDocProps": {
-            "type": "object",
-            "order": 0,
-            "default": {
-              "fileName": "[{{fileName}}](vscode:{{sourcePath}})",
-              "componentType": "",
-              "Status": "alpha",
-              "Platforms": "Both",
-              "lastReviewed": "{{date}}",
-              "reviewedBy": "{{reviewer}}"
-            },
-            "additionalProperties": {
-              "type": "string"
-            },
-            "description": "Default built-in document property values. Values must be strings."
-          },
-          "source-doc-watcher.customDocProps": {
-            "type": "object",
-            "order": 3,
-            "default": {},
-            "additionalProperties": {
-              "type": "string"
-            },
-            "description": "Additional YAML frontmatter properties and their default string values."
-          },
           "source-doc-watcher.includeWhereUsed": {
             "type": "boolean",
-            "order": 1,
+            "order": 0,
             "default": true,
             "description": "Include the generated whereUsed property in Markdown frontmatter."
           },
           "source-doc-watcher.includeAuthor": {
             "type": "boolean",
-            "order": 2,
+            "order": 1,
             "default": true,
             "description": "Include the generated Author property in Markdown frontmatter."
+          },
+          "source-doc-watcher.docProps": {
+            "type": "object",
+            "order": 2,
+            "default": {
+              "fileName": { "type": "link", "default": "[{{fileName}}](vscode:{{sourcePath}})", "validValues": [] },
+              "componentType": { "type": "text", "default": "", "validValues": [] },
+              "Status": { "type": "text", "default": "alpha", "validValues": ["alpha", "beta", "in-review", "active", "deprecated"] },
+              "Platforms": { "type": "text", "default": "Both", "validValues": ["iOS", "Android", "Both", "Web"] },
+              "lastReviewed": { "type": "date", "default": "{{date}}", "validValues": [] },
+              "reviewedBy": { "type": "text", "default": "{{reviewer}}", "validValues": [] }
+            },
+            "additionalProperties": {
+              "type": "object"
+            },
+            "description": "Built-in and custom document property types, defaults, and allowed values."
+          },
+          "source-doc-watcher.defaultDocProps": {
+            "type": "object",
+            "default": {},
+            "additionalProperties": {
+              "type": "string"
+            },
+            "deprecationMessage": "Migrated automatically to source-doc-watcher.docProps."
+          },
+          "source-doc-watcher.customDocProps": {
+            "type": "object",
+            "default": {},
+            "additionalProperties": {
+              "type": "string"
+            },
+            "deprecationMessage": "Migrated automatically to source-doc-watcher.docProps."
           },
           "source-doc-watcher.customDocPropOptions": {
             "type": "object",
@@ -235,7 +251,7 @@
                 "type": "string"
               }
             },
-            "description": "Example options for custom property selects. Only explicitly configured options are used, and this setting does not create properties or set their defaults."
+            "deprecationMessage": "Migrated automatically to source-doc-watcher.docProps."
           },
           "source-doc-watcher.docStatuses": {
             "type": "array",
@@ -250,7 +266,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Valid values for the Status document property."
+            "deprecationMessage": "Migrated automatically to source-doc-watcher.docProps."
           },
           "source-doc-watcher.platforms": {
             "type": "array",
@@ -264,13 +280,12 @@
             "items": {
               "type": "string"
             },
-            "description": "Valid values for the Platforms document property."
+            "deprecationMessage": "Migrated automatically to source-doc-watcher.docProps."
           },
           "source-doc-watcher.defaultComponentType": {
             "type": "string",
-            "order": 7,
             "default": "generic",
-            "description": "Default component type and template name for generated documentation. Choose a scanned template in the ODM Dashboard Settings tab."
+            "deprecationMessage": "Migrated automatically to source-doc-watcher.docProps."
           },
           "source-doc-watcher.rootPlatforms": {
             "type": "object",
@@ -282,7 +297,7 @@
             "additionalProperties": {
               "type": "string"
             },
-            "description": "Default target platform mapped by workspace-relative source root prefix."
+            "deprecationMessage": "No longer used. Configure platform defaults per source root in source-doc-watcher.docProps."
           }
         }
       },
@@ -449,6 +464,14 @@
       {
         "command": "source-doc-watcher.rescanSourceRoots",
         "title": "ODM: Rescan Source Directories"
+      },
+      {
+        "command": "source-doc-watcher.recreateDefaultTemplates",
+        "title": "ODM: Re-create Default Templates"
+      },
+      {
+        "command": "source-doc-watcher.reanalyzeSchedulerDefaults",
+        "title": "ODM: Re-analyze Scheduler Defaults"
       }
     ]
   }

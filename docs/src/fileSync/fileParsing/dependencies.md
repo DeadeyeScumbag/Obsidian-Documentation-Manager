@@ -9,6 +9,7 @@ Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
+  - "[docSync](src/commands/docSync.md)"
   - "[tags](src/fileSync/fileParsing/tags.md)"
   - "[crud](src/fileSync/fileSystem/crud.md)"
   - "[cleanup](src/fileSync/scheduling/cleanup.md)"

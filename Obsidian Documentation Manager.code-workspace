@@ -5,6 +5,7 @@
     },
   ],
   "settings": {
+    "debug.javascript.enableNetworkView": false,
     "source-doc-watcher.sourceRoots": [
       "src"
     ],
