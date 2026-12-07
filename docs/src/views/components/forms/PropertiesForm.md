@@ -10,6 +10,7 @@ Author:
   - deadman
 whereUsed:
   - "[review-date-field.test](tests/review-date-field.test.md)"
+  - "[typed-property-editor.test](tests/typed-property-editor.test.md)"
   - "[ActivityPanel](src/views/components/ActivityPanel.md)"
 ---
 # Documentation

@@ -9,7 +9,11 @@ Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
+  - "[doc-props-config.test](tests/doc-props-config.test.md)"
+  - "[markdown-table-style.test](tests/markdown-table-style.test.md)"
   - "[source-extension-watcher.test](tests/source-extension-watcher.test.md)"
+  - "[startup-sync-lifecycle.test](tests/startup-sync-lifecycle.test.md)"
+  - "[typed-doc-properties.test](tests/typed-doc-properties.test.md)"
   - "[docSync](src/commands/docSync.md)"
   - "[propsEditor](src/commands/propsEditor.md)"
   - "[startupSync](src/commands/startupSync.md)"

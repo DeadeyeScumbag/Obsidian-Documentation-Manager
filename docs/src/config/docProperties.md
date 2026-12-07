@@ -9,6 +9,10 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
+  - "[doc-props-config.test](tests/doc-props-config.test.md)"
+  - "[setting-editor-interaction.test](tests/setting-editor-interaction.test.md)"
+  - "[typed-doc-properties.test](tests/typed-doc-properties.test.md)"
+  - "[typed-property-editor.test](tests/typed-property-editor.test.md)"
   - "[propsEditor](src/commands/propsEditor.md)"
   - "[config](src/config/config.md)"
   - "[constants](src/config/constants.md)"

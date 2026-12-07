@@ -9,6 +9,7 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
+  - "[watcher-control-ui.test](tests/watcher-control-ui.test.md)"
   - "[watcher-status.test](tests/watcher-status.test.md)"
   - "[documentationPanelApp](src/views/documentationPanelApp.md)"
 ---

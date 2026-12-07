@@ -9,6 +9,7 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
+  - "[completion-summary.test](tests/completion-summary.test.md)"
   - "[documentationPanel](src/views/documentationPanel.md)"
   - "[documentationPanelApp](src/views/documentationPanelApp.md)"
 ---

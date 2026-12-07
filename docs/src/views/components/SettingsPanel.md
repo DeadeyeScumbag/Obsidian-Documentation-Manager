@@ -9,6 +9,7 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
+  - "[setting-editor-interaction.test](tests/setting-editor-interaction.test.md)"
   - "[documentationPanelApp](src/views/documentationPanelApp.md)"
 ---
 # Documentation

@@ -9,6 +9,8 @@ Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
+  - "[markdown-component-fallback.test](tests/markdown-component-fallback.test.\
+    md)"
   - "[docSync](src/commands/docSync.md)"
   - "[documentationPanel](src/views/documentationPanel.md)"
   - "[tags](src/fileSync/fileParsing/tags.md)"

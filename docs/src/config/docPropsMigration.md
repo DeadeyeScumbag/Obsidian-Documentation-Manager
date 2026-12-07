@@ -9,7 +9,11 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
+  - "[doc-props-migration.test](tests/doc-props-migration.test.md)"
+  - "[markdown-table-style.test](tests/markdown-table-style.test.md)"
   - "[source-extension-watcher.test](tests/source-extension-watcher.test.md)"
+  - "[startup-sync-lifecycle.test](tests/startup-sync-lifecycle.test.md)"
+  - "[typed-doc-properties.test](tests/typed-doc-properties.test.md)"
   - "[docSync](src/commands/docSync.md)"
   - "[propsEditor](src/commands/propsEditor.md)"
   - "[startupSync](src/commands/startupSync.md)"

@@ -10,6 +10,8 @@ lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
   - "[source-extension-watcher.test](tests/source-extension-watcher.test.md)"
+  - "[watcher-controls.test](tests/watcher-controls.test.md)"
+  - "[watcher-live-timing.test](tests/watcher-live-timing.test.md)"
   - "[docSync](src/commands/docSync.md)"
   - "[documentationPanel](src/views/documentationPanel.md)"
   - "[crud](src/fileSync/fileSystem/crud.md)"

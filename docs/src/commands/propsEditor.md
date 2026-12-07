@@ -8,7 +8,9 @@ Status: alpha
 Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
-whereUsed: []
+whereUsed:
+  - "[standalone-typed-properties.test](tests/standalone-typed-properties.test.\
+    md)"
 ---
 # Documentation
 ---

@@ -8,7 +8,9 @@ lastReviewed: 2026-12-07
 reviewedBy: ""
 Author:
   - deadman
-whereUsed: []
+whereUsed:
+  - "[extension](extension.md)"
+  - "[default-templates.test](tests/default-templates.test.md)"
 ---
 # Documentation
 ---

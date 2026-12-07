@@ -9,6 +9,7 @@ Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
+  - "[markdown-table-style.test](tests/markdown-table-style.test.md)"
   - "[docSync](src/commands/docSync.md)"
   - "[documentationPanel](src/views/documentationPanel.md)"
   - "[tags](src/fileSync/fileParsing/tags.md)"

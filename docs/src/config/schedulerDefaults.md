@@ -9,6 +9,11 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
+  - "[extension](extension.md)"
+  - "[doc-props-config.test](tests/doc-props-config.test.md)"
+  - "[root-completion-refresh.test](tests/root-completion-refresh.test.md)"
+  - "[scheduler-defaults.test](tests/scheduler-defaults.test.md)"
+  - "[startup-sync-lifecycle.test](tests/startup-sync-lifecycle.test.md)"
   - "[config](src/config/config.md)"
   - "[documentationPanel](src/views/documentationPanel.md)"
 ---

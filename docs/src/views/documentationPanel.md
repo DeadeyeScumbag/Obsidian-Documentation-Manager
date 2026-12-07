@@ -11,6 +11,7 @@ Author:
 whereUsed:
   - "[dashboard-provider.test](tests/dashboard-provider.test.md)"
   - "[root-completion-refresh.test](tests/root-completion-refresh.test.md)"
+  - "[setting-editor-interaction.test](tests/setting-editor-interaction.test.md)"
   - "[dashboardProvider](src/views/dashboardProvider.md)"
   - "[documentationPanelApp](src/views/documentationPanelApp.md)"
   - "[taskChanges](src/views/taskChanges.md)"
