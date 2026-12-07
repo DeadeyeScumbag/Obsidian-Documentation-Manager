@@ -1,7 +1,7 @@
 {
   "name": "obsidian-doc-manager",
   "displayName": "Obsidian Documentation Manager",
-  "version": "0.0.9",
+  "version": "0.1.0",
   "publisher": "local",
   "repository": {
     "type": "git",
