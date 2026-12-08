@@ -57,6 +57,7 @@ vi.mock("../src/fileSync/markdown", () => ({
   mergePropDescriptions: (...args: Parameters<typeof mergePropDescriptions>) => mergePropDescriptions(...args),
   extractIdBlock: (markdown: string, id: string) => extractIdBlock(markdown, id),
   addComponentTypeMarker: (header: string, type: string) => `${header}\n<!-- component-type:${type} -->\n`,
+  readComponentTypeMarker: (header: string) => /<!-- component-type:([^\s>]+) -->/.exec(header)?.[1],
   mdHeader: (_props: unknown, tables: Parameters<typeof renderPropsSection>[0] | Parameters<typeof renderPropsSection>[0][]) =>
     "---\n---" + (Array.isArray(tables) ? tables : [tables]).map(renderPropsSection).join("\n") + "\n## Bugs\n---",
   mdHeading: (value: string, level: number) => `\n${"#".repeat(level)} ${value}\n---`,

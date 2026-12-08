@@ -139,6 +139,63 @@ whereUsed:
 <!-- /id:propsTable.formRef.desciption -->
 </tr>
 <!-- /id:propsTable.formRef -->
+<!-- id:propsTable.componentSuggestion -->
+<tr>
+<!-- id:propsTable.componentSuggestion.name -->
+<td style="vertical-align: middle;"><code>componentSuggestion</code></td>
+<!-- /id:propsTable.componentSuggestion.name -->
+<!-- id:propsTable.componentSuggestion.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string</code></td>
+<!-- /id:propsTable.componentSuggestion.type -->
+<!-- id:propsTable.componentSuggestion.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.componentSuggestion.req -->
+<!-- id:propsTable.componentSuggestion.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.componentSuggestion.default -->
+<!-- id:propsTable.componentSuggestion.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.componentSuggestion.desciption -->
+</tr>
+<!-- /id:propsTable.componentSuggestion -->
+<!-- id:propsTable.suggestionBusy -->
+<tr>
+<!-- id:propsTable.suggestionBusy.name -->
+<td style="vertical-align: middle;"><code>suggestionBusy</code></td>
+<!-- /id:propsTable.suggestionBusy.name -->
+<!-- id:propsTable.suggestionBusy.type -->
+<td style="vertical-align: middle; text-align: center;"><code>boolean</code></td>
+<!-- /id:propsTable.suggestionBusy.type -->
+<!-- id:propsTable.suggestionBusy.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.suggestionBusy.req -->
+<!-- id:propsTable.suggestionBusy.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.suggestionBusy.default -->
+<!-- id:propsTable.suggestionBusy.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.suggestionBusy.desciption -->
+</tr>
+<!-- /id:propsTable.suggestionBusy -->
+<!-- id:propsTable.onComponentSuggestion -->
+<tr>
+<!-- id:propsTable.onComponentSuggestion.name -->
+<td style="vertical-align: middle;"><code>onComponentSuggestion</code></td>
+<!-- /id:propsTable.onComponentSuggestion.name -->
+<!-- id:propsTable.onComponentSuggestion.type -->
+<td style="vertical-align: middle; text-align: center;"><code>((accept: boolean) => void) | undefined</code></td>
+<!-- /id:propsTable.onComponentSuggestion.type -->
+<!-- id:propsTable.onComponentSuggestion.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.onComponentSuggestion.req -->
+<!-- id:propsTable.onComponentSuggestion.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.onComponentSuggestion.default -->
+<!-- id:propsTable.onComponentSuggestion.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.onComponentSuggestion.desciption -->
+</tr>
+<!-- /id:propsTable.onComponentSuggestion -->
 <!-- id:propsTable.onChange -->
 <tr>
 <!-- id:propsTable.onChange.name -->

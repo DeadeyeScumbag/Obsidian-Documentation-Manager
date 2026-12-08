@@ -1,3 +1,4 @@
+<!-- odm:include:react-native-touchable -->
 ## Touchable opacity contract
 
 ---
@@ -12,5 +13,4 @@
 
 ---
 
-- [ ] Press and disabled behavior match the component contract.
 - [ ] Opacity feedback remains visible and does not interfere with layout or content.

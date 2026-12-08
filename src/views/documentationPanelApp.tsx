@@ -95,6 +95,7 @@ function DocumentationPanelApp() {
   const pendingSettingsRef = useRef(new Set<string>());
   const taskPendingRef = useRef<PendingTask[]>([]);
   const draftPropertiesRef = useRef(draftProperties);
+  const stateRef = useRef(state);
   const repairedProperties = useRef(new Set<string>());
   const pendingPropertySaves = useRef(new Set<number>());
   const syncFile = useRef<string | undefined>(undefined);
@@ -103,6 +104,7 @@ function DocumentationPanelApp() {
   const syncAfterSave = useRef<{ filePath: string; revision: number } | undefined>(undefined);
   const syncAllAfterSave = useRef<{ filePath: string; revision: number } | undefined>(undefined);
   draftPropertiesRef.current = draftProperties;
+  stateRef.current = state;
 
   useEffect(() => {
     const onMessage = (event: MessageEvent<PanelMessage>) => {
@@ -213,7 +215,7 @@ function DocumentationPanelApp() {
       if (message.type === "componentSuggestionResult") {
         setSuggestionBusy(false);
         if (message.filePath === propertiesFile.current) {
-          setActionStatus(message.success ? "" : String(message.error));
+          setActionStatus(message.cancelled ? "Component type change cancelled." : message.success ? "" : String(message.error));
           setActionError(!message.success);
         }
         return;
@@ -238,24 +240,24 @@ function DocumentationPanelApp() {
       const pendingAll = syncAllAfterSave.current;
       if (message.type === "saveResult" && pendingAll && pendingAll.revision === message.revision) {
         syncAllAfterSave.current = undefined;
-        if (message.success && revision.current === pendingAll.revision && propertiesFile.current === pendingAll.filePath) {
+        if (message.success && !message.cancelled && revision.current === pendingAll.revision && propertiesFile.current === pendingAll.filePath) {
           vscode.postMessage({ type: "syncAll" });
         } else {
           setSyncAllBusy(false);
           setSyncAllError(true);
-          setSyncAllStatus(message.success ? "Properties changed. Save them before syncing." : String(message.error));
+          setSyncAllStatus(message.cancelled ? "Component type change cancelled." : message.success ? "Properties changed. Save them before syncing." : String(message.error));
         }
       }
       if (message.type === "saveResult" && pendingSync && pendingSync.revision === message.revision) {
         const pending = pendingSync;
         syncAfterSave.current = undefined;
-        if (message.success && revision.current === pending.revision && propertiesFile.current === pending.filePath) {
+        if (message.success && !message.cancelled && revision.current === pending.revision && propertiesFile.current === pending.filePath) {
           vscode.postMessage({ type: "syncDocument", filePath: pending.filePath });
         } else {
           syncFile.current = undefined;
           setSyncBusy(false);
           setActionError(true);
-          setActionStatus(message.success ? "Properties changed. Save them before syncing." : String(message.error));
+          setActionStatus(message.cancelled ? "Component type change cancelled." : message.success ? "Properties changed. Save them before syncing." : String(message.error));
         }
       }
       if (
@@ -263,6 +265,17 @@ function DocumentationPanelApp() {
         message.revision === submittedRevision.current &&
         message.revision === revision.current
       ) {
+        if (message.cancelled && typeof message.previousComponentType === "string") {
+          const next: Record<string, DocPropertyValue> = { ...draftPropertiesRef.current, componentType: message.previousComponentType };
+          draftPropertiesRef.current = next;
+          setDraftProperties(next);
+          const dirty = (stateRef.current?.properties ?? []).some((property) =>
+            JSON.stringify(next[property.key] ?? property.value) !== JSON.stringify(property.value));
+          setPropertiesDirty(dirty);
+          setSaveStatus(dirty ? "Component type change cancelled. Other changes remain unsaved." : "Component type change cancelled.");
+          setSaveError(false);
+          return;
+        }
         setSaveStatus(message.success ? "Saved." : String(message.error));
         setSaveError(!message.success);
         if (message.success) setPropertiesDirty(false);

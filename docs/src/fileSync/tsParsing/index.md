@@ -11,6 +11,7 @@ Author:
 whereUsed:
   - "[docSync](src/commands/docSync.md)"
   - "[crud](src/fileSync/fileSystem/crud.md)"
+  - "[crud](src/fileSync/markdown/crud.md)"
   - "[comments](src/fileSync/tsParsing/comments.md)"
   - "[files](src/fileSync/tsParsing/files.md)"
   - "[functions](src/fileSync/tsParsing/functions.md)"

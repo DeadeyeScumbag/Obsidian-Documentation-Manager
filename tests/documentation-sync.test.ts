@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 import { act, fireEvent, screen } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 
 vi.mock("../src/views/components/layout/OverlayScrollbar", () => ({ OverlayScrollbar: () => null }));
@@ -22,9 +24,34 @@ it("queues the current document and saves pending edits before syncing", async (
     pendingFiles: [], settingGroups: [], componentKinds: [],
     propertiesFile: "/docs/file.md", hasSyncedMarkdown: true,
     componentSuggestion: "hook",
-    properties: [{ key: "note", type: "text", value: "old", options: [] }],
+    properties: [
+      { key: "componentType", type: "text", value: "generic", options: ["generic", "hook"] },
+      { key: "lastReviewed", type: "date", value: "2026-12-06", options: [] },
+      { key: "note", type: "text", value: "old", options: [] },
+    ],
   };
   const send = (data: object) => act(() => window.dispatchEvent(new MessageEvent("message", { data })));
+  send({ type: "state", state });
+  const suggestion = screen.getByText("Suggested component type:", { exact: false });
+  const component = screen.getByRole("combobox", { name: "componentType" });
+  expect(suggestion.parentElement?.nextElementSibling).toBe(component.closest(".property-row"));
+  expect(screen.getByRole("button", { name: "Accept" }).textContent).toBe("✓");
+  expect(screen.getByRole("button", { name: "Reject" }).className).toContain("setting-remove-button");
+  const style = document.createElement("style");
+  style.textContent = readFileSync(join(__dirname, "../src/views/documentationPanel.css"), "utf8");
+  document.head.appendChild(style);
+  try {
+    suggestion.style.setProperty("--vscode-charts-yellow", "#ffff00");
+    expect(getComputedStyle(suggestion).color).toBe("rgb(255, 255, 0)");
+    const hoverRule = [...(style.sheet?.cssRules ?? [])].find((rule) =>
+      rule instanceof CSSStyleRule && rule.selectorText === ".component-suggestion-accept:hover:not(:disabled)");
+    expect((hoverRule as CSSStyleRule | undefined)?.style.color).toContain("--vscode-charts-green");
+  } finally {
+    style.remove();
+  }
+  send({ type: "state", state: { ...state, properties: state.properties.filter((property) => property.key !== "lastReviewed") } });
+  expect(screen.getByText("Suggested component type:", { exact: false }).parentElement?.nextElementSibling)
+    .toBe(screen.getByRole("combobox", { name: "componentType" }).closest("label"));
   send({ type: "state", state });
   const button = screen.getByRole("button", { name: "Sync document" }) as HTMLButtonElement;
   expect(button.parentElement).toBe(screen.getByRole("button", { name: "Open in Obsidian" }).parentElement);
@@ -49,13 +76,23 @@ it("queues the current document and saves pending edits before syncing", async (
   });
   send({ type: "componentSuggestionResult", filePath: "/docs/file.md", success: true });
 
+  fireEvent.change(screen.getByRole("combobox", { name: "componentType" }), { target: { value: '"hook"' } });
+  act(() => vi.advanceTimersByTime(401));
+  const componentSave = postMessage.mock.calls.filter(([message]) => message.type === "saveProperties").at(-1)?.[0];
+  send({ type: "saveResult", revision: componentSave.revision, success: true, cancelled: true, previousComponentType: "generic" });
+  expect((screen.getByRole("combobox", { name: "componentType" }) as HTMLSelectElement).value).toBe('"generic"');
+  expect(screen.getByText("Component type change cancelled.")).toBeTruthy();
+  expect((screen.getByRole("button", { name: "Accept" }) as HTMLButtonElement).disabled).toBe(false);
+
   const note = screen.getByRole("textbox", { name: "note" });
   act(() => note.focus());
   fireEvent.change(note, { target: { value: "new" } });
   postMessage.mockClear();
   fireEvent.click(button);
   const save = postMessage.mock.calls.find(([message]) => message.type === "saveProperties")?.[0];
-  expect(save).toEqual(expect.objectContaining({ filePath: "/docs/file.md", values: { note: "new" } }));
+  expect(save).toEqual(expect.objectContaining({ filePath: "/docs/file.md", values: {
+    componentType: "generic", lastReviewed: "2026-12-06", note: "new",
+  } }));
   expect(postMessage).not.toHaveBeenCalledWith(expect.objectContaining({ type: "syncDocument" }));
   send({ type: "saveResult", revision: save.revision, success: false, error: "Save failed" });
   expect(screen.getByText("Save failed", { selector: ".status-message" })).toBeTruthy();
@@ -86,7 +123,7 @@ it("queues the current document and saves pending edits before syncing", async (
   postMessage.mockClear();
   fireEvent.click(allButton);
   const allSave = postMessage.mock.calls.find(([message]) => message.type === "saveProperties")?.[0];
-  expect(allSave.values).toEqual({ note: "before all" });
+  expect(allSave.values).toEqual({ componentType: "generic", lastReviewed: "2026-12-06", note: "before all" });
   expect(postMessage).not.toHaveBeenCalledWith({ type: "syncAll" });
   expect(allButton.disabled).toBe(true);
   send({ type: "saveResult", revision: allSave.revision, success: false, error: "Save failed" });

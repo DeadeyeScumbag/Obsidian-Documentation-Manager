@@ -15,6 +15,7 @@ whereUsed:
   - "[watcher-controls.test](tests/watcher-controls.test.md)"
   - "[watcher-live-timing.test](tests/watcher-live-timing.test.md)"
   - "[docSync](src/commands/docSync.md)"
+  - "[propsEditor](src/commands/propsEditor.md)"
   - "[documentationPanel](src/views/documentationPanel.md)"
   - "[tags](src/fileSync/fileParsing/tags.md)"
   - "[crud](src/fileSync/fileSystem/crud.md)"
@@ -57,25 +58,6 @@ whereUsed:
 <!-- /id:propsTable.header.description -->
 </tr>
 <!-- /id:propsTable.header -->
-<!-- id:propsTable.markdown -->
-<tr>
-<!-- id:propsTable.markdown.name -->
-<td style="vertical-align: middle;"><code>markdown</code></td>
-<!-- /id:propsTable.markdown.name -->
-<!-- id:propsTable.markdown.type -->
-<td style="vertical-align: middle; text-align: center;"><code>string</code></td>
-<!-- /id:propsTable.markdown.type -->
-<!-- id:propsTable.markdown.req -->
-<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
-<!-- /id:propsTable.markdown.req -->
-<!-- id:propsTable.markdown.default -->
-<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
-<!-- /id:propsTable.markdown.default -->
-<!-- id:propsTable.markdown.desciption -->
-<td style="vertical-align: middle;"></td>
-<!-- /id:propsTable.markdown.desciption -->
-</tr>
-<!-- /id:propsTable.markdown -->
 <!-- id:propsTable.componentType -->
 <tr>
 <!-- id:propsTable.componentType.name -->
@@ -133,6 +115,25 @@ whereUsed:
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
+<!-- id:propsTable.propTables -->
+<tr>
+<!-- id:propsTable.propTables.name -->
+<td style="vertical-align: middle;"><code>propTables</code></td>
+<!-- /id:propsTable.propTables.name -->
+<!-- id:propsTable.propTables.type -->
+<td style="vertical-align: middle; text-align: center;"><code>PropsTable[] | undefined</code></td>
+<!-- /id:propsTable.propTables.type -->
+<!-- id:propsTable.propTables.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.propTables.req -->
+<!-- id:propsTable.propTables.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.propTables.default -->
+<!-- id:propsTable.propTables.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.propTables.desciption -->
+</tr>
+<!-- /id:propsTable.propTables -->
 </table>
 <!-- /id:propsTable -->
 

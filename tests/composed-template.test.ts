@@ -84,7 +84,7 @@ describe("composed templates", () => {
   it("composes every bundled template in order without duplicate checks or category titles", async () => {
     const root = path.resolve(__dirname, "../templates");
     const templates = scanTemplateFiles(root);
-    for (const fragment of ["react", "react-native", "nextjs", "universal", "react-native-list", "react-native-animation"]) {
+    for (const fragment of ["react", "react-native", "nextjs", "universal", "react-native-list", "react-native-animation", "react-native-touchable"]) {
       const file = path.join(root, "_fragments", `${fragment}.md`);
       state.files.set(file, readFileSync(file, "utf8"));
     }
@@ -106,6 +106,28 @@ describe("composed templates", () => {
       expect(result).not.toMatch(/^<!-- odm:include:/m);
       const checks = result.split("\n").filter((line) => /^- \[ \]/.test(line));
       expect(new Set(checks).size, file).toBe(checks.length);
+    }
+  });
+
+  it.each([
+    ["touchableHighlight", "supported child and underlay"],
+    ["touchableOpacity", "Opacity feedback"],
+    ["touchableNativeFeedback", "Android-only support"],
+    ["touchableWithoutFeedback", "required responder props"],
+  ])("composes shared and specific touchable checks for %s", async (name, specific) => {
+    for (const directory of ["templates", "docs/templates"]) {
+      const root = path.resolve(__dirname, "..", directory);
+      const file = path.join(root, "react-native", `${name}.md`);
+      for (const fragment of ["react-native-touchable", "react-native", "universal"]) {
+        const shared = path.join(root, "_fragments", `${fragment}.md`);
+        state.files.set(shared, readFileSync(shared, "utf8"));
+      }
+      state.files.set(file, readFileSync(file, "utf8"));
+      const result = await readComposedTemplate(file, root, ["react-native"]);
+      expect(result).toContain(specific);
+      expect(result.match(/## Touchable behavior/g)).toHaveLength(1);
+      expect(result).toContain("Tests cover enabled and disabled interaction");
+      expect(result).not.toContain("<!-- odm:include:");
     }
   });
 

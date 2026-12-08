@@ -114,6 +114,17 @@ describe("Obsidian link updates", () => {
     expect(mocks.files.get(target)).toBe(original);
   });
 
+  it("reports affected links without prompting when regenerating", async () => {
+    const plan = await prepareObsidianLinkUpdates(target, original, updated, { promptForReplacements: false });
+    if (!plan) throw new Error("Unexpected cancellation.");
+    expect(plan.markdown).toBe(updated);
+    expect(mocks.showQuickPick).not.toHaveBeenCalled();
+    mocks.files.set(target, updated);
+    await plan.writeLinks();
+    expect(mocks.updateFile).not.toHaveBeenCalled();
+    expect(mocks.showWarningMessage).toHaveBeenCalledWith(expect.stringContaining(`${other}: docs/Target#Old`));
+  });
+
   it("reports links in YAML properties without modifying them", async () => {
     const properties = '---\nreference: "[[docs/Target#Old]]"\n---\n';
     mocks.files.set(other, properties);

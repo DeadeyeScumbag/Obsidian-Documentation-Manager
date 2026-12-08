@@ -197,6 +197,9 @@ export function ActivityPanel({
               currentUser={state.currentUser}
               values={draftProperties}
               formRef={propertiesForm}
+              componentSuggestion={state.componentSuggestion}
+              suggestionBusy={suggestionBusy}
+              onComponentSuggestion={onComponentSuggestion}
               onChange={onPropertyChange}
               onTextFocus={onPropertyTextFocus}
               onTextBlur={onPropertyTextBlur}
@@ -206,15 +209,6 @@ export function ActivityPanel({
             <p className="muted empty-message">
               {state.propertiesError || "No paired documentation is active."}
             </p>
-          )}
-          {state.componentSuggestion && !state.propertiesError && (
-            <div className="setting-list">
-              <p>Suggested component type: <strong>{state.componentSuggestion}</strong></p>
-              <div>
-                <button type="button" disabled={suggestionBusy} onClick={() => onComponentSuggestion?.(true)}>Accept</button>
-                <button type="button" disabled={suggestionBusy} onClick={() => onComponentSuggestion?.(false)}>Reject</button>
-              </div>
-            </div>
           )}
           {state.propertiesFile && !state.propertiesError && state.hasSyncedMarkdown && (
             <AddPropertyForm

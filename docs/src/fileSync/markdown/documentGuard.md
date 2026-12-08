@@ -10,6 +10,7 @@ Author:
   - deadman
 whereUsed:
   - "[obsidianLinkRepair](src/commands/obsidianLinkRepair.md)"
+  - "[propsEditor](src/commands/propsEditor.md)"
   - "[documentationPanel](src/views/documentationPanel.md)"
   - "[crud](src/fileSync/markdown/crud.md)"
   - "[obsidianLinkUpdates](src/fileSync/markdown/obsidianLinkUpdates.md)"

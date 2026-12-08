@@ -618,6 +618,90 @@ validateDocPropertyDefinition(name, value);
 ```
 <!-- /id:example -->
 
+
+# validateDocProperties
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.fields -->
+<tr>
+<!-- id:propsTable.fields.name -->
+<td style="vertical-align: middle;"><code>fields</code></td>
+<!-- /id:propsTable.fields.name -->
+<!-- id:propsTable.fields.type -->
+<td style="vertical-align: middle; text-align: center;"><code>Record<string, unknown></code></td>
+<!-- /id:propsTable.fields.type -->
+<!-- id:propsTable.fields.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.fields.req -->
+<!-- id:propsTable.fields.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.fields.default -->
+<!-- id:propsTable.fields.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.fields.desciption -->
+</tr>
+<!-- /id:propsTable.fields -->
+<!-- id:propsTable.context -->
+<tr>
+<!-- id:propsTable.context.name -->
+<td style="vertical-align: middle;"><code>context</code></td>
+<!-- /id:propsTable.context.name -->
+<!-- id:propsTable.context.type -->
+<td style="vertical-align: middle; text-align: center;"><code>"config" | "dashboard" | "migration"</code></td>
+<!-- /id:propsTable.context.type -->
+<!-- id:propsTable.context.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.context.req -->
+<!-- id:propsTable.context.default -->
+<td style="vertical-align: middle; text-align: center;"><code>"config"</code></td>
+<!-- /id:propsTable.context.default -->
+<!-- id:propsTable.context.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.context.desciption -->
+</tr>
+<!-- /id:propsTable.context -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: string | undefined
+<!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+validateDocProperties(fields, messages);
+```
+<!-- /id:example -->
+
 ## Bugs
 ---
 <!-- id:bugs -->

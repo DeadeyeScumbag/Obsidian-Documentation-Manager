@@ -9,8 +9,9 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
+  - "[review-date-field.test](tests/review-date-field.test.md)"
+  - "[PropertyEditor](src/views/components/fields/PropertyEditor.md)"
   - "[ReviewCalendar](src/views/components/fields/ReviewCalendar.md)"
-  - "[ReviewDateField](src/views/components/fields/ReviewDateField.md)"
 ---
 # utcDate
 ---

@@ -104,7 +104,7 @@ ODM does not restore deleted templates on subsequent opens. Run **ODM: Re-create
 
 Default templates cover:
 
-- **React Native:** Native controls, text, images, layouts, lists, animations, touchables, permissions, alerts, and back handling. Use `screen` for routed screens and `navigation` for routing configuration.
+- **React Native:** Native controls, text, images, layouts, lists, animations, touchables, permissions, alerts, and back handling. Touchable templates share interaction checks while retaining feedback-specific checks. Use `screen` for routed screens and `navigation` for routing configuration.
 - **Shared logic:** `service`, `utility`, and `callbackFunction`. The `generic` fallback is framework-neutral and does not require mobile UI checks.
 - **React:** `hook`, `provider`, error boundaries, Suspense, and portals, plus `reactComponent`, `webForm`, and `webDialog` for web UI.
 - **Next.js:** App and Pages Router conventions, metadata routes, request interception, and common framework components. The boundary template covers loading, error, not-found, and template conventions; apply checks for the actual file convention. Checklists defer version-specific APIs to the installed Next.js version.
@@ -135,7 +135,9 @@ Whenever a source file changes, before modifications to a markdown file are writ
 
 ODM tracks template baselines in hidden document metadata and syncs sections by heading. Unchanged sections receive template updates; manual edits are preserved when the template section is unchanged. When both versions changed, or a template section was removed, choose which document sections to keep. If a removed parent is not kept, retained children are reparented. Existing documents without a baseline prompt when their content differs from the template. Cancelling leaves that document unchanged. Save any unsaved Markdown edits before syncing; sync stops if the document or template changes while conflicts are resolved.
 
-Each conflicting section shows two side-by-side cards containing its **Original text** and **Generated text**. Click a card to select that section's version, then choose **Accept** to apply the selections. Original text is selected initially; missing and empty sections are identified explicitly. There is no text input. **Cancel** leaves the current document unchanged. **Skip All** also skips later template-conflict prompts in the same sync, leaving those documents unchanged; documents without conflicts continue syncing. A new sync prompts normally again.
+Changing a document's component type requires confirmation to regenerate the entire document from source and defaults, discarding all user edits. Cancel restores the previous type. Direct frontmatter changes are detected on sync when the previous type is recorded in the baseline or component marker. Regeneration leaves affected Obsidian links unchanged and warns when they may need repair.
+
+Each conflicting section shows two side-by-side cards containing its **Original text** and **Generated text**. Click a card to select that section's version, then choose **Accept** to apply the selections. Original text is selected initially; missing and empty sections are identified explicitly. For removed sections, choosing the missing generated text removes that section. New template sections are displayed separately and added automatically; existing marked content may replace their template text. There is no text input. **Cancel** leaves the current document unchanged. **Skip All** also skips later template-conflict prompts in the same sync, leaving those documents unchanged; documents without conflicts continue syncing. A new sync prompts normally again.
 
 Headings inside lists and blockquotes, including callouts, remain part of their surrounding top-level section. Obsidian `%%` comments do not create section headings or markers. When marked content moves into or out of a callout, its quote prefixes are adapted.
 

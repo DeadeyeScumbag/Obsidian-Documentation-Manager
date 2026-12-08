@@ -42,6 +42,7 @@ const mocks = vi.hoisted(() => ({
   syncFileDocumentation: vi.fn(),
   syncAllDocumentation: vi.fn(),
   inferComponentType: vi.fn(),
+  configurationTarget: { Workspace: 2, WorkspaceFolder: 3 },
 }));
 
 vi.mock("../src/fileSync/tsParsing/componentInference", () => ({
@@ -64,7 +65,7 @@ vi.mock("vscode", () => {
   }
   return {
     Disposable,
-    ConfigurationTarget: { Workspace: 2, WorkspaceFolder: 3 },
+    ConfigurationTarget: mocks.configurationTarget,
     commands: { executeCommand: mocks.executeCommand },
     RelativePattern: class {
       constructor(public base: string, public pattern: string) {}
@@ -134,6 +135,11 @@ vi.mock("../src/config", () => ({
   projectRoot: "/workspace",
   templateRoot: "/workspace/docs/templates",
   getActiveWorkspaceFolder: () => mocks.folder,
+  getWorkspaceConfigurationTarget: () => mocks.configurationTarget.Workspace,
+  requireActiveWorkspaceFolder: (message: string) => {
+    if (!mocks.folder) throw new Error(message);
+    return mocks.folder;
+  },
   getSignedInAccountName: mocks.getAccount,
 }));
 vi.mock("../src/editorFeatures", () => ({
@@ -245,7 +251,7 @@ describe("root completion refresh", () => {
       ));
       expect(mocks.updateFile).toHaveBeenCalledOnce();
       expect(mocks.updateComponentTemplate).toHaveBeenCalledWith(
-        expect.stringContaining("componentType: hook"), "hook", "/workspace/docs/admin/file.md", "/workspace/admin/src/file.ts",
+        "hook", "/workspace/docs/admin/file.md", "/workspace/admin/src/file.ts",
       );
       mocks.updateFile.mockClear();
       mocks.onMessage?.({ type: "componentSuggestion", filePath: "/workspace/docs/admin/file.md", suggestion: "hook", accept: false });
@@ -638,7 +644,7 @@ describe("root completion refresh", () => {
     }
   });
 
-  it("does not save a component change when template conflict resolution is cancelled", async () => {
+  it("does not save a component change when regeneration is cancelled", async () => {
     mocks.editor.document.uri.fsPath = "/workspace/admin/src/file.ts";
     mocks.readFile.mockReset().mockResolvedValue("---\ncomponentType: view\n---\nBody");
     mocks.readRoot.mockResolvedValue({ checked: 0, total: 0, percent: 0 });
@@ -666,7 +672,7 @@ describe("root completion refresh", () => {
         values: { componentType: "text" },
       });
       await vi.waitFor(() => expect(postMessage).toHaveBeenCalledWith(
-        expect.objectContaining({ type: "saveResult", success: false, error: expect.stringContaining("cancelled") }),
+        expect.objectContaining({ type: "saveResult", success: true, cancelled: true, previousComponentType: "view" }),
       ));
       expect(mocks.updateComponentTemplate).toHaveBeenCalledOnce();
       expect(mocks.updateFile).not.toHaveBeenCalled();

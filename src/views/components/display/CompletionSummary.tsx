@@ -13,6 +13,20 @@ type CompletionSummaryProps = {
   onToggleTask?(task: CompletionTask, checked: boolean): void;
 };
 
+function getCompletionText(
+  completion: PanelState["completionStats"],
+  loading: boolean,
+) {
+  if (loading) return { label: "—", caption: "Loading…" };
+  if (!completion?.total) {
+    return { label: completion ? "No tasks" : "—", caption: "\u00a0" };
+  }
+  return {
+    label: `${completion.percent}%`,
+    caption: `${completion.checked} of ${completion.total} tasks completed`,
+  };
+}
+
 export function CompletionSummary({
   completion,
   label = "Document completion:",
@@ -24,6 +38,10 @@ export function CompletionSummary({
   const [expanded, setExpanded] = useState(false);
   const [displayedPercent, setDisplayedPercent] = useState(0);
   const listId = useId();
+  const { label: completionLabel, caption } = getCompletionText(
+    completion,
+    loading,
+  );
   useEffect(() => {
     if (loading) return;
     const frame = requestAnimationFrame(() => {
@@ -31,16 +49,6 @@ export function CompletionSummary({
     });
     return () => cancelAnimationFrame(frame);
   }, [completion?.percent, loading]);
-  const completionLabel = loading || !completion
-    ? "—"
-    : completion.total
-      ? `${completion.percent}%`
-      : "No tasks";
-  const caption = loading
-    ? "Loading…"
-    : completion?.total
-      ? `${completion.checked} of ${completion.total} tasks completed`
-      : "\u00a0";
   return (
     <div className="completion" aria-busy={loading}>
       <div className="completion-heading">
@@ -71,7 +79,11 @@ export function CompletionSummary({
         </span>
       )}
       {tasks && onToggleTask && expanded && (
-        <CompletionTaskList id={listId} tasks={tasks} onToggleTask={onToggleTask} />
+        <CompletionTaskList
+          id={listId}
+          tasks={tasks}
+          onToggleTask={onToggleTask}
+        />
       )}
       {error && (
         <span className="error" role="alert">

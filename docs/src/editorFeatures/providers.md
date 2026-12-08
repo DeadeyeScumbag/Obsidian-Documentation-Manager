@@ -9,6 +9,7 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
+  - "[documentActions](src/views/documentActions.md)"
   - "[documentationPanel](src/views/documentationPanel.md)"
   - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
 ---

@@ -11,6 +11,7 @@ import {
   getExistingDefaultTemplates,
   initializeDefaultTemplates,
 } from "./src/commands/defaultTemplates";
+import { getErrorMessage } from "./src/errorMessage";
 
 const COMMENT_PATTERN = /\/\/[^\r\n]*|\/\*[\s\S]*?\*\//g;
 const OBSIDIAN_URI_PATTERN = /obsidian:\/\/[^\s*]+/g;
@@ -93,7 +94,7 @@ export async function activate(
     } catch (error) {
       console.error("Failed to initialize default templates:", error);
       void vscode.window.showWarningMessage(
-        `Failed to initialize default templates: ${error instanceof Error ? error.message : String(error)}. Run ODM: Re-create Default Templates to retry.`,
+        `Failed to initialize default templates: ${getErrorMessage(error)}. Run ODM: Re-create Default Templates to retry.`,
       );
     }
   };
@@ -356,7 +357,7 @@ export async function activate(
         } catch (error) {
           console.error("Failed to re-create default templates:", error);
           void vscode.window.showErrorMessage(
-            `Failed to re-create default templates: ${error instanceof Error ? error.message : String(error)}`,
+            `Failed to re-create default templates: ${getErrorMessage(error)}`,
           );
         }
       },
@@ -439,7 +440,7 @@ export async function activate(
           );
           schedulerOutput.show(true);
           void vscode.window.showErrorMessage(
-            `Failed to re-analyze scheduler defaults: ${error instanceof Error ? error.message : String(error)}`,
+            `Failed to re-analyze scheduler defaults: ${getErrorMessage(error)}`,
           );
           return false;
         } finally {
@@ -538,7 +539,7 @@ export async function activate(
         } catch (error) {
           console.error("Failed to repair documentation links:", error);
           void vscode.window.showErrorMessage(
-            `Failed to repair documentation links: ${error instanceof Error ? error.message : String(error)}`,
+            `Failed to repair documentation links: ${getErrorMessage(error)}`,
           );
         }
       },
@@ -597,7 +598,7 @@ export async function activate(
           error,
         );
         void vscode.window.showErrorMessage(
-          `Failed to initialize the documentation extension: ${error instanceof Error ? error.message : String(error)}`,
+          `Failed to initialize the documentation extension: ${getErrorMessage(error)}`,
         );
       });
   };
@@ -814,7 +815,7 @@ async function initializeRuntime(
       .catch((error: unknown) => {
         console.error("Failed to scan existing documentation links:", error);
         void vscode.window.showWarningMessage(
-          `Failed to scan existing documentation links: ${error instanceof Error ? error.message : String(error)}`,
+          `Failed to scan existing documentation links: ${getErrorMessage(error)}`,
         );
       });
     void linkMigration.then(() => {

@@ -10,7 +10,6 @@ Author:
   - deadman
 whereUsed:
   - "[template-body.test](tests/template-body.test.md)"
-  - "[crud](src/fileSync/markdown/crud.md)"
   - "[templateMerge](src/fileSync/markdown/templateMerge.md)"
 ---
 # mergeTemplateSections

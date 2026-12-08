@@ -11,6 +11,7 @@ Author:
 whereUsed:
   - "[obsidian-link-updates.test](tests/obsidian-link-updates.test.md)"
   - "[obsidianLinkRepair](src/commands/obsidianLinkRepair.md)"
+  - "[propsEditor](src/commands/propsEditor.md)"
   - "[documentationPanel](src/views/documentationPanel.md)"
   - "[crud](src/fileSync/markdown/crud.md)"
 ---
@@ -251,6 +252,25 @@ markdownFiles(root, templates);
 <!-- /id:propsTable.updated.desciption -->
 </tr>
 <!-- /id:propsTable.updated -->
+<!-- id:propsTable.promptForReplacements -->
+<tr>
+<!-- id:propsTable.promptForReplacements.name -->
+<td style="vertical-align: middle;"><code>promptForReplacements</code></td>
+<!-- /id:propsTable.promptForReplacements.name -->
+<!-- id:propsTable.promptForReplacements.type -->
+<td style="vertical-align: middle; text-align: center;"><code>boolean</code></td>
+<!-- /id:propsTable.promptForReplacements.type -->
+<!-- id:propsTable.promptForReplacements.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.promptForReplacements.req -->
+<!-- id:propsTable.promptForReplacements.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.promptForReplacements.default -->
+<!-- id:propsTable.promptForReplacements.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.promptForReplacements.desciption -->
+</tr>
+<!-- /id:propsTable.promptForReplacements -->
 </table>
 <!-- /id:propsTable -->
 

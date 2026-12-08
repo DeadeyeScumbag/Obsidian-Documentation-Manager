@@ -129,7 +129,7 @@ whereUsed:
 <td style="vertical-align: middle;"><code>chooseSectionsToKeep</code></td>
 <!-- /id:propsTable.chooseSectionsToKeep.name -->
 <!-- id:propsTable.chooseSectionsToKeep.type -->
-<td style="vertical-align: middle; text-align: center;"><code>(conflicts: TemplateConflict[]) => Promise<ReadonlySet<string> | undefined></code></td>
+<td style="vertical-align: middle; text-align: center;"><code>(conflicts: TemplateConflict[], additions: AddedTemplateSection[]) => Promise<ReadonlySet<string> | undefined></code></td>
 <!-- /id:propsTable.chooseSectionsToKeep.type -->
 <!-- id:propsTable.chooseSectionsToKeep.req -->
 <td style="vertical-align: middle; text-align: center;"><code>true</code></td>

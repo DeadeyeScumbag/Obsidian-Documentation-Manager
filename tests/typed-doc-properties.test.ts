@@ -57,7 +57,12 @@ vi.mock("../src/fileSync/markdown", () => ({
 
 import { buildInitialDocProps, buildSourceYamlProps, extractDocProps, getCustomDocDefaults, getDefaultComponentType, mdYAMLHeader } from "../src/fileSync/markdown/blocks/docProps";
 import { DEFAULT_DOC_PROPS, DOC_PROPERTY_DEFINITIONS } from "../src/config";
-import { copyRenamedRootDefaults, isDocPropertyValue, validateDocPropertyDefinition } from "../src/config/docProperties";
+import {
+  copyRenamedRootDefaults,
+  isDocPropertyValue,
+  validateDocProperties,
+  validateDocPropertyDefinition,
+} from "../src/config/docProperties";
 
 beforeEach(() => {
   mocks.infer.mockReset().mockResolvedValue(undefined);
@@ -68,6 +73,15 @@ beforeEach(() => {
 });
 
 describe("typed document properties", () => {
+  it("validates shared property rules", () => {
+    expect(validateDocProperties(DEFAULT_DOC_PROPERTY_DEFINITIONS)).toBeUndefined();
+    expect(validateDocProperties({
+      ...DEFAULT_DOC_PROPERTY_DEFINITIONS,
+      owner: { type: "text", default: "alpha", validValues: [] },
+      OWNER: { type: "text", default: "alpha", validValues: [] },
+    })).toContain("duplicate");
+  });
+
   it("generates YAML preserving all supported value shapes", async () => {
     const yaml = mdYAMLHeader(await buildInitialDocProps("file.ts"));
     const parsed = extractDocProps(yaml);

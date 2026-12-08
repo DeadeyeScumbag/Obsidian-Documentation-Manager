@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import YAML from "yaml";
 import type { TemplateConflict } from "../src/fileSync/markdown/templateMerge";
 
 const mocks = vi.hoisted(() => ({
@@ -10,6 +11,9 @@ const mocks = vi.hoisted(() => ({
   updateFile: vi.fn(),
   createMDFile: vi.fn(),
   buildInitialDocProps: vi.fn(),
+  mdHeader: vi.fn(),
+  showWarningMessage: vi.fn(),
+  parseFile: vi.fn(),
   chooseTemplateSections: vi.fn(),
   prepareLinks: vi.fn(),
   verifyLinks: vi.fn(),
@@ -19,8 +23,10 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("vscode", () => ({
+  window: { showWarningMessage: mocks.showWarningMessage },
   workspace: { get textDocuments() { return mocks.documents; } },
 }));
+vi.mock("../src/fileSync/tsParsing", () => ({ parseFile: mocks.parseFile }));
 vi.mock("../src/fileSync/markdown/templateConflictPrompt", () => ({
   chooseTemplateSections: mocks.chooseTemplateSections,
 }));
@@ -64,15 +70,17 @@ vi.mock("../src/fileSync/markdown", () => ({
   buildSourceYamlProps: vi.fn(async () => ({})),
   getDefaultComponentType: mocks.getDefault,
   extractDocProps: () => ({ componentType: mocks.existingComponent }),
-  resolveComponentKind: (value: unknown) => value === "view" ? "view" : undefined,
+  resolveComponentKind: (value: unknown) => value === "view" || value === "text" ? value : undefined,
   extractExistingPropDescriptions: () => ({}),
   mergePropDescriptions: (tables: unknown) => tables,
   addComponentTypeMarker: (header: string, type: string) => `${header}:${type}`,
   extractIdBlock: () => "",
-  mdHeader: () => "header",
+  mdHeader: mocks.mdHeader,
+  metaToPropTable: (meta: unknown) => meta,
+  readComponentTypeMarker: (header: string) => /<!-- component-type:([^\s>]+) -->/.exec(header)?.[1],
 }));
 vi.mock("../src/fileSync/markdown/blocks/yamlHeader", () => ({
-  parseYamlHeader: () => ({}),
+  parseYamlHeader: (value: string) => YAML.parseDocument(value),
 }));
 
 import { scaffoldNewDocumentation, updateComponentTemplate, updateDocumentation } from "../src/fileSync/markdown/crud";
@@ -87,6 +95,9 @@ beforeEach(() => {
   mocks.updateFile.mockReset().mockResolvedValue(undefined);
   mocks.createMDFile.mockReset().mockResolvedValue("/docs/src/example.md");
   mocks.buildInitialDocProps.mockReset().mockResolvedValue({ componentType: "view" });
+  mocks.mdHeader.mockReset().mockReturnValue("header");
+  mocks.showWarningMessage.mockReset().mockResolvedValue("Overwrite");
+  mocks.parseFile.mockReset().mockReturnValue([]);
   mocks.chooseTemplateSections.mockReset().mockImplementation(async (_path, conflicts: TemplateConflict[]) =>
     new Set(conflicts.map((conflict) => conflict.key)));
   mocks.verifyLinks.mockReset().mockResolvedValue(undefined);
@@ -330,11 +341,11 @@ describe("documentation component fallback", () => {
       .toEqual(createTemplateBaseline("view", "# Updated\n"));
   });
 
-  it("updates an existing baseline when the component template changes", async () => {
-    await scaffoldNewDocumentation("src/example.ts", []);
-    const created = mocks.createMDFile.mock.calls[0][2] as string;
+  it("regenerates the document and baseline when the component type changes", async () => {
     mocks.readTemplate.mockResolvedValue("# New template\n");
-    const result = await updateComponentTemplate(created, "text", "/docs/src/example.md", "src/example.ts");
+    mocks.parseFile.mockReturnValue([{ name: "source function" }]);
+    mocks.buildInitialDocProps.mockResolvedValue({ componentType: "view", note: "default" });
+    const result = await updateComponentTemplate("text", "/docs/src/example.md", "src/example.ts");
     if (result === undefined) throw new Error("Template update was cancelled.");
     const updated = result.markdown;
     const markerIndex = updated.indexOf("\n<!-- DOC-BODY -->\n");
@@ -342,15 +353,68 @@ describe("documentation component fallback", () => {
     expect(baseline?.componentType).toBe("text");
     expect(baseline?.sections).toHaveLength(2);
     expect(updated.slice(markerIndex)).toContain("# New template");
+    expect(mocks.showWarningMessage).toHaveBeenCalledWith(
+      expect.stringContaining("All user edits"), { modal: true }, "Overwrite",
+    );
+    expect(mocks.chooseTemplateSections).not.toHaveBeenCalled();
+    expect(mocks.mdHeader).toHaveBeenCalledWith(
+      { componentType: "text", note: "default" }, { name: "source function" }, "",
+    );
   });
 
-  it("does not produce a component update when conflict resolution is cancelled", async () => {
-    mocks.chooseTemplateSections.mockResolvedValueOnce(undefined);
+  it("does not generate a component update when overwrite is cancelled", async () => {
+    mocks.showWarningMessage.mockResolvedValueOnce(undefined);
     await expect(updateComponentTemplate(
-      "---\n---\n<!-- component-type:view -->\n<!-- DOC-BODY -->\nold body",
       "text",
       "/docs/src/example.md",
       "src/example.ts",
     )).resolves.toBeUndefined();
+    expect(mocks.readTemplate).not.toHaveBeenCalled();
+  });
+
+  it.each(["Overwrite", undefined])("handles direct component changes with response %s", async (response) => {
+    const previous = "# Old\nOld template\n";
+    const baseline = createTemplateBaseline("view", previous);
+    mocks.existingComponent = "text";
+    mocks.markdown = `${addTemplateBaseline("---\ncomponentType: text\nnote: keep on cancel\n---", baseline)}\n<!-- DOC-BODY -->\n# Old\n<!-- section:notes -->User edits<!-- /section:notes -->\n`;
+    mocks.readTemplate.mockResolvedValue("# New\n<!-- section:notes -->Default notes<!-- /section:notes -->\n");
+    mocks.showWarningMessage.mockResolvedValue(response);
+    await expect(updateDocumentation("src/example.ts", [])).resolves.toBe(response === "Overwrite");
+    expect(mocks.showWarningMessage).toHaveBeenCalledOnce();
+    expect(mocks.chooseTemplateSections).not.toHaveBeenCalled();
+    const written = mocks.updateFile.mock.calls[0][3] as string;
+    if (response === "Overwrite") {
+      expect(written).toContain("# New\n<!-- section:notes -->Default notes<!-- /section:notes -->\n");
+      expect(written).not.toContain("User edits");
+      expect(written).not.toContain("keep on cancel");
+      expect(readTemplateBaseline(written.slice(0, written.indexOf("\n<!-- DOC-BODY -->\n"))).baseline?.componentType)
+        .toBe("text");
+    } else {
+      expect(written).toContain("componentType: view");
+      expect(written).toContain("note: keep on cancel");
+      expect(written).toContain("# Old\n<!-- section:notes -->User edits<!-- /section:notes -->\n");
+      expect(mocks.readTemplate).not.toHaveBeenCalled();
+    }
+  });
+
+  it("uses the component marker for direct changes without a baseline", async () => {
+    mocks.existingComponent = "text";
+    mocks.markdown = "---\ncomponentType: text\n---\n<!-- component-type:view -->\n<!-- DOC-BODY -->\nUser content";
+    mocks.showWarningMessage.mockResolvedValue(undefined);
+    await expect(updateDocumentation("src/example.ts", [])).resolves.toBe(false);
+    expect(mocks.showWarningMessage).toHaveBeenCalledOnce();
+    expect(mocks.updateFile.mock.calls[0][3]).toContain("componentType: view");
+    expect(mocks.updateFile.mock.calls[0][3]).toContain("User content");
+  });
+
+  it("does not restore a direct edit if the document changes during confirmation", async () => {
+    mocks.existingComponent = "text";
+    mocks.markdown = "---\ncomponentType: text\n---\n<!-- component-type:view -->\n<!-- DOC-BODY -->\nUser content";
+    mocks.showWarningMessage.mockImplementationOnce(async () => {
+      mocks.markdown = "changed elsewhere";
+      return undefined;
+    });
+    await expect(updateDocumentation("src/example.ts", [])).rejects.toThrow("changed during sync");
+    expect(mocks.updateFile).not.toHaveBeenCalled();
   });
 });

@@ -121,6 +121,116 @@ getActiveWorkspaceFolder(resource);
 <!-- /id:example -->
 
 
+# requireActiveWorkspaceFolder
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.errorMessage -->
+<tr>
+<!-- id:propsTable.errorMessage.name -->
+<td style="vertical-align: middle;"><code>errorMessage</code></td>
+<!-- /id:propsTable.errorMessage.name -->
+<!-- id:propsTable.errorMessage.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string</code></td>
+<!-- /id:propsTable.errorMessage.type -->
+<!-- id:propsTable.errorMessage.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.errorMessage.req -->
+<!-- id:propsTable.errorMessage.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.errorMessage.default -->
+<!-- id:propsTable.errorMessage.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.errorMessage.desciption -->
+</tr>
+<!-- /id:propsTable.errorMessage -->
+<!-- id:propsTable.resource -->
+<tr>
+<!-- id:propsTable.resource.name -->
+<td style="vertical-align: middle;"><code>resource</code></td>
+<!-- /id:propsTable.resource.name -->
+<!-- id:propsTable.resource.type -->
+<td style="vertical-align: middle; text-align: center;"><code>vscode.Uri | undefined</code></td>
+<!-- /id:propsTable.resource.type -->
+<!-- id:propsTable.resource.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.resource.req -->
+<!-- id:propsTable.resource.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.resource.default -->
+<!-- id:propsTable.resource.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.resource.desciption -->
+</tr>
+<!-- /id:propsTable.resource -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: vscode.WorkspaceFolder
+<!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+requireActiveWorkspaceFolder(errorMessage, resource);
+```
+<!-- /id:example -->
+
+
+# getWorkspaceConfigurationTarget
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: vscode.ConfigurationTarget
+<!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+getWorkspaceConfigurationTarget();
+```
+<!-- /id:example -->
+
+
 # getSignedInAccountName
 ---
 <!-- id:functionDescription -->

@@ -11,6 +11,7 @@ Author:
 whereUsed:
   - "[root-completion.test](tests/root-completion.test.md)"
   - "[providers](src/editorFeatures/providers.md)"
+  - "[documentActions](src/views/documentActions.md)"
   - "[documentationPanel](src/views/documentationPanel.md)"
   - "[taskChanges](src/views/taskChanges.md)"
   - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"

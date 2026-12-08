@@ -1,3 +1,4 @@
+<!-- odm:include:react-native-touchable -->
 ## Native touch feedback contract
 
 ---
@@ -15,4 +16,4 @@
 
 - [ ] Android-only support and alternative behavior on other platforms are documented.
 - [ ] Ripple placement and child layout work on supported Android versions.
-- [ ] Tests cover enabled and disabled interaction; device checks cover feedback.
+- [ ] Device checks cover ripple feedback.

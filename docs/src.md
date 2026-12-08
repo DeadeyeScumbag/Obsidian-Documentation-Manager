@@ -2,6 +2,10 @@
 
 # src
 
+## Root
+
+- [errorMessage](src/errorMessage.md)
+
 ## commands
 
 - [defaultTemplates](src/commands/defaultTemplates.md)

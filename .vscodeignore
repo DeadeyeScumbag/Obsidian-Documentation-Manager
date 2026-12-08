@@ -3,10 +3,8 @@
 .vscode-test/**
 .vscode/**
 .vscodeignore
-*.ts
 **/*.map
 **/*.ts
-dist/**/*.map
 dist/**/*.vsix
 esbuild.js
 fileWatchers/**

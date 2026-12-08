@@ -1,3 +1,4 @@
+<!-- odm:include:react-native-touchable -->
 ## Touchable highlight contract
 
 ---
@@ -13,4 +14,4 @@
 ---
 
 - [ ] The supported child and underlay render correctly in all press states.
-- [ ] Tests cover enabled and disabled interaction and visible feedback.
+- [ ] Tests cover visible underlay feedback.

@@ -23,7 +23,8 @@ vi.mock("vscode", () => ({
 }));
 
 import { chooseTemplateSections } from "../src/fileSync/markdown/templateConflictPrompt";
-import type { TemplateConflict } from "../src/fileSync/markdown/templateMerge";
+import { mergeTemplateBody, type AddedTemplateSection, type TemplateConflict } from "../src/fileSync/markdown/templateMerge";
+import { createTemplateBaseline } from "../src/fileSync/markdown/templateSections";
 import { templateConflictSession } from "../src/fileSync/markdown/templateConflictSession";
 
 describe("template conflict prompt", () => {
@@ -42,8 +43,8 @@ describe("template conflict prompt", () => {
     mocks.panel.dispose.mockImplementation(() => mocks.dispose?.());
   });
 
-  function openPrompt() {
-    const result = chooseTemplateSections("/docs/<example>.md", conflicts);
+  function openPrompt(items = conflicts, additions: AddedTemplateSection[] = []) {
+    const result = chooseTemplateSections("/docs/<example>.md", items, additions);
     const dom = new JSDOM(mocks.panel.webview.html, {
       runScripts: "dangerously",
       beforeParse(window) {
@@ -54,6 +55,31 @@ describe("template conflict prompt", () => {
     });
     return { result, dom, page: within(dom.window.document.body) };
   }
+
+  it("shows automatically added sections alongside removed sections when switching templates", async () => {
+    const previous = "## Behavior contract\nOriginal\n# To Do\n## Old task\n- [ ] Old\n";
+    const template = "## Component contract\nNew <component>\n# To Do\n## New task\n- [ ] New\n";
+    let prompt: ReturnType<typeof openPrompt> | undefined;
+    const result = mergeTemplateBody(previous, template, "reactComponent",
+      createTemplateBaseline("generic", previous), async (items, additions) => {
+        prompt = openPrompt(items, additions);
+        const newSections = within(prompt.page.getByRole("region", { name: "New template sections" }));
+        expect(newSections.getByText("## Component contract New <component>")).toBeTruthy();
+        expect(newSections.getByText("## New task - [ ] New")).toBeTruthy();
+        expect(newSections.getByRole("heading", { name: "To Do > New task" })).toBeTruthy();
+        const removed = within(prompt.page.getByRole("group", { name: "Behavior contract" }));
+        expect(within(removed.getByRole("button", { name: "Generated text" }))
+          .getByText("Section not present")).toBeTruthy();
+        for (const card of prompt.page.getAllByRole("button", { name: "Generated text" })) fireEvent.click(card);
+        fireEvent.click(prompt.page.getByRole("button", { name: "Accept" }));
+        return prompt.result;
+      });
+    try {
+      await expect(result).resolves.toMatchObject({ body: template });
+    } finally {
+      prompt?.dom.window.close();
+    }
+  });
 
   it("shows both values as selectable cards and submits the chosen sections", async () => {
     const { result, dom, page } = openPrompt();

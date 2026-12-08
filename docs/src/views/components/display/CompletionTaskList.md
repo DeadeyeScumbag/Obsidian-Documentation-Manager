@@ -9,7 +9,8 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[CompletionSummary](src/views/components/display/CompletionSummary.md)"
+  - "[completion-summary.test](tests/completion-summary.test.md)"
+  - "[ActivityPanel](src/views/components/ActivityPanel.md)"
 ---
 # CompletionTaskList
 ---

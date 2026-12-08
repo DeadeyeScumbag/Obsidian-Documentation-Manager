@@ -146,6 +146,20 @@ describe("baseline-aware template merge", () => {
     expect(changed?.body).toBe(existing);
   });
 
+  it("only reports sections that will be added automatically", async () => {
+    const previous = "# Deleted\nOld\n# Removed\nOld\n";
+    const existing = "# Removed\nUser edit\n";
+    const template = "# Deleted\nOld\n# Added\nNew\n";
+    const result = await mergeTemplateBody(existing, template, "view", createTemplateBaseline("view", previous),
+      async (conflicts, additions) => {
+        expect(conflicts.map((item) => item.path.at(-1)?.title)).toEqual(["Removed"]);
+        expect(additions.map((item) => [item.path.at(-1)?.title, item.content]))
+          .toEqual([["Added", "# Added\nNew\n"]]);
+        return new Set(conflicts.map((item) => item.key));
+      });
+    expect(result?.body).toBe("# Added\nNew\n# Removed\nUser edit\n");
+  });
+
   it("allows removed children to be kept independently and reparented", async () => {
     const previous = "# Parent\nParent text\n## Child\nChild text\n# Next\nNext text\n";
     const result = await mergeTemplateBody(previous, "# Next\nNext text\n", "view", createTemplateBaseline("view", previous),

@@ -81,6 +81,25 @@ whereUsed:
 <!-- /id:propsTable.conflicts.desciption -->
 </tr>
 <!-- /id:propsTable.conflicts -->
+<!-- id:propsTable.additions -->
+<tr>
+<!-- id:propsTable.additions.name -->
+<td style="vertical-align: middle;"><code>additions</code></td>
+<!-- /id:propsTable.additions.name -->
+<!-- id:propsTable.additions.type -->
+<td style="vertical-align: middle; text-align: center;"><code>AddedTemplateSection[]</code></td>
+<!-- /id:propsTable.additions.type -->
+<!-- id:propsTable.additions.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.additions.req -->
+<!-- id:propsTable.additions.default -->
+<td style="vertical-align: middle; text-align: center;"><code>[]</code></td>
+<!-- /id:propsTable.additions.default -->
+<!-- id:propsTable.additions.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.additions.desciption -->
+</tr>
+<!-- /id:propsTable.additions -->
 </table>
 <!-- /id:propsTable -->
 

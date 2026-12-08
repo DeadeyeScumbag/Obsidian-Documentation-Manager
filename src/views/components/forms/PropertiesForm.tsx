@@ -12,6 +12,9 @@ interface PropertiesFormProps {
   currentUser?: string;
   values: Record<string, DocPropertyValue>;
   formRef: RefObject<HTMLFormElement | null>;
+  componentSuggestion?: string;
+  suggestionBusy?: boolean;
+  onComponentSuggestion?(accept: boolean): void;
   onChange(key: string, value: DocPropertyValue): void;
   onTextFocus(): void;
   onTextBlur(nextTextInput: boolean): void;
@@ -24,6 +27,9 @@ export function PropertiesForm({
   currentUser,
   values,
   formRef,
+  componentSuggestion,
+  suggestionBusy,
+  onComponentSuggestion,
   onChange,
   onTextFocus,
   onTextBlur,
@@ -64,16 +70,35 @@ export function PropertiesForm({
     }}>
       <div className="property-grid">
         {properties.map((property) => {
-          if (lastReviewed) {
-            if (property.key === "lastReviewed") return null;
-            if (property.key === "componentType") {
-              return (
-                <div className="property-row" key={property.key}>
-                  {renderProperty(property)}
-                  {renderProperty(lastReviewed)}
-                </div>
-              );
-            }
+          if (lastReviewed && property.key === "lastReviewed") return null;
+          if (property.key === "componentType") {
+            return (
+              <Fragment key={property.key}>
+                {componentSuggestion && (
+                  <div className="component-suggestion">
+                    <span>Suggested component type: <strong>{componentSuggestion}</strong></span>
+                    <div className="list-actions">
+                      <button type="button" className="setting-action-button component-suggestion-accept"
+                        aria-label="Accept" title="Accept suggestion" disabled={suggestionBusy}
+                        onClick={() => onComponentSuggestion?.(true)}>
+                        <span className="setting-action-symbol" aria-hidden="true">✓</span>
+                      </button>
+                      <button type="button" className="setting-action-button setting-remove-button"
+                        aria-label="Reject" title="Reject suggestion" disabled={suggestionBusy}
+                        onClick={() => onComponentSuggestion?.(false)}>
+                        <span className="setting-action-symbol" aria-hidden="true">×</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+                {lastReviewed ? (
+                  <div className="property-row">
+                    {renderProperty(property)}
+                    {renderProperty(lastReviewed)}
+                  </div>
+                ) : renderProperty(property)}
+              </Fragment>
+            );
           }
           return renderProperty(property);
         })}

@@ -15,6 +15,8 @@ whereUsed:
   - "[constants](src/config/constants.md)"
   - "[helpers](src/editorFeatures/helpers.md)"
   - "[providers](src/editorFeatures/providers.md)"
+  - "[dashboardSettings](src/views/dashboardSettings.md)"
+  - "[documentActions](src/views/documentActions.md)"
   - "[documentationPanel](src/views/documentationPanel.md)"
   - "[dependencies](src/fileSync/fileParsing/dependencies.md)"
   - "[meta](src/fileSync/fileParsing/meta.md)"
@@ -957,6 +959,71 @@ getAbsPath(...targets);
 
 ```ts
 joinPath(...targets);
+```
+<!-- /id:example -->
+
+
+# normalizeExtensions
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.values -->
+<tr>
+<!-- id:propsTable.values.name -->
+<td style="vertical-align: middle;"><code>values</code></td>
+<!-- /id:propsTable.values.name -->
+<!-- id:propsTable.values.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string[]</code></td>
+<!-- /id:propsTable.values.type -->
+<!-- id:propsTable.values.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.values.req -->
+<!-- id:propsTable.values.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.values.default -->
+<!-- id:propsTable.values.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.values.desciption -->
+</tr>
+<!-- /id:propsTable.values -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: string[]
+<!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+normalizeExtensions(values);
 ```
 <!-- /id:example -->
 

@@ -559,6 +559,21 @@ progress::-webkit-progress-value {
   gap: 12px;
 }
 
+.component-suggestion {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.component-suggestion > span {
+  color: var(--vscode-charts-yellow, #cca700);
+}
+
+.component-suggestion-accept:hover:not(:disabled) {
+  color: var(--vscode-charts-green, #388a34);
+}
+
 .add-property-form {
   display: grid;
   gap: 8px;
