@@ -1,0 +1,612 @@
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { RefObject } from "react";
+import { createRoot } from "react-dom/client";
+import type { PanelState } from "./documentationPanel";
+import type { WatcherTarget } from "./documentationPanel";
+import { ActivityPanel } from "./components/ActivityPanel";
+import { SettingsPanel } from "./components/SettingsPanel";
+import { PendingSyncs } from "./components/display/PendingSyncs";
+import { WatcherStatus } from "./components/display/WatcherStatus";
+import type { SettingStatus } from "./components/forms/SettingEditor";
+import { PanelTabs } from "./components/layout/PanelTabs";
+import { OverlayScrollbar } from "./components/layout/OverlayScrollbar";
+import type { PanelTab } from "./components/layout/PanelTabs";
+import { loadingFooter } from "./dashboardLoading";
+import { applyPendingTask } from "./taskChanges";
+import type { PendingTask } from "./taskChanges";
+import type { DocPropertyValue } from "../config/docProperties";
+import "./documentationPanel.css";
+
+interface VsCodeApi {
+  postMessage(message: Record<string, unknown>): void;
+}
+
+interface PanelMessage {
+  type: string;
+  [key: string]: unknown;
+}
+
+declare function acquireVsCodeApi(): VsCodeApi;
+
+const vscode = acquireVsCodeApi();
+
+function sendTask(pending: PendingTask) {
+  vscode.postMessage({
+    type: "saveTask",
+    filePath: pending.filePath,
+    line: pending.task.line,
+    source: pending.task.source,
+    checked: pending.checked,
+  });
+}
+
+const loadingState: PanelState = {
+  watcher: { status: "stopped" },
+  documentationWatcher: { status: "stopped" },
+  pendingFiles: [],
+  settingGroups: [],
+  componentKinds: [],
+  propertiesLoading: true,
+};
+
+function DocumentationPanelApp() {
+  const [state, setState] = useState<PanelState>();
+  const [initializationError, setInitializationError] = useState("");
+  const [activeTab, setActiveTab] = useState<PanelTab>("dashboard");
+  const [draftProperties, setDraftProperties] = useState<
+    Record<string, DocPropertyValue>
+  >({});
+  const [saveStatus, setSaveStatus] = useState("");
+  const [saveError, setSaveError] = useState(false);
+  const [actionStatus, setActionStatus] = useState("");
+  const [actionError, setActionError] = useState(false);
+  const [addPropertyStatus, setAddPropertyStatus] = useState("");
+  const [addingProperty, setAddingProperty] = useState(false);
+  const [syncBusy, setSyncBusy] = useState(false);
+  const [syncAllBusy, setSyncAllBusy] = useState(false);
+  const [syncAllStatus, setSyncAllStatus] = useState("");
+  const [syncAllError, setSyncAllError] = useState(false);
+  const [suggestionBusy, setSuggestionBusy] = useState(false);
+  const [watcherBusy, setWatcherBusy] = useState<Record<WatcherTarget, boolean>>({ source: false, documentation: false });
+  const [watcherControlError, setWatcherControlError] = useState<Record<WatcherTarget, string>>({ source: "", documentation: "" });
+  const [taskPending, setTaskPending] = useState<PendingTask[]>([]);
+  const [taskError, setTaskError] = useState<{ filePath: string; message: string }>();
+  const [settingStatuses, setSettingStatuses] = useState<
+    Record<string, SettingStatus>
+  >({});
+  const [pendingSettings, setPendingSettings] = useState<Set<string>>(
+    new Set(),
+  );
+  const [pendingBrowses, setPendingBrowses] = useState<Set<string>>(
+    new Set(),
+  );
+  const [analyzingScheduler, setAnalyzingScheduler] = useState(false);
+  const [schedulerAnalysisError, setSchedulerAnalysisError] = useState("");
+  const [propertiesDirty, setPropertiesDirty] = useState(false);
+  const propertiesForm = useRef<HTMLFormElement>(null);
+  const propertiesFile = useRef<string | undefined>(undefined);
+  const propertiesSignature = useRef("");
+  const revision = useRef(0);
+  const submittedRevision = useRef(0);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
+  const propertyTextFocused = useRef(false);
+  const pendingSettingsRef = useRef(new Set<string>());
+  const taskPendingRef = useRef<PendingTask[]>([]);
+  const draftPropertiesRef = useRef(draftProperties);
+  const repairedProperties = useRef(new Set<string>());
+  const pendingPropertySaves = useRef(new Set<number>());
+  const syncFile = useRef<string | undefined>(undefined);
+  const pendingAddProperty = useRef<{ filePath: string; requestId: number } | undefined>(undefined);
+  const addPropertyRequestId = useRef(0);
+  const syncAfterSave = useRef<{ filePath: string; revision: number } | undefined>(undefined);
+  const syncAllAfterSave = useRef<{ filePath: string; revision: number } | undefined>(undefined);
+  draftPropertiesRef.current = draftProperties;
+
+  useEffect(() => {
+    const onMessage = (event: MessageEvent<PanelMessage>) => {
+      const message = event.data;
+      if (!message || typeof message !== "object") return;
+      if (message.type === "state") {
+        setState(message.state as PanelState);
+        setInitializationError("");
+        return;
+      }
+      if (message.type === "initializing") {
+        setInitializationError("");
+        return;
+      }
+      if (message.type === "initializationError") {
+        setInitializationError(String(message.error));
+        return;
+      }
+      if (message.type === "syncState") {
+        const syncState = message.state as Pick<PanelState, "pendingFiles" | "currentFile">;
+        setState((current) => current && {
+          ...current,
+          pendingFiles: syncState.pendingFiles,
+          currentFile: syncState.currentFile,
+        });
+        return;
+      }
+      if (message.type === "watcherControlResult") {
+        if (message.target !== "source" && message.target !== "documentation") return;
+        const target = message.target;
+        setWatcherBusy((current) => ({ ...current, [target]: false }));
+        setWatcherControlError((current) => ({ ...current, [target]: message.success ? "" : String(message.error) }));
+        setState((current) => current && {
+          ...current,
+          [target === "source" ? "watcher" : "documentationWatcher"]: message.watcher as PanelState["watcher"],
+        });
+        return;
+      }
+      if (message.type === "settingSaveResult") {
+        const key = String(message.key);
+        pendingSettingsRef.current.delete(key);
+        setPendingSettings(new Set(pendingSettingsRef.current));
+        setSettingStatuses((current) => ({
+          ...current,
+          [key]: {
+            text: message.success ? "Saved." : String(message.error),
+            error: !message.success,
+          },
+        }));
+        return;
+      }
+      if (message.type === "schedulerAnalysisResult") {
+        setAnalyzingScheduler(false);
+        setSchedulerAnalysisError(message.success ? "" : String(message.error || "Scheduler analysis did not complete."));
+        return;
+      }
+      if (message.type === "directoryBrowseResult") {
+        const key = String(message.key);
+        setPendingBrowses((current) => {
+          const next = new Set(current);
+          next.delete(key);
+          return next;
+        });
+        setSettingStatuses((current) => ({
+          ...current,
+          [key]: {
+            text: !message.success
+              ? String(message.error)
+              : message.cancelled
+                ? "No directory selected."
+                : message.alreadyAdded
+                  ? "Directory is already in the list."
+                  : "Saved.",
+            error: !message.success,
+          },
+        }));
+        return;
+      }
+      if (message.type === "openResult") {
+        setActionStatus(message.success ? "" : String(message.error));
+        setActionError(!message.success);
+        return;
+      }
+      if (message.type === "addPropertyResult") {
+        const pending = pendingAddProperty.current;
+        if (!pending || message.filePath !== pending.filePath || message.requestId !== pending.requestId) return;
+        pendingAddProperty.current = undefined;
+        setAddingProperty(false);
+        setAddPropertyStatus(message.success ? "" : String(message.error));
+        return;
+      }
+      if (message.type === "syncDocumentResult") {
+        if (message.filePath !== syncFile.current) return;
+        syncFile.current = undefined;
+        setSyncBusy(false);
+        setActionStatus(message.success ? "Document sync queued." : String(message.error));
+        setActionError(!message.success);
+        return;
+      }
+      if (message.type === "syncAllResult") {
+        setSyncAllBusy(false);
+        setSyncAllStatus(message.success
+          ? `Queued ${message.count} source files for documentation sync.`
+          : String(message.error));
+        setSyncAllError(!message.success);
+        return;
+      }
+      if (message.type === "componentSuggestionResult") {
+        setSuggestionBusy(false);
+        if (message.filePath === propertiesFile.current) {
+          setActionStatus(message.success ? "" : String(message.error));
+          setActionError(!message.success);
+        }
+        return;
+      }
+      if (message.type === "taskSaveResult") {
+        const [pending, ...remaining] = taskPendingRef.current;
+        if (!pending || message.filePath !== pending.filePath || message.line !== pending.task.line) return;
+        taskPendingRef.current = remaining;
+        setTaskPending(remaining);
+        if (!message.success) {
+          setTaskError({ filePath: pending.filePath, message: String(message.error) });
+        } else {
+          setState((current) => current && applyPendingTask(current, pending));
+        }
+        if (remaining[0]) sendTask(remaining[0]);
+        return;
+      }
+      const pendingSync = syncAfterSave.current;
+      if (message.type === "saveResult" && typeof message.revision === "number") {
+        pendingPropertySaves.current.delete(message.revision);
+      }
+      const pendingAll = syncAllAfterSave.current;
+      if (message.type === "saveResult" && pendingAll && pendingAll.revision === message.revision) {
+        syncAllAfterSave.current = undefined;
+        if (message.success && revision.current === pendingAll.revision && propertiesFile.current === pendingAll.filePath) {
+          vscode.postMessage({ type: "syncAll" });
+        } else {
+          setSyncAllBusy(false);
+          setSyncAllError(true);
+          setSyncAllStatus(message.success ? "Properties changed. Save them before syncing." : String(message.error));
+        }
+      }
+      if (message.type === "saveResult" && pendingSync && pendingSync.revision === message.revision) {
+        const pending = pendingSync;
+        syncAfterSave.current = undefined;
+        if (message.success && revision.current === pending.revision && propertiesFile.current === pending.filePath) {
+          vscode.postMessage({ type: "syncDocument", filePath: pending.filePath });
+        } else {
+          syncFile.current = undefined;
+          setSyncBusy(false);
+          setActionError(true);
+          setActionStatus(message.success ? "Properties changed. Save them before syncing." : String(message.error));
+        }
+      }
+      if (
+        message.type === "saveResult" &&
+        message.revision === submittedRevision.current &&
+        message.revision === revision.current
+      ) {
+        setSaveStatus(message.success ? "Saved." : String(message.error));
+        setSaveError(!message.success);
+        if (message.success) setPropertiesDirty(false);
+      }
+    };
+
+    window.addEventListener("message", onMessage);
+    vscode.postMessage({ type: "ready" });
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
+
+  useEffect(() => {
+    if (state) vscode.postMessage({ type: "setDashboardTab", settings: activeTab === "settings" });
+  }, [activeTab, !!state]);
+
+  useLayoutEffect(() => {
+    if (!state) return;
+    const signature = JSON.stringify([
+      state.propertiesFile,
+      state.propertiesError,
+      state.properties,
+      state.currentUser,
+    ]);
+    const fileChanged = state.propertiesFile !== propertiesFile.current;
+    propertiesFile.current = state.propertiesFile;
+    if (fileChanged) {
+      propertyTextFocused.current = false;
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+      syncAfterSave.current = undefined;
+      if (syncAllAfterSave.current) {
+        syncAllAfterSave.current = undefined;
+        setSyncAllBusy(false);
+        setSyncAllError(true);
+        setSyncAllStatus("The active document changed. Save properties before syncing.");
+      }
+      syncFile.current = undefined;
+      setSyncBusy(false);
+      setActionStatus("");
+      setActionError(false);
+      pendingAddProperty.current = undefined;
+      setAddingProperty(false);
+      setAddPropertyStatus("");
+    }
+    if (
+      signature !== propertiesSignature.current &&
+      (!propertiesDirty || fileChanged)
+    ) {
+      repairedProperties.current.clear();
+      setDraftProperties(
+        Object.fromEntries(
+          (state.properties || []).map((property) => [
+            property.key,
+            property.value,
+          ]),
+        ),
+      );
+      propertiesSignature.current = signature;
+      setPropertiesDirty(false);
+    }
+  }, [state, propertiesDirty]);
+
+  useEffect(
+    () => () => {
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+    },
+    [],
+  );
+
+  const saveProperties = (showValidation = false) => {
+    const form = propertiesForm.current;
+    const filePath = propertiesFile.current;
+    if (
+      !form ||
+      !filePath ||
+      !(showValidation ? form.reportValidity() : form.checkValidity())
+    ) return false;
+
+    const values: Record<string, unknown> = {};
+    for (const property of state?.properties || []) {
+      if (property.key === "Author" || property.readOnly) continue;
+      if (property.invalidValue && !repairedProperties.current.has(property.key)) continue;
+      const value = draftPropertiesRef.current[property.key] ?? property.value;
+      values[property.key] =
+        property.key === "reviewedBy"
+          ? value
+            ? state?.currentUser || ""
+            : ""
+          : value;
+    }
+
+    submittedRevision.current = revision.current;
+    pendingPropertySaves.current.add(revision.current);
+    setSaveStatus("Saving…");
+    setSaveError(false);
+    vscode.postMessage({
+      type: "saveProperties",
+      filePath,
+      revision: revision.current,
+      values,
+    });
+    return true;
+  };
+
+  const updateProperty = (
+    key: string,
+    value: DocPropertyValue,
+  ) => {
+    if (state?.properties?.some((property) => property.key === key && property.invalidValue)) {
+      repairedProperties.current.add(key);
+    }
+    const next = { ...draftPropertiesRef.current, [key]: value };
+    draftPropertiesRef.current = next;
+    setDraftProperties(next);
+    revision.current += 1;
+    setPropertiesDirty(true);
+    setSaveStatus("Unsaved changes");
+    setSaveError(false);
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    if (!propertyTextFocused.current) saveTimer.current = setTimeout(saveProperties, 400);
+  };
+
+  const prepareSync = (
+    filePath: string | undefined,
+    pending: RefObject<{ filePath: string; revision: number } | undefined>,
+  ) => {
+    if (!propertiesDirty) return true;
+    if (!filePath) return false;
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    if (!pendingPropertySaves.current.has(revision.current) && !saveProperties(true)) return false;
+    pending.current = { filePath, revision: revision.current };
+    return true;
+  };
+
+  const saveSetting = (key: string, value: unknown) => {
+    if (pendingSettingsRef.current.has(key)) return;
+    pendingSettingsRef.current.add(key);
+    setPendingSettings(new Set(pendingSettingsRef.current));
+    setSettingStatuses((current) => ({
+      ...current,
+      [key]: { text: "Saving…", error: false },
+    }));
+    vscode.postMessage({ type: "saveSetting", key, value });
+  };
+
+  const browseDirectory = (
+    key: string,
+    index?: number,
+    expectedRoot?: string,
+  ) => {
+    setPendingBrowses((current) => new Set(current).add(key));
+    setSettingStatuses((current) => ({
+      ...current,
+      [key]: { text: "Choose a directory…", error: false },
+    }));
+    vscode.postMessage({
+      type: "browseSettingDirectory",
+      key,
+      ...(index === undefined ? {} : { index, expectedRoot }),
+    });
+  };
+
+  const toggleWatcher = (target: WatcherTarget) => {
+    if (!state || watcherBusy[target]) return;
+    const watcher = target === "source" ? state.watcher : state.documentationWatcher;
+    setWatcherBusy((current) => ({ ...current, [target]: true }));
+    setWatcherControlError((current) => ({ ...current, [target]: "" }));
+    vscode.postMessage({
+      type: "setWatcherPaused",
+      target,
+      paused: watcher.status !== "paused",
+    });
+  };
+
+  const displayState = taskPending.reduce(applyPendingTask, state ?? loadingState);
+  return (
+    <main className="panel-shell">
+      <OverlayScrollbar />
+      {initializationError && !state ? (
+        <p className="error" role="alert">{initializationError}</p>
+      ) : (
+        <>
+          <ActivityPanel
+            state={displayState}
+            hidden={activeTab !== "dashboard"}
+            draftProperties={
+              displayState.propertiesFile === propertiesFile.current ? draftProperties : {}
+            }
+            propertiesForm={propertiesForm}
+            actionStatus={actionStatus}
+            actionError={actionError}
+            addPropertyStatus={addPropertyStatus}
+            addingProperty={addingProperty}
+            syncBusy={syncBusy}
+            syncAllBusy={syncAllBusy}
+            syncAllStatus={syncAllStatus}
+            syncAllError={syncAllError}
+            suggestionBusy={suggestionBusy || propertiesDirty || pendingPropertySaves.current.size > 0}
+            onComponentSuggestion={(accept) => {
+              if (!displayState.propertiesFile || !displayState.componentSuggestion || suggestionBusy || propertiesDirty) return;
+              setSuggestionBusy(true);
+              vscode.postMessage({
+                type: "componentSuggestion",
+                filePath: displayState.propertiesFile,
+                suggestion: displayState.componentSuggestion,
+                accept,
+              });
+            }}
+            taskError={taskError && taskError.filePath === displayState.propertiesFile ? taskError.message : undefined}
+            onToggleTask={(task, checked) => {
+              const filePath = displayState.propertiesFile;
+              if (!filePath) return;
+              const pending = { filePath, task, checked };
+              const queue = [...taskPendingRef.current, pending];
+              taskPendingRef.current = queue;
+              setTaskPending(queue);
+              setTaskError(undefined);
+              if (queue.length === 1) sendTask(pending);
+            }}
+            onPropertyChange={updateProperty}
+            onAddProperty={(name, value) => {
+              const filePath = displayState.propertiesFile;
+              if (!filePath || pendingAddProperty.current) return;
+              const requestId = ++addPropertyRequestId.current;
+              pendingAddProperty.current = { filePath, requestId };
+              setAddingProperty(true);
+              setAddPropertyStatus("");
+              vscode.postMessage({ type: "addProperty", filePath, requestId, name, value });
+            }}
+            onPropertyTextFocus={() => {
+              propertyTextFocused.current = true;
+              if (saveTimer.current) clearTimeout(saveTimer.current);
+            }}
+            onPropertyTextBlur={(nextTextInput) => {
+              propertyTextFocused.current = nextTextInput;
+              if (!nextTextInput && revision.current !== submittedRevision.current) {
+                if (saveTimer.current) clearTimeout(saveTimer.current);
+                saveTimer.current = setTimeout(saveProperties, 400);
+              }
+            }}
+            onOpenInObsidian={() => {
+              setActionStatus("Opening Obsidian…");
+              setActionError(false);
+              vscode.postMessage({
+                type: "openInObsidian",
+                filePath: displayState.propertiesFile,
+              });
+            }}
+            onSyncDocument={() => {
+              const filePath = displayState.propertiesFile;
+              if (!filePath || syncFile.current || !prepareSync(filePath, syncAfterSave)) return;
+              if (!propertiesDirty) {
+                vscode.postMessage({ type: "syncDocument", filePath });
+              }
+              syncFile.current = filePath;
+              setSyncBusy(true);
+              setActionError(false);
+              setActionStatus("Queuing document sync…");
+            }}
+            onSyncAll={() => {
+              if (syncAllBusy || !prepareSync(displayState.propertiesFile, syncAllAfterSave)) return;
+              if (!propertiesDirty) {
+                vscode.postMessage({ type: "syncAll" });
+              }
+              setSyncAllBusy(true);
+              setSyncAllError(false);
+              setSyncAllStatus("Queuing documentation sync…");
+            }}
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (saveTimer.current) clearTimeout(saveTimer.current);
+              saveProperties(true);
+            }}
+          />
+          <SettingsPanel
+            state={displayState}
+            loading={!state}
+            hidden={activeTab !== "settings"}
+            pendingSettings={pendingSettings}
+            pendingBrowses={pendingBrowses}
+            settingStatuses={settingStatuses}
+            analyzingScheduler={analyzingScheduler}
+            schedulerAnalysisError={schedulerAnalysisError}
+            onAnalyzeScheduler={() => {
+              if (analyzingScheduler) return;
+              setAnalyzingScheduler(true);
+              setSchedulerAnalysisError("");
+              vscode.postMessage({ type: "reanalyzeSchedulerDefaults" });
+            }}
+            onSaveSetting={saveSetting}
+            onBrowseDirectory={browseDirectory}
+            onSettingDirty={(key) => {
+              setSettingStatuses((current) => ({
+                ...current,
+                [key]: { text: "Unsaved changes", error: false },
+              }));
+            }}
+            onSettingClean={(key) => {
+              setSettingStatuses((current) => {
+                const next = { ...current };
+                delete next[key];
+                return next;
+              });
+            }}
+          />
+        </>
+      )}
+      <div className="panel-bottom">
+        {(!initializationError || state) && (
+          state ? (
+            <footer className="panel-footer">
+              <PendingSyncs files={state.pendingFiles} currentFile={state.currentFile} />
+              <WatcherStatus
+                watcher={state.watcher}
+                target="source"
+                busy={watcherBusy.source}
+                controlError={watcherControlError.source}
+                onToggle={() => toggleWatcher("source")}
+              />
+              <WatcherStatus
+                watcher={state.documentationWatcher}
+                target="documentation"
+                busy={watcherBusy.documentation}
+                controlError={watcherControlError.documentation}
+                onToggle={() => toggleWatcher("documentation")}
+              />
+            </footer>
+          ) : (
+            <footer
+              className="panel-footer"
+              aria-busy="true"
+              dangerouslySetInnerHTML={{ __html: loadingFooter }}
+            />
+          )
+        )}
+        <PanelTabs
+          activeTab={activeTab}
+          saveStatus={saveStatus}
+          saveError={saveError}
+          onChange={setActiveTab}
+        />
+      </div>
+    </main>
+  );
+}
+const rootElement = document.getElementById("root");
+if (!rootElement) throw new Error("Missing documentation panel root element.");
+createRoot(rootElement).render(<DocumentationPanelApp />);

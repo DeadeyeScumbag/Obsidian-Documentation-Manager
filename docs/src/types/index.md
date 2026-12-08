@@ -36,6 +36,8 @@ whereUsed:
   - "[links](src/fileSync/markdown/primitives/links.md)"
   - "[PropsTableHeaderContent](src/views/components/forms/PropsTableHeaderConte\
     nt.md)"
+  - "[TableHeaderCellEditor](src/views/components/forms/TableHeaderCellEditor.m\
+    d)"
 ---
 ## Bugs
 ---

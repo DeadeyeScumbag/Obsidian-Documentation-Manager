@@ -10,6 +10,7 @@ Author:
   - deadman
 whereUsed:
   - "[providers](src/editorFeatures/providers.md)"
+  - "[documentActions](src/views/documentActions.md)"
   - "[documentationPanel](src/views/documentationPanel.md)"
   - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
 ---

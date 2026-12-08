@@ -10,10 +10,13 @@ Author:
   - deadman
 whereUsed:
   - "[ActivityPanel](src/views/components/ActivityPanel.md)"
+  - "[AddPropertyForm](src/views/components/forms/AddPropertyForm.md)"
   - "[PropertiesForm](src/views/components/forms/PropertiesForm.md)"
   - "[PropsTableHeaderContent](src/views/components/forms/PropsTableHeaderConte\
     nt.md)"
   - "[SettingEditor](src/views/components/forms/SettingEditor.md)"
+  - "[TableHeaderCellEditor](src/views/components/forms/TableHeaderCellEditor.m\
+    d)"
 ---
 # StatusMessage
 ---

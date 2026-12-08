@@ -16,6 +16,7 @@ whereUsed:
   - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
   - "[ActivityPanel](src/views/components/ActivityPanel.md)"
   - "[CompletionSummary](src/views/components/display/CompletionSummary.md)"
+  - "[CompletionTaskList](src/views/components/display/CompletionTaskList.md)"
 ---
 # getPairedMarkdownPath
 ---

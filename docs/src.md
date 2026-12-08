@@ -10,6 +10,7 @@
 - [obsidianLinkRepair](src/commands/obsidianLinkRepair.md)
 - [propsEditor](src/commands/propsEditor.md)
 - [startupSync](src/commands/startupSync.md)
+- [syncDependencies](src/commands/syncDependencies.md)
 
 ## config
 
@@ -142,19 +143,25 @@
 
 - [dashboardLoading](src/views/dashboardLoading.md)
 - [dashboardProvider](src/views/dashboardProvider.md)
+- [dashboardSettings](src/views/dashboardSettings.md)
+- [documentActions](src/views/documentActions.md)
 - [documentationPanel](src/views/documentationPanel.md)
 - [documentationPanelApp](src/views/documentationPanelApp.md)
+- [settingSchema](src/views/settingSchema.md)
 - [taskChanges](src/views/taskChanges.md)
 
 ## views/components
 
 - [ActivityPanel](src/views/components/ActivityPanel.md)
 - [SettingsPanel](src/views/components/SettingsPanel.md)
+- [useActivityPanelAnimation](src/views/components/useActivityPanelAnimation.md)
 
 ## views/components/display
 
 - [AuthorChips](src/views/components/display/AuthorChips.md)
 - [CompletionSummary](src/views/components/display/CompletionSummary.md)
+- [CompletionTaskList](src/views/components/display/CompletionTaskList.md)
+- [EditIcon](src/views/components/display/EditIcon.md)
 - [PendingSyncs](src/views/components/display/PendingSyncs.md)
 - [StatusMessage](src/views/components/display/StatusMessage.md)
 - [WatcherStatus](src/views/components/display/WatcherStatus.md)
@@ -166,17 +173,25 @@
 - [FormField](src/views/components/fields/FormField.md)
 - [inputEvents](src/views/components/fields/inputEvents.md)
 - [PropertyEditor](src/views/components/fields/PropertyEditor.md)
+- [PropertyOptionsField](src/views/components/fields/PropertyOptionsField.md)
+- [ReviewCalendar](src/views/components/fields/ReviewCalendar.md)
+- [reviewDate](src/views/components/fields/reviewDate.md)
 - [ReviewDateField](src/views/components/fields/ReviewDateField.md)
 
 ## views/components/forms
 
+- [AddPropertyForm](src/views/components/forms/AddPropertyForm.md)
 - [cssDeclarations](src/views/components/forms/cssDeclarations.md)
 - [CssStyleEditor](src/views/components/forms/CssStyleEditor.md)
+- [DirectorySettingEditor](src/views/components/forms/DirectorySettingEditor.md)
 - [DocPropsEditor](src/views/components/forms/DocPropsEditor.md)
 - [ListDefaultEditor](src/views/components/forms/ListDefaultEditor.md)
+- [NumberSettingEditor](src/views/components/forms/NumberSettingEditor.md)
 - [PropertiesForm](src/views/components/forms/PropertiesForm.md)
 - [PropsTableHeaderContent](src/views/components/forms/PropsTableHeaderContent.md)
+- [RootFrameworksEditor](src/views/components/forms/RootFrameworksEditor.md)
 - [SettingEditor](src/views/components/forms/SettingEditor.md)
+- [TableHeaderCellEditor](src/views/components/forms/TableHeaderCellEditor.md)
 - [TextListEditor](src/views/components/forms/TextListEditor.md)
 
 ## views/components/layout

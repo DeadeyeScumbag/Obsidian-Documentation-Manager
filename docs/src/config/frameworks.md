@@ -12,7 +12,7 @@ whereUsed:
   - "[framework-detection.test](tests/framework-detection.test.md)"
   - "[startupSync](src/commands/startupSync.md)"
   - "[config](src/config/config.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
+  - "[dashboardSettings](src/views/dashboardSettings.md)"
   - "[srcWatcher](src/fileSync/fileWatchers/srcWatcher.md)"
   - "[crud](src/fileSync/markdown/crud.md)"
   - "[componentInference](src/fileSync/tsParsing/componentInference.md)"

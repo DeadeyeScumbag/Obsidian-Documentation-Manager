@@ -1,0 +1,110 @@
+import type { PanelState } from "../documentationPanel";
+import { SettingEditor } from "./forms/SettingEditor";
+import type { SettingStatus } from "./forms/SettingEditor";
+import { PanelTabPanel } from "./layout/PanelTabPanel";
+import { BUILT_IN_FRAMEWORKS } from "../../config/frameworkRegistry";
+
+interface SettingsPanelProps {
+  state: PanelState;
+  hidden: boolean;
+  loading?: boolean;
+  pendingSettings: Set<string>;
+  pendingBrowses: Set<string>;
+  settingStatuses: Record<string, SettingStatus>;
+  onSaveSetting(key: string, value: unknown): void;
+  onBrowseDirectory(
+    key: string,
+    index?: number,
+    expectedRoot?: string,
+  ): void;
+  onSettingDirty(key: string): void;
+  onSettingClean?(key: string): void;
+  analyzingScheduler?: boolean;
+  schedulerAnalysisError?: string;
+  onAnalyzeScheduler?(): void;
+}
+
+export function SettingsPanel({
+  state,
+  hidden,
+  loading,
+  pendingSettings,
+  pendingBrowses,
+  settingStatuses,
+  onSaveSetting,
+  onBrowseDirectory,
+  onSettingDirty,
+  onSettingClean,
+  analyzingScheduler,
+  schedulerAnalysisError,
+  onAnalyzeScheduler,
+}: SettingsPanelProps) {
+  const settings = state.settingGroups.flatMap((group) => group.settings);
+  const roots = settings.find((setting) => setting.key === "sourceRoots")?.value;
+  const sourceRoots = Array.isArray(roots) ? roots.filter((root): root is string => typeof root === "string") : [];
+  const definitions = settings.find((setting) => setting.key === "frameworkDefinitions")?.value;
+  const frameworks = [...new Set([
+    ...Object.keys(BUILT_IN_FRAMEWORKS),
+    ...(definitions && typeof definitions === "object" && !Array.isArray(definitions) ? Object.keys(definitions) : []),
+  ])];
+  return (
+    <PanelTabPanel
+      id="settings-panel"
+      className="settings-panel"
+      labelledBy="settings-tab"
+      hidden={hidden}
+    >
+      <header className="settings-intro">
+        <span className="eyebrow">PREFERENCES</span>
+        <h2>Settings</h2>
+        <p className="muted">
+          Configure watched folders, document defaults, and sync behavior.
+        </p>
+      </header>
+      {loading ? <p className="muted">Loading settings…</p> : state.settingGroups.map((group) => (
+        <details className="settings-group" key={group.title}>
+          <summary>
+            <span>{group.title}</span>
+            {group.title === "Scheduler Settings" && (
+              <button
+                type="button"
+                className="quiet-button scheduler-analysis-button"
+                disabled={analyzingScheduler}
+                onClick={(event) => {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  onAnalyzeScheduler?.();
+                }}
+              >
+                {analyzingScheduler ? "Analyzing…" : "Re-analyze"}
+              </button>
+            )}
+          </summary>
+          <div className="settings-list">
+            {group.title === "Scheduler Settings" && schedulerAnalysisError && (
+              <p className="error" role="alert">{schedulerAnalysisError}</p>
+            )}
+            {group.settings.map((setting) => (
+              <SettingEditor
+                key={setting.key}
+                setting={setting}
+                componentKinds={state.componentKinds}
+                frameworks={frameworks}
+                sourceRoots={sourceRoots}
+                busy={
+                  pendingSettings.has(setting.key) ||
+                  pendingBrowses.has(setting.key)
+                }
+                status={settingStatuses[setting.key]}
+                onSave={onSaveSetting}
+                onBrowse={onBrowseDirectory}
+                onDirty={onSettingDirty}
+                onClean={onSettingClean}
+              />
+            ))}
+          </div>
+        </details>
+      ))}
+    </PanelTabPanel>
+  );
+}

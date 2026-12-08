@@ -9,8 +9,9 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[ActivityPanel](src/views/components/ActivityPanel.md)"
   - "[PropertyEditor](src/views/components/fields/PropertyEditor.md)"
+  - "[PropertyOptionsField](src/views/components/fields/PropertyOptionsField.md)"
+  - "[AddPropertyForm](src/views/components/forms/AddPropertyForm.md)"
 ---
 # FormField
 ---

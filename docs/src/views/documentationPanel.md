@@ -13,6 +13,7 @@ whereUsed:
   - "[root-completion-refresh.test](tests/root-completion-refresh.test.md)"
   - "[setting-editor-interaction.test](tests/setting-editor-interaction.test.md)"
   - "[dashboardProvider](src/views/dashboardProvider.md)"
+  - "[dashboardSettings](src/views/dashboardSettings.md)"
   - "[documentationPanelApp](src/views/documentationPanelApp.md)"
   - "[taskChanges](src/views/taskChanges.md)"
   - "[ActivityPanel](src/views/components/ActivityPanel.md)"
@@ -20,6 +21,10 @@ whereUsed:
   - "[CompletionSummary](src/views/components/display/CompletionSummary.md)"
   - "[WatcherStatus](src/views/components/display/WatcherStatus.md)"
   - "[PropertyEditor](src/views/components/fields/PropertyEditor.md)"
+  - "[PropertyOptionsField](src/views/components/fields/PropertyOptionsField.md)"
+  - "[DirectorySettingEditor](src/views/components/forms/DirectorySettingEditor\
+    .md)"
+  - "[NumberSettingEditor](src/views/components/forms/NumberSettingEditor.md)"
   - "[PropertiesForm](src/views/components/forms/PropertiesForm.md)"
   - "[SettingEditor](src/views/components/forms/SettingEditor.md)"
 ---

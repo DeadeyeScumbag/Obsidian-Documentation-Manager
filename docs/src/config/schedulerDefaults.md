@@ -15,7 +15,7 @@ whereUsed:
   - "[scheduler-defaults.test](tests/scheduler-defaults.test.md)"
   - "[startup-sync-lifecycle.test](tests/startup-sync-lifecycle.test.md)"
   - "[config](src/config/config.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
+  - "[dashboardSettings](src/views/dashboardSettings.md)"
 ---
 # initializeSchedulerDefaults
 ---

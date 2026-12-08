@@ -12,6 +12,8 @@ whereUsed:
   - "[PropsTableHeaderContent](src/views/components/forms/PropsTableHeaderConte\
     nt.md)"
   - "[SettingEditor](src/views/components/forms/SettingEditor.md)"
+  - "[TableHeaderCellEditor](src/views/components/forms/TableHeaderCellEditor.m\
+    d)"
 ---
 # lintCssDeclarations
 ---

@@ -17,11 +17,14 @@ whereUsed:
   - "[config](src/config/config.md)"
   - "[constants](src/config/constants.md)"
   - "[docPropsMigration](src/config/docPropsMigration.md)"
+  - "[dashboardSettings](src/views/dashboardSettings.md)"
   - "[documentationPanel](src/views/documentationPanel.md)"
   - "[documentationPanelApp](src/views/documentationPanelApp.md)"
   - "[ActivityPanel](src/views/components/ActivityPanel.md)"
   - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
   - "[PropertyEditor](src/views/components/fields/PropertyEditor.md)"
+  - "[PropertyOptionsField](src/views/components/fields/PropertyOptionsField.md)"
+  - "[AddPropertyForm](src/views/components/forms/AddPropertyForm.md)"
   - "[DocPropsEditor](src/views/components/forms/DocPropsEditor.md)"
   - "[ListDefaultEditor](src/views/components/forms/ListDefaultEditor.md)"
   - "[PropertiesForm](src/views/components/forms/PropertiesForm.md)"
@@ -257,6 +260,71 @@ resolveDefaultComponentType(componentKinds);
 
 ```ts
 getDocPropertyOptions(name, definitions, componentKinds);
+```
+<!-- /id:example -->
+
+
+# isUntypedDocPropertyValue
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.value -->
+<tr>
+<!-- id:propsTable.value.name -->
+<td style="vertical-align: middle;"><code>value</code></td>
+<!-- /id:propsTable.value.name -->
+<!-- id:propsTable.value.type -->
+<td style="vertical-align: middle; text-align: center;"><code>unknown</code></td>
+<!-- /id:propsTable.value.type -->
+<!-- id:propsTable.value.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.value.req -->
+<!-- id:propsTable.value.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.value.default -->
+<!-- id:propsTable.value.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.value.desciption -->
+</tr>
+<!-- /id:propsTable.value -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: boolean
+<!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+isUntypedDocPropertyValue(value);
 ```
 <!-- /id:example -->
 
