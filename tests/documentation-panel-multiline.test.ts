@@ -20,11 +20,13 @@ it("defers autosaves while text or multiline properties are focused", async () =
   const state = {
     watcher: { status: "stopped" }, documentationWatcher: { status: "stopped" }, pendingFiles: [], settingGroups: [], componentKinds: [],
     propertiesFile: "/docs/file.md",
+    hasSyncedMarkdown: true,
     properties: [
       { key: "sizes", type: "list", value: [2], options: [] },
       { key: "note", type: "text", value: "old", options: [] },
       { key: "enabled", type: "checkbox", value: false, options: [] },
       { key: "broken", type: "text", value: "fallback", options: [], invalidValue: true },
+      { key: "nested", value: "value: true", options: [], readOnly: true },
     ],
   };
   act(() => {
@@ -33,6 +35,23 @@ it("defers autosaves while text or multiline properties are focused", async () =
     } }));
   });
   expect(screen.getByText('Existing value for "broken" is invalid. Edit the field to replace it.')).toBeTruthy();
+  expect(screen.getByRole("textbox", { name: /nested/ })).toHaveProperty("readOnly", true);
+  postMessage.mockClear();
+  fireEvent.change(screen.getByRole("textbox", { name: "New property name" }), { target: { value: "priority" } });
+  fireEvent.change(screen.getByRole("combobox", { name: "New property type" }), { target: { value: "number" } });
+  fireEvent.click(screen.getByRole("button", { name: "Add property" }));
+  expect(postMessage).toHaveBeenCalledWith({
+    type: "addProperty", filePath: "/docs/file.md", requestId: 1, name: "priority", value: 0,
+  });
+  expect(screen.getByRole("button", { name: "Add property" })).toHaveProperty("disabled", true);
+  act(() => window.dispatchEvent(new MessageEvent("message", { data: {
+    type: "addPropertyResult", filePath: "/docs/file.md", requestId: 0, success: true,
+  } })));
+  expect(screen.getByRole("button", { name: "Add property" })).toHaveProperty("disabled", true);
+  act(() => window.dispatchEvent(new MessageEvent("message", { data: {
+    type: "addPropertyResult", filePath: "/docs/file.md", requestId: 1, success: false, error: "Name already in use.",
+  } })));
+  expect(screen.getByText("Name already in use.")).toBeTruthy();
   postMessage.mockClear();
   const input = screen.getByRole("textbox", { name: "sizes" });
   fireEvent.click(screen.getByRole("checkbox", { name: "enabled" }));

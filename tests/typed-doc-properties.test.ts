@@ -3,7 +3,8 @@ import YAML from "yaml";
 import path from "node:path";
 import { DEFAULT_DOC_PROPERTY_DEFINITIONS } from "../src/config/docProperties";
 
-const mocks = vi.hoisted(() => ({ componentKinds: new Set(["generic"]) }));
+const mocks = vi.hoisted(() => ({ componentKinds: new Set(["generic"]), infer: vi.fn() }));
+vi.mock("../src/fileSync/tsParsing/componentInference", () => ({ inferComponentType: mocks.infer }));
 
 vi.mock("../src/config", async () => {
   const { DEFAULT_DOC_PROPERTY_DEFINITIONS } = await import("../src/config/docProperties");
@@ -59,6 +60,7 @@ import { DEFAULT_DOC_PROPS, DOC_PROPERTY_DEFINITIONS } from "../src/config";
 import { copyRenamedRootDefaults, isDocPropertyValue, validateDocPropertyDefinition } from "../src/config/docProperties";
 
 beforeEach(() => {
+  mocks.infer.mockReset().mockResolvedValue(undefined);
   mocks.componentKinds.clear();
   mocks.componentKinds.add("generic");
   DEFAULT_DOC_PROPS.componentType = "";
@@ -96,6 +98,16 @@ describe("typed document properties", () => {
     mocks.componentKinds.add("view");
     DEFAULT_DOC_PROPS.componentType = "view";
     expect((await buildInitialDocProps("file.ts")).componentType).toBe("view");
+  });
+
+  it("uses inference for new documents only when no component default is configured", async () => {
+    mocks.componentKinds.add("hook");
+    mocks.infer.mockResolvedValue("hook");
+    expect((await buildInitialDocProps("src/useData.ts")).componentType).toBe("hook");
+    DEFAULT_DOC_PROPS.componentType = "generic";
+    mocks.infer.mockClear();
+    expect((await buildInitialDocProps("src/useData.ts")).componentType).toBe("generic");
+    expect(mocks.infer).not.toHaveBeenCalled();
   });
 
   it("resolves component defaults from the most specific source root", () => {

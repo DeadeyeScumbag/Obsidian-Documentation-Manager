@@ -1,0 +1,216 @@
+import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const state = vi.hoisted(() => ({
+  docRoot: "",
+  projectRoot: "",
+  sourceRoots: [] as string[],
+  documentationPaths: new Map<string, string>(),
+  templateRoot: "",
+}));
+
+vi.mock("../src/config", () => ({
+  get docRoot() { return state.docRoot; },
+  get projectRoot() { return state.projectRoot; },
+  get srcRoots() { return state.sourceRoots; },
+  get templateRoot() { return state.templateRoot; },
+}));
+
+vi.mock("../src/fileSync/paths", async () => {
+  const { default: pathModule } = await import("node:path");
+  return {
+    getBaseName: (target: string) => pathModule.basename(target),
+    getDocRelativePath: (sourceRoot: string) =>
+      state.documentationPaths.get(sourceRoot) ?? pathModule.relative(state.projectRoot, sourceRoot),
+    getRelPath: (root: string, target: string) => pathModule.relative(root, target),
+    isInsideRoot: (root: string, target: string) => {
+      const relative = pathModule.relative(root, target);
+      return relative === "" || (!relative.startsWith("..") && !pathModule.isAbsolute(relative));
+    },
+    joinPath: (...parts: string[]) => pathModule.join(...parts),
+    resInRoot: async (root: string, relative: string) => {
+      const resolved = pathModule.resolve(root, relative);
+      const withinRoot = pathModule.relative(root, resolved);
+      if (withinRoot === ".." || withinRoot.startsWith(`..${pathModule.sep}`) || pathModule.isAbsolute(withinRoot)) {
+        throw new Error("Path must stay inside root");
+      }
+      return resolved;
+    },
+    toPosixPath: (target: string) => target.split(pathModule.sep).join("/"),
+  };
+});
+
+vi.mock("../src/fileSync/fileSystem", async () => {
+  const fs = await import("node:fs/promises");
+  const pathModule = await import("node:path");
+  const { repExt } = await import("../src/fileSync/paths/mutations");
+  return {
+    readDir: async (target: string) => {
+      try {
+        return await fs.readdir(target, { withFileTypes: true });
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
+        throw error;
+      }
+    },
+    fsStat: async (target: string) => {
+      try {
+        return await fs.stat(target);
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+        throw error;
+      }
+    },
+    readFile: (target: string, encoding: BufferEncoding) => fs.readFile(target, encoding),
+    createMDFile: async (root: string, relative: string, content: string) => {
+      const target = pathModule.join(root, repExt(relative, ".md"));
+      await fs.mkdir(pathModule.dirname(target), { recursive: true });
+      try {
+        await fs.writeFile(target, content, { flag: "wx" });
+        return target;
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === "EEXIST") return undefined;
+        throw error;
+      }
+    },
+    updateFile: async (
+      root: string,
+      relative: string,
+      extension: string,
+      content: string,
+      beforeReplace?: () => Promise<void>,
+    ) => {
+      await beforeReplace?.();
+      const target = pathModule.join(root, repExt(relative, extension));
+      await fs.stat(target);
+      await fs.writeFile(target, content);
+    },
+    remove: async (root: string, relative: string) => {
+      await fs.rm(pathModule.join(root, repExt(relative, ".md")), { force: true });
+    },
+  };
+});
+
+import { refreshDocumentationRootIndexes } from "../src/fileSync/markdown/rootIndex";
+
+let workspace: string;
+
+beforeEach(async () => {
+  workspace = await mkdtemp(path.join(os.tmpdir(), "odm-root-index-"));
+  state.projectRoot = workspace;
+  state.docRoot = path.join(workspace, "docs");
+  state.templateRoot = path.join(state.docRoot, "templates");
+  const sourceRoot = path.join(workspace, "src");
+  state.sourceRoots = [sourceRoot];
+  state.documentationPaths = new Map([[sourceRoot, "src"]]);
+  await mkdir(path.join(state.docRoot, "src", "nested"), { recursive: true });
+});
+
+afterEach(async () => {
+  await rm(workspace, { recursive: true, force: true });
+});
+
+describe("documentation root indexes", () => {
+  it("creates a sorted, folder-grouped index with links relative to docs", async () => {
+    await writeFile(path.join(state.docRoot, "src", "Alpha.md"), "");
+    await writeFile(path.join(state.docRoot, "src", "Zebra.md"), "");
+    await writeFile(path.join(state.docRoot, "src", "nested", "A note.md"), "");
+    await writeFile(path.join(state.docRoot, "src", "nested", "skip.txt"), "");
+
+    await refreshDocumentationRootIndexes();
+
+    const index = await readFile(path.join(state.docRoot, "src.md"), "utf8");
+    expect(index).toContain("# src");
+    expect(index).toContain("## Root\n\n- [Alpha](src/Alpha.md)\n- [Zebra](src/Zebra.md)");
+    expect(index).toContain("## nested\n\n- [A note](src/nested/A%20note.md)");
+    expect(index).not.toContain("skip");
+  });
+
+  it("creates a separate index for each configured source root", async () => {
+    const mobileRoot = path.join(workspace, "mobile");
+    state.sourceRoots.push(mobileRoot);
+    state.documentationPaths.set(mobileRoot, "mobile");
+    await mkdir(path.join(state.docRoot, "mobile"));
+    await writeFile(path.join(state.docRoot, "mobile", "Screen.md"), "");
+
+    await refreshDocumentationRootIndexes();
+
+    await expect(readFile(path.join(state.docRoot, "mobile.md"), "utf8"))
+      .resolves.toContain("[Screen](mobile/Screen.md)");
+    await expect(readFile(path.join(state.docRoot, "src.md"), "utf8"))
+      .resolves.toContain("# src");
+  });
+
+  it("refreshes links after file changes and preserves text outside the generated section", async () => {
+    const document = path.join(state.docRoot, "src", "First.md");
+    await writeFile(document, "");
+    await refreshDocumentationRootIndexes();
+
+    const indexPath = path.join(state.docRoot, "src.md");
+    await writeFile(indexPath, `${await readFile(indexPath, "utf8")}Personal notes.\n`);
+    await rm(document);
+    await writeFile(path.join(state.docRoot, "src", "Second.md"), "");
+    await refreshDocumentationRootIndexes();
+
+    const index = await readFile(indexPath, "utf8");
+    expect(index).not.toContain("[First]");
+    expect(index).toContain("[Second](src/Second.md)");
+    expect(index).toContain("Personal notes.");
+  });
+
+  it("does not overwrite an existing Markdown document with the generated index name", async () => {
+    const existing = path.join(state.docRoot, "src.md");
+    await writeFile(existing, "# My document\n");
+
+    await expect(refreshDocumentationRootIndexes()).rejects.toThrow(
+      "already contains a file not generated by ODM",
+    );
+    await expect(readFile(existing, "utf8")).resolves.toBe("# My document\n");
+  });
+
+  it("disambiguates matching source-root names using their relative paths", async () => {
+    const webRoot = path.join(workspace, "apps", "web", "src");
+    const mobileRoot = path.join(workspace, "apps", "mobile", "src");
+    state.sourceRoots = [webRoot, mobileRoot];
+    state.documentationPaths = new Map([
+      [webRoot, "apps/web"],
+      [mobileRoot, "apps/mobile"],
+    ]);
+    await mkdir(path.join(state.docRoot, "apps", "web"), { recursive: true });
+    await mkdir(path.join(state.docRoot, "apps", "mobile"), { recursive: true });
+    await writeFile(path.join(state.docRoot, "apps", "web", "Web.md"), "");
+    await writeFile(path.join(state.docRoot, "apps", "mobile", "Mobile.md"), "");
+
+    await refreshDocumentationRootIndexes();
+
+    await expect(readFile(path.join(state.docRoot, "apps-web-src.md"), "utf8"))
+      .resolves.toContain("# apps/web/src");
+    await expect(readFile(path.join(state.docRoot, "apps-mobile-src.md"), "utf8"))
+      .resolves.toContain("[Mobile](apps/mobile/Mobile.md)");
+    await expect(readFile(path.join(state.docRoot, "apps-web-src.md"), "utf8"))
+      .resolves.toContain("[Web](apps/web/Web.md)");
+  });
+
+  it("removes an obsolete generated index but retains user-authored text", async () => {
+    await refreshDocumentationRootIndexes();
+    const indexPath = path.join(state.docRoot, "src.md");
+    await writeFile(indexPath, `${await readFile(indexPath, "utf8")}Keep this note.\n`);
+    state.sourceRoots = [];
+
+    await refreshDocumentationRootIndexes();
+
+    await expect(readFile(indexPath, "utf8")).resolves.toBe("Keep this note.\n");
+  });
+
+  it("deletes an obsolete index when it has no user-authored text", async () => {
+    await refreshDocumentationRootIndexes();
+    const indexPath = path.join(state.docRoot, "src.md");
+    state.sourceRoots = [];
+
+    await refreshDocumentationRootIndexes();
+
+    await expect(readFile(indexPath, "utf8")).rejects.toMatchObject({ code: "ENOENT" });
+  });
+});

@@ -56,7 +56,9 @@ export async function activate(
   const started = performance.now();
   const profile = (phase: string) => {
     if (context.extensionMode === vscode.ExtensionMode.Development) {
-      console.info(`[ODM startup] ${phase}: ${Math.round(performance.now() - started)} ms`);
+      console.info(
+        `[ODM startup] ${phase}: ${Math.round(performance.now() - started)} ms`,
+      );
     }
   };
   let runtimePromise: ReturnType<typeof loadRuntime> | undefined;
@@ -69,10 +71,17 @@ export async function activate(
   let pendingDocumentPropertiesSync = false;
   let configurationWork: Promise<void> = Promise.resolve();
   let propertiesSync: Promise<boolean> | undefined;
-  let dashboardProvider: import("./src/views/documentationPanel").DocumentationPanelProvider | undefined;
+  let dashboardProvider:
+    | import("./src/views/documentationPanel").DocumentationPanelProvider
+    | undefined;
   let schedulerOutput: vscode.OutputChannel | undefined;
-  const defaultTemplatePath = path.join(context.extensionUri.fsPath, "templates");
-  const initializeTemplates = async (runtime: Awaited<ReturnType<typeof loadRuntime>>) => {
+  const defaultTemplatePath = path.join(
+    context.extensionUri.fsPath,
+    "templates",
+  );
+  const initializeTemplates = async (
+    runtime: Awaited<ReturnType<typeof loadRuntime>>,
+  ) => {
     try {
       await initializeDefaultTemplates(
         context.workspaceState,
@@ -96,8 +105,14 @@ export async function activate(
     if (vscode.workspace.workspaceFolders?.length) {
       workspaceReady ??= (async () => {
         try {
-          const folder = runtime.config.getActiveWorkspaceFolder() ?? vscode.workspace.workspaceFolders?.[0];
-          if (folder) await initializeSchedulerDefaults(context.globalState, folder.uri.fsPath);
+          const folder =
+            runtime.config.getActiveWorkspaceFolder() ??
+            vscode.workspace.workspaceFolders?.[0];
+          if (folder)
+            await initializeSchedulerDefaults(
+              context.globalState,
+              folder.uri.fsPath,
+            );
         } catch (error) {
           console.error("Failed to determine scheduler defaults:", error);
           void vscode.window.showWarningMessage(
@@ -110,43 +125,59 @@ export async function activate(
         } finally {
           migratingDocProps = false;
         }
-        runtime.config.initConstants(vscode.window.activeTextEditor?.document.uri);
+        runtime.config.initConstants(
+          vscode.window.activeTextEditor?.document.uri,
+        );
         await initializeTemplates(runtime);
       })();
       await workspaceReady;
     }
     return runtime;
   };
-  const configurationGroups: { title: string; properties: Record<string, unknown> }[] =
-    context.extension.packageJSON.contributes.configuration;
+  const configurationGroups: {
+    title: string;
+    properties: Record<string, unknown>;
+  }[] = context.extension.packageJSON.contributes.configuration;
   const documentPropertyKeys = Object.keys(
-    configurationGroups.find((group) => group.title === "Document Properties")?.properties ?? {},
+    configurationGroups.find((group) => group.title === "Document Properties")
+      ?.properties ?? {},
   );
   const otherSettingKeys = configurationGroups
     .filter((group) => group.title !== "Document Properties")
     .flatMap((group) => Object.keys(group.properties));
-  const handleConfigurationChange = (event: vscode.ConfigurationChangeEvent) => {
+  const handleConfigurationChange = (
+    event: vscode.ConfigurationChangeEvent,
+  ) => {
     if (applyingSchedulerDefaults) {
       deferredConfigurationChanges.push(event);
       return;
     }
     if (!event.affectsConfiguration("source-doc-watcher")) return;
-    if (migratingDocProps && (
-      event.affectsConfiguration("source-doc-watcher.docProps") ||
-      event.affectsConfiguration("source-doc-watcher.defaultDocProps") ||
-      event.affectsConfiguration("source-doc-watcher.customDocProps")
-    )) return;
+    if (
+      migratingDocProps &&
+      (event.affectsConfiguration("source-doc-watcher.docProps") ||
+        event.affectsConfiguration("source-doc-watcher.defaultDocProps") ||
+        event.affectsConfiguration("source-doc-watcher.customDocProps"))
+    )
+      return;
     if (!vscode.workspace.workspaceFolders?.length) return;
-    const documentPropertiesChanged = documentPropertyKeys.some((key) => event.affectsConfiguration(key));
+    const documentPropertiesChanged = documentPropertyKeys.some((key) =>
+      event.affectsConfiguration(key),
+    );
     const deferProperties = settingsTabActive && documentPropertiesChanged;
-    const otherSettingsChanged = otherSettingKeys.some((key) => event.affectsConfiguration(key));
+    const otherSettingsChanged = otherSettingKeys.some((key) =>
+      event.affectsConfiguration(key),
+    );
     const resource = vscode.window.activeTextEditor?.document.uri;
     if (deferProperties) pendingDocumentPropertiesSync = true;
     configurationWork = configurationWork
       .then(() => getRuntime())
       .then(async (runtime) => {
         if (deferProperties) {
-          await runtime.commands.takeSyncSnapshot(context.workspaceState, runtime.config.projectRoot);
+          await runtime.commands.takeSyncSnapshot(
+            context.workspaceState,
+            runtime.config.projectRoot,
+          );
         }
         const includeWhereUsedChanged = event.affectsConfiguration(
           "source-doc-watcher.includeWhereUsed",
@@ -165,13 +196,9 @@ export async function activate(
             return;
           }
           if (sourceRootsChanged) {
-            await runtime.config.initializeSourceRoots(
-              resource,
-            );
+            await runtime.config.initializeSourceRoots(resource);
           }
-          runtime.reloadWorkspaceState(
-            resource,
-          );
+          runtime.reloadWorkspaceState(resource);
         } catch (error) {
           console.error("Failed to reload extension settings:", error);
           void vscode.window.showErrorMessage(
@@ -239,14 +266,19 @@ export async function activate(
           try {
             await runtime.commands.deferDocumentPropertiesSync();
           } catch (queueError) {
-            console.error("Failed to restore pending document property syncs:", queueError);
+            console.error(
+              "Failed to restore pending document property syncs:",
+              queueError,
+            );
           }
           throw error;
         }
       } while (!settingsTabActive);
       return flushed;
     })();
-    propertiesSync = request.finally(() => { propertiesSync = undefined; });
+    propertiesSync = request.finally(() => {
+      propertiesSync = undefined;
+    });
     return propertiesSync;
   };
 
@@ -261,6 +293,7 @@ export async function activate(
             context.extension.packageJSON.contributes.configuration,
             context.extensionUri,
             profile,
+            context.workspaceState,
           );
           return dashboardProvider;
         },
@@ -288,13 +321,18 @@ export async function activate(
       "source-doc-watcher.recreateDefaultTemplates",
       async () => {
         if (!vscode.workspace.workspaceFolders?.length) {
-          void vscode.window.showErrorMessage("Open a workspace folder to re-create default templates.");
+          void vscode.window.showErrorMessage(
+            "Open a workspace folder to re-create default templates.",
+          );
           return;
         }
         try {
           const runtime = await getRuntime();
           const destination = runtime.config.templateRoot;
-          const existing = await getExistingDefaultTemplates(defaultTemplatePath, destination);
+          const existing = await getExistingDefaultTemplates(
+            defaultTemplatePath,
+            destination,
+          );
           let replaceExisting = false;
           if (existing.length) {
             const choice = await vscode.window.showWarningMessage(
@@ -306,9 +344,15 @@ export async function activate(
             if (!choice) return;
             replaceExisting = choice === "Replace Existing";
           }
-          const count = await createDefaultTemplates(defaultTemplatePath, destination, replaceExisting);
+          const count = await createDefaultTemplates(
+            defaultTemplatePath,
+            destination,
+            replaceExisting,
+          );
           runtime.config.reloadComponentKinds();
-          void vscode.window.showInformationMessage(`Created ${count} default templates.`);
+          void vscode.window.showInformationMessage(
+            `Created ${count} default templates.`,
+          );
         } catch (error) {
           console.error("Failed to re-create default templates:", error);
           void vscode.window.showErrorMessage(
@@ -321,39 +365,64 @@ export async function activate(
       "source-doc-watcher.reanalyzeSchedulerDefaults",
       async () => {
         if (analyzingSchedulerDefaults) {
-          void vscode.window.showInformationMessage("Scheduler analysis is already running.");
+          void vscode.window.showInformationMessage(
+            "Scheduler analysis is already running.",
+          );
           return false;
         }
         if (!vscode.workspace.workspaceFolders?.length) {
-          void vscode.window.showErrorMessage("Open a workspace folder to analyze scheduler defaults.");
+          void vscode.window.showErrorMessage(
+            "Open a workspace folder to analyze scheduler defaults.",
+          );
           return false;
         }
         analyzingSchedulerDefaults = true;
         try {
           const runtime = await getRuntime();
-          const folder = runtime.config.getActiveWorkspaceFolder() ?? vscode.workspace.workspaceFolders?.[0];
+          const folder =
+            runtime.config.getActiveWorkspaceFolder() ??
+            vscode.workspace.workspaceFolders?.[0];
           if (!folder) throw new Error("No workspace folder is available.");
-          const defaults = await reanalyzeSchedulerDefaults(context.globalState, folder.uri.fsPath);
-          const activeFolder = runtime.config.getActiveWorkspaceFolder() ?? vscode.workspace.workspaceFolders?.[0];
-          if (!activeFolder) throw new Error("No workspace folder is available.");
-          const configuration = vscode.workspace.getConfiguration("source-doc-watcher", activeFolder.uri);
-          const target = (vscode.workspace.workspaceFolders?.length ?? 0) > 1
-            ? vscode.ConfigurationTarget.WorkspaceFolder
-            : vscode.ConfigurationTarget.Workspace;
+          const defaults = await reanalyzeSchedulerDefaults(
+            context.globalState,
+            folder.uri.fsPath,
+          );
+          const activeFolder =
+            runtime.config.getActiveWorkspaceFolder() ??
+            vscode.workspace.workspaceFolders?.[0];
+          if (!activeFolder)
+            throw new Error("No workspace folder is available.");
+          const configuration = vscode.workspace.getConfiguration(
+            "source-doc-watcher",
+            activeFolder.uri,
+          );
+          const target =
+            (vscode.workspace.workspaceFolders?.length ?? 0) > 1
+              ? vscode.ConfigurationTarget.WorkspaceFolder
+              : vscode.ConfigurationTarget.Workspace;
           applyingSchedulerDefaults = true;
           try {
-            await applyAnalyzedSchedulerOverrides(configuration, target, defaults);
+            await applyAnalyzedSchedulerOverrides(
+              configuration,
+              target,
+              defaults,
+            );
           } finally {
             applyingSchedulerDefaults = false;
             const events = deferredConfigurationChanges.splice(0);
             if (events.length) {
               handleConfigurationChange({
                 affectsConfiguration: (section, scope) =>
-                  events.some((event) => event.affectsConfiguration(section, scope)),
+                  events.some((event) =>
+                    event.affectsConfiguration(section, scope),
+                  ),
               });
             }
-            const currentFolder = runtime.config.getActiveWorkspaceFolder() ?? vscode.workspace.workspaceFolders?.[0];
-            if (currentFolder) runtime.config.reloadSchedulerConstants(currentFolder.uri);
+            const currentFolder =
+              runtime.config.getActiveWorkspaceFolder() ??
+              vscode.workspace.workspaceFolders?.[0];
+            if (currentFolder)
+              runtime.config.reloadSchedulerConstants(currentFolder.uri);
           }
           void vscode.window.showInformationMessage(
             "Scheduler defaults re-analyzed and applied.",
@@ -365,7 +434,9 @@ export async function activate(
             schedulerOutput = vscode.window.createOutputChannel("ODM");
             context.subscriptions.push(schedulerOutput);
           }
-          schedulerOutput.appendLine(`Failed to re-analyze scheduler defaults: ${error instanceof Error ? error.stack ?? error.message : String(error)}`);
+          schedulerOutput.appendLine(
+            `Failed to re-analyze scheduler defaults: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`,
+          );
           schedulerOutput.show(true);
           void vscode.window.showErrorMessage(
             `Failed to re-analyze scheduler defaults: ${error instanceof Error ? error.message : String(error)}`,
@@ -404,11 +475,13 @@ export async function activate(
           );
           return;
         }
-        const sourcePath = activeDocument &&
-          (activeDocument.languageId === "typescript" || activeDocument.languageId === "typescriptreact") &&
+        const sourcePath =
+          activeDocument &&
+          (activeDocument.languageId === "typescript" ||
+            activeDocument.languageId === "typescriptreact") &&
           editorFeatures.getPairedMarkdownPath(activeDocument) === pairedPath
-          ? activeDocument.uri.fsPath
-          : undefined;
+            ? activeDocument.uri.fsPath
+            : undefined;
         return commands.openPropsEditor(pairedPath, sourcePath);
       },
     ),
@@ -441,6 +514,34 @@ export async function activate(
     ),
     vscode.commands.registerCommand("source-doc-watcher.generateAll", () =>
       runFullSync(getRuntime),
+    ),
+    vscode.commands.registerCommand(
+      "source-doc-watcher.repairObsidianLinks",
+      async () => {
+        try {
+          const runtime = await getRuntime();
+          if (!vscode.workspace.workspaceFolders?.length) {
+            void vscode.window.showErrorMessage(
+              "Open a workspace to repair documentation links.",
+            );
+            return;
+          }
+          await runtime.scheduling.initialize();
+          const result = await runtime.scheduling.serializeFilesystemTask(
+            runtime.commands.repairExistingObsidianLinks,
+          );
+          if (result) {
+            void vscode.window.showInformationMessage(
+              `Repaired ${result.links} link(s) in ${result.files} file(s).`,
+            );
+          }
+        } catch (error) {
+          console.error("Failed to repair documentation links:", error);
+          void vscode.window.showErrorMessage(
+            `Failed to repair documentation links: ${error instanceof Error ? error.message : String(error)}`,
+          );
+        }
+      },
     ),
     vscode.commands.registerCommand(
       "source-doc-watcher.rescanSourceRoots",
@@ -477,17 +578,19 @@ export async function activate(
     workspaceListener?.dispose();
     workspaceListener = undefined;
     void getRuntime()
-      .then((runtime) => initializeRuntime(
-        context,
-        runtime,
-        initializeTemplates,
-        flushDocumentPropertiesSync,
-        () => pendingDocumentPropertiesSync,
-        async () => {
-          settingsTabActive = false;
-          await dashboardProvider?.waitForPendingSaves();
-        },
-      ))
+      .then((runtime) =>
+        initializeRuntime(
+          context,
+          runtime,
+          initializeTemplates,
+          flushDocumentPropertiesSync,
+          () => pendingDocumentPropertiesSync,
+          async () => {
+            settingsTabActive = false;
+            await dashboardProvider?.waitForPendingSaves();
+          },
+        ),
+      )
       .catch((error: unknown) => {
         console.error(
           "Failed to initialize the documentation extension:",
@@ -507,16 +610,23 @@ export async function activate(
 }
 
 async function loadRuntime() {
-  const [config, commands, indexing, scheduling, watchers, editorFeatures, views] =
-    await Promise.all([
-      import("./src/config"),
-      import("./src/commands"),
-      import("./src/fileSync/indexing"),
-      import("./src/fileSync/scheduling"),
-      import("./src/fileSync/fileWatchers"),
-      import("./src/editorFeatures"),
-      import("./src/views/documentationPanel"),
-    ]);
+  const [
+    config,
+    commands,
+    indexing,
+    scheduling,
+    watchers,
+    editorFeatures,
+    views,
+  ] = await Promise.all([
+    import("./src/config"),
+    import("./src/commands"),
+    import("./src/fileSync/indexing"),
+    import("./src/fileSync/scheduling"),
+    import("./src/fileSync/fileWatchers"),
+    import("./src/editorFeatures"),
+    import("./src/views/documentationPanel"),
+  ]);
   return {
     config,
     commands,
@@ -555,7 +665,9 @@ async function runFullSync(
 async function initializeRuntime(
   context: vscode.ExtensionContext,
   runtime: Awaited<ReturnType<typeof loadRuntime>>,
-  initializeTemplates: (runtime: Awaited<ReturnType<typeof loadRuntime>>) => Promise<void>,
+  initializeTemplates: (
+    runtime: Awaited<ReturnType<typeof loadRuntime>>,
+  ) => Promise<void>,
   flushDocumentPropertiesSync: () => Promise<boolean>,
   isDocumentPropertiesSyncPending: () => boolean,
   waitForDashboardSaves: () => Promise<void>,
@@ -631,7 +743,8 @@ async function initializeRuntime(
         return;
       }
       checkpointQueued = true;
-      void runtime.scheduling.queueFilesystemCheckpoint(writeCheckpoint)
+      void runtime.scheduling
+        .queueFilesystemCheckpoint(writeCheckpoint)
         .catch((error: unknown) => {
           console.error("Failed to save the source sync snapshot:", error);
           void vscode.window.showWarningMessage(
@@ -653,9 +766,7 @@ async function initializeRuntime(
     await runtime.config.initializeSourceRoots(
       vscode.window.activeTextEditor?.document.uri,
     );
-    runtime.reloadWorkspaceState(
-      vscode.window.activeTextEditor?.document.uri,
-    );
+    runtime.reloadWorkspaceState(vscode.window.activeTextEditor?.document.uri);
     await runtime.watchers.startSourceWatcher(context);
     runtime.watchers.startDocumentationWatcher(context);
     if (snapshotAvailable && root === runtime.config.projectRoot) {
@@ -689,7 +800,24 @@ async function initializeRuntime(
           "Failed to queue initial documentation sync.",
         );
       });
-    void initialSync.then(() => {
+    const linkMigration = initialSync
+      .then(() =>
+        runtime.scheduling.queueFilesystemCheckpoint(async () => {
+          if (!checkpointUnsafe && root === runtime.config.projectRoot) {
+            await runtime.commands.migrateExistingObsidianLinks(
+              context.workspaceState,
+              root,
+            );
+          }
+        }),
+      )
+      .catch((error: unknown) => {
+        console.error("Failed to scan existing documentation links:", error);
+        void vscode.window.showWarningMessage(
+          `Failed to scan existing documentation links: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      });
+    void linkMigration.then(() => {
       checkpointEnabled = true;
       queueCheckpoint();
     });
@@ -698,6 +826,7 @@ async function initializeRuntime(
         await waitForDashboardSaves();
         await flushDocumentPropertiesSync();
         await initialSync;
+        await linkMigration;
       } finally {
         checkpointEnabled = false;
         await runtime.scheduling.shutdownScheduling();
@@ -716,8 +845,7 @@ async function initializeRuntime(
     context.subscriptions.push(disposable);
   }
 
-  let activeProjectRoot =
-    runtime.config.getActiveWorkspaceFolder()?.uri.fsPath;
+  let activeProjectRoot = runtime.config.getActiveWorkspaceFolder()?.uri.fsPath;
   context.subscriptions.push(
     vscode.window.onDidChangeActiveTextEditor((editor) => {
       const nextProjectRoot = runtime.config.getActiveWorkspaceFolder(
@@ -728,7 +856,9 @@ async function initializeRuntime(
       activeProjectRoot = nextProjectRoot;
       void (async () => {
         if (await flushDocumentPropertiesSync()) {
-          await runtime.scheduling.queueFilesystemCheckpoint(async () => undefined);
+          await runtime.scheduling.queueFilesystemCheckpoint(
+            async () => undefined,
+          );
         }
         await runtime.config.initializeSourceRoots(editor?.document.uri);
         runtime.reloadWorkspaceState(editor?.document.uri);
@@ -818,8 +948,25 @@ async function handleSourceRootRenames(
       }
     }
 
-    const { copyRenamedRootDefaults } = await import("./src/config/docProperties");
-    const updatedDocProps = copyRenamedRootDefaults(config.docProps, config.srcRoots, nextRoots);
+    const { copyRenamedRootDefaults } =
+      await import("./src/config/docProperties");
+    const updatedDocProps = copyRenamedRootDefaults(
+      config.docProps,
+      config.srcRoots,
+      nextRoots,
+    );
+    let updatedFrameworks = { ...config.rootFrameworks };
+    let frameworksChanged = false;
+    for (let index = 0; index < config.srcRoots.length; index++) {
+      const oldRoot = config.srcRoots[index];
+      const newRoot = nextRoots[index];
+      if (oldRoot === newRoot || !Object.hasOwn(config.rootFrameworks, oldRoot)) continue;
+      if (Object.hasOwn(updatedFrameworks, newRoot) && updatedFrameworks[newRoot] !== config.rootFrameworks[oldRoot]) {
+        throw new Error(`Conflicting framework overrides for source root "${newRoot}".`);
+      }
+      updatedFrameworks = { ...updatedFrameworks, [newRoot]: config.rootFrameworks[oldRoot] };
+      frameworksChanged = true;
+    }
 
     for (const [oldPath, newPath] of documentationMoves) {
       await rename(
@@ -832,10 +979,24 @@ async function handleSourceRootRenames(
 
     if (updatedDocProps) {
       const folder = runtime.config.getActiveWorkspaceFolder(newUri);
-      if (!folder) throw new Error("Open a workspace folder to update document defaults.");
+      if (!folder)
+        throw new Error("Open a workspace folder to update document defaults.");
+      await vscode.workspace
+        .getConfiguration("source-doc-watcher", folder.uri)
+        .update(
+          "docProps",
+          updatedDocProps,
+          (vscode.workspace.workspaceFolders?.length ?? 0) > 1
+            ? vscode.ConfigurationTarget.WorkspaceFolder
+            : vscode.ConfigurationTarget.Workspace,
+        );
+    }
+    if (frameworksChanged) {
+      const folder = runtime.config.getActiveWorkspaceFolder(newUri);
+      if (!folder) throw new Error("Open a workspace folder to update framework overrides.");
       await vscode.workspace.getConfiguration("source-doc-watcher", folder.uri).update(
-        "docProps",
-        updatedDocProps,
+        "rootFrameworks",
+        updatedFrameworks,
         (vscode.workspace.workspaceFolders?.length ?? 0) > 1
           ? vscode.ConfigurationTarget.WorkspaceFolder
           : vscode.ConfigurationTarget.Workspace,

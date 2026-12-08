@@ -14,11 +14,12 @@ CodeLens subscriptions to the markdown files display current completion percenta
 
 The sync status shows the currently syncing file and the number of files remaining. It and the source and documentation watcher statuses stay above the tab bar at the bottom of the dashboard. Each watcher has its own pause/play button. Already queued work finishes while paused; changes are caught up when the watcher resumes in the same session. The documentation watcher also handles template changes; pausing the source watcher does not pause template updates or manual sync. If the active workspace changes while paused, return to the indicated workspace to resume its buffered changes.
 The dashboard shows placeholders while properties and root completion load in the background; root task counts update when Markdown files are saved or changed on disk.
+Use **Sync all documentation** in the Activity tab to queue regeneration for all watched source files.
 Click the current document's task count to expand its checkboxes grouped under collapsible Markdown headings and update them in the paired Markdown file. To Do headings are omitted; their direct tasks appear as rows. Each heading's Clear button unchecks its tasks, including those under nested headings. Save any open edits in VS Code or Obsidian first; ODM cannot see unsaved Obsidian edits.
 
 #### Obsidian Document Properties Tab
 
-The web view places configured custom Document Properties below the default properties, using source-root defaults when a field is missing from the YAML header. Unsupported existing values are flagged and preserved until edited. Changes automatically update the YAML header while preserving manually entered fields.
+The web view places configured custom Document Properties below the default properties, using source-root defaults when a field is missing from the YAML header. Existing unconfigured properties are displayed using their stored value types; unsupported values are shown read-only and preserved. Use **Add property** in the current document properties card to add a text, number, checkbox, or list field to that document only. Changes automatically update the YAML header while preserving manually entered fields.
 Click the last reviewed date field to open the themed calendar, or type a date in `YYYY-MM-DD` format while it is open; separators are added as each segment is completed. Use **Today** to enter the current date. Pasting into the date field is disabled.
 
 #### ODM Settings Tab
@@ -30,7 +31,7 @@ Edit property table header cells as groups under **Props table header**. New cel
 
 Scheduler settings have sliders and editable numeric values. On first activation with a workspace, ODM briefly writes and removes a benchmark file in the active workspace and uses its storage latency and system memory to choose conservative machine-local defaults. Use **Re-analyze** in the Scheduler Settings title bar or run **ODM: Re-analyze Scheduler Defaults** to repeat the analysis and apply the results without reloading. Existing overrides for analyzed settings are replaced in the active workspace; user-level settings and other workspaces' overrides are not changed. Maximum read attempts and maximum retries are not analyzed. Results may remain unchanged if hardware measurements yield the same defaults. Watcher events already waiting for a stable write retain their previous timing. Benchmark-derived values appear in the Dashboard; VS Code's settings editor continues to show the extension's standard defaults for settings without overrides. If initial benchmarking fails, ODM reports the error and uses standard defaults. Re-analysis failures include details in the notification and the ODM output channel.
 
-An unset component property default uses the `generic` template, or `general` if `generic` is unavailable.
+For new documents, an unset component property default allows component type inference. When no supported type is confidently identified, ODM uses the `generic` template, or `general` if `generic` is unavailable. Configured defaults take precedence.
 
 Built-in and custom document properties share the `source-doc-watcher.docProps` setting. Each field has a type, default and optional list of valid values, editable in the Dashboard, for example `"priority": { "type": "text", "default": "high", "validValues": ["high", "low"] }`. Valid changes save automatically after leaving text fields; new properties and renamed properties save after leaving their group. Failed saves retain changes and can be retried. Enter a custom name and press Enter or leave the input; use the edit icon beside its title to change it. Check **Constrain values** to edit valid values inline; press Enter or leave an entry to save it. Add a valid value to save a new constraint; turning it off removes the constraint. Choose constrained defaults from the available values. List and tag defaults and current document values use chips: type a value and press Enter or leave the input, with suggestions from configured valid values; use **Add empty value** for an empty string. Numeric list entries are inferred as numbers; tags remain text. A single valid value is applied as a one-item list for list and tag properties; use **Use only valid value** to replace an existing different default. Component type values cannot be edited in the Dashboard and must have matching scanned templates; existing constraints remain in effect. Supported types are text, Markdown link, number, checkbox, date (`YYYY-MM-DD`), date and time, and lists of strings or numbers; the `tags` property uses the tags type. The standalone property editor uses JSON arrays for lists. Valid values constrain each list item. Built-in names, including generated `Author` and `whereUsed`, are reserved (case-insensitively); built-in names and types cannot be changed.
 
@@ -74,9 +75,45 @@ You can also edit the description cell in the generated Markdown table directly;
 
 ### Markdown Templating
 
-All templates stored in the configured template directory are discovered by ODM and are automatically added to the list of component types. Templates are always inserted below the markdown generated by ODM, below the &lt;<!-- DOC-BODY -->&gt; tag.
+Markdown templates in the configured template directory and its subdirectories are discovered by ODM and added to the list of component types. The filename without `.md` is the component type; names must be unique across all folders. Templates are inserted below the markdown generated by ODM, below the &lt;<!-- DOC-BODY -->&gt; tag.
 
-On the first load of each workspace folder, ODM copies its default templates into the configured template directory without replacing existing files. It does not restore deleted templates on subsequent opens. Run **ODM: Re-create Default Templates** to restore them; if defaults already exist, choose whether to replace them or create only the missing files. If initial setup fails, use the same command to retry.
+ODM composes each document from its component template, matching framework checklists, and the universal checklist, in that order. The shared checklists are editable Markdown files in `_fragments` and are not component types. ODM detects frameworks from each source file's imports, exports, `require` calls, and dynamic imports. It includes every matching checklist, including React when imported alongside another framework. A framework-specific template also contributes its folder's checklist, even when the file imports a different framework.
+
+If neither the file nor its template identifies a framework, ODM uses the fallback configured for its most specific source root. Otherwise, it detects dependencies from the nearest `package.json` between that root and the workspace root. When React and one more specific framework are installed, the more specific framework is selected; when multiple specific frameworks are detected without a matching import or fallback, no framework checklist is selected. Manifest changes queue a documentation sync. Editing a shared checklist also queues a full sync, and removing one is reported. Existing template conflict handling applies to composed sections, including checked tasks.
+
+Set a source-root fallback in VS Code settings or the Dashboard's Settings tab using `source-doc-watcher.rootFrameworks`, for example `{ "src": "nextjs", "mobile/src": "react-native" }`. File imports and framework-specific templates take precedence over this fallback.
+
+To add or replace a framework, configure `source-doc-watcher.frameworkDefinitions` and create a matching shared checklist, such as `_fragments/custom.md`:
+
+```json
+{
+  "custom": {
+    "dependencies": ["custom-framework"],
+    "imports": ["custom-framework"]
+  }
+}
+```
+
+Module names also match subpaths, such as `custom-framework/client`. Framework names use letters, numbers, hyphens, or underscores. Built-in definitions are maintained in the framework registry.
+
+For checks shared by related component types, place directives such as `<!-- odm:include:react-native-list -->` at the very start of a component template, one per line. ODM inserts the corresponding `_fragments/react-native-list.md` after the component content and before the framework checklist; directives do not appear in generated documents. Fragment names use letters, numbers, hyphens, or underscores. Nested and duplicate includes are not supported.
+
+On the first load of each workspace folder, ODM copies its default templates into the configured template directory without replacing existing files. Defaults are organized under `shared`, `react`, `react-native`, and `nextjs`, with `generic` at the root. Existing flat templates matching a default are moved into its folder on startup without changing their contents or component type; other custom templates remain in place. Duplicate names are reported rather than overwritten.
+
+ODM does not restore deleted templates on subsequent opens. Run **ODM: Re-create Default Templates** to restore them or add newly available defaults and shared checklists; if defaults already exist, choose whether to replace them or create only the missing files. Missing shared checklists prevent generation and must be restored. If initial setup fails, use the same command to retry.
+
+Default templates cover:
+
+- **React Native:** Native controls, text, images, layouts, lists, animations, touchables, permissions, alerts, and back handling. Use `screen` for routed screens and `navigation` for routing configuration.
+- **Shared logic:** `service`, `utility`, and `callbackFunction`. The `generic` fallback is framework-neutral and does not require mobile UI checks.
+- **React:** `hook`, `provider`, error boundaries, Suspense, and portals, plus `reactComponent`, `webForm`, and `webDialog` for web UI.
+- **Next.js:** App and Pages Router conventions, metadata routes, request interception, and common framework components. The boundary template covers loading, error, not-found, and template conventions; apply checks for the actual file convention. Checklists defer version-specific APIs to the installed Next.js version.
+
+ODM can infer Next.js App and Pages Router conventions, a single exported React hook, and an exported web component that directly returns JSX. If multiple components are exported, one must match the filename. Framework detection and the available, permitted component templates constrain the result; ambiguous or unsupported files use the fallback. Inference does not identify every component type.
+
+Existing component selections are never changed automatically. When an existing document uses `generic`, `general`, or its configured default, the Activity tab can suggest a different inferred type. Accept to apply its template or reject to keep the current type; a rejection is remembered for that source file and suggestion. Suggestions also let you override a configured default without changing the setting. Save pending property edits before responding.
+
+Adding a template makes it available but does not add an inference rule. For other existing workspaces, choose **Create Missing Only** when re-creating defaults to add new types without replacing custom templates, or **Replace Existing** to also update their checklists. Template changes can prompt for conflict resolution when syncing documents with manual edits.
 
 ### ToDo List Tracking
 
@@ -86,7 +123,9 @@ ODM calculates completion percentage by compiling the total number of checkboxes
 
 On startup, ODM traverses your source directories searching for files with extensions in the configured list, and compares the source path to the documentation path, and creates the directories and markdown files. If you rename, move, copy, or delete a source file, the same operation is executed on the linked markdown file to keep your documentation in sync with your source code. Renaming a configured source directory or one of its parent directories in VS Code updates the tracked root and moves its documentation directory.
 
-After sync work completes, ODM saves source hashes and dependency metadata in VS Code workspace storage. On the next startup, it skips unchanged files with existing documentation and syncs changed files and affected dependents. The first startup, changed sync settings or templates, and an interruption during sync trigger a full sync. The **ODM: Sync All Documentation** command also forces a full sync.
+ODM maintains an index directly under the configured documentation root for each source root. Its filename uses the source-root directory name when unique; colliding names are disambiguated with the relative source-root path (for example, `apps-web-src.md`). Each index organizes relative Markdown links by subfolder and refreshes when documents are added or removed. The generated section is marked so text outside it is preserved; an existing unmarked file with the same name is never overwritten.
+
+After sync work completes, ODM saves source hashes and dependency metadata in VS Code workspace storage. On the next startup, it skips unchanged files with existing documentation and syncs changed files and affected dependents. The first startup, changed sync settings or templates, document migration changes, and an interruption during sync trigger a full sync. The **ODM: Sync All Documentation** command also forces a full sync.
 
 ### Automatic Backups
 
@@ -94,7 +133,13 @@ Whenever a source file changes, before modifications to a markdown file are writ
 
 ### User Generated Markdown Preservation
 
-During source syncs and template changes, ODM refreshes the document body from its component template. Only content inside matching section markers is carried over; unmarked content is replaced by the template.
+ODM tracks template baselines in hidden document metadata and syncs sections by heading. Unchanged sections receive template updates; manual edits are preserved when the template section is unchanged. When both versions changed, or a template section was removed, choose which document sections to keep. If a removed parent is not kept, retained children are reparented. Existing documents without a baseline prompt when their content differs from the template. Cancelling leaves that document unchanged. Save any unsaved Markdown edits before syncing; sync stops if the document or template changes while conflicts are resolved.
+
+Each conflicting section shows two side-by-side cards containing its **Original text** and **Generated text**. Click a card to select that section's version, then choose **Accept** to apply the selections. Original text is selected initially; missing and empty sections are identified explicitly. There is no text input. **Cancel** leaves the current document unchanged. **Skip All** also skips later template-conflict prompts in the same sync, leaving those documents unchanged; documents without conflicts continue syncing. A new sync prompts normally again.
+
+Headings inside lists and blockquotes, including callouts, remain part of their surrounding top-level section. Obsidian `%%` comments do not create section headings or markers. When marked content moves into or out of a callout, its quote prefixes are adapted.
+
+Matching named section markers also preserve their existing content. Use unique, properly paired markers. Nested sections can be preserved if their outer marker is added or removed; when the outer marker matches, its entire content is preserved. Escaped markers and examples in code, math, link titles, or HTML attributes and code elements are not treated as markers. Actual marker comments inside HTML containers remain active:
 
 Add matching markers to a template around content users may edit:
 
@@ -103,6 +148,10 @@ Add matching markers to a template around content users may edit:
 Editable notes
 <!-- /section:notes -->
 ```
+
+When a heading or block ID disappears during sync, ODM offers replacement targets for identifiable links in the documentation root. Ambiguous links and links in properties are reported for manual review. Linked documents are checked for changes before writing; if a multi-file update fails, ODM reports any partial updates.
+
+After the initial sync, ODM scans existing documentation once for broken links with identifiable destinations. Choose a replacement or leave each group unchanged; suggestions are not applied automatically. Ambiguous links and links in properties or headings are reported for manual review. Cancelled or failed scans can be retried on startup or with **ODM: Repair Broken Obsidian Links**. Save open Markdown edits before repairing links.
 
 ## Requirements
 
@@ -148,6 +197,7 @@ Run these commands from the VS Code Command Palette:
 
 - **ODM: Generate or Update** — generate or update documentation for the active source file.
 - **ODM: Generate or Update All** and **ODM: Sync All Documentation** — force a full documentation sync.
+- **ODM: Repair Broken Obsidian Links** — scan documentation and choose replacements for identifiable broken links.
 - **ODM: Open Documentation Properties Editor** — open the properties editor for the active source file's paired Markdown document.
 - **ODM: Rescan Source Directories** — detect source directories again and update the tracked roots.
 - **ODM: Re-create Default Templates** — restore missing default templates or replace existing defaults.

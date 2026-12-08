@@ -21,6 +21,7 @@ it("queues the current document and saves pending edits before syncing", async (
     watcher: { status: "stopped" }, documentationWatcher: { status: "stopped" },
     pendingFiles: [], settingGroups: [], componentKinds: [],
     propertiesFile: "/docs/file.md", hasSyncedMarkdown: true,
+    componentSuggestion: "hook",
     properties: [{ key: "note", type: "text", value: "old", options: [] }],
   };
   const send = (data: object) => act(() => window.dispatchEvent(new MessageEvent("message", { data })));
@@ -34,6 +35,19 @@ it("queues the current document and saves pending edits before syncing", async (
   send({ type: "syncDocumentResult", filePath: "/docs/file.md", success: false, error: "Sync failed" });
   expect(button.disabled).toBe(false);
   expect(screen.getByText("Sync failed").className).toContain("error");
+
+  postMessage.mockClear();
+  fireEvent.click(screen.getByRole("button", { name: "Accept" }));
+  expect(postMessage).toHaveBeenCalledWith({
+    type: "componentSuggestion", filePath: "/docs/file.md", suggestion: "hook", accept: true,
+  });
+  expect((screen.getByRole("button", { name: "Reject" }) as HTMLButtonElement).disabled).toBe(true);
+  send({ type: "componentSuggestionResult", filePath: "/docs/file.md", success: true });
+  fireEvent.click(screen.getByRole("button", { name: "Reject" }));
+  expect(postMessage).toHaveBeenCalledWith({
+    type: "componentSuggestion", filePath: "/docs/file.md", suggestion: "hook", accept: false,
+  });
+  send({ type: "componentSuggestionResult", filePath: "/docs/file.md", success: true });
 
   const note = screen.getByRole("textbox", { name: "note" });
   act(() => note.focus());
@@ -65,4 +79,33 @@ it("queues the current document and saves pending edits before syncing", async (
   send({ type: "saveResult", revision: inFlight.revision, success: true });
   expect(postMessage).toHaveBeenCalledWith({ type: "syncDocument", filePath: "/docs/file.md" });
   send({ type: "syncDocumentResult", filePath: "/docs/file.md", success: true });
+
+  const allButton = screen.getByRole("button", { name: "Sync all documentation" }) as HTMLButtonElement;
+  act(() => note.focus());
+  fireEvent.change(note, { target: { value: "before all" } });
+  postMessage.mockClear();
+  fireEvent.click(allButton);
+  const allSave = postMessage.mock.calls.find(([message]) => message.type === "saveProperties")?.[0];
+  expect(allSave.values).toEqual({ note: "before all" });
+  expect(postMessage).not.toHaveBeenCalledWith({ type: "syncAll" });
+  expect(allButton.disabled).toBe(true);
+  send({ type: "saveResult", revision: allSave.revision, success: false, error: "Save failed" });
+  expect(allButton.disabled).toBe(false);
+  expect(screen.getAllByText("Save failed", { selector: ".status-message" }).length).toBeGreaterThan(0);
+
+  fireEvent.click(allButton);
+  const allRetry = postMessage.mock.calls.filter(([message]) => message.type === "saveProperties").at(-1)?.[0];
+  send({ type: "saveResult", revision: allRetry.revision, success: true });
+  expect(postMessage).toHaveBeenCalledWith({ type: "syncAll" });
+  send({ type: "syncAllResult", success: false, error: "Sync all failed" });
+  expect(allButton.disabled).toBe(false);
+  expect(screen.getByText("Sync all failed").className).toContain("error");
+
+  send({ type: "state", state: { ...state, propertiesFile: undefined, properties: undefined } });
+  postMessage.mockClear();
+  fireEvent.click(allButton);
+  expect(postMessage).toHaveBeenCalledWith({ type: "syncAll" });
+  send({ type: "syncAllResult", success: true, count: 3 });
+  expect(screen.getByText("Queued 3 source files for documentation sync.")).toBeTruthy();
+  expect(allButton.disabled).toBe(false);
 });

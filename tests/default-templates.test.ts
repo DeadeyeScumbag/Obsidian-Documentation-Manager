@@ -14,14 +14,29 @@ vi.mock("node:fs/promises", () => ({
       if (!mocks.directories.has(directory)) {
         throw Object.assign(new Error("Directory not found"), { code: "ENOENT" });
       }
-      const names = [...mocks.files.keys()]
+      const names = [...new Set([...mocks.files.keys(), ...mocks.directories]
         .filter((file) => file.startsWith(`${directory}/`))
-        .map((file) => file.slice(directory.length + 1));
+        .map((file) => file.slice(directory.length + 1).split("/")[0]))];
       return options?.withFileTypes
-        ? names.map((name) => ({ name, isFile: () => true }))
+        ? names.map((name) => ({
+          name,
+          isFile: () => mocks.files.has(`${directory}/${name}`),
+          isDirectory: () => mocks.directories.has(`${directory}/${name}`),
+        }))
         : names;
     },
-    mkdir: async (directory: string) => { mocks.directories.add(directory); },
+    mkdir: async (directory: string) => {
+      const parts = directory.split("/");
+      for (let index = 2; index <= parts.length; index++) {
+        mocks.directories.add(parts.slice(0, index).join("/"));
+      }
+    },
+    stat: async (directory: string) => {
+      if (!mocks.directories.has(directory)) {
+        throw Object.assign(new Error("Directory not found"), { code: "ENOENT" });
+      }
+      return {};
+    },
     realpath: async (directory: string) => directory,
     copyFile: async (source: string, destination: string, flags: number) => {
       if (mocks.failCopy) throw new Error("Copy failed");
@@ -32,6 +47,7 @@ vi.mock("node:fs/promises", () => ({
       if (content === undefined) throw new Error("Source missing");
       mocks.files.set(destination, content);
     },
+    unlink: async (file: string) => { mocks.files.delete(file); },
   },
 }));
 
@@ -100,5 +116,52 @@ describe("default templates", () => {
     await expect(createDefaultTemplates("/extension/templates", "/extension/templates", true))
       .rejects.toThrow("default template source");
     expect(mocks.files.get("/extension/templates/generic.md")).toBe("default generic");
+  });
+
+  it("copies nested templates and migrates existing flat defaults without changing content", async () => {
+    mocks.files.delete("/extension/templates/button.md");
+    mocks.directories.add("/extension/templates/react-native");
+    mocks.files.set("/extension/templates/react-native/button.md", "default button");
+    mocks.directories.add("/workspace/templates");
+    mocks.files.set("/workspace/templates/button.md", "custom button");
+    values.set("defaultTemplatesInitialized:/workspace", true);
+
+    await initializeDefaultTemplates(storage, "/workspace", "/extension/templates", "/workspace/templates");
+    expect(mocks.files.get("/workspace/templates/react-native/button.md")).toBe("custom button");
+    expect(mocks.files.has("/workspace/templates/button.md")).toBe(false);
+    expect(mocks.files.has("/workspace/templates/generic.md")).toBe(false);
+    await createDefaultTemplates("/extension/templates", "/workspace/templates");
+    expect(mocks.files.get("/workspace/templates/react-native/button.md")).toBe("custom button");
+    expect(mocks.files.get("/workspace/templates/generic.md")).toBe("default generic");
+  });
+
+  it("organizes pre-existing flat templates during first initialization", async () => {
+    mocks.files.delete("/extension/templates/button.md");
+    mocks.directories.add("/extension/templates/react-native");
+    mocks.files.set("/extension/templates/react-native/button.md", "default button");
+    mocks.directories.add("/workspace/templates");
+    mocks.files.set("/workspace/templates/button.md", "custom button");
+    await initializeDefaultTemplates(storage, "/workspace", "/extension/templates", "/workspace/templates");
+    expect(mocks.files.get("/workspace/templates/react-native/button.md")).toBe("custom button");
+    expect(mocks.files.has("/workspace/templates/button.md")).toBe(false);
+  });
+
+  it("rejects duplicate component names instead of overwriting either template", async () => {
+    mocks.directories.add("/workspace/templates");
+    mocks.directories.add("/workspace/templates/react-native");
+    mocks.files.set("/workspace/templates/button.md", "flat");
+    mocks.files.set("/workspace/templates/react-native/button.md", "nested");
+    await expect(createDefaultTemplates("/extension/templates", "/workspace/templates"))
+      .rejects.toThrow('Duplicate template "button"');
+    expect(mocks.files.get("/workspace/templates/button.md")).toBe("flat");
+    expect(mocks.files.get("/workspace/templates/react-native/button.md")).toBe("nested");
+  });
+
+  it("installs shared fragments without treating similarly named components as duplicates", async () => {
+    mocks.directories.add("/extension/templates/_fragments");
+    mocks.files.set("/extension/templates/_fragments/button.md", "shared");
+    await createDefaultTemplates("/extension/templates", "/workspace/templates");
+    expect(mocks.files.get("/workspace/templates/button.md")).toBe("default button");
+    expect(mocks.files.get("/workspace/templates/_fragments/button.md")).toBe("shared");
   });
 });

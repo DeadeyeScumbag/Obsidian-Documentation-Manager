@@ -82,6 +82,36 @@ describe("checkbox settings", () => {
   });
 });
 
+describe("framework settings", () => {
+  it("edits a fallback separately for each source root, including custom frameworks", () => {
+    const onSaveSetting = vi.fn();
+    render(createElement(SettingsPanel, {
+      state: {
+        watcher: { status: "stopped" }, documentationWatcher: { status: "stopped" },
+        pendingFiles: [], componentKinds: [],
+        settingGroups: [{
+          title: "File Watcher",
+          settings: [
+            { key: "sourceRoots", label: "Source roots", type: "array", itemType: "string", description: "", value: ["src", "mobile/src"] },
+            { key: "rootFrameworks", label: "Root frameworks", type: "object", valueType: "string", description: "", value: { src: "react" } },
+            { key: "frameworkDefinitions", label: "Framework definitions", type: "object", valueType: "object", description: "", value: {
+              custom: { imports: ["custom"], dependencies: ["custom"] },
+            } },
+          ],
+        }],
+      },
+      hidden: false, pendingSettings: new Set<string>(), pendingBrowses: new Set<string>(), settingStatuses: {},
+      onSaveSetting, onBrowseDirectory: vi.fn(), onSettingDirty: vi.fn(),
+    }));
+    const details = screen.getByText("File Watcher").closest("details");
+    if (details) details.open = true;
+    fireEvent.change(screen.getByRole("combobox", { name: "Framework for mobile/src" }), { target: { value: "custom" } });
+    expect(onSaveSetting).toHaveBeenCalledWith("rootFrameworks", { src: "react", "mobile/src": "custom" });
+    fireEvent.change(screen.getByRole("combobox", { name: "Framework for src" }), { target: { value: "" } });
+    expect(onSaveSetting).toHaveBeenCalledWith("rootFrameworks", {});
+  });
+});
+
 describe("text settings", () => {
   beforeEach(() => vi.useFakeTimers());
 

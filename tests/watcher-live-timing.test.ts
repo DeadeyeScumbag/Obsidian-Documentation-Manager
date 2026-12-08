@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import path from "node:path";
 import type * as vscode from "vscode";
 import type { FSWatcher } from "chokidar";
 
@@ -11,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   queueWatched: vi.fn(),
   cleanup: vi.fn(),
   lenses: vi.fn(),
+  executeCommand: vi.fn(),
 }));
 
 vi.mock("vscode", () => ({
@@ -19,7 +21,7 @@ vi.mock("vscode", () => ({
     dispose() { this.callback(); }
   },
   window: { showErrorMessage: vi.fn(), showInformationMessage: vi.fn() },
-  commands: { executeCommand: vi.fn() },
+  commands: { executeCommand: mocks.executeCommand },
 }));
 vi.mock("chokidar", async (importOriginal) => {
   const actual = await importOriginal<typeof import("chokidar")>();
@@ -51,8 +53,8 @@ vi.mock("../src/fileSync/paths", () => ({
   getRelPath: (_root: string, value: string) => value.slice("/workspace/".length),
   toRelPath: (value: string) => value.slice("/workspace/".length),
   getExt: (value: string) => value.slice(value.lastIndexOf(".")),
-  getBaseName: vi.fn(),
-  getDirName: vi.fn(),
+  getBaseName: (value: string, suffix?: string) => path.basename(value, suffix),
+  getDirName: (value: string) => path.dirname(value),
 }));
 vi.mock("../src/fileSync/fileWatchers", () => ({
   isWatchedFile: () => true,
@@ -68,10 +70,14 @@ vi.mock("../src/fileSync/scheduling", () => ({
   isSuppressedWrite: () => false,
 }));
 vi.mock("../src/editorFeatures", () => ({ refreshHeaderCodeLenses: mocks.lenses }));
-vi.mock("../src/fileSync/markdown", () => ({ isTemplateFile: () => false }));
+vi.mock("../src/fileSync/markdown", () => ({
+  isTemplateFile: (value: string) => value.startsWith("/workspace/templates/"),
+  refreshDocumentationRootIndexes: vi.fn(async () => undefined),
+}));
 
 import { startSourceWatcher } from "../src/fileSync/fileWatchers/srcWatcher";
 import { startDocumentationWatcher } from "../src/fileSync/fileWatchers/docWatcher";
+import { refreshDocumentationRootIndexes } from "../src/fileSync/markdown";
 
 describe("live watcher timing", () => {
   const subscriptions: vscode.Disposable[] = [];
@@ -142,6 +148,54 @@ describe("live watcher timing", () => {
     await vi.advanceTimersByTimeAsync(500);
     expect(mocks.queue).not.toHaveBeenCalled();
     expect(mocks.queueWatched).not.toHaveBeenCalled();
+  });
+
+  it("waits for an externally replaced template to stabilize before scheduling sync", async () => {
+    startDocumentationWatcher(context);
+    const [docs] = mocks.watchers;
+    docs.emit("add", "/workspace/templates/view.md");
+    docs.emit("ready");
+    docs.emit("unlink", "/workspace/templates/view.md");
+    docs.emit("add", "/workspace/templates/view.md");
+    await vi.advanceTimersByTimeAsync(499);
+    expect(mocks.executeCommand).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(mocks.executeCommand).toHaveBeenCalledOnce();
+    expect(mocks.executeCommand).toHaveBeenCalledWith(
+      "source-doc-watcher.syncComponentDocumentation", "view",
+    );
+  });
+
+  it("coalesces initial and bursty Markdown additions into index refreshes", async () => {
+    startDocumentationWatcher(context);
+    const [docs] = mocks.watchers;
+    for (let index = 0; index < 100; index++) {
+      docs.emit("add", `/workspace/docs/old-${index}.md`);
+      await Promise.resolve();
+    }
+    expect(refreshDocumentationRootIndexes).not.toHaveBeenCalled();
+    docs.emit("ready");
+    await Promise.resolve();
+    expect(refreshDocumentationRootIndexes).toHaveBeenCalledTimes(1);
+
+    for (let index = 0; index < 100; index++) {
+      docs.emit("unlink", `/workspace/docs/old-${index}.md`);
+      await vi.advanceTimersByTimeAsync(1);
+    }
+    expect(refreshDocumentationRootIndexes).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(500);
+    expect(refreshDocumentationRootIndexes).toHaveBeenCalledTimes(2);
+  });
+
+  it("cancels a pending index refresh when the watcher is disposed", async () => {
+    startDocumentationWatcher(context);
+    const [docs] = mocks.watchers;
+    docs.emit("ready");
+    await Promise.resolve();
+    docs.emit("unlink", "/workspace/docs/old.md");
+    subscriptions.pop()?.dispose();
+    await vi.advanceTimersByTimeAsync(500);
+    expect(refreshDocumentationRootIndexes).toHaveBeenCalledTimes(1);
   });
 
   it("extends stability when a file grows without a second watcher event", async () => {

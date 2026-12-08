@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   hashes: new Map<string, string>(),
   directImports: new Map<string, Set<string>>(),
   readStableHash: vi.fn(),
+  readFile: vi.fn(),
   fsStat: vi.fn(),
   setKnownFile: vi.fn(),
   getSourceFile: vi.fn(),
@@ -24,7 +25,7 @@ vi.mock("../src/config", () => ({
 vi.mock("../src/fileSync/fileSystem", () => ({
   FileKeptChangingError: class FileKeptChangingError extends Error {},
   fsStat: mocks.fsStat,
-  readFile: vi.fn(),
+  readFile: mocks.readFile,
   readStableHash: mocks.readStableHash,
 }));
 
@@ -63,7 +64,10 @@ vi.mock("../src/fileSync/scheduling", () => ({
 }));
 
 vi.mock("../src/fileSync/markdown", () => ({
-  readComponentTypeMarker: vi.fn(),
+  extractDocProps: (markdown: string) => ({ componentType: /^componentType: (.+)$/m.exec(markdown)?.[1] }),
+  resolveComponentKind: (value: unknown) => typeof value === "string" ? value : undefined,
+  getDefaultComponentType: () => "generic",
+  refreshDocumentationRootIndexes: async () => undefined,
 }));
 
 vi.mock("../src/fileSync/fileWatchers", () => ({
@@ -77,7 +81,9 @@ import {
   syncChangedDocumentation,
   deferDocumentPropertiesSync,
   syncFileDocumentation,
+  syncDocumentationForComponentType,
 } from "../src/commands/docSync";
+import { templateConflictSession } from "../src/fileSync/markdown/templateConflictSession";
 
 describe("syncAllDocumentation backpressure", () => {
   beforeEach(() => {
@@ -91,11 +97,29 @@ describe("syncAllDocumentation backpressure", () => {
     });
 
     mocks.readStableHash.mockReset();
+    mocks.readFile.mockReset();
     mocks.getSourceFile.mockReset().mockReturnValue({});
     mocks.getDirectDependencies.mockReset().mockReturnValue(new Set());
     mocks.setKnownFile.mockReset();
     mocks.hashes.clear();
     mocks.directImports.clear();
+  });
+
+  it("shares conflict decisions within a full sync and resets them for the next sync", async () => {
+    mocks.files = ["/workspace/src/a.ts", "/workspace/src/b.ts"];
+    const sessions: Array<{ skipAll: boolean } | undefined> = [];
+    mocks.queueFileEvent.mockImplementation(async () => {
+      sessions.push(templateConflictSession.getStore());
+    });
+
+    await syncAllDocumentation();
+    expect(sessions[0]).toEqual({ skipAll: false });
+    expect(sessions[1]).toBe(sessions[0]);
+    sessions[0]!.skipAll = true;
+    await syncAllDocumentation();
+    expect(sessions[2]).toEqual({ skipAll: false });
+    expect(sessions[3]).toBe(sessions[2]);
+    expect(sessions[2]).not.toBe(sessions[0]);
   });
 
   it("collects pending property syncs without scheduling them", async () => {
@@ -107,6 +131,19 @@ describe("syncAllDocumentation backpressure", () => {
     expect(mocks.queueFileEvent).not.toHaveBeenCalled();
   });
 
+  it("uses document properties for template sync, even without or with a stale marker", async () => {
+    mocks.files = ["/workspace/src/legacy.ts", "/workspace/src/stale.ts", "/workspace/src/default.ts"];
+    mocks.readFile.mockImplementation(async (file: string) => {
+      if (file.includes("legacy")) return "---\ncomponentType: generic\n---";
+      if (file.includes("stale")) return "---\ncomponentType: view\n---\n<!-- component-type:generic -->";
+      return "---\n---";
+    });
+    await expect(syncDocumentationForComponentType("generic")).resolves.toBe(2);
+    expect(mocks.queueFileEvent.mock.calls.map(([file]) => file)).toEqual([
+      mocks.files[0], mocks.files[2],
+    ]);
+  });
+
   it("clears the current source hash to force a document sync", async () => {
     const file = "/workspace/src/a.ts";
     const document = { uri: { scheme: "file", fsPath: file }, save: vi.fn().mockResolvedValue(true) } as unknown as TextDocument;
@@ -114,7 +151,7 @@ describe("syncAllDocumentation backpressure", () => {
     await expect(syncFileDocumentation(document)).resolves.toBe(file);
     expect(document.save).toHaveBeenCalledOnce();
     expect(mocks.hashes.has(file)).toBe(false);
-    expect(mocks.queueFileEvent).toHaveBeenCalledWith(file, expect.objectContaining({ dev: 1, ino: 2 }), false);
+    expect(mocks.queueFileEvent).toHaveBeenCalledWith(file, expect.objectContaining({ dev: 1, ino: 2 }), false, 0, true);
   });
 
   it("does not queue files when the previous session is unchanged", async () => {

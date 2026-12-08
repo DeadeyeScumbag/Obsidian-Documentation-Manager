@@ -46,7 +46,10 @@ vi.mock("../src/fileSync/scheduling", () => ({
   initialize: async () => undefined,
   queueFileEvent: mocks.queue,
 }));
-vi.mock("../src/fileSync/markdown", () => ({ readComponentTypeMarker: vi.fn() }));
+vi.mock("../src/fileSync/markdown", () => ({
+  readComponentTypeMarker: vi.fn(),
+  refreshDocumentationRootIndexes: async () => undefined,
+}));
 vi.mock("../src/fileSync/errorHandling", () => ({
   isMissingFileError: (error: NodeJS.ErrnoException) => error.code === "ENOENT",
 }));

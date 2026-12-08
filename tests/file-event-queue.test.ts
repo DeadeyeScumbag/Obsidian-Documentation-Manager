@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   handleFile: vi.fn(),
   tryHandleRename: vi.fn(),
   setKnownFile: vi.fn(),
+  deleteKnownHash: vi.fn(),
   clearPendingDelete: vi.fn(),
   order: [] as string[],
 }));
@@ -41,6 +42,7 @@ vi.mock("../src/fileSync/scheduling", () => ({
 
 vi.mock("../src/fileSync/indexing", () => ({
   setKnownFile: mocks.setKnownFile,
+  deleteKnownHash: mocks.deleteKnownHash,
   deleteTimers: new Map(),
 }));
 
@@ -55,6 +57,7 @@ import {
   setBeforeFilesystemTask,
   setDeferredFileEvents,
 } from "../src/fileSync/scheduling/queue";
+import { templateConflictSession } from "../src/fileSync/markdown/templateConflictSession";
 
 function makeStats(dev: number, ino: number): Stats {
   return {
@@ -101,6 +104,41 @@ describe("file event queue", () => {
     expect(mocks.setKnownFile).toHaveBeenCalledWith("src/file.ts", "3:4");
     expect(mocks.handleFile).toHaveBeenCalledTimes(1);
     expect(mocks.handleFile).toHaveBeenCalledWith("src/file.ts", true);
+  });
+
+  it("preserves conflict choices across a sync's queued files without leaking into other work", async () => {
+    const session = { skipAll: false };
+    const states: Array<boolean | undefined> = [];
+    mocks.handleFile.mockImplementation(async (file: string) => {
+      const current = templateConflictSession.getStore();
+      states.push(current?.skipAll);
+      if (file === "src/first.ts" && current) current.skipAll = true;
+    });
+
+    const first = templateConflictSession.run(session, () =>
+      queueFileEvent("src/first.ts", makeStats(1, 2)));
+    const second = templateConflictSession.run(session, () =>
+      queueFileEvent("src/second.ts", makeStats(1, 3)));
+    const unrelated = queueFileEvent("src/unrelated.ts", makeStats(1, 4));
+    const nextSync = templateConflictSession.run({ skipAll: false }, () =>
+      queueFileEvent("src/next.ts", makeStats(1, 5)));
+    await Promise.all([first, second, unrelated, nextSync]);
+
+    expect(states).toEqual([false, true, undefined, false]);
+  });
+
+  it("invalidates the source hash when a forced event actually starts", async () => {
+    let finish!: () => void;
+    mocks.handleFile.mockImplementationOnce(() => new Promise<void>((resolve) => { finish = resolve; }));
+    const active = queueFileEvent("src/file.ts", makeStats(1, 2));
+    await vi.waitFor(() => expect(mocks.handleFile).toHaveBeenCalledOnce());
+    const forced = queueFileEvent("src/file.ts", makeStats(1, 2), false, 0, true);
+    expect(mocks.deleteKnownHash).not.toHaveBeenCalled();
+    finish();
+    await Promise.all([active, forced]);
+    expect(mocks.deleteKnownHash).toHaveBeenCalledWith("src/file.ts");
+    expect(mocks.deleteKnownHash.mock.invocationCallOrder[0])
+      .toBeLessThan(mocks.handleFile.mock.invocationCallOrder[1]);
   });
 
   it("keeps same-path events on opposite sides of a cleanup task", async () => {

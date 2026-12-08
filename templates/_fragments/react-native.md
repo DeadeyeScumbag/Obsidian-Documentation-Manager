@@ -1,0 +1,35 @@
+## Platform and accessibility
+
+---
+
+- [ ] Platform-specific code and visual differences are intentional and isolated where needed.
+- [ ] Default behavior is defined and verified.
+- [ ] Loading, disabled, selected, focused, scrolling, and error states are defined where relevant.
+- [ ] Empty, loaded, long, or missing content is handled where applicable.
+- [ ] Uses native platform behavior where appropriate.
+- [ ] Fits the app’s design system and established component patterns where applicable.
+- [ ] Keeps state local unless it must be shared or controlled.
+- [ ] Avoids mutating props, state, or shared data.
+- [ ] Separates rendering, business logic, and data access where useful.
+- [ ] Avoids unnecessary state updates and re-renders.
+- [ ] Collections use stable keys and appropriate virtualization where needed.
+- [ ] Images and other large resources are sized and loaded appropriately where relevant.
+- [ ] Avoids creating avoidable inline objects or callbacks in hot paths.
+- [ ] Verified on the supported iOS and Android platforms.
+- [ ] Interactive content has appropriate accessibility labels, roles, and state.
+- [ ] Interactive controls provide useful hints, screen-reader focus, and usable touch targets where relevant.
+- [ ] Interactive states have visible feedback and can be operated with supported input methods.
+- [ ] Decorative content is hidden from assistive technology where appropriate.
+- [ ] Color is not the only way status or meaning is communicated.
+- [ ] Screen-reader behavior is checked with VoiceOver and TalkBack on supported platforms where relevant.
+- [ ] Notes accessibility expectations for consumers where applicable.
+- [ ] Text supports system font scaling and remains usable on supported screen sizes.
+- [ ] Light and dark themes, localization, and right-to-left layouts are checked where relevant.
+- [ ] Uses design tokens for color, spacing, typography, radius, and elevation where applicable.
+- [ ] Dimensions and color choices support the design and accessibility requirements where applicable.
+- [ ] Avoids expensive work during render.
+- [ ] Keyboard, navigation, system insets, and native integrations are checked where relevant.
+- [ ] Uses memoization only when profiling or component behavior justifies it.
+- [ ] Animations remain responsive where used.
+- [ ] Tests cover enabled, disabled, and other supported interaction states where relevant.
+- [ ] Performance is checked on representative devices where it matters.

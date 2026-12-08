@@ -23,6 +23,8 @@ const mocks = vi.hoisted(() => ({
   reloadKinds: vi.fn(),
   refreshLenses: vi.fn(),
   executeCommand: vi.fn(),
+  showErrorMessage: vi.fn(),
+  cancelWrite: vi.fn(),
   stats: { isFile: () => true, isDirectory: () => true },
 }));
 
@@ -31,7 +33,7 @@ vi.mock("vscode", () => ({
     constructor(private callback: () => void) {}
     dispose() { this.callback(); }
   },
-  window: { showErrorMessage: vi.fn(), showInformationMessage: vi.fn() },
+  window: { showErrorMessage: mocks.showErrorMessage, showInformationMessage: vi.fn() },
   commands: { executeCommand: mocks.executeCommand },
 }));
 vi.mock("chokidar", () => ({
@@ -84,13 +86,14 @@ vi.mock("../src/fileSync/fileWatchers/writeStability", () => ({
   WriteStability: class {
     constructor(private onStable: (event: "add" | "change", path: string, stats: typeof mocks.stats) => void) {}
     queue(event: "add" | "change", path: string) { this.onStable(event, path, mocks.stats); }
-    cancel() { return false; }
+    cancel() { return mocks.cancelWrite(); }
     clear() {}
   },
 }));
 vi.mock("../src/editorFeatures", () => ({ refreshHeaderCodeLenses: mocks.refreshLenses }));
 vi.mock("../src/fileSync/markdown", () => ({
   isTemplateFile: (file: string) => file.startsWith(`${mocks.root}/templates/`),
+  refreshDocumentationRootIndexes: vi.fn(async () => undefined),
 }));
 
 import {
@@ -105,6 +108,7 @@ import {
   setDocumentationWatcherPaused,
   reconfigureDocumentationWatcher,
 } from "../src/fileSync/fileWatchers/docWatcher";
+import { refreshDocumentationRootIndexes } from "../src/fileSync/markdown";
 
 describe("watcher controls", () => {
   const subscriptions: vscode.Disposable[] = [];
@@ -121,6 +125,7 @@ describe("watcher controls", () => {
     mocks.suppressed.mockReturnValue(false);
     mocks.stat.mockResolvedValue(stats);
     mocks.executeCommand.mockResolvedValue(0);
+    mocks.cancelWrite.mockReturnValue(false);
     mocks.detect.mockResolvedValue({
       detectedSourceFileExtensions: [],
       languages: [],
@@ -157,6 +162,20 @@ describe("watcher controls", () => {
     expect(mocks.queue).toHaveBeenCalledWith("src/new", stats);
     expect(mocks.queue.mock.invocationCallOrder[1]).toBeLessThan(mocks.cleanup.mock.invocationCallOrder[0]);
     expect(mocks.cleanup.mock.invocationCallOrder[0]).toBeLessThan(mocks.queue.mock.invocationCallOrder[2]);
+  });
+
+  it("resyncs when a source-root manifest changes and buffers changes while paused", async () => {
+    await startSourceWatcher(context);
+    const watcher = mocks.watchers[0];
+    watcher.emit("ready");
+    watcher.emit("change", "/workspace/package.json", stats);
+    await vi.waitFor(() => expect(mocks.executeCommand).toHaveBeenCalledWith("source-doc-watcher.syncAll"));
+    mocks.executeCommand.mockClear();
+    await setSourceWatcherPaused(true);
+    watcher.emit("change", "/workspace/src/package.json", stats);
+    expect(mocks.executeCommand).not.toHaveBeenCalled();
+    await setSourceWatcherPaused(false);
+    expect(mocks.executeCommand).toHaveBeenCalledWith("source-doc-watcher.syncAll");
   });
 
   it("buffers events arriving during resume and retains failed events for retry", async () => {
@@ -297,6 +316,61 @@ describe("watcher controls", () => {
     expect(mocks.refreshLenses).toHaveBeenCalledTimes(2);
     expect(mocks.queue).toHaveBeenCalledOnce();
     expect(getDocumentationWatcherStatus().status).toBe("watching");
+  });
+
+  it("refreshes root indexes when documentation Markdown files are added or removed", async () => {
+    mocks.stability = 0;
+    startDocumentationWatcher(context);
+    const docs = mocks.watchers[0];
+    docs.emit("ready");
+    const initialCalls = vi.mocked(refreshDocumentationRootIndexes).mock.calls.length;
+
+    docs.emit("add", "/workspace/docs/src/new.md");
+    docs.emit("unlink", "/workspace/docs/src/old.md");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(vi.mocked(refreshDocumentationRootIndexes).mock.calls.length)
+      .toBeGreaterThan(initialCalls);
+  });
+
+  it("syncs templates added after the initial scan, including atomic replacements", async () => {
+    startDocumentationWatcher(context);
+    const watcher = mocks.watchers[0];
+    watcher.emit("add", "/workspace/templates/component.md");
+    expect(mocks.executeCommand).not.toHaveBeenCalled();
+    watcher.emit("ready");
+    watcher.emit("unlink", "/workspace/templates/component.md");
+    watcher.emit("add", "/workspace/templates/component.md");
+    expect(mocks.executeCommand).toHaveBeenCalledWith(
+      "source-doc-watcher.syncComponentDocumentation", "component",
+    );
+  });
+
+  it("syncs documents when a template in a framework folder changes", () => {
+    startDocumentationWatcher(context);
+    const watcher = mocks.watchers[0];
+    watcher.emit("ready");
+    watcher.emit("change", "/workspace/templates/react-native/button.md");
+    expect(mocks.reloadKinds).toHaveBeenCalledOnce();
+    expect(mocks.executeCommand).toHaveBeenCalledWith(
+      "source-doc-watcher.syncComponentDocumentation", "button",
+    );
+  });
+
+  it("resyncs on shared fragment changes and reports removal", () => {
+    startDocumentationWatcher(context);
+    const watcher = mocks.watchers[0];
+    watcher.emit("add", "/workspace/templates/_fragments/universal.md");
+    expect(mocks.executeCommand).not.toHaveBeenCalled();
+    watcher.emit("ready");
+    watcher.emit("change", "/workspace/templates/_fragments/universal.md");
+    mocks.cancelWrite.mockReturnValue(true);
+    watcher.emit("unlink", "/workspace/templates/_fragments/react.md");
+    expect(mocks.executeCommand).toHaveBeenCalledOnce();
+    expect(mocks.executeCommand).toHaveBeenCalledWith("source-doc-watcher.syncAll");
+    expect(mocks.showErrorMessage).toHaveBeenCalledWith(
+      "Shared template was removed: /workspace/templates/_fragments/react.md",
+    );
   });
 
   it("retains documentation changes if resume fails and catches up on retry", async () => {

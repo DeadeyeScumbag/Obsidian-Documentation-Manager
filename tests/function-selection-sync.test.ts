@@ -1,15 +1,34 @@
 import { expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => ({ markdown: "" }));
+vi.mock("vscode", () => ({
+  workspace: { textDocuments: [] },
+}));
+vi.mock("../src/fileSync/markdown/templateConflictPrompt", () => ({
+  chooseTemplateSections: async (_path: string, conflicts: { key: string }[]) =>
+    new Set(conflicts.map((conflict) => conflict.key)),
+}));
 vi.mock("node:fs/promises", () => ({
-  default: { readFile: vi.fn(async () => state.markdown) },
+  default: {
+    readFile: vi.fn(async () => state.markdown),
+    stat: vi.fn(async () => { throw Object.assign(new Error("Missing"), { code: "ENOENT" }); }),
+    readdir: vi.fn(async () => []),
+  },
 }));
 vi.mock("../src/config", () => ({
   DOC_BODY_MARKER: "\n<!-- DOC-BODY -->\n",
   FRONT_MATTER_REGEX: /^---\n([\s\S]*?)\n---/,
   PROPS_TABLE_HEADER: { id: "header", content: [] },
   docRoot: "/docs",
+  projectRoot: "/workspace",
   templateRoot: "/templates",
+  MISSING_PATH_CODES: new Set(["ENOENT"]),
+  sourceRootNames: ["src"],
+  ROOT_FRAMEWORKS: {},
+  FRAMEWORK_DEFINITIONS: {},
+}));
+vi.mock("../src/config/frameworks", () => ({
+  detectFileFrameworks: async () => [],
 }));
 vi.mock("../src/fileSync/paths", () => ({
   getDocRelativePath: (target: string) => target,
@@ -23,6 +42,10 @@ vi.mock("../src/fileSync/fileSystem", () => ({
     state.markdown = content;
   }),
   createMDFile: vi.fn(),
+  resolveComponentTemplatePath: (name: string, root: string) => `${root}/${name}.md`,
+}));
+vi.mock("../src/fileSync/markdown/composedTemplate", () => ({
+  readComposedTemplate: async () => "template",
 }));
 vi.mock("../src/fileSync/scheduling", () => ({ markInternalWrite: vi.fn() }));
 vi.mock("../src/fileSync/markdown", () => ({

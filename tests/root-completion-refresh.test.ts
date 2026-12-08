@@ -32,16 +32,24 @@ const mocks = vi.hoisted(() => ({
   customDefaults: {} as Record<string, string | number | boolean | (string | number)[]>,
   definitions: {} as Record<string, { type: string; default: string | number; validValues: (string | number)[] }>,
   updateFile: vi.fn(),
+  updateComponentTemplate: vi.fn(),
+  componentKinds: new Set<string>(),
   setWatcherPaused: vi.fn(),
   setDocumentationWatcherPaused: vi.fn(),
   folder: undefined as { uri: { fsPath: string } } | undefined,
   executeCommand: vi.fn(async () => true),
   updateConfiguration: vi.fn(),
   syncFileDocumentation: vi.fn(),
+  syncAllDocumentation: vi.fn(),
+  inferComponentType: vi.fn(),
 }));
 
+vi.mock("../src/fileSync/tsParsing/componentInference", () => ({
+  inferComponentType: mocks.inferComponentType,
+}));
 vi.mock("../src/commands/docSync", () => ({
   syncFileDocumentation: mocks.syncFileDocumentation,
+  syncAllDocumentation: mocks.syncAllDocumentation,
 }));
 
 vi.mock("vscode", () => {
@@ -84,6 +92,7 @@ vi.mock("vscode", () => {
       },
     },
     workspace: {
+      textDocuments: [],
       getConfiguration: () => ({
         get: (_key: string, fallback: unknown) => fallback,
         inspect: () => undefined,
@@ -116,13 +125,14 @@ vi.mock("node:fs/promises", () => ({
   default: { readFile: mocks.readFile, lstat: mocks.lstat },
 }));
 vi.mock("../src/config", () => ({
-  COMPONENT_KINDS: new Set(),
+  COMPONENT_KINDS: mocks.componentKinds,
   get CUSTOM_DOC_PROPS() { return mocks.customDefaults; },
   CUSTOM_DOC_PROP_OPTIONS: {},
   get DOC_PROPERTY_DEFINITIONS() { return mocks.definitions; },
   FRONT_MATTER_REGEX: /^---\n([\s\S]*?)\n---/,
   docRoot: "/workspace/docs",
   projectRoot: "/workspace",
+  templateRoot: "/workspace/docs/templates",
   getActiveWorkspaceFolder: () => mocks.folder,
   getSignedInAccountName: mocks.getAccount,
 }));
@@ -146,7 +156,11 @@ vi.mock("../src/editorFeatures", () => ({
   },
 }));
 vi.mock("../src/fileSync/fileSystem", () => ({ updateFile: mocks.updateFile }));
-vi.mock("../src/fileSync/markdown", () => ({ getCustomDocDefaults: () => mocks.customDefaults }));
+vi.mock("../src/fileSync/markdown", () => ({
+  getCustomDocDefaults: () => mocks.customDefaults,
+  getDefaultComponentType: () => "generic",
+  updateComponentTemplate: mocks.updateComponentTemplate,
+}));
 vi.mock("../src/fileSync/paths", async () => {
   const { default: path } = await import("node:path");
   return {
@@ -189,6 +203,65 @@ import type { PanelState } from "../src/views/documentationPanel";
 import type * as vscode from "vscode";
 
 describe("root completion refresh", () => {
+  it("applies accepted suggestions and persists rejected suggestions", async () => {
+    mocks.editor.document.uri.fsPath = "/workspace/admin/src/file.ts";
+    mocks.readFile.mockReset().mockResolvedValue("---\ncomponentType: generic\n---\nBody");
+    mocks.getAccount.mockResolvedValue("User");
+    mocks.readRoot.mockResolvedValue({ checked: 0, total: 0, percent: 0 });
+    mocks.componentKinds.add("hook");
+    mocks.inferComponentType.mockResolvedValue("hook");
+    mocks.updateFile.mockReset().mockResolvedValue(undefined);
+    mocks.updateComponentTemplate.mockReset().mockImplementation(async (markdown: string) => ({
+      markdown, verifyTemplate: vi.fn(async () => undefined),
+    }));
+    const values = new Map<string, unknown>();
+    const storage = {
+      get: (key: string) => values.get(key),
+      update: vi.fn(async (key: string, value: unknown) => { values.set(key, value); }),
+      keys: () => [...values.keys()],
+    } as vscode.Memento;
+    const postMessage = vi.fn(async (_message: { type: string; state?: PanelState }) => true);
+    const view = {
+      visible: true,
+      webview: {
+        postMessage,
+        onDidReceiveMessage: (callback: typeof mocks.onMessage) => {
+          mocks.onMessage = callback;
+          return { dispose: () => undefined };
+        },
+      },
+      onDidChangeVisibility: () => ({ dispose: () => undefined }),
+      onDidDispose: (callback: () => void) => { mocks.onDispose = callback; },
+    };
+    new DocumentationPanelProvider([], {} as vscode.Uri, () => undefined, storage)
+      .attachWebviewView(view as unknown as vscode.WebviewView, true);
+    try {
+      await vi.waitFor(() => expect(postMessage).toHaveBeenCalledWith(
+        expect.objectContaining({ type: "state", state: expect.objectContaining({ componentSuggestion: "hook" }) }),
+      ));
+      mocks.onMessage?.({ type: "componentSuggestion", filePath: "/workspace/docs/admin/file.md", suggestion: "hook", accept: true });
+      await vi.waitFor(() => expect(postMessage).toHaveBeenCalledWith(
+        expect.objectContaining({ type: "componentSuggestionResult", success: true }),
+      ));
+      expect(mocks.updateFile).toHaveBeenCalledOnce();
+      expect(mocks.updateComponentTemplate).toHaveBeenCalledWith(
+        expect.stringContaining("componentType: hook"), "hook", "/workspace/docs/admin/file.md", "/workspace/admin/src/file.ts",
+      );
+      mocks.updateFile.mockClear();
+      mocks.onMessage?.({ type: "componentSuggestion", filePath: "/workspace/docs/admin/file.md", suggestion: "hook", accept: false });
+      await vi.waitFor(() => expect(storage.update).toHaveBeenCalledWith("componentSuggestion:/workspace/admin/src/file.ts", "hook"));
+      await vi.waitFor(() => {
+        const states = postMessage.mock.calls.map(([message]) => message).filter((message) => message.type === "state");
+        expect(states.at(-1)?.state?.componentSuggestion).toBeUndefined();
+      });
+      expect(mocks.updateFile).not.toHaveBeenCalled();
+    } finally {
+      mocks.onDispose?.();
+      mocks.componentKinds.clear();
+      mocks.inferComponentType.mockReset();
+    }
+  });
+
   it("queues a forced sync only for the source paired with the requested document", async () => {
     mocks.editor.document.uri.fsPath = "/workspace/admin/src/file.ts";
     mocks.syncFileDocumentation.mockReset().mockResolvedValue("admin/src/file.ts");
@@ -228,6 +301,39 @@ describe("root completion refresh", () => {
       await vi.waitFor(() => expect(view.webview.postMessage).toHaveBeenCalledWith(
         expect.objectContaining({ type: "syncDocumentResult", success: false, error: "Cannot save source" }),
       ));
+    } finally {
+      mocks.onDispose?.();
+      log.mockRestore();
+    }
+  });
+
+  it("queues all documentation from the dashboard and reports failures", async () => {
+    mocks.syncAllDocumentation.mockReset().mockResolvedValueOnce(3).mockRejectedValueOnce(new Error("Sync failed"));
+    const view = {
+      visible: true,
+      webview: {
+        postMessage: vi.fn(async () => true),
+        onDidReceiveMessage: (callback: typeof mocks.onMessage) => {
+          mocks.onMessage = callback;
+          return { dispose: () => undefined };
+        },
+      },
+      onDidChangeVisibility: () => ({ dispose: () => undefined }),
+      onDidDispose: (callback: () => void) => { mocks.onDispose = callback; },
+    };
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    new DocumentationPanelProvider([], {} as vscode.Uri)
+      .attachWebviewView(view as unknown as vscode.WebviewView, true);
+    try {
+      mocks.onMessage?.({ type: "syncAll" });
+      await vi.waitFor(() => expect(view.webview.postMessage).toHaveBeenCalledWith({
+        type: "syncAllResult", success: true, count: 3,
+      }));
+      mocks.onMessage?.({ type: "syncAll" });
+      await vi.waitFor(() => expect(view.webview.postMessage).toHaveBeenCalledWith({
+        type: "syncAllResult", success: false, error: "Sync failed",
+      }));
+      expect(mocks.syncAllDocumentation).toHaveBeenCalledTimes(2);
     } finally {
       mocks.onDispose?.();
       log.mockRestore();
@@ -456,6 +562,117 @@ describe("root completion refresh", () => {
       mocks.onDispose?.();
       mocks.customDefaults = {};
       mocks.definitions = {};
+    }
+  });
+
+  it("adds document-only properties and displays existing unsupported values without overwriting them", async () => {
+    mocks.editor.document.uri.fsPath = "/workspace/admin/src/file.ts";
+    mocks.getAccount.mockResolvedValue("User");
+    mocks.readRoot.mockResolvedValue({ checked: 0, total: 0, percent: 0 });
+    let markdown = "---\nnote: original\nnested:\n  value: true\nempty: null\n---\nBody";
+    mocks.readFile.mockImplementation(async () => markdown);
+    mocks.updateFile.mockReset().mockImplementation(async (_root, _relative, _ext, content: string) => {
+      markdown = content;
+    });
+    mocks.customDefaults = {};
+    mocks.definitions = {};
+    const postMessage = vi.fn(async (_message: { type: string; state: PanelState }) => true);
+    const view = {
+      visible: true,
+      webview: {
+        postMessage,
+        onDidReceiveMessage: (callback: typeof mocks.onMessage) => {
+          mocks.onMessage = callback;
+          return { dispose: () => undefined };
+        },
+      },
+      onDidChangeVisibility: () => ({ dispose: () => undefined }),
+      onDidDispose: (callback: () => void) => { mocks.onDispose = callback; },
+    };
+    new DocumentationPanelProvider([], {} as vscode.Uri).attachWebviewView(view as unknown as vscode.WebviewView, true);
+    try {
+      await vi.waitFor(() => expect(postMessage.mock.calls.some(
+        ([message]) => message.state?.properties?.some((property) => property.key === "nested"),
+      )).toBe(true));
+      const state = postMessage.mock.calls.map(([message]) => message.state)
+        .find((item) => item?.properties?.some((property) => property.key === "nested"));
+      expect(state?.properties).toEqual(expect.arrayContaining([
+        expect.objectContaining({ key: "note", value: "original" }),
+        expect.objectContaining({ key: "nested", value: "value: true", readOnly: true }),
+        expect.objectContaining({ key: "empty", value: "null", readOnly: true }),
+      ]));
+      mocks.onMessage?.({ type: "addProperty", filePath: "/workspace/docs/admin/file.md", requestId: 1, name: "count", value: 0 });
+      await vi.waitFor(() => expect(mocks.updateFile).toHaveBeenCalledTimes(1));
+      expect(YAML.parse(/^---\n([\s\S]*?)\n---/.exec(markdown)![1])).toEqual({
+        note: "original", nested: { value: true }, empty: null, count: 0,
+      });
+      await vi.waitFor(() => expect(postMessage).toHaveBeenCalledWith(
+        expect.objectContaining({ type: "addPropertyResult", success: true }),
+      ));
+      await vi.waitFor(() => expect(postMessage.mock.calls.some(
+        ([message]) => message.state?.properties?.some((property) => property.key === "count" && property.value === 0),
+      )).toBe(true));
+      for (const name of ["count", "nested", "Author", "__proto__"]) {
+        mocks.onMessage?.({ type: "addProperty", filePath: "/workspace/docs/admin/file.md", requestId: 2, name, value: "" });
+        await vi.waitFor(() => expect(postMessage).toHaveBeenCalledWith(
+          expect.objectContaining({ type: "addPropertyResult", success: false, error: expect.stringContaining(name) }),
+        ));
+      }
+      expect(mocks.updateFile).toHaveBeenCalledTimes(1);
+      mocks.onMessage?.({
+        type: "saveProperties", filePath: "/workspace/docs/admin/file.md", revision: 1,
+        values: { count: 3, note: "updated" },
+      });
+      await vi.waitFor(() => expect(mocks.updateFile).toHaveBeenCalledTimes(2));
+      expect(YAML.parse(/^---\n([\s\S]*?)\n---/.exec(markdown)![1])).toEqual({
+        note: "updated", nested: { value: true }, empty: null, count: 3,
+      });
+      mocks.onMessage?.({ type: "addProperty", filePath: "/workspace/docs/mobile/file.md", requestId: 3, name: "other", value: "" });
+      await vi.waitFor(() => expect(postMessage).toHaveBeenCalledWith(
+        expect.objectContaining({ type: "addPropertyResult", success: false, error: expect.stringContaining("active source file changed") }),
+      ));
+    } finally {
+      mocks.onDispose?.();
+      mocks.readFile.mockReset();
+      mocks.updateFile.mockReset();
+    }
+  });
+
+  it("does not save a component change when template conflict resolution is cancelled", async () => {
+    mocks.editor.document.uri.fsPath = "/workspace/admin/src/file.ts";
+    mocks.readFile.mockReset().mockResolvedValue("---\ncomponentType: view\n---\nBody");
+    mocks.readRoot.mockResolvedValue({ checked: 0, total: 0, percent: 0 });
+    mocks.updateFile.mockReset();
+    mocks.updateComponentTemplate.mockReset().mockResolvedValue(undefined);
+    mocks.componentKinds.add("view");
+    mocks.componentKinds.add("text");
+    const postMessage = vi.fn(async () => true);
+    const view = {
+      visible: true,
+      webview: {
+        postMessage,
+        onDidReceiveMessage: (callback: typeof mocks.onMessage) => {
+          mocks.onMessage = callback;
+          return { dispose: () => undefined };
+        },
+      },
+      onDidChangeVisibility: () => ({ dispose: () => undefined }),
+      onDidDispose: (callback: () => void) => { mocks.onDispose = callback; },
+    };
+    new DocumentationPanelProvider([], {} as vscode.Uri).attachWebviewView(view as unknown as vscode.WebviewView, true);
+    try {
+      mocks.onMessage?.({
+        type: "saveProperties", filePath: "/workspace/docs/admin/file.md", revision: 1,
+        values: { componentType: "text" },
+      });
+      await vi.waitFor(() => expect(postMessage).toHaveBeenCalledWith(
+        expect.objectContaining({ type: "saveResult", success: false, error: expect.stringContaining("cancelled") }),
+      ));
+      expect(mocks.updateComponentTemplate).toHaveBeenCalledOnce();
+      expect(mocks.updateFile).not.toHaveBeenCalled();
+    } finally {
+      mocks.onDispose?.();
+      mocks.componentKinds.clear();
     }
   });
 

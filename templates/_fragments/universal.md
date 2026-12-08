@@ -1,0 +1,36 @@
+## Review and completion
+
+---
+
+- [ ] Solves a clearly defined user or product need.
+- [ ] Has a focused responsibility; unrelated behavior lives elsewhere.
+- [ ] API is understandable and appropriately small.
+- [ ] Names describe intent, and required, optional, and mutually exclusive inputs are clear.
+- [ ] The public API avoids exposing internal implementation details.
+- [ ] Defaults are intentional and documented.
+- [ ] Public types are exported where consumers need them.
+- [ ] Types reject invalid combinations where practical.
+- [ ] No unnecessary `any`; external data is validated at the boundary.
+- [ ] Avoids unnecessary dependencies and abstractions.
+- [ ] No avoidable duplication or overengineering.
+- [ ] Does not silently swallow errors that need to be handled.
+- [ ] Invalid, missing, delayed, or unavailable inputs and recoverable failures have defined outcomes, including unavailable permissions or network access where relevant.
+- [ ] Repeated actions and concurrent work are handled safely where applicable.
+- [ ] Logs useful diagnostic information without leaking sensitive data.
+- [ ] Cleans up subscriptions, timers, listeners, and async work.
+- [ ] Stale asynchronous results cannot update invalid or unmounted state.
+- [ ] Any optimization is based on evidence, not assumption.
+- [ ] Performance is acceptable for the intended use.
+- [ ] Tests cover important behavior, including repeated actions where relevant, not just implementation.
+- [ ] Mocks external dependencies at a clear boundary.
+- [ ] Uses user-facing queries where possible.
+- [ ] Avoids testing internal state or implementation details.
+- [ ] Naming and file organization follow project conventions.
+- [ ] No dead code, debug logging, or unrelated changes.
+- [ ] Implementation is complete and reviewed.
+- [ ] Type checking, linting, and relevant tests pass.
+- [ ] Documentation is current.
+- [ ] Requirements, relevant states, callbacks, and edge cases are documented with examples where useful.
+- [ ] Documents required setup, dependencies, and platform limitations.
+- [ ] Includes migration notes if the API changes.
+- [ ] Changes are compatible with the project’s release process.

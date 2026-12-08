@@ -5,6 +5,8 @@ const mocks = vi.hoisted(() => ({
   takeSnapshot: vi.fn(),
   fingerprint: vi.fn(),
   syncChanged: vi.fn(),
+  migrateLinks: vi.fn(),
+  repairLinks: vi.fn(),
   saveSnapshot: vi.fn(),
   shutdown: vi.fn(),
   queueCheckpoint: vi.fn(),
@@ -114,12 +116,16 @@ vi.mock("../src/commands", () => ({
   saveSyncSnapshot: mocks.saveSnapshot,
   syncAllDocumentation: mocks.syncAll,
   deferDocumentPropertiesSync: mocks.deferProperties,
+  migrateExistingObsidianLinks: mocks.migrateLinks,
+  repairExistingObsidianLinks: mocks.repairLinks,
 }));
 vi.mock("../src/fileSync/indexing", () => ({ clearKnownHashes: vi.fn() }));
 vi.mock("../src/fileSync/scheduling", () => ({
   isAcceptingEvents: true,
   shutdownScheduling: mocks.shutdown,
   queueFilesystemCheckpoint: mocks.queueCheckpoint,
+  initialize: vi.fn(async () => undefined),
+  serializeFilesystemTask: async (task: () => Promise<unknown>) => task(),
   setDeferredFileEvents: mocks.setDeferredFiles,
   setBeforeFilesystemTask: (callback: () => Promise<void>) => {
     mocks.beforeTask = callback;
@@ -174,6 +180,8 @@ describe("startup sync lifecycle", () => {
     context.subscriptions.length = 0;
     mocks.fingerprint.mockResolvedValue("same");
     mocks.syncChanged.mockResolvedValue(0);
+    mocks.migrateLinks.mockResolvedValue(undefined);
+    mocks.repairLinks.mockResolvedValue({ files: 1, links: 2, unresolved: 0 });
     mocks.shutdown.mockResolvedValue(undefined);
     mocks.saveSnapshot.mockResolvedValue(undefined);
     mocks.beforeTask = undefined;
@@ -222,6 +230,28 @@ describe("startup sync lifecycle", () => {
     expect(mocks.saveSnapshot).toHaveBeenCalledWith(storage, "/workspace", "same");
     expect(mocks.shutdown.mock.invocationCallOrder[0])
       .toBeLessThan(mocks.saveSnapshot.mock.invocationCallOrder[1]);
+  });
+
+  it("runs the link migration after queued startup work and supports command reruns", async () => {
+    mocks.takeSnapshot.mockResolvedValue(undefined);
+    let finishQueue!: () => void;
+    const queuedSync = new Promise<void>((resolve) => { finishQueue = resolve; });
+    mocks.queueCheckpoint.mockImplementation(async (task: () => Promise<void>) => {
+      await queuedSync;
+      await task();
+      mocks.onFinish?.(true);
+    });
+    await activate(context);
+    await vi.waitFor(() => expect(mocks.queueCheckpoint).toHaveBeenCalled());
+    expect(mocks.migrateLinks).not.toHaveBeenCalled();
+    finishQueue();
+    await vi.waitFor(() => expect(mocks.migrateLinks).toHaveBeenCalledWith(storage, "/workspace"));
+    const repair = mocks.commands.get("source-doc-watcher.repairObsidianLinks");
+    if (!repair) throw new Error("Link repair command was not registered.");
+    await repair();
+    await repair();
+    expect(mocks.repairLinks).toHaveBeenCalledTimes(2);
+    await deactivate();
   });
 
   it("defers document property syncs until Activity while other settings still sync", async () => {

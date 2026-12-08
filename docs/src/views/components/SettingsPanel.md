@@ -1,10 +1,10 @@
 ---
-fileName: "[SettingsPanel.tsx](vscode:/storage/Projects/Obsidian Documentation
-  Manager/src/views/components/SettingsPanel.tsx)"
-componentType: generic
+fileName: "[SettingsPanel.tsx](vscode://file/storage/Projects/Obsidian%20Docume\
+  ntation%20Manager/src/views/components/SettingsPanel.tsx)"
+componentType: reactComponent
 Status: alpha
 Platforms: Both
-lastReviewed: 2026-12-06
+lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
@@ -309,188 +309,97 @@ SettingsPanel(arg1);
 <!-- id:bugs -->
 
 <!-- /id:bugs -->
-<!-- component-type:generic -->
+<!-- component-type:reactComponent -->
+<!-- odm:template-baseline:eyJ2ZXJzaW9uIjoxLCJjb21wb25lbnRUeXBlIjoicmVhY3RDb21wb25lbnQiLCJzZWN0aW9ucyI6W3sicGF0aCI6W10sImhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiYW1iaWd1b3VzIjpmYWxzZX0seyJwYXRoIjpbeyJsZXZlbCI6MiwidGl0bGUiOiJDb21wb25lbnQgY29udHJhY3QiLCJvY2N1cnJlbmNlIjoxfV0sImhhc2giOiJkMmEwMGMyMTQ2ZmMyNjlhMThhMTlhMGNhYTc1ZDQxNDRhYmRmNjgzZTExNjAxNDVhYzNkYzA5ZjBhNzM2ZjQyIiwiYW1iaWd1b3VzIjpmYWxzZX0seyJwYXRoIjpbeyJsZXZlbCI6MSwidGl0bGUiOiJUbyBEbyIsIm9jY3VycmVuY2UiOjF9XSwiaGFzaCI6Ijk1MDA0ZTdkNmQ0MDc0OTMwM2MzYjUxYmVkZmFkNDNkYjM3MzY1Yzg1NmJlZDAxNmUyMmI2ZDlhNWFmODRhMTciLCJhbWJpZ3VvdXMiOmZhbHNlfSx7InBhdGgiOlt7ImxldmVsIjoxLCJ0aXRsZSI6IlRvIERvIiwib2NjdXJyZW5jZSI6MX0seyJsZXZlbCI6MiwidGl0bGUiOiIxLiBBUEkgYW5kIHJlbmRlcmluZyIsIm9jY3VycmVuY2UiOjF9XSwiaGFzaCI6ImE5NWY4Yjg4ZmI0NjNmMmEwY2VhMWQwMjNiNWIyNDY2OTIzYzA1ZTMzNDAyZjU1NmU1NTQ1N2MzMWEyZGFiNTIiLCJhbWJpZ3VvdXMiOmZhbHNlfSx7InBhdGgiOlt7ImxldmVsIjoxLCJ0aXRsZSI6IlRvIERvIiwib2NjdXJyZW5jZSI6MX0seyJsZXZlbCI6MiwidGl0bGUiOiIyLiBBY2Nlc3NpYmlsaXR5IGFuZCBwcmVzZW50YXRpb24iLCJvY2N1cnJlbmNlIjoxfV0sImhhc2giOiIwY2ZiYThiNTBjZjZlNTI5YjM3NzY1OGNkNzY5ZTI4ODdkNjJkOGExMjdhNjA2NTkwNjQ4NzYwNWZjNTRhOWFkIiwiYW1iaWd1b3VzIjpmYWxzZX0seyJwYXRoIjpbeyJsZXZlbCI6MSwidGl0bGUiOiJUbyBEbyIsIm9jY3VycmVuY2UiOjF9LHsibGV2ZWwiOjIsInRpdGxlIjoiMy4gVmVyaWZpY2F0aW9uIiwib2NjdXJyZW5jZSI6MX1dLCJoYXNoIjoiMjlhM2ZiODhhNjk0MWRlMmRmMDRhOTViMjk4ZmExNjJjNWE2ZjY1ZTk5Y2FiZGY4M2FlYWU5ZWVhNjgzNDU4MSIsImFtYmlndW91cyI6ZmFsc2V9LHsicGF0aCI6W3sibGV2ZWwiOjEsInRpdGxlIjoiVG8gRG8iLCJvY2N1cnJlbmNlIjoxfSx7ImxldmVsIjoyLCJ0aXRsZSI6IlJlbmRlcmluZyBhbmQgaW50ZXJhY3Rpb24iLCJvY2N1cnJlbmNlIjoxfV0sImhhc2giOiI5ZTM0MDI4ZmJhYjk2ZmIzNzJmNGJjMzBkMTE0MTk1ZDE5YTJkMzMzYWY1NzBlMzZlMDcyZjZmZGFlODY4MmU4IiwiYW1iaWd1b3VzIjpmYWxzZX0seyJwYXRoIjpbeyJsZXZlbCI6MSwidGl0bGUiOiJUbyBEbyIsIm9jY3VycmVuY2UiOjF9LHsibGV2ZWwiOjIsInRpdGxlIjoiUmV2aWV3IGFuZCBjb21wbGV0aW9uIiwib2NjdXJyZW5jZSI6MX1dLCJoYXNoIjoiZjNkODA4MWUxZDQ4OWI2ZGU1ZTM4N2Y3NzljZDUwMTFhMzE0OWNjNTFjYTIzYzBmYmZhYWZmNjBhMjkyMzIwZCIsImFtYmlndW91cyI6ZmFsc2V9XX0 -->
 
 <!-- DOC-BODY -->
-## Interaction contract
+## Component contract
 
 ---
 
-- **Primary action:** [What happens]
-- **Secondary action:** [What happens, if applicable]
-- **Dismissal / cancellation:** [What happens, if applicable]
-- **Failure behavior:** [What the user sees and can do]
-- **State ownership:** [Internal, controlled by parent, or both]
+- **Purpose and markup:** [Semantic HTML, children, and composition rules]
+- **Props and events:** [Controlled state, defaults, refs, and event forwarding]
+- **Runtime:** [Client-only behavior, server rendering, or both]
+- **Interaction:** [Keyboard, pointer, focus, and disabled behavior if interactive]
 
 # To Do
 
 ---
 
-## 1. Overview
+## 1. API and rendering
+
+---
+
+- [ ] Props and supported children are typed without leaking invalid attributes into the DOM.
+- [ ] Native HTML semantics are used before adding custom ARIA roles.
+- [ ] Controlled values and initial/default values are not mixed unintentionally.
+- [ ] Render remains pure; effects clean up listeners, timers, and async work.
+- [ ] Browser-only APIs are not accessed during server render.
+- [ ] IDs and initial content remain consistent across server render and hydration.
+- [ ] Raw HTML is avoided or sanitized through a trusted, documented boundary.
+
+## 2. Accessibility and presentation
+
+---
+
+- [ ] Interactive elements have names, keyboard support, visible focus, and appropriate state.
+- [ ] Links navigate and buttons perform actions; form button types are intentional.
+- [ ] Loading, empty, error, and disabled states are checked only if implemented.
+- [ ] Zoom, narrow viewports, long content, themes, and reduced motion remain usable.
+- [ ] Event/ref forwarding preserves consumer behavior and documented composition.
+- [ ] Memoization and expensive rendering optimizations are based on evidence.
+
+## 3. Verification
+
+---
+
+- [ ] React Testing Library tests exercise rendered roles, content, and user-visible outcomes.
+- [ ] Browser checks cover layout, focus, keyboard input, and hydration where relevant.
+- [ ] Examples show supported variants and state ownership.
+
+## Rendering and interaction
+
+---
+
+- [ ] Rendering remains pure and effects clean up their work where applicable.
+- [ ] Hooks follow the Rules of Hooks where used.
+- [ ] Browser-only APIs are accessed only in a compatible runtime.
+- [ ] Interactive content has appropriate semantics, accessible names, and keyboard behavior.
+- [ ] Tests cover user-visible behavior and lifecycle changes where relevant.
+
+## Review and completion
 
 ---
 
 - [ ] Solves a clearly defined user or product need.
 - [ ] Has a focused responsibility; unrelated behavior lives elsewhere.
-- [ ] Fits the app’s design system and established component patterns.
-- [ ] Uses native platform behavior where appropriate.
-- [ ] Avoids unnecessary dependencies and abstractions.
-
-## 2. API and types
-
----
-
-- [ ] Props are named consistently and describe intent.
-- [ ] Required, optional, and mutually exclusive props are clear.
+- [ ] API is understandable and appropriately small.
+- [ ] Names describe intent, and required, optional, and mutually exclusive inputs are clear.
+- [ ] The public API avoids exposing internal implementation details.
 - [ ] Defaults are intentional and documented.
-- [ ] Callback types and event payloads are defined.
 - [ ] Public types are exported where consumers need them.
 - [ ] Types reject invalid combinations where practical.
 - [ ] No unnecessary `any`; external data is validated at the boundary.
-- [ ] Avoids exposing internal implementation details as public props.
-
-## 3. Behavior and states
-
----
-
-Document expected behavior for every relevant state:
-
-- [ ] Default
-- [ ] Pressed / focused
-- [ ] Disabled
-- [ ] Loading
-- [ ] Selected / active
-- [ ] Empty
-- [ ] Error
-- [ ] Long or missing content
-- [ ] Repeated interaction
-- [ ] Platform-specific differences
-
-## 4. Implementation
-
----
-
-- [ ] Uses appropriate React Native primitives.
-- [ ] Separates rendering, business logic, and data access where useful.
-- [ ] Keeps state local unless it must be shared or controlled.
-- [ ] Uses stable keys for rendered collections.
-- [ ] Cleans up subscriptions, timers, listeners, and async work.
-- [ ] Handles stale async results and unmounts safely.
-- [ ] Avoids mutating props, state, or shared data.
-- [ ] Uses memoization only when profiling or component behavior justifies it.
-- [ ] Avoids platform-specific code unless needed; isolates it clearly when used.
-- [ ] Handles safe areas, keyboard behavior, and system insets when relevant.
-
-## 5. Accessibility
-
----
-
-- [ ] Interactive elements expose an appropriate accessibility role.
-- [ ] Controls have clear, localized labels.
-- [ ] Hints explain non-obvious outcomes when useful.
-- [ ] Disabled, selected, expanded, checked, or busy state is announced where relevant.
-- [ ] Touch targets are comfortably usable.
-- [ ] Screen-reader focus and reading order make sense.
-- [ ] Decorative content is hidden from assistive technology.
-- [ ] Color is not the only way meaning or state is communicated.
-- [ ] Text supports system font scaling without clipping or overlap.
-- [ ] Tested manually with VoiceOver on iOS and TalkBack on Android.
-
-## 6. Visual design and theming
-
----
-
-- [ ] Uses design tokens for color, spacing, typography, radius, and elevation.
-- [ ] Supports light/dark themes and other app themes where required.
-- [ ] Handles long text, localization, and right-to-left layouts.
-- [ ] Avoids hard-coded dimensions unless they are part of the design spec.
-- [ ] Has clear pressed, focused, disabled, loading, and error visuals.
-- [ ] Behaves correctly on small screens and with larger text settings.
-- [ ] Uses platform-specific visual differences intentionally.
-
-## 7. Performance
-
----
-
-- [ ] Avoids expensive work during render.
-- [ ] Avoids unnecessary state updates and re-renders.
-- [ ] Handles large collections with an appropriate virtualized list.
-- [ ] Avoids creating avoidable inline objects or callbacks in hot paths.
-- [ ] Animations use an appropriate animation approach and remain responsive.
-- [ ] Images and other large resources are sized and loaded appropriately.
-- [ ] Performance was checked in a release build on representative devices.
-- [ ] Any optimization is based on evidence, not assumption.
-
-## 8. Error handling and resilience
-
----
-
-- [ ] Handles missing, malformed, or delayed data.
-- [ ] Provides useful feedback for recoverable errors.
-- [ ] Prevents duplicate submissions or actions where needed.
-- [ ] Has sensible behavior when permissions or network access are unavailable.
-- [ ] Logs useful diagnostic information without leaking sensitive data.
+- [ ] Avoids unnecessary dependencies and abstractions.
+- [ ] No avoidable duplication or overengineering.
 - [ ] Does not silently swallow errors that need to be handled.
-
-## 9. Testing
-
----
-
-### Unit / component tests
-
----
-
-- [ ] Renders the expected content and default state.
-- [ ] Tests user-visible interactions and outcomes.
-- [ ] Covers disabled, loading, error, and edge states.
-- [ ] Covers callback invocation and relevant payloads.
-- [ ] Covers accessibility labels, roles, and state.
+- [ ] Invalid, missing, delayed, or unavailable inputs and recoverable failures have defined outcomes, including unavailable permissions or network access where relevant.
+- [ ] Repeated actions and concurrent work are handled safely where applicable.
+- [ ] Logs useful diagnostic information without leaking sensitive data.
+- [ ] Cleans up subscriptions, timers, listeners, and async work.
+- [ ] Stale asynchronous results cannot update invalid or unmounted state.
+- [ ] Any optimization is based on evidence, not assumption.
+- [ ] Performance is acceptable for the intended use.
+- [ ] Tests cover important behavior, including repeated actions where relevant, not just implementation.
+- [ ] Mocks external dependencies at a clear boundary.
 - [ ] Uses user-facing queries where possible.
 - [ ] Avoids testing internal state or implementation details.
-- [ ] Mocks external dependencies at a clear boundary.
-
-### Platform / integration checks
-
----
-
-- [ ] Verified on iOS.
-- [ ] Verified on Android.
-- [ ] Checked keyboard, navigation, and native integrations where relevant.
-- [ ] Checked screen-reader behavior on both platforms.
-- [ ] Checked at least one small and one large screen size.
-- [ ] Checked release-build behavior where performance matters.
-
-## 10. Documentation and examples
-
----
-
-- [ ] Includes a concise usage example.
-- [ ] Documents required setup, dependencies, and platform limitations.
-- [ ] Documents props, defaults, callbacks, and state behavior.
-- [ ] Shows important variants and states.
-- [ ] Notes accessibility expectations for consumers.
-- [ ] Includes migration notes if the API changes.
-
-## 11. Code review checklist
-
----
-
-- [ ] API is understandable and appropriately small.
 - [ ] Naming and file organization follow project conventions.
 - [ ] No dead code, debug logging, or unrelated changes.
-- [ ] No avoidable duplication or overengineering.
-- [ ] Tests cover important behavior, not just implementation.
-- [ ] Accessibility and platform behavior have been considered.
-- [ ] Type checking, linting, and relevant tests pass.
-
-## 12. Definition of done
-
----
-
-- [ ] Requirements and edge cases are documented.
 - [ ] Implementation is complete and reviewed.
-- [ ] Tests pass on the project’s supported platforms.
-- [ ] Accessibility checks are complete.
-- [ ] Documentation and examples are current.
-- [ ] Performance is acceptable for the intended use.
+- [ ] Type checking, linting, and relevant tests pass.
+- [ ] Documentation is current.
+- [ ] Requirements, relevant states, callbacks, and edge cases are documented with examples where useful.
+- [ ] Documents required setup, dependencies, and platform limitations.
+- [ ] Includes migration notes if the API changes.
 - [ ] Changes are compatible with the project’s release process.

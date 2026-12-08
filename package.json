@@ -1,7 +1,7 @@
 {
   "name": "obsidian-doc-manager",
   "displayName": "Obsidian Documentation Manager",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "local",
   "repository": {
     "type": "git",
@@ -26,21 +26,21 @@
     "typecheck": "tsc --noUnusedLocals --noUnusedParameters --noEmit",
     "bundle:dev": "npm run bundle:webview && esbuild ./extension.ts --bundle --platform=node --format=cjs --target=node18 --external:vscode --external:ts-morph --sourcemap --outfile=dist/extension.js",
     "compile:dev": "npm run typecheck && npm run bundle:dev",
-    "bundle:analyze": "esbuild ./extension.ts --bundle --platform=node --format=cjs --target=node18 --external:vscode --minify --analyze=verbose --outfile=dist/extension.js",
+    "bundle:analyze": "esbuild ./extension.ts --bundle --platform=node --format=cjs --target=node18 --external:vscode --external:ts-morph --minify --analyze=verbose --outfile=dist/extension.js",
     "bundle:webview": "node -e \"require('node:fs').mkdirSync('dist/webview', { recursive: true })\" && esbuild ./src/views/documentationPanelApp.tsx --bundle --platform=browser --format=iife --target=es2022 --jsx=automatic --minify --outdir=dist/webview --entry-names=activityPanel",
     "bundle": "npm run bundle:webview && node -e \"require('node:fs').mkdirSync('dist', { recursive: true })\" && esbuild ./extension.ts --bundle --platform=node --format=cjs --target=node18 --external:vscode --external:ts-morph --minify --outfile=dist/extension.js",
     "package:vsix": "npm run compile && node scripts/package-vsix.js",
-    "package:vsix:trace": "cross-env NODE_OPTIONS=--trace-deprecation npm run package:vsix",
+    "package:vsix:trace": "node -e \"process.env.NODE_OPTIONS='--trace-deprecation'; require('node:child_process').execSync('npm run package:vsix', { stdio: 'inherit' })\"",
     "install:local": "node -e \"const { execFileSync } = require('node:child_process'); const { name, version } = require('./package.json'); execFileSync('code', ['--install-extension', 'dist/' + name + '-' + version + '.vsix', '--force'], { stdio: 'inherit' })\""
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.3",
     "@types/css-tree": "^3.2.0",
+    "@types/markdown-it": "^14.1.2",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/vscode": "^1.143.0",
-    "cross-env": "^10.1.0",
     "esbuild": "^0.28.2",
     "jsdom": "^31.0.1",
     "typescript": "^7.0.2",
@@ -49,6 +49,11 @@
   "dependencies": {
     "chokidar": "^6.0.0",
     "css-tree": "^3.2.1",
+    "markdown-it": "^14.1.0",
+    "micromark": "^4.0.2",
+    "micromark-extension-gfm-table": "^2.1.2",
+    "micromark-extension-math": "^3.1.0",
+    "parse5": "^8.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "ts-morph": "^28.0.0",
@@ -87,6 +92,37 @@
               "type": "string"
             },
             "description": "Workspace-relative source directories to watch. Detected once from `src`, `source`, or `lib` directories when unset; edit this list to add or remove roots, or set it to [] to disable tracking. Renaming a tracked directory or its parent in VS Code updates the list automatically. Run ODM: Rescan Source Directories to replace it with newly detected roots."
+          },
+          "source-doc-watcher.rootFrameworks": {
+            "type": "object",
+            "default": {},
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Framework fallback for each workspace-relative source root. File imports and the component template take precedence."
+          },
+          "source-doc-watcher.frameworkDefinitions": {
+            "type": "object",
+            "default": {},
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "dependencies": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "imports": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "additionalProperties": false
+            },
+            "description": "Add or replace framework definitions by name, with dependencies and import module names. Provide a matching shared fragment in the templates _fragments directory."
           },
           "source-doc-watcher.docRoot": {
             "order": 1,
@@ -208,12 +244,47 @@
             "type": "object",
             "order": 2,
             "default": {
-              "fileName": { "type": "link", "default": "[{{fileName}}](vscode:{{sourcePath}})", "validValues": [] },
-              "componentType": { "type": "text", "default": "", "validValues": [] },
-              "Status": { "type": "text", "default": "alpha", "validValues": ["alpha", "beta", "in-review", "active", "deprecated"] },
-              "Platforms": { "type": "text", "default": "Both", "validValues": ["iOS", "Android", "Both", "Web"] },
-              "lastReviewed": { "type": "date", "default": "{{date}}", "validValues": [] },
-              "reviewedBy": { "type": "text", "default": "{{reviewer}}", "validValues": [] }
+              "fileName": {
+                "type": "link",
+                "default": "[{{fileName}}](vscode:{{sourcePath}})",
+                "validValues": []
+              },
+              "componentType": {
+                "type": "text",
+                "default": "",
+                "validValues": []
+              },
+              "Status": {
+                "type": "text",
+                "default": "alpha",
+                "validValues": [
+                  "alpha",
+                  "beta",
+                  "in-review",
+                  "active",
+                  "deprecated"
+                ]
+              },
+              "Platforms": {
+                "type": "text",
+                "default": "Both",
+                "validValues": [
+                  "iOS",
+                  "Android",
+                  "Both",
+                  "Web"
+                ]
+              },
+              "lastReviewed": {
+                "type": "date",
+                "default": "{{date}}",
+                "validValues": []
+              },
+              "reviewedBy": {
+                "type": "text",
+                "default": "{{reviewer}}",
+                "validValues": []
+              }
             },
             "additionalProperties": {
               "type": "object"
@@ -458,6 +529,10 @@
       {
         "command": "source-doc-watcher.generateAll",
         "title": "ODM: Generate or Update All"
+      },
+      {
+        "command": "source-doc-watcher.repairObsidianLinks",
+        "title": "ODM: Repair Broken Obsidian Links"
       },
       {
         "command": "source-doc-watcher.syncAll",
