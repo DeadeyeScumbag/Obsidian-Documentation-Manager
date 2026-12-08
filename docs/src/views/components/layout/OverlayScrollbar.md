@@ -12,13 +12,11 @@ whereUsed:
   - "[overlay-scrollbar.test](tests/overlay-scrollbar.test.md)"
   - "[documentationPanelApp](src/views/documentationPanelApp.md)"
 ---
-# Documentation
+# getScrollbarMetrics
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -127,8 +125,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: { height: number; top: number; position: number; maxScroll: number; }
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+getScrollbarMetrics(scrollHeight, viewportHeight, scrollTop, trackHeight);
+```
+<!-- /id:example -->
 
 
+# OverlayScrollbar
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -141,12 +151,14 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: React.JSX.Element | null
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+OverlayScrollbar();
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -164,16 +176,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

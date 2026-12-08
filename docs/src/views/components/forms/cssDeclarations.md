@@ -13,13 +13,11 @@ whereUsed:
     nt.md)"
   - "[SettingEditor](src/views/components/forms/SettingEditor.md)"
 ---
-# Documentation
+# lintCssDeclarations
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -71,12 +69,14 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: string
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+lintCssDeclarations(source);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -94,16 +94,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

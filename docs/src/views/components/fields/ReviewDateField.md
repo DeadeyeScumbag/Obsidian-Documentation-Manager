@@ -12,13 +12,11 @@ whereUsed:
   - "[review-date-field.test](tests/review-date-field.test.md)"
   - "[PropertyEditor](src/views/components/fields/PropertyEditor.md)"
 ---
-# Documentation
+# parseReviewDate
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -70,8 +68,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: Date | undefined
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+parseReviewDate(value);
+```
+<!-- /id:example -->
 
 
+# advanceReviewDateInput
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -180,8 +190,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: { value: string; cursor: number; selectionEnd: number; }
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+advanceReviewDateInput(value, cursor, inputType, data);
+```
+<!-- /id:example -->
 
 
+# formatLocalReviewDate
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -233,8 +255,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: string
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+formatLocalReviewDate(date);
+```
+<!-- /id:example -->
 
 
+# ReviewDateField
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -305,12 +339,14 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: React.JSX.Element
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+ReviewDateField(arg1);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -328,16 +364,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

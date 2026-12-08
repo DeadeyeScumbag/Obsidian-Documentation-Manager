@@ -37,6 +37,10 @@
 - [ ] Has a focused responsibility; unrelated behavior lives elsewhere.
 - [ ] Uses the appropriate React Native back-handling API for the supported version.
 - [ ] Documents which navigation or application contexts it applies to.
+- [ ] Accounts for Android listeners being called in reverse registration order; returning `true` stops propagation.
+- [ ] Returns `false` or no handled result when earlier handlers or the system should handle the event.
+- [ ] Removes the subscription when inactive and avoids assuming `BackHandler` events fire while a native `Modal` is open.
+- [ ] Documents that Android hardware-back behavior is not an iOS navigation implementation.
 
 ## 2. API and types
 

@@ -21,6 +21,10 @@
 - [ ] Fits the app’s design system and established component patterns.
 - [ ] Uses native platform behavior where appropriate.
 - [ ] Avoids unnecessary dependencies and abstractions.
+- [ ] Passes the current boolean `value` and updates it in response to `onValueChange`.
+- [ ] Defines disabled behavior and any pending or failed update behavior provided by the wrapper.
+- [ ] Checks `trackColor`, `thumbColor`, and other exposed styling on supported platforms.
+- [ ] Provides an accessible label that describes the setting rather than merely repeating on or off.
 
 ## 2. API and types
 
@@ -34,7 +38,7 @@
 - [ ] Types reject invalid combinations where practical.
 - [ ] No unnecessary `any`; external data is validated at the boundary.
 - [ ] Avoids exposing internal implementation details as public props.
-- [ ] Clearly defines whether the switch is controlled or uncontrolled.
+- [ ] Defines which component owns the controlled switch value.
 
 ## 3. Behavior and states
 

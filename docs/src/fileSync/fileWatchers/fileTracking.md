@@ -15,13 +15,11 @@ whereUsed:
   - "[srcWatcher](src/fileSync/fileWatchers/srcWatcher.md)"
   - "[queue](src/fileSync/scheduling/queue.md)"
 ---
-# Documentation
+# collectWatchedFiles
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -71,14 +69,16 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<string[]>
+### Returns: Promise&lt;string[]&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+collectWatchedFiles(dirPath);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -96,16 +96,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

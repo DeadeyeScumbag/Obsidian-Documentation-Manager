@@ -13,13 +13,11 @@ whereUsed:
   - "[documentationPanel](src/views/documentationPanel.md)"
   - "[documentationPanelApp](src/views/documentationPanelApp.md)"
 ---
-# Documentation
+# applyPendingTask
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -65,37 +63,77 @@ whereUsed:
 <!-- /id:propsTable.state.desciption -->
 </tr>
 <!-- /id:propsTable.state -->
-<!-- id:propsTable.pending -->
+<!-- id:propsTable.filePath -->
 <tr>
-<!-- id:propsTable.pending.name -->
-<td style="vertical-align: middle;"><code>pending</code></td>
-<!-- /id:propsTable.pending.name -->
-<!-- id:propsTable.pending.type -->
-<td style="vertical-align: middle; text-align: center;"><code>PendingTask</code></td>
-<!-- /id:propsTable.pending.type -->
-<!-- id:propsTable.pending.req -->
+<!-- id:propsTable.filePath.name -->
+<td style="vertical-align: middle;"><code>filePath</code></td>
+<!-- /id:propsTable.filePath.name -->
+<!-- id:propsTable.filePath.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string</code></td>
+<!-- /id:propsTable.filePath.type -->
+<!-- id:propsTable.filePath.req -->
 <td style="vertical-align: middle; text-align: center;"><code>true</code></td>
-<!-- /id:propsTable.pending.req -->
-<!-- id:propsTable.pending.default -->
+<!-- /id:propsTable.filePath.req -->
+<!-- id:propsTable.filePath.default -->
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
-<!-- /id:propsTable.pending.default -->
-<!-- id:propsTable.pending.desciption -->
+<!-- /id:propsTable.filePath.default -->
+<!-- id:propsTable.filePath.desciption -->
 <td style="vertical-align: middle;"></td>
-<!-- /id:propsTable.pending.desciption -->
+<!-- /id:propsTable.filePath.desciption -->
 </tr>
-<!-- /id:propsTable.pending -->
+<!-- /id:propsTable.filePath -->
+<!-- id:propsTable.task -->
+<tr>
+<!-- id:propsTable.task.name -->
+<td style="vertical-align: middle;"><code>task</code></td>
+<!-- /id:propsTable.task.name -->
+<!-- id:propsTable.task.type -->
+<td style="vertical-align: middle; text-align: center;"><code>CompletionTask</code></td>
+<!-- /id:propsTable.task.type -->
+<!-- id:propsTable.task.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.task.req -->
+<!-- id:propsTable.task.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.task.default -->
+<!-- id:propsTable.task.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.task.desciption -->
+</tr>
+<!-- /id:propsTable.task -->
+<!-- id:propsTable.checked -->
+<tr>
+<!-- id:propsTable.checked.name -->
+<td style="vertical-align: middle;"><code>checked</code></td>
+<!-- /id:propsTable.checked.name -->
+<!-- id:propsTable.checked.type -->
+<td style="vertical-align: middle; text-align: center;"><code>boolean</code></td>
+<!-- /id:propsTable.checked.type -->
+<!-- id:propsTable.checked.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.checked.req -->
+<!-- id:propsTable.checked.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.checked.default -->
+<!-- id:propsTable.checked.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.checked.desciption -->
+</tr>
+<!-- /id:propsTable.checked -->
 </table>
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
 ### Returns: T
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+applyPendingTask(state, pending);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -113,16 +151,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

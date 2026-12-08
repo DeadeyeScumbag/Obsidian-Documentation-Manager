@@ -1,8 +1,8 @@
 # Obsidian Documentation Manager
 
-I developed this extension to assist me in tracking progress on my personal projects and automating documenation writing.
+I built this extension to track progress on personal projects and automate documentation.
 
-Obsidian Documentation Manager is a VSCode / VSCodium extension that automates markdown documentation generation based on your source files. Currently it only supports typescript and javascript source files. It mirrors your source directory into a documentation directory, and compiles markdown files automatically on file creation, updates existing markdown files on source modification, tracks to-do lists and makes them visible in VSCode, provides links to open docs directly in Obsidian, and links in the markdown files to open the source files in vscode.
+Obsidian Documentation Manager is a VS Code / VSCodium extension that generates Markdown documentation from TypeScript and JavaScript source files. It mirrors source directories into a documentation directory, creates and updates Markdown files as source files change, tracks to-do lists, and provides links between source files, documentation, and Obsidian.
 
 ## Features
 
@@ -23,7 +23,7 @@ Click the last reviewed date field to open the themed calendar, or type a date i
 
 #### ODM Settings Tab
 
-The Activity tab shows the current document properties' save status. The Dashboard's Settings tab groups the extension settings into expandable sections and lets you choose the default component type from scanned Markdown templates. Edit ordinary text list entries with the edit button; press Enter or leave the entry to save. Directory paths are displayed and changed using a folder browser.
+The Activity tab shows the current document properties' save status. The Dashboard's Settings tab groups extension settings into expandable sections and lets you choose the default component type from scanned Markdown templates. Use **Markdown Generation** to include non-exported functions and non-public class methods in generated documentation. Edit ordinary text list entries with the edit button; press Enter or leave the entry to save. Directory paths are displayed and changed using a folder browser.
 
 Cell styles accept multiline CSS declarations with syntax highlighting. Invalid declarations show an error and are not saved. Text fields save after you leave them.
 Edit property table header cells as groups under **Props table header**. New cells default their content to the ID with its first character capitalized. Cells can be added or removed; the generated table body still has five fixed columns. Header cells are always rendered as headers.
@@ -48,6 +48,29 @@ Generated `Author` and `whereUsed` frontmatter properties can be enabled or disa
 ### Typescript Parsing
 
 ODM extracts function names, arguments, comments, and return types from your source code, parses them into headings and tables, and inserts them into the generated markdown file.
+
+Each documented function has a top-level heading with its name and a `Props` section. Its description is populated from JSDoc directly above the declaration and refreshed from source on sync.
+
+By default, ODM documents exported file-level functions and public methods of exported classes. Enable **Include Non Exported Functions** (`source-doc-watcher.includeNonExportedFunctions`) to also include non-exported file-level functions and all class methods, including non-public ones. Nested functions are not included. Method headings use names such as `Service.run`; instance examples use an `instance` placeholder. When functions are excluded, their sections are retained in hidden Markdown metadata so manual edits can be restored if they are included again.
+
+To populate the **Description** column, add JSDoc to properties declared in the same source file:
+
+```ts
+interface Props {
+  /** Text displayed on the button. */
+  label: string;
+}
+
+export function Button(props: Props) {
+  return props.label;
+}
+```
+
+ODM expands locally declared properties into table rows whether the parameter is destructured or not. If a non-destructured parameter has no locally declared properties, it remains a single parameter row.
+
+Each function's props section also includes an editable TypeScript call example. Parameter names are placeholders; destructured parameters use placeholders such as `arg1`. Keep the example's ID markers intact to preserve edits during source sync.
+
+You can also edit the description cell in the generated Markdown table directly; keep its surrounding ID markers intact. On source sync, a source JSDoc description takes precedence; otherwise, the existing description is preserved. Preserved descriptions are matched by property name across the document, so functions sharing a property name cannot reliably retain different manual descriptions.
 
 ### Markdown Templating
 
@@ -83,9 +106,31 @@ Editable notes
 
 ## Requirements
 
+- VS Code or VSCodium 1.143 or later.
+- A workspace containing TypeScript or JavaScript source files.
+- Obsidian is optional; it is only needed to open documentation through Obsidian links.
+
 ## Install
 
+Install the packaged `.vsix` file from the Extensions view: open the view, select the **...** menu, choose **Install from VSIX...**, and select the package.
+
+To package this repository locally, install the project dependencies and `@vscode/vsce`, then run:
+
+```sh
+npm install
+npm install --global @vscode/vsce
+npm run package:vsix
+```
+
+The package is written to `dist/`; `npm run install:local` installs it using the `code` command-line tool.
+
 ## Quick Start
+
+1. Open a workspace containing your source code.
+2. Open **ODM** from the Activity Bar. On first startup, ODM detects supported files under `src`, `source`, or `lib` directories and begins generating paired documentation under `docs`.
+3. Open the dashboard's **Settings** tab to review the detected source roots and adjust settings.
+4. Customize templates in `docs/templates` and edit the content below the `<!-- DOC-BODY -->` marker in generated documents.
+5. To update the active source file manually, run **ODM: Generate or Update** from the Command Palette or click on the regen button at the top of the current document properties card. Use **ODM: Generate or Update All** to force a full sync.
 
 ## Debugging
 
@@ -98,3 +143,12 @@ In an extension development window, startup milestones are logged as `[ODM start
 On first startup, ODM detects directories named `src`, `source`, or `lib` that contain supported TypeScript or JavaScript files and saves them to the editable `source-doc-watcher.sourceRoots` workspace setting. Edit or remove entries there; set the list to `[]` to disable tracking. Run **ODM: Rescan Source Directories** to replace the list with newly detected roots. A root such as `admin/src` is mirrored under `docs/admin`; renaming that root or its parent in VS Code updates the setting and moves the corresponding documentation.
 
 ## Commands
+
+Run these commands from the VS Code Command Palette:
+
+- **ODM: Generate or Update** — generate or update documentation for the active source file.
+- **ODM: Generate or Update All** and **ODM: Sync All Documentation** — force a full documentation sync.
+- **ODM: Open Documentation Properties Editor** — open the properties editor for the active source file's paired Markdown document.
+- **ODM: Rescan Source Directories** — detect source directories again and update the tracked roots.
+- **ODM: Re-create Default Templates** — restore missing default templates or replace existing defaults.
+- **ODM: Re-analyze Scheduler Defaults** — measure workspace storage and system memory, then apply scheduler defaults.

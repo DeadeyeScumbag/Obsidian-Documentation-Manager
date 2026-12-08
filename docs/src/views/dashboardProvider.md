@@ -13,13 +13,11 @@ whereUsed:
   - "[dashboard-provider.test](tests/dashboard-provider.test.md)"
   - "[documentationPanel](src/views/documentationPanel.md)"
 ---
-# Documentation
+# initializeDashboardWebview
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -90,8 +88,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: void
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+initializeDashboardWebview(view, extensionUri);
+```
+<!-- /id:example -->
 
 
+# createDeferredDashboardProvider
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -181,12 +191,14 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: vscode.WebviewViewProvider
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+createDeferredDashboardProvider(extensionUri, load, profile);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -204,16 +216,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

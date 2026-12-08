@@ -40,13 +40,11 @@ whereUsed:
   - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
   - "[links](src/fileSync/markdown/primitives/links.md)"
 ---
-# Documentation
+# resInRoot
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -115,10 +113,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<string>
+### Returns: Promise&lt;string&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+resInRoot(root, relativePath);
+```
+<!-- /id:example -->
 
 
+# resPath
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -206,10 +216,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<string>
+### Returns: Promise&lt;string&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+resPath(root, targetPath, kind);
+```
+<!-- /id:example -->
 
 
+# createSiblingTempPath
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -280,12 +302,14 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: string
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+createSiblingTempPath(targetPath, suffix);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -303,16 +327,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

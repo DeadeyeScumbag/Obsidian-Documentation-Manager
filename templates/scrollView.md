@@ -22,6 +22,10 @@
 - [ ] Fits the app’s design system and established component patterns.
 - [ ] Uses native platform scrolling behavior where appropriate.
 - [ ] Avoids unnecessary dependencies and abstractions.
+- [ ] Defines scroll direction, bounded container dimensions, and content sizing.
+- [ ] Distinguishes `style` on the scroll container from `contentContainerStyle` on its content.
+- [ ] Documents keyboard, inset, and nested-scroll behavior where applicable.
+- [ ] Uses a virtualized list for large collections instead of eagerly rendering every item.
 
 ## 2. API and types
 

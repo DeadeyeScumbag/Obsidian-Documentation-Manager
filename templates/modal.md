@@ -22,6 +22,10 @@
 - [ ] Uses native platform behavior where appropriate.
 - [ ] Avoids unnecessary dependencies and abstractions.
 - [ ] Defines when the modal opens, closes, and blocks interaction with underlying content.
+- [ ] Documents controlled `visible` state and how the parent responds to close requests.
+- [ ] Handles Android hardware back through `onRequestClose`; does not rely on `BackHandler` while the modal is open.
+- [ ] Documents iOS presentation and swipe-dismissal behavior when used.
+- [ ] Checks focus, underlying content accessibility, and focus restoration on dismissal.
 
 ## 2. API and types
 

@@ -28,13 +28,11 @@ whereUsed:
   - "[cleanup](src/fileSync/scheduling/cleanup.md)"
   - "[queue](src/fileSync/scheduling/queue.md)"
 ---
-# Documentation
+# createDir
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -103,10 +101,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<string>
+### Returns: Promise&lt;string&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+createDir(root, relDir);
+```
+<!-- /id:example -->
 
 
+# readDir
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -152,33 +162,83 @@ whereUsed:
 <!-- /id:propsTable.target.desciption -->
 </tr>
 <!-- /id:propsTable.target -->
-<!-- id:propsTable.options -->
+<!-- id:propsTable.encoding -->
 <tr>
-<!-- id:propsTable.options.name -->
-<td style="vertical-align: middle;"><code>options</code></td>
-<!-- /id:propsTable.options.name -->
-<!-- id:propsTable.options.type -->
-<td style="vertical-align: middle; text-align: center;"><code>{ encoding?: BufferEncoding | null; withFileTypes: true; recursive?: boolean; }</code></td>
-<!-- /id:propsTable.options.type -->
-<!-- id:propsTable.options.req -->
+<!-- id:propsTable.encoding.name -->
+<td style="vertical-align: middle;"><code>encoding</code></td>
+<!-- /id:propsTable.encoding.name -->
+<!-- id:propsTable.encoding.type -->
+<td style="vertical-align: middle; text-align: center;"><code>BufferEncoding | null</code></td>
+<!-- /id:propsTable.encoding.type -->
+<!-- id:propsTable.encoding.req -->
 <td style="vertical-align: middle; text-align: center;"><code>false</code></td>
-<!-- /id:propsTable.options.req -->
-<!-- id:propsTable.options.default -->
-<td style="vertical-align: middle; text-align: center;"><code>{ withFileTypes: true }</code></td>
-<!-- /id:propsTable.options.default -->
-<!-- id:propsTable.options.desciption -->
+<!-- /id:propsTable.encoding.req -->
+<!-- id:propsTable.encoding.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.encoding.default -->
+<!-- id:propsTable.encoding.desciption -->
 <td style="vertical-align: middle;"></td>
-<!-- /id:propsTable.options.desciption -->
+<!-- /id:propsTable.encoding.desciption -->
 </tr>
-<!-- /id:propsTable.options -->
+<!-- /id:propsTable.encoding -->
+<!-- id:propsTable.withFileTypes -->
+<tr>
+<!-- id:propsTable.withFileTypes.name -->
+<td style="vertical-align: middle;"><code>withFileTypes</code></td>
+<!-- /id:propsTable.withFileTypes.name -->
+<!-- id:propsTable.withFileTypes.type -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.withFileTypes.type -->
+<!-- id:propsTable.withFileTypes.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.withFileTypes.req -->
+<!-- id:propsTable.withFileTypes.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.withFileTypes.default -->
+<!-- id:propsTable.withFileTypes.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.withFileTypes.desciption -->
+</tr>
+<!-- /id:propsTable.withFileTypes -->
+<!-- id:propsTable.recursive -->
+<tr>
+<!-- id:propsTable.recursive.name -->
+<td style="vertical-align: middle;"><code>recursive</code></td>
+<!-- /id:propsTable.recursive.name -->
+<!-- id:propsTable.recursive.type -->
+<td style="vertical-align: middle; text-align: center;"><code>boolean</code></td>
+<!-- /id:propsTable.recursive.type -->
+<!-- id:propsTable.recursive.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.recursive.req -->
+<!-- id:propsTable.recursive.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.recursive.default -->
+<!-- id:propsTable.recursive.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.recursive.desciption -->
+</tr>
+<!-- /id:propsTable.recursive -->
 </table>
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<Dirent<string>[]>
+### Returns: Promise&lt;Dirent&lt;string&gt;[]&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+readDir(target, options);
+```
+<!-- /id:example -->
 
 
+# updateFile
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -285,10 +345,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<string>
+### Returns: Promise&lt;string&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+updateFile(root, relFile, extension, contents);
+```
+<!-- /id:example -->
 
 
+# createMDFile
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -376,10 +448,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<string>
+### Returns: Promise&lt;string&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+createMDFile(root, relFile, contents);
+```
+<!-- /id:example -->
 
 
+# remove
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -467,10 +551,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<boolean>
+### Returns: Promise&lt;boolean&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+remove(root, relPath, kind);
+```
+<!-- /id:example -->
 
 
+# rename
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -577,10 +673,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<string | false>
+### Returns: Promise&lt;string | false&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+rename(root, fromRelativePath, toRelativePath, kind);
+```
+<!-- /id:example -->
 
 
+# readStableHash
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -630,10 +738,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<string>
+### Returns: Promise&lt;string&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+readStableHash(filePath);
+```
+<!-- /id:example -->
 
 
+# readFile
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -702,10 +822,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<string>
+### Returns: Promise&lt;string&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+readFile(filePath, options);
+```
+<!-- /id:example -->
 
 
+# fsStat
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -755,10 +887,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<Stats | undefined>
+### Returns: Promise&lt;Stats | undefined&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+fsStat(target);
+```
+<!-- /id:example -->
 
 
+# tryHandleRename
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -846,10 +990,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<boolean>
+### Returns: Promise&lt;boolean&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+tryHandleRename(targetPath, stats, inodeId);
+```
+<!-- /id:example -->
 
 
+# handleFile
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -918,14 +1074,16 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<void>
+### Returns: Promise&lt;void&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+handleFile(targetPath, detectCopies);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -943,16 +1101,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

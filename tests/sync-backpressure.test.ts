@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { TextDocument } from "vscode";
 
 const mocks = vi.hoisted(() => ({
   files: Array.from({ length: 130 }, (_, index) => `/workspace/src/${index}.ts`),
@@ -75,6 +76,7 @@ import {
   syncAllDocumentation,
   syncChangedDocumentation,
   deferDocumentPropertiesSync,
+  syncFileDocumentation,
 } from "../src/commands/docSync";
 
 describe("syncAllDocumentation backpressure", () => {
@@ -103,6 +105,16 @@ describe("syncAllDocumentation backpressure", () => {
       new Set(["/workspace/src/a.ts", "/workspace/src/b.ts"]),
     );
     expect(mocks.queueFileEvent).not.toHaveBeenCalled();
+  });
+
+  it("clears the current source hash to force a document sync", async () => {
+    const file = "/workspace/src/a.ts";
+    const document = { uri: { scheme: "file", fsPath: file }, save: vi.fn().mockResolvedValue(true) } as unknown as TextDocument;
+    mocks.hashes.set(file, "unchanged");
+    await expect(syncFileDocumentation(document)).resolves.toBe(file);
+    expect(document.save).toHaveBeenCalledOnce();
+    expect(mocks.hashes.has(file)).toBe(false);
+    expect(mocks.queueFileEvent).toHaveBeenCalledWith(file, expect.objectContaining({ dev: 1, ino: 2 }), false);
   });
 
   it("does not queue files when the previous session is unchanged", async () => {

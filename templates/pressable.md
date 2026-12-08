@@ -22,6 +22,10 @@
 - [ ] Fits the app’s design system and established component patterns.
 - [ ] Uses native platform behavior where appropriate.
 - [ ] Avoids unnecessary dependencies and abstractions.
+- [ ] Defines `onPressIn`, `onPressOut`, `onPress`, and `onLongPress` behavior where exposed.
+- [ ] Documents disabled behavior, `hitSlop`, and press retention settings when customized.
+- [ ] Verifies pressed feedback, cancelled gestures, and long-press behavior without assuming a fixed callback sequence.
+- [ ] Gives the interactive element an appropriate role, label, and disabled state.
 
 ## 2. API and types
 

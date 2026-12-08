@@ -22,13 +22,11 @@ whereUsed:
   - "[tables](src/fileSync/markdown/blocks/tables.md)"
   - "[bug](src/fileSync/markdown/primitives/bug.md)"
 ---
-# Documentation
+# readComponentTypeMarker
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -80,8 +78,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: string | undefined
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+readComponentTypeMarker(markdown);
+```
+<!-- /id:example -->
 
 
+# addComponentTypeMarker
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -152,8 +162,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: string
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+addComponentTypeMarker(markdownHeader, componentType);
+```
+<!-- /id:example -->
 
 
+# mdIDMarker
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -224,12 +246,14 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: string
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+mdIDMarker(id, value);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -247,16 +271,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

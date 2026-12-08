@@ -24,13 +24,11 @@ whereUsed:
   - "[locking](src/fileSync/scheduling/locking.md)"
   - "[validation](src/fileSync/scheduling/validation.md)"
 ---
-# Documentation
+# initialize
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -41,10 +39,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<void>
+### Returns: Promise&lt;void&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+initialize();
+```
+<!-- /id:example -->
 
 
+# eventRouter
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -132,10 +142,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<void>
+### Returns: Promise&lt;void&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+eventRouter(targetPath, stats, detectCopies);
+```
+<!-- /id:example -->
 
 
+# queueWatchedFile
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -225,8 +247,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: void
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+queueWatchedFile(filePath, stats, isInitialScanEvent);
+```
+<!-- /id:example -->
 
 
+# queueFileEvent
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -333,10 +367,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<void>
+### Returns: Promise&lt;void&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+queueFileEvent(targetPath, stats, detectCopies, attempt);
+```
+<!-- /id:example -->
 
 
+# getPendingFileEvents
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -349,8 +395,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: string[]
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+getPendingFileEvents();
+```
+<!-- /id:example -->
 
 
+# setDeferredFileEvents
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -402,8 +460,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: void
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+setDeferredFileEvents(files);
+```
+<!-- /id:example -->
 
 
+# getCurrentFileEvent
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -416,8 +486,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: string | undefined
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+getCurrentFileEvent();
+```
+<!-- /id:example -->
 
 
+# onDidChangeFileEvents
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -467,10 +549,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: () => void
+### Returns: () =&gt; void
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+onDidChangeFileEvents(listener);
+```
+<!-- /id:example -->
 
 
+# setBeforeFilesystemTask
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -522,8 +616,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: void
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+setBeforeFilesystemTask(callback);
+```
+<!-- /id:example -->
 
 
+# onDidFinishFilesystemTask
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -573,10 +679,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: () => void
+### Returns: () =&gt; void
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+onDidFinishFilesystemTask(listener);
+```
+<!-- /id:example -->
 
 
+# serializeFilesystemTask
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -626,10 +744,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<T>
+### Returns: Promise&lt;T&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+serializeFilesystemTask(task);
+```
+<!-- /id:example -->
 
 
+# queueFilesystemCheckpoint
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -679,10 +809,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<void>
+### Returns: Promise&lt;void&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+queueFilesystemCheckpoint(task);
+```
+<!-- /id:example -->
 
 
+# shutdownScheduling
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -693,14 +835,16 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<void>
+### Returns: Promise&lt;void&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+shutdownScheduling();
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -718,16 +862,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

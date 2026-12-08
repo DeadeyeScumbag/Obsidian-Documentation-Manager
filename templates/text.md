@@ -31,6 +31,10 @@
 - [ ] Fits the app’s design system and established component patterns.
 - [ ] Uses native platform behavior where appropriate.
 - [ ] Avoids unnecessary dependencies and abstractions.
+- [ ] Documents text content, nested text, and formatting or emphasis where used.
+- [ ] Checks font scaling, wrapping, `numberOfLines`, and truncation for supported layouts.
+- [ ] Documents selectable or pressable text behavior only when enabled.
+- [ ] Preserves meaningful reading order and accessible labels.
 
 ## 2. API and types
 

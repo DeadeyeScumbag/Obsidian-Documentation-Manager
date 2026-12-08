@@ -29,13 +29,11 @@ whereUsed:
   - "[cleanup](src/fileSync/scheduling/cleanup.md)"
   - "[queue](src/fileSync/scheduling/queue.md)"
 ---
-# Documentation
+# safeLstat
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -85,10 +83,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<Stats | undefined>
+### Returns: Promise&lt;Stats | undefined&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+safeLstat(targetPath);
+```
+<!-- /id:example -->
 
 
+# isSymLink
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -138,10 +148,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<boolean>
+### Returns: Promise&lt;boolean&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+isSymLink(path);
+```
+<!-- /id:example -->
 
 
+# containsMatchingFile
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -191,10 +213,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<boolean>
+### Returns: Promise&lt;boolean&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+containsMatchingFile(dirPath);
+```
+<!-- /id:example -->
 
 
+# targType
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -244,10 +278,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<TargetType | undefined>
+### Returns: Promise&lt;TargetType | undefined&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+targType(targetPath);
+```
+<!-- /id:example -->
 
 
+# isUnderRecentlyRenamedDir
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -299,12 +345,14 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: boolean
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+isUnderRecentlyRenamedDir(filePath);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -322,16 +370,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

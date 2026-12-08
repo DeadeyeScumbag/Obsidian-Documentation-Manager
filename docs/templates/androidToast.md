@@ -1,9 +1,3 @@
-## API Signature
-
----
-
-[Function name and TypeScript signature]
-
 ## Interaction contract
 
 ---

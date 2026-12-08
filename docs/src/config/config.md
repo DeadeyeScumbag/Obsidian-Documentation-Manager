@@ -50,13 +50,11 @@ whereUsed:
   - "[checkbox](src/fileSync/markdown/primitives/checkbox.md)"
   - "[links](src/fileSync/markdown/primitives/links.md)"
 ---
-# Documentation
+# getActiveWorkspaceFolder
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -108,8 +106,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: vscode.WorkspaceFolder | undefined
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+getActiveWorkspaceFolder(resource);
+```
+<!-- /id:example -->
 
 
+# getSignedInAccountName
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -120,10 +130,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<string>
+### Returns: Promise&lt;string&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+getSignedInAccountName();
+```
+<!-- /id:example -->
 
 
+# getWatcherConfig
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -175,8 +197,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: WatcherConfig
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+getWatcherConfig(resource);
+```
+<!-- /id:example -->
 
 
+# detectSourceConfiguration
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -226,10 +260,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<DetectedSourceConfiguration>
+### Returns: Promise&lt;DetectedSourceConfiguration&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+detectSourceConfiguration(resource);
+```
+<!-- /id:example -->
 
 
+# persistDetectedSourceExtensions
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -298,10 +344,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<string[]>
+### Returns: Promise&lt;string[]&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+persistDetectedSourceExtensions(extensions, resource);
+```
+<!-- /id:example -->
 
 
+# detectSourceRoots
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -351,10 +409,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<string[]>
+### Returns: Promise&lt;string[]&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+detectSourceRoots(resource);
+```
+<!-- /id:example -->
 
 
+# initializeSourceRoots
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -404,10 +474,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<string[]>
+### Returns: Promise&lt;string[]&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+initializeSourceRoots(resource);
+```
+<!-- /id:example -->
 
 
+# rescanSourceRoots
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -457,10 +539,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<string[]>
+### Returns: Promise&lt;string[]&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+rescanSourceRoots(resource);
+```
+<!-- /id:example -->
 
 
+# updateSourceRoots
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -529,14 +623,16 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<void>
+### Returns: Promise&lt;void&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+updateSourceRoots(roots, resource);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -554,16 +650,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

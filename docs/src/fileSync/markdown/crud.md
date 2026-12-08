@@ -9,6 +9,7 @@ Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
+  - "[function-selection-sync.test](tests/function-selection-sync.test.md)"
   - "[markdown-component-fallback.test](tests/markdown-component-fallback.test.\
     md)"
   - "[docSync](src/commands/docSync.md)"
@@ -23,13 +24,11 @@ whereUsed:
   - "[tables](src/fileSync/markdown/blocks/tables.md)"
   - "[bug](src/fileSync/markdown/primitives/bug.md)"
 ---
-# Documentation
+# updateComponentTemplate
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -98,10 +97,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<string>
+### Returns: Promise&lt;string&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+updateComponentTemplate(markdown, componentType);
+```
+<!-- /id:example -->
 
 
+# scaffoldNewDocumentation
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -170,10 +181,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<void>
+### Returns: Promise&lt;void&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+scaffoldNewDocumentation(targetPath, propTables);
+```
+<!-- /id:example -->
 
 
+# updateDocumentation
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -242,14 +265,16 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<void>
+### Returns: Promise&lt;void&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+updateDocumentation(targetPath, propTables);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -267,16 +292,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

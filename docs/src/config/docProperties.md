@@ -28,13 +28,11 @@ whereUsed:
   - "[SettingEditor](src/views/components/forms/SettingEditor.md)"
   - "[TextListEditor](src/views/components/forms/TextListEditor.md)"
 ---
-# Documentation
+# isReservedDocPropertyName
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -86,8 +84,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: boolean
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+isReservedDocPropertyName(name);
+```
+<!-- /id:example -->
 
 
+# resolveDefaultComponentType
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -139,8 +149,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: string
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+resolveDefaultComponentType(componentKinds);
+```
+<!-- /id:example -->
 
 
+# getDocPropertyOptions
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -230,8 +252,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: DocPropertyScalar[]
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+getDocPropertyOptions(name, definitions, componentKinds);
+```
+<!-- /id:example -->
 
 
+# copyRenamedRootDefaults
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -319,10 +353,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Record<string, DocPropertyDefinition> | undefined
+### Returns: Record&lt;string, DocPropertyDefinition&gt; | undefined
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+copyRenamedRootDefaults(fields, oldRoots, newRoots);
+```
+<!-- /id:example -->
 
 
+# isDocPropertyValue
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -412,8 +458,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: boolean
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+isDocPropertyValue(type, value, validValues);
+```
+<!-- /id:example -->
 
 
+# validateDocPropertyDefinition
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -484,12 +542,14 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: string | undefined
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+validateDocPropertyDefinition(name, value);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -507,16 +567,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

@@ -305,40 +305,46 @@
         "title": "Markdown Generation",
         "order": 2,
         "properties": {
+          "source-doc-watcher.includeNonExportedFunctions": {
+            "type": "boolean",
+            "order": 0,
+            "default": false,
+            "description": "Include non-exported file-level functions and non-public class methods in generated documentation. When disabled, only exported functions and public methods of exported classes are included."
+          },
           "source-doc-watcher.cellStyleLeft": {
             "type": "string",
-            "order": 0,
+            "order": 1,
             "default": "vertical-align: middle;",
             "description": "Inline style used for left-aligned documentation table cells."
           },
           "source-doc-watcher.cellStyleCenter": {
             "type": "string",
-            "order": 1,
+            "order": 2,
             "default": "vertical-align: middle; text-align: center;",
             "description": "Inline style used for centered documentation table cells."
           },
           "source-doc-watcher.cellStyleRight": {
             "type": "string",
-            "order": 2,
+            "order": 3,
             "default": "vertical-align: middle; text-align: right;",
             "description": "Inline style used for right-aligned documentation table cells."
           },
           "source-doc-watcher.mdCheckboxString": {
             "type": "string",
-            "order": 3,
+            "order": 4,
             "default": "- [ ]",
             "description": "Markdown checkbox prefix used for generated bug entries."
           },
           "source-doc-watcher.docBodyMarker": {
             "type": "string",
             "minLength": 1,
-            "order": 4,
+            "order": 5,
             "default": "\n<!-- DOC-BODY -->\n",
             "description": "Marker separating the generated documentation header from its editable body."
           },
           "source-doc-watcher.propsTableHeader": {
             "type": "object",
-            "order": 5,
+            "order": 6,
             "default": {
               "id": "header",
               "header": true,

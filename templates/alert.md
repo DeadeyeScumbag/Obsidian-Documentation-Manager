@@ -21,19 +21,23 @@
 - [ ] Fits the app’s design system and established component patterns.
 - [ ] Uses native platform behavior where appropriate.
 - [ ] Avoids unnecessary dependencies and abstractions.
+- [ ] Identifies whether this uses the native `Alert` API or a custom alert component.
+- [ ] Documents action order and platform-specific button limits and styles for native alerts.
+- [ ] Documents Android `cancelable` and `onDismiss` behavior when using a dismissible native alert.
+- [ ] Does not assume native alerts support arbitrary JSX, controlled visibility, or loading actions.
 
 ## 2. API and types
 
 ---
 
-- [ ] Props are named consistently and describe intent.
+- [ ] Parameters or props are named consistently and describe intent.
 - [ ] Required, optional, and mutually exclusive props are clear.
 - [ ] Defaults are intentional and documented.
 - [ ] Action types define labels, roles, and callbacks.
 - [ ] Public types are exported where consumers need them.
 - [ ] Types reject invalid combinations where practical.
 - [ ] No unnecessary `any`; external data is validated at the boundary.
-- [ ] Avoids exposing internal implementation details as public props.
+- [ ] Avoids exposing internal implementation details in the public API.
 
 ## 3. Behavior and states
 
@@ -44,7 +48,7 @@ Document expected behavior for every relevant state:
 - [ ] Default / visible
 - [ ] Hidden
 - [ ] Pressed / focused
-- [ ] Disabled actions
+- [ ] Disabled actions, if supported by a custom alert
 - [ ] Loading action, if supported
 - [ ] Error during action handling
 - [ ] Long, empty, or missing title and message
@@ -60,7 +64,7 @@ Document expected behavior for every relevant state:
 - [ ] Uses appropriate React Native primitives.
 - [ ] Separates rendering, business logic, and data access where useful.
 - [ ] Keeps state local unless it must be shared or controlled.
-- [ ] Uses stable keys for rendered actions.
+- [ ] Uses stable keys for actions rendered by a custom alert.
 - [ ] Cleans up subscriptions, timers, listeners, and async work.
 - [ ] Handles stale async results and unmounts safely.
 - [ ] Avoids mutating props, state, or shared data.
@@ -73,7 +77,7 @@ Document expected behavior for every relevant state:
 
 ---
 
-- [ ] Exposes an appropriate alert or dialog accessibility role.
+- [ ] Custom alerts expose an appropriate alert or dialog accessibility role.
 - [ ] Provides clear, localized labels for the title, message, and actions.
 - [ ] Announces the alert when it appears.
 - [ ] Communicates disabled, selected, expanded, checked, or busy state where relevant.
@@ -93,7 +97,7 @@ Document expected behavior for every relevant state:
 - [ ] Supports light/dark themes and other app themes where required.
 - [ ] Handles long text, localization, and right-to-left layouts.
 - [ ] Avoids hard-coded dimensions unless they are part of the design spec.
-- [ ] Has clear pressed, focused, disabled, loading, and error visuals.
+- [ ] Custom alert states have clear visuals where supported.
 - [ ] Behaves correctly on small screens and with larger text settings.
 - [ ] Uses platform-specific visual differences intentionally.
 - [ ] Maintains readable contrast and clear action hierarchy.
@@ -104,7 +108,7 @@ Document expected behavior for every relevant state:
 
 - [ ] Avoids expensive work during render.
 - [ ] Avoids unnecessary state updates and re-renders.
-- [ ] Handles long action lists appropriately.
+- [ ] Keeps action counts within the supported platform limits.
 - [ ] Avoids creating avoidable inline objects or callbacks in hot paths.
 - [ ] Animations use an appropriate approach and remain responsive.
 - [ ] Performance was checked in a release build on representative devices.
@@ -130,10 +134,10 @@ Document expected behavior for every relevant state:
 ---
 
 - [ ] Renders the expected title, message, and actions.
-- [ ] Tests visible and hidden states.
+- [ ] Tests presentation and dismissal, including visibility state for custom alerts.
 - [ ] Tests action callbacks and relevant payloads.
 - [ ] Tests dismissal and cancellation behavior.
-- [ ] Covers disabled, loading, error, and edge states.
+- [ ] Covers supported action states and error cases.
 - [ ] Covers accessibility labels, roles, and state.
 - [ ] Uses user-facing queries where possible.
 - [ ] Avoids testing internal state or implementation details.
@@ -156,7 +160,7 @@ Document expected behavior for every relevant state:
 ---
 
 - [ ] Documents required setup, dependencies, and platform limitations.
-- [ ] Documents props, defaults, callbacks, and state behavior.
+- [ ] Documents parameters or props, defaults, callbacks, and state behavior.
 - [ ] Describes action roles and dismissal behavior.
 - [ ] Shows important variants and states.
 - [ ] Notes accessibility expectations for consumers.

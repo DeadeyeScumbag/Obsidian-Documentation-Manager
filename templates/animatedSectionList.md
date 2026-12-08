@@ -21,6 +21,10 @@
 - [ ] Fits the app’s design system and established section-list and animation patterns.
 - [ ] Uses native platform behavior where appropriate.
 - [ ] Avoids unnecessary dependencies and abstractions.
+- [ ] Defines section data, item and section keys, and header or footer rendering.
+- [ ] Updates `extraData` when rendered items or headers depend on state outside `sections`.
+- [ ] Preserves scroll callbacks while mapping scroll events to animated values.
+- [ ] Checks driver compatibility and animation behavior as virtualized rows mount and unmount.
 
 ## 2. API and types
 

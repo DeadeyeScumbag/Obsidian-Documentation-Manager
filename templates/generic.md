@@ -12,11 +12,7 @@
 
 ---
 
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
+[Add a representative usage example for this component.]
 
 # To Do
 
@@ -29,8 +25,10 @@
 - [ ] Solves a clearly defined user or product need.
 - [ ] Has a focused responsibility; unrelated behavior lives elsewhere.
 - [ ] Fits the app’s design system and established component patterns.
-- [ ] Uses native platform behavior where appropriate.
+- [ ] Uses the appropriate platform and framework behavior.
 - [ ] Avoids unnecessary dependencies and abstractions.
+- [ ] Documents the component's actual purpose, inputs, outputs, and supported states.
+- [ ] Applies interaction, accessibility, platform, and error checks only where relevant.
 
 ## 2. API and types
 
@@ -66,10 +64,10 @@ Document expected behavior for every relevant state:
 
 ---
 
-- [ ] Uses appropriate React Native primitives.
+- [ ] Uses appropriate framework and platform primitives.
 - [ ] Separates rendering, business logic, and data access where useful.
 - [ ] Keeps state local unless it must be shared or controlled.
-- [ ] Uses stable keys for rendered collections.
+- [ ] Uses stable keys for rendered collections, if any.
 - [ ] Cleans up subscriptions, timers, listeners, and async work.
 - [ ] Handles stale async results and unmounts safely.
 - [ ] Avoids mutating props, state, or shared data.
@@ -90,7 +88,7 @@ Document expected behavior for every relevant state:
 - [ ] Decorative content is hidden from assistive technology.
 - [ ] Color is not the only way meaning or state is communicated.
 - [ ] Text supports system font scaling without clipping or overlap.
-- [ ] Tested manually with VoiceOver on iOS and TalkBack on Android.
+- [ ] Tested with assistive technology on supported platforms where applicable.
 
 ## 6. Visual design and theming
 
@@ -100,7 +98,7 @@ Document expected behavior for every relevant state:
 - [ ] Supports light/dark themes and other app themes where required.
 - [ ] Handles long text, localization, and right-to-left layouts.
 - [ ] Avoids hard-coded dimensions unless they are part of the design spec.
-- [ ] Has clear pressed, focused, disabled, loading, and error visuals.
+- [ ] Has clear visuals for supported interaction and status states.
 - [ ] Behaves correctly on small screens and with larger text settings.
 - [ ] Uses platform-specific visual differences intentionally.
 

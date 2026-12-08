@@ -11,14 +11,13 @@ reviewedBy: ""
 whereUsed:
   - "[startup-dependencies.test](tests/startup-dependencies.test.md)"
   - "[sync-backpressure.test](tests/sync-backpressure.test.md)"
+  - "[documentationPanel](src/views/documentationPanel.md)"
 ---
-# Documentation
+# syncFileDocumentation
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -68,10 +67,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<string>
+### Returns: Promise&lt;string&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+syncFileDocumentation(document);
+```
+<!-- /id:example -->
 
 
+# syncAllDocumentation
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -82,10 +93,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<number>
+### Returns: Promise&lt;number&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+syncAllDocumentation();
+```
+<!-- /id:example -->
 
 
+# deferDocumentPropertiesSync
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -96,10 +119,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<number>
+### Returns: Promise&lt;number&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+deferDocumentPropertiesSync();
+```
+<!-- /id:example -->
 
 
+# syncChangedDocumentation
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -149,10 +184,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<number>
+### Returns: Promise&lt;number&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+syncChangedDocumentation(snapshot);
+```
+<!-- /id:example -->
 
 
+# syncDocumentationForComponentType
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -202,14 +249,16 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<number>
+### Returns: Promise&lt;number&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+syncDocumentationForComponentType(componentType);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -227,16 +276,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

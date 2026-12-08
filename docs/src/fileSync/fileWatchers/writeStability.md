@@ -12,18 +12,218 @@ whereUsed:
   - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
   - "[srcWatcher](src/fileSync/fileWatchers/srcWatcher.md)"
 ---
-# Documentation
+# WriteStability.queue
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
-## Notes
+<!-- /id:functionDescription -->
+## Props
 ---
-<!-- id:notes -->
+<!-- id:extends -->
 
-<!-- /id:notes -->
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.event -->
+<tr>
+<!-- id:propsTable.event.name -->
+<td style="vertical-align: middle;"><code>event</code></td>
+<!-- /id:propsTable.event.name -->
+<!-- id:propsTable.event.type -->
+<td style="vertical-align: middle; text-align: center;"><code>WriteEvent</code></td>
+<!-- /id:propsTable.event.type -->
+<!-- id:propsTable.event.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.event.req -->
+<!-- id:propsTable.event.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.event.default -->
+<!-- id:propsTable.event.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.event.desciption -->
+</tr>
+<!-- /id:propsTable.event -->
+<!-- id:propsTable.path -->
+<tr>
+<!-- id:propsTable.path.name -->
+<td style="vertical-align: middle;"><code>path</code></td>
+<!-- /id:propsTable.path.name -->
+<!-- id:propsTable.path.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string</code></td>
+<!-- /id:propsTable.path.type -->
+<!-- id:propsTable.path.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.path.req -->
+<!-- id:propsTable.path.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.path.default -->
+<!-- id:propsTable.path.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.path.desciption -->
+</tr>
+<!-- /id:propsTable.path -->
+<!-- id:propsTable.threshold -->
+<tr>
+<!-- id:propsTable.threshold.name -->
+<td style="vertical-align: middle;"><code>threshold</code></td>
+<!-- /id:propsTable.threshold.name -->
+<!-- id:propsTable.threshold.type -->
+<td style="vertical-align: middle; text-align: center;"><code>number</code></td>
+<!-- /id:propsTable.threshold.type -->
+<!-- id:propsTable.threshold.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.threshold.req -->
+<!-- id:propsTable.threshold.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.threshold.default -->
+<!-- id:propsTable.threshold.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.threshold.desciption -->
+</tr>
+<!-- /id:propsTable.threshold -->
+<!-- id:propsTable.interval -->
+<tr>
+<!-- id:propsTable.interval.name -->
+<td style="vertical-align: middle;"><code>interval</code></td>
+<!-- /id:propsTable.interval.name -->
+<!-- id:propsTable.interval.type -->
+<td style="vertical-align: middle; text-align: center;"><code>number</code></td>
+<!-- /id:propsTable.interval.type -->
+<!-- id:propsTable.interval.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.interval.req -->
+<!-- id:propsTable.interval.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.interval.default -->
+<!-- id:propsTable.interval.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.interval.desciption -->
+</tr>
+<!-- /id:propsTable.interval -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: void
+<!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+instance.queue(event, path, threshold, interval);
+```
+<!-- /id:example -->
+
+
+# WriteStability.cancel
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.path -->
+<tr>
+<!-- id:propsTable.path.name -->
+<td style="vertical-align: middle;"><code>path</code></td>
+<!-- /id:propsTable.path.name -->
+<!-- id:propsTable.path.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string</code></td>
+<!-- /id:propsTable.path.type -->
+<!-- id:propsTable.path.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.path.req -->
+<!-- id:propsTable.path.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.path.default -->
+<!-- id:propsTable.path.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.path.desciption -->
+</tr>
+<!-- /id:propsTable.path -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: boolean
+<!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+instance.cancel(path);
+```
+<!-- /id:example -->
+
+
+# WriteStability.clear
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: void
+<!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+instance.clear();
+```
+<!-- /id:example -->
+
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -41,16 +241,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

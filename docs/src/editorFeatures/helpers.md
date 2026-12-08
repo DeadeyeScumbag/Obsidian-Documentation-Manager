@@ -17,13 +17,11 @@ whereUsed:
   - "[ActivityPanel](src/views/components/ActivityPanel.md)"
   - "[CompletionSummary](src/views/components/display/CompletionSummary.md)"
 ---
-# Documentation
+# getPairedMarkdownPath
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -75,8 +73,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: string | undefined
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+getPairedMarkdownPath(document);
+```
+<!-- /id:example -->
 
 
+# readCompletionStats
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -126,10 +136,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<{ checked: number; total: number; percent: number; } | undefined>
+### Returns: Promise&lt;{ checked: number; total: number; percent: number; } | undefined&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+readCompletionStats(markdownPath);
+```
+<!-- /id:example -->
 
 
+# countCompletionStats
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -181,8 +203,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: { checked: number; total: number; percent: number; }
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+countCompletionStats(markdown);
+```
+<!-- /id:example -->
 
 
+# getCompletionTasks
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -234,8 +268,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: CompletionTask[]
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+getCompletionTasks(markdown);
+```
+<!-- /id:example -->
 
 
+# getDocumentationRootForSourceFile
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -287,8 +333,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: string | undefined
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+getDocumentationRootForSourceFile(sourcePath);
+```
+<!-- /id:example -->
 
 
+# readRootCompletionStats
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -338,10 +396,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<{ checked: number; total: number; percent: number; }>
+### Returns: Promise&lt;{ checked: number; total: number; percent: number; }&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+readRootCompletionStats(root);
+```
+<!-- /id:example -->
 
 
+# refreshHeaderCodeLenses
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -354,12 +424,105 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: void
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
+```ts
+refreshHeaderCodeLenses();
+```
+<!-- /id:example -->
+
+
+# RootCompletionCache.load
 ---
-<!-- id:notes -->
+<!-- id:functionDescription -->
 
-<!-- /id:notes -->
+<!-- /id:functionDescription -->
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: Promise&lt;{ checked: number; total: number; percent: number; }&gt;
+<!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+instance.load();
+```
+<!-- /id:example -->
+
+
+# RootCompletionCache.refresh
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.target -->
+<tr>
+<!-- id:propsTable.target.name -->
+<td style="vertical-align: middle;"><code>target</code></td>
+<!-- /id:propsTable.target.name -->
+<!-- id:propsTable.target.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string</code></td>
+<!-- /id:propsTable.target.type -->
+<!-- id:propsTable.target.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.target.req -->
+<!-- id:propsTable.target.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.target.default -->
+<!-- id:propsTable.target.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.target.desciption -->
+</tr>
+<!-- /id:propsTable.target -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: Promise&lt;{ checked: number; total: number; percent: number; }&gt;
+<!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+instance.refresh(target);
+```
+<!-- /id:example -->
+
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -377,16 +540,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

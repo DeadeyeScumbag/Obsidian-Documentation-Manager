@@ -2,9 +2,8 @@
 
 ---
 
-- **Primary action:** [What activity or process the indicator represents]
-- **Secondary action:** [What happens, if applicable]
-- **Dismissal / cancellation:** [How the indicator stops or is dismissed]
+- **Activity:** [Which operation the indicator represents]
+- **Visibility:** [When animation starts and stops and whether the indicator remains visible]
 - **Failure behavior:** [How failure is communicated and what the user can do]
 - **State ownership:** [Internal, controlled by parent, or both]
 
@@ -21,6 +20,9 @@
 - [ ] Fits the app’s design system and established component patterns.
 - [ ] Uses native platform behavior where appropriate.
 - [ ] Avoids unnecessary dependencies and abstractions.
+- [ ] Documents how `animating`, `size`, and `color` are configured when exposed.
+- [ ] Accounts for `hidesWhenStopped` on iOS without assuming the same behavior on Android.
+- [ ] Keeps the indicator's visibility in sync with the operation, including failure and cancellation.
 
 ## 2. API and types
 
@@ -43,10 +45,7 @@ Document expected behavior for every relevant state:
 
 - [ ] Default / animating
 - [ ] Stopped / hidden
-- [ ] Disabled, if supported
 - [ ] Loading / busy context
-- [ ] Selected / active, if applicable
-- [ ] Empty, if applicable
 - [ ] Error and recovery
 - [ ] Long or missing accessibility label
 - [ ] Repeated start / stop

@@ -37,6 +37,11 @@ const mocks = vi.hoisted(() => ({
   folder: undefined as { uri: { fsPath: string } } | undefined,
   executeCommand: vi.fn(async () => true),
   updateConfiguration: vi.fn(),
+  syncFileDocumentation: vi.fn(),
+}));
+
+vi.mock("../src/commands/docSync", () => ({
+  syncFileDocumentation: mocks.syncFileDocumentation,
 }));
 
 vi.mock("vscode", () => {
@@ -184,6 +189,51 @@ import type { PanelState } from "../src/views/documentationPanel";
 import type * as vscode from "vscode";
 
 describe("root completion refresh", () => {
+  it("queues a forced sync only for the source paired with the requested document", async () => {
+    mocks.editor.document.uri.fsPath = "/workspace/admin/src/file.ts";
+    mocks.syncFileDocumentation.mockReset().mockResolvedValue("admin/src/file.ts");
+    mocks.readFile.mockResolvedValue("---\n{}\n---\n");
+    mocks.getAccount.mockResolvedValue("User");
+    mocks.readRoot.mockResolvedValue({ checked: 0, total: 0, percent: 0 });
+    const view = {
+      visible: true,
+      webview: {
+        postMessage: vi.fn(async () => true),
+        onDidReceiveMessage: (callback: typeof mocks.onMessage) => {
+          mocks.onMessage = callback;
+          return { dispose: () => undefined };
+        },
+      },
+      onDidChangeVisibility: () => ({ dispose: () => undefined }),
+      onDidDispose: (callback: () => void) => { mocks.onDispose = callback; },
+    };
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    new DocumentationPanelProvider([], {} as vscode.Uri)
+      .attachWebviewView(view as unknown as vscode.WebviewView, true);
+    try {
+      mocks.onMessage?.({ type: "syncDocument", filePath: "/workspace/docs/admin/file.md" });
+      await vi.waitFor(() => expect(view.webview.postMessage).toHaveBeenCalledWith({
+        type: "syncDocumentResult", filePath: "/workspace/docs/admin/file.md", success: true,
+      }));
+      expect(mocks.syncFileDocumentation).toHaveBeenCalledWith(mocks.editor.document);
+
+      mocks.onMessage?.({ type: "syncDocument", filePath: "/workspace/docs/mobile/file.md" });
+      await vi.waitFor(() => expect(view.webview.postMessage).toHaveBeenCalledWith(
+        expect.objectContaining({ type: "syncDocumentResult", success: false, error: "The active source file changed. Refresh the panel." }),
+      ));
+      expect(mocks.syncFileDocumentation).toHaveBeenCalledOnce();
+
+      mocks.syncFileDocumentation.mockRejectedValueOnce(new Error("Cannot save source"));
+      mocks.onMessage?.({ type: "syncDocument", filePath: "/workspace/docs/admin/file.md" });
+      await vi.waitFor(() => expect(view.webview.postMessage).toHaveBeenCalledWith(
+        expect.objectContaining({ type: "syncDocumentResult", success: false, error: "Cannot save source" }),
+      ));
+    } finally {
+      mocks.onDispose?.();
+      log.mockRestore();
+    }
+  });
+
   it("waits for a document property save before returning to Activity", async () => {
     mocks.folder = { uri: { fsPath: "/workspace" } };
     mocks.executeCommand.mockClear();

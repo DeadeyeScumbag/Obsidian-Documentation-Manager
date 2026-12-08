@@ -31,6 +31,10 @@
 - [ ] Fits the app’s design system and established component patterns.
 - [ ] Uses native platform behavior where appropriate.
 - [ ] Avoids unnecessary dependencies and abstractions.
+- [ ] Defines the container's children, layout, sizing, and overflow or clipping behavior.
+- [ ] Documents touch or pointer handling only if the container actually participates in interaction.
+- [ ] Keeps child accessibility semantics intact unless the container intentionally groups or hides them.
+- [ ] Checks layout across screen sizes, text scaling, and right-to-left layouts where relevant.
 
 ## 2. API and types
 

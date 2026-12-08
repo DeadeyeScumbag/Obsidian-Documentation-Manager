@@ -12,15 +12,11 @@ whereUsed:
   - "[pending-syncs.test](tests/pending-syncs.test.md)"
   - "[documentationPanelApp](src/views/documentationPanelApp.md)"
 ---
-# Documentation
+# PendingSyncs
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-Shows the current syncing file inline with the pending sync count. The count includes the current file and queued files; queued file names are not displayed.
-
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -91,12 +87,14 @@ Shows the current syncing file inline with the pending sync count. The count inc
 <!-- id:returns -->
 ### Returns: React.JSX.Element
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+PendingSyncs(arg1);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -114,16 +112,6 @@ Shows the current syncing file inline with the pending sync count. The count inc
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

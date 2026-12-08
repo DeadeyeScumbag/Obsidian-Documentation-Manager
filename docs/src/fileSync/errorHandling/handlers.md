@@ -17,13 +17,11 @@ whereUsed:
   - "[validation](src/fileSync/fileSystem/validation.md)"
   - "[queue](src/fileSync/scheduling/queue.md)"
 ---
-# Documentation
+# handleEventError
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -151,12 +149,14 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: void
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+handleEventError(error, targetPath, stats, detectCopies, attempt);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -174,16 +174,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

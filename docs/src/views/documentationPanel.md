@@ -23,20 +23,199 @@ whereUsed:
   - "[PropertiesForm](src/views/components/forms/PropertiesForm.md)"
   - "[SettingEditor](src/views/components/forms/SettingEditor.md)"
 ---
-# Documentation
+# DocumentationPanelProvider.waitForPendingSaves
 ---
-## Description
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
+## Props
 ---
-<!-- id:description -->
+<!-- id:extends -->
 
-Provides dashboard state and message handling for the React webview.
+<!-- /id:extends -->
+<!-- id:propsTable -->
 
-<!-- /id:description -->
-## Notes
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: Promise&lt;void&gt;
+<!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+instance.waitForPendingSaves();
+```
+<!-- /id:example -->
+
+
+# DocumentationPanelProvider.resolveWebviewView
 ---
-<!-- id:notes -->
+<!-- id:functionDescription -->
 
-<!-- /id:notes -->
+<!-- /id:functionDescription -->
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.view -->
+<tr>
+<!-- id:propsTable.view.name -->
+<td style="vertical-align: middle;"><code>view</code></td>
+<!-- /id:propsTable.view.name -->
+<!-- id:propsTable.view.type -->
+<td style="vertical-align: middle; text-align: center;"><code>vscode.WebviewView</code></td>
+<!-- /id:propsTable.view.type -->
+<!-- id:propsTable.view.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.view.req -->
+<!-- id:propsTable.view.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.view.default -->
+<!-- id:propsTable.view.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.view.desciption -->
+</tr>
+<!-- /id:propsTable.view -->
+<!-- id:propsTable._context -->
+<tr>
+<!-- id:propsTable._context.name -->
+<td style="vertical-align: middle;"><code>_context</code></td>
+<!-- /id:propsTable._context.name -->
+<!-- id:propsTable._context.type -->
+<td style="vertical-align: middle; text-align: center;"><code>vscode.WebviewViewResolveContext<unknown></code></td>
+<!-- /id:propsTable._context.type -->
+<!-- id:propsTable._context.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable._context.req -->
+<!-- id:propsTable._context.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable._context.default -->
+<!-- id:propsTable._context.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable._context.desciption -->
+</tr>
+<!-- /id:propsTable._context -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: void
+<!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+instance.resolveWebviewView(view, _context);
+```
+<!-- /id:example -->
+
+
+# DocumentationPanelProvider.attachWebviewView
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.view -->
+<tr>
+<!-- id:propsTable.view.name -->
+<td style="vertical-align: middle;"><code>view</code></td>
+<!-- /id:propsTable.view.name -->
+<!-- id:propsTable.view.type -->
+<td style="vertical-align: middle; text-align: center;"><code>vscode.WebviewView</code></td>
+<!-- /id:propsTable.view.type -->
+<!-- id:propsTable.view.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.view.req -->
+<!-- id:propsTable.view.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.view.default -->
+<!-- id:propsTable.view.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.view.desciption -->
+</tr>
+<!-- /id:propsTable.view -->
+<!-- id:propsTable.initiallyReady -->
+<tr>
+<!-- id:propsTable.initiallyReady.name -->
+<td style="vertical-align: middle;"><code>initiallyReady</code></td>
+<!-- /id:propsTable.initiallyReady.name -->
+<!-- id:propsTable.initiallyReady.type -->
+<td style="vertical-align: middle; text-align: center;"><code>boolean</code></td>
+<!-- /id:propsTable.initiallyReady.type -->
+<!-- id:propsTable.initiallyReady.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.initiallyReady.req -->
+<!-- id:propsTable.initiallyReady.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.initiallyReady.default -->
+<!-- id:propsTable.initiallyReady.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.initiallyReady.desciption -->
+</tr>
+<!-- /id:propsTable.initiallyReady -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: void
+<!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+instance.attachWebviewView(view, initiallyReady);
+```
+<!-- /id:example -->
+
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -54,16 +233,6 @@ Provides dashboard state and message handling for the React webview.
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

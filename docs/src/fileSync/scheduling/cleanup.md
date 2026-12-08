@@ -24,13 +24,11 @@ whereUsed:
   - "[queue](src/fileSync/scheduling/queue.md)"
   - "[validation](src/fileSync/scheduling/validation.md)"
 ---
-# Documentation
+# scheduleCleanup
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -101,8 +99,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: void
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+scheduleCleanup(targetPath, kind);
+```
+<!-- /id:example -->
 
 
+# executeCleanup
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -190,10 +200,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<void>
+### Returns: Promise&lt;void&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+executeCleanup(targetPath, kind, timer);
+```
+<!-- /id:example -->
 
 
+# clearKnownTarget
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -262,10 +284,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<void>
+### Returns: Promise&lt;void&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+clearKnownTarget(targetPath, kind);
+```
+<!-- /id:example -->
 
 
+# clearPendingDelete
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -317,8 +351,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: void
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+clearPendingDelete(filePath);
+```
+<!-- /id:example -->
 
 
+# clearDeleteTimer
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -370,8 +416,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: void
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+clearDeleteTimer(filePath);
+```
+<!-- /id:example -->
 
 
+# clearPendingTimersForSubtree
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -423,12 +481,14 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: void
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+clearPendingTimersForSubtree(dir);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -446,16 +506,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

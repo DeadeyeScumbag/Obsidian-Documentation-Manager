@@ -23,6 +23,11 @@
 - [ ] Fits the app’s design system and established component patterns.
 - [ ] Uses native platform scrolling and list behavior where appropriate.
 - [ ] Avoids unnecessary dependencies and abstractions.
+- [ ] Defines `data`, `renderItem`, and stable item keys, including behavior when items are reordered.
+- [ ] Passes immutable `data` or `extraData` changes when rows depend on external state.
+- [ ] Documents empty, header, footer, and separator rendering when provided.
+- [ ] Treats `onEndReached` as a pagination signal, not a guarantee of exactly one request.
+- [ ] Accounts for off-screen rows being unmounted by virtualization.
 
 ## 2. API and types
 

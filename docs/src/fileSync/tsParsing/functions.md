@@ -9,19 +9,20 @@ Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
+  - "[function-usage-example.test](tests/function-usage-example.test.md)"
+  - "[markdown-table-style.test](tests/markdown-table-style.test.md)"
+  - "[parameter-descriptions.test](tests/parameter-descriptions.test.md)"
   - "[docSync](src/commands/docSync.md)"
   - "[crud](src/fileSync/fileSystem/crud.md)"
   - "[comments](src/fileSync/tsParsing/comments.md)"
   - "[files](src/fileSync/tsParsing/files.md)"
   - "[types](src/fileSync/tsParsing/types.md)"
 ---
-# Documentation
+# getExportedFunctions
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -67,14 +68,45 @@ whereUsed:
 <!-- /id:propsTable.sourceFile.desciption -->
 </tr>
 <!-- /id:propsTable.sourceFile -->
+<!-- id:propsTable.includeNonExported -->
+<tr>
+<!-- id:propsTable.includeNonExported.name -->
+<td style="vertical-align: middle;"><code>includeNonExported</code></td>
+<!-- /id:propsTable.includeNonExported.name -->
+<!-- id:propsTable.includeNonExported.type -->
+<td style="vertical-align: middle; text-align: center;"><code>boolean</code></td>
+<!-- /id:propsTable.includeNonExported.type -->
+<!-- id:propsTable.includeNonExported.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.includeNonExported.req -->
+<!-- id:propsTable.includeNonExported.default -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.includeNonExported.default -->
+<!-- id:propsTable.includeNonExported.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.includeNonExported.desciption -->
+</tr>
+<!-- /id:propsTable.includeNonExported -->
 </table>
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
 ### Returns: { name: string; node: ExtractedFunctionNode; }[]
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+getExportedFunctions(sourceFile);
+```
+<!-- /id:example -->
 
 
+# getArguments
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -126,8 +158,234 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: ExtractedArgs[]
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+getArguments(fn);
+```
+<!-- /id:example -->
 
 
+# getFunctionDescription
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.fn -->
+<tr>
+<!-- id:propsTable.fn.name -->
+<td style="vertical-align: middle;"><code>fn</code></td>
+<!-- /id:propsTable.fn.name -->
+<!-- id:propsTable.fn.type -->
+<td style="vertical-align: middle; text-align: center;"><code>ExtractedFunctionNode</code></td>
+<!-- /id:propsTable.fn.type -->
+<!-- id:propsTable.fn.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.fn.req -->
+<!-- id:propsTable.fn.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.fn.default -->
+<!-- id:propsTable.fn.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.fn.desciption -->
+</tr>
+<!-- /id:propsTable.fn -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: string
+<!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+getFunctionDescription(fn);
+```
+<!-- /id:example -->
+
+
+# getFunctionNotes
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.fn -->
+<tr>
+<!-- id:propsTable.fn.name -->
+<td style="vertical-align: middle;"><code>fn</code></td>
+<!-- /id:propsTable.fn.name -->
+<!-- id:propsTable.fn.type -->
+<td style="vertical-align: middle; text-align: center;"><code>ExtractedFunctionNode</code></td>
+<!-- /id:propsTable.fn.type -->
+<!-- id:propsTable.fn.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.fn.req -->
+<!-- id:propsTable.fn.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.fn.default -->
+<!-- id:propsTable.fn.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.fn.desciption -->
+</tr>
+<!-- /id:propsTable.fn -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: string[]
+<!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+getFunctionNotes(fn);
+```
+<!-- /id:example -->
+
+
+# getUsageExample
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.name -->
+<tr>
+<!-- id:propsTable.name.name -->
+<td style="vertical-align: middle;"><code>name</code></td>
+<!-- /id:propsTable.name.name -->
+<!-- id:propsTable.name.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string</code></td>
+<!-- /id:propsTable.name.type -->
+<!-- id:propsTable.name.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.name.req -->
+<!-- id:propsTable.name.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.name.default -->
+<!-- id:propsTable.name.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.name.desciption -->
+</tr>
+<!-- /id:propsTable.name -->
+<!-- id:propsTable.fn -->
+<tr>
+<!-- id:propsTable.fn.name -->
+<td style="vertical-align: middle;"><code>fn</code></td>
+<!-- /id:propsTable.fn.name -->
+<!-- id:propsTable.fn.type -->
+<td style="vertical-align: middle; text-align: center;"><code>ExtractedFunctionNode</code></td>
+<!-- /id:propsTable.fn.type -->
+<!-- id:propsTable.fn.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.fn.req -->
+<!-- id:propsTable.fn.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.fn.default -->
+<!-- id:propsTable.fn.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.fn.desciption -->
+</tr>
+<!-- /id:propsTable.fn -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: string
+<!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+getUsageExample(name, fn);
+```
+<!-- /id:example -->
+
+
+# extractDestructuredParam
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -198,8 +456,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: ExtractedProps
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+extractDestructuredParam(param, type);
+```
+<!-- /id:example -->
 
 
+# extractPositionalParam
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -270,12 +540,14 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: ArgDefinition
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+extractPositionalParam(param, type);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -293,16 +565,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

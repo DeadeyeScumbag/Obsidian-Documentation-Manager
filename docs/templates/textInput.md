@@ -10,14 +10,6 @@
 - **Disabled / read-only:** [How editing is prevented and state is communicated]
 - **State ownership:** [Internal, controlled by parent, or both]
 
-## Example
-
----
-
-```tsx
-<ComponentName accessibilityLabel="Example action" onPress={handlePress} />
-```
-
 # To Do
 
 ---

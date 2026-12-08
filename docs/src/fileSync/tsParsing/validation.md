@@ -16,13 +16,11 @@ whereUsed:
   - "[functions](src/fileSync/tsParsing/functions.md)"
   - "[types](src/fileSync/tsParsing/types.md)"
 ---
-# Documentation
+# isDeclaredInFile
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -93,12 +91,14 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: boolean
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+isDeclaredInFile(symbol, filePath);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -116,16 +116,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

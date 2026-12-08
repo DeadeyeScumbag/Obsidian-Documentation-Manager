@@ -9,6 +9,7 @@ Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
+  - "[markdown-table-style.test](tests/markdown-table-style.test.md)"
   - "[docSync](src/commands/docSync.md)"
   - "[documentationPanel](src/views/documentationPanel.md)"
   - "[tags](src/fileSync/fileParsing/tags.md)"
@@ -21,13 +22,11 @@ whereUsed:
   - "[tables](src/fileSync/markdown/blocks/tables.md)"
   - "[bug](src/fileSync/markdown/primitives/bug.md)"
 ---
-# Documentation
+# mdHeader
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -92,25 +91,6 @@ whereUsed:
 <!-- /id:propsTable.props.desciption -->
 </tr>
 <!-- /id:propsTable.props -->
-<!-- id:propsTable.description -->
-<tr>
-<!-- id:propsTable.description.name -->
-<td style="vertical-align: middle;"><code>description</code></td>
-<!-- /id:propsTable.description.name -->
-<!-- id:propsTable.description.type -->
-<td style="vertical-align: middle; text-align: center;"><code>string</code></td>
-<!-- /id:propsTable.description.type -->
-<!-- id:propsTable.description.req -->
-<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
-<!-- /id:propsTable.description.req -->
-<!-- id:propsTable.description.default -->
-<td style="vertical-align: middle; text-align: center;"><code>"{{description}}"</code></td>
-<!-- /id:propsTable.description.default -->
-<!-- id:propsTable.description.desciption -->
-<td style="vertical-align: middle;"></td>
-<!-- /id:propsTable.description.desciption -->
-</tr>
-<!-- /id:propsTable.description -->
 <!-- id:propsTable.notes -->
 <tr>
 <!-- id:propsTable.notes.name -->
@@ -193,12 +173,14 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: string
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+mdHeader(docProps, props, description, notes, bugList, existingYaml, lineEnding);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -216,16 +198,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

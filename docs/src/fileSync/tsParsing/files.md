@@ -9,19 +9,18 @@ Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
+  - "[function-usage-example.test](tests/function-usage-example.test.md)"
   - "[docSync](src/commands/docSync.md)"
   - "[crud](src/fileSync/fileSystem/crud.md)"
   - "[comments](src/fileSync/tsParsing/comments.md)"
   - "[functions](src/fileSync/tsParsing/functions.md)"
   - "[types](src/fileSync/tsParsing/types.md)"
 ---
-# Documentation
+# getSourceFile
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -73,8 +72,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: SourceFile | undefined
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+getSourceFile(targetPath);
+```
+<!-- /id:example -->
 
 
+# parseFile
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -126,12 +137,14 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: FunctionMetaData[] | undefined
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+parseFile(targetPath);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -149,16 +162,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

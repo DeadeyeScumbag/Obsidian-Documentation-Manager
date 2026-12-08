@@ -26,6 +26,17 @@ import { DEFAULT_DOC_PROPERTY_DEFINITIONS } from "../src/config/docProperties";
 import { initializeSchedulerDefaults } from "../src/config/schedulerDefaults";
 
 describe("document property configuration", () => {
+  it("defaults to exported functions and reloads the function selection", () => {
+    mocks.values = {};
+    expect(getWatcherConfig().includeNonExportedFunctions).toBe(false);
+    mocks.values = { includeNonExportedFunctions: true };
+    constants.reloadConstants();
+    expect(constants.INCLUDE_NON_EXPORTED_FUNCTIONS).toBe(true);
+    mocks.values = {};
+    constants.reloadConstants();
+    expect(constants.INCLUDE_NON_EXPORTED_FUNCTIONS).toBe(false);
+  });
+
   it("reads built-in and custom defaults from the combined setting", () => {
     mocks.values = {
       docProps: {

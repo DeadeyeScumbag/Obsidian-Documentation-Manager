@@ -21,6 +21,10 @@
 - [ ] Fits the app’s design system and established list and animation patterns.
 - [ ] Uses native platform behavior where appropriate.
 - [ ] Avoids unnecessary dependencies and abstractions.
+- [ ] Defines how scroll events drive animated values and preserves any consumer scroll handler.
+- [ ] Uses stable item keys and updates `extraData` when rows depend on state outside `data`.
+- [ ] Checks that the chosen animation driver supports the animated properties and event mapping.
+- [ ] Checks animation continuity and row state when virtualization unmounts off-screen items.
 
 ## 2. API and types
 

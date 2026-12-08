@@ -27,6 +27,10 @@
 - [ ] Avoids unnecessary dependencies and abstractions.
 - [ ] Documents the form’s purpose, fields, and expected user flow.
 - [ ] Defines the role of the wrapping `View` and avoids duplicating form responsibilities there.
+- [ ] Identifies each field's value, label, validation rules, and initial value.
+- [ ] Defines when validation runs and how field and submission errors reach the user.
+- [ ] Defines submit, reset, and duplicate-submission behavior when those actions are supported.
+- [ ] Preserves focus order and keeps fields usable when the keyboard is open.
 
 ## 2. API and types
 

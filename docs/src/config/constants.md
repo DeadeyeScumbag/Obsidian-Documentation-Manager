@@ -47,13 +47,11 @@ whereUsed:
   - "[checkbox](src/fileSync/markdown/primitives/checkbox.md)"
   - "[links](src/fileSync/markdown/primitives/links.md)"
 ---
-# Documentation
+# reloadComponentKinds
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -66,61 +64,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: void
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+reloadComponentKinds();
+```
+<!-- /id:example -->
 
 
-## Props
+# reloadSchedulerConstants
 ---
-<!-- id:extends -->
+<!-- id:functionDescription -->
 
-<!-- /id:extends -->
-<!-- id:propsTable -->
-<table>
-<!-- id:propsTable.header -->
-<tr>
-<!-- id:propsTable.header.name -->
-<th style="vertical-align: middle;">Name</th>
-<!-- /id:propsTable.header.name -->
-<!-- id:propsTable.header.type -->
-<th style="vertical-align: middle; text-align: center;">Type</th>
-<!-- /id:propsTable.header.type -->
-<!-- id:propsTable.header.required -->
-<th style="vertical-align: middle; text-align: center;">Required</th>
-<!-- /id:propsTable.header.required -->
-<!-- id:propsTable.header.default -->
-<th style="vertical-align: middle; text-align: center;">Default</th>
-<!-- /id:propsTable.header.default -->
-<!-- id:propsTable.header.description -->
-<th style="vertical-align: middle;">Description</th>
-<!-- /id:propsTable.header.description -->
-</tr>
-<!-- /id:propsTable.header -->
-<!-- id:propsTable.resource -->
-<tr>
-<!-- id:propsTable.resource.name -->
-<td style="vertical-align: middle;"><code>resource</code></td>
-<!-- /id:propsTable.resource.name -->
-<!-- id:propsTable.resource.type -->
-<td style="vertical-align: middle; text-align: center;"><code>vscode.Uri | undefined</code></td>
-<!-- /id:propsTable.resource.type -->
-<!-- id:propsTable.resource.req -->
-<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
-<!-- /id:propsTable.resource.req -->
-<!-- id:propsTable.resource.default -->
-<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
-<!-- /id:propsTable.resource.default -->
-<!-- id:propsTable.resource.desciption -->
-<td style="vertical-align: middle;"></td>
-<!-- /id:propsTable.resource.desciption -->
-</tr>
-<!-- /id:propsTable.resource -->
-</table>
-<!-- /id:propsTable -->
-
-<!-- id:returns -->
-### Returns: void
-<!-- /id:returns -->
-
-
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -172,8 +129,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: void
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+reloadSchedulerConstants(resource);
+```
+<!-- /id:example -->
 
 
+# reloadDocumentPropertyConstants
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -225,8 +194,85 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: void
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+reloadDocumentPropertyConstants(resource);
+```
+<!-- /id:example -->
 
 
+# reloadConstants
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.resource -->
+<tr>
+<!-- id:propsTable.resource.name -->
+<td style="vertical-align: middle;"><code>resource</code></td>
+<!-- /id:propsTable.resource.name -->
+<!-- id:propsTable.resource.type -->
+<td style="vertical-align: middle; text-align: center;"><code>vscode.Uri | undefined</code></td>
+<!-- /id:propsTable.resource.type -->
+<!-- id:propsTable.resource.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.resource.req -->
+<!-- id:propsTable.resource.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.resource.default -->
+<!-- id:propsTable.resource.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.resource.desciption -->
+</tr>
+<!-- /id:propsTable.resource -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: void
+<!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+reloadConstants(resource);
+```
+<!-- /id:example -->
+
+
+# setSourceFileExtensions
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -278,8 +324,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: void
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+setSourceFileExtensions(extensions);
+```
+<!-- /id:example -->
 
 
+# setDetectedSourceConfiguration
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -369,8 +427,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: void
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+setDetectedSourceConfiguration(languages, sourceFileExtensions, ignoreFileExtensions);
+```
+<!-- /id:example -->
 
 
+# initConstants
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -422,8 +492,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: void
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+initConstants(resource);
+```
+<!-- /id:example -->
 
 
+# getSourceProjects
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -436,8 +518,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: Project[]
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+getSourceProjects();
+```
+<!-- /id:example -->
 
 
+# resetSourceProjects
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -450,12 +544,14 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: void
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+resetSourceProjects();
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -473,16 +569,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

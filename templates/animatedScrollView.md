@@ -21,6 +21,10 @@
 - [ ] Fits the app’s design system and established scrolling and animation patterns.
 - [ ] Uses native platform behavior where appropriate.
 - [ ] Avoids unnecessary dependencies and abstractions.
+- [ ] Defines the scroll offset and animated properties used by the animation.
+- [ ] Preserves consumer scroll callbacks when mapping events to animated values.
+- [ ] Verifies driver support for the event and properties and configures `scrollEventThrottle` when needed.
+- [ ] Uses a virtualized list instead when the content is too large for eager rendering.
 
 ## 2. API and types
 

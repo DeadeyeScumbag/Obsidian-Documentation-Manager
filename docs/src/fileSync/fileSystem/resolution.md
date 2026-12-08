@@ -28,13 +28,11 @@ whereUsed:
   - "[cleanup](src/fileSync/scheduling/cleanup.md)"
   - "[queue](src/fileSync/scheduling/queue.md)"
 ---
-# Documentation
+# getRealPath
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -84,10 +82,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<string>
+### Returns: Promise&lt;string&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+getRealPath(path);
+```
+<!-- /id:example -->
 
 
+# resolveTsConfigPath
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -139,8 +149,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: string | undefined
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+resolveTsConfigPath(root);
+```
+<!-- /id:example -->
 
 
+# refreshComponentKinds
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -151,10 +173,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Set<string>
+### Returns: Set&lt;string&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+refreshComponentKinds();
+```
+<!-- /id:example -->
 
 
+# findRenameSource
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -223,14 +257,16 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<string | undefined>
+### Returns: Promise&lt;string | undefined&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+findRenameSource(targetPath, inodeId);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -248,16 +284,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

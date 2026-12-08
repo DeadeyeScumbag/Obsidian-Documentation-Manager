@@ -21,6 +21,10 @@
 - [ ] Fits the app’s design system and established text and animation patterns.
 - [ ] Uses native platform behavior where appropriate.
 - [ ] Avoids unnecessary dependencies and abstractions.
+- [ ] Identifies which text styles or transforms are animated and verifies driver compatibility.
+- [ ] Keeps text readable during transitions and supports font scaling and truncation where needed.
+- [ ] Ensures the accessible text remains meaningful throughout the animation.
+- [ ] Provides a reduced-motion alternative and handles interrupted animations.
 
 ## 2. API and types
 

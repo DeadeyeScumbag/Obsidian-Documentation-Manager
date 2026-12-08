@@ -15,13 +15,11 @@ whereUsed:
   - "[cleanup](src/fileSync/scheduling/cleanup.md)"
   - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
 ---
-# Documentation
+# refreshWhereUsedField
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -71,10 +69,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<void>
+### Returns: Promise&lt;void&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+refreshWhereUsedField(targetPath);
+```
+<!-- /id:example -->
 
 
+# syncDependentWhereUsed
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -124,10 +134,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<void>
+### Returns: Promise&lt;void&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+syncDependentWhereUsed(targetPath);
+```
+<!-- /id:example -->
 
 
+# remapDirectImportsSubtree
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -196,10 +218,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Set<string>
+### Returns: Set&lt;string&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+remapDirectImportsSubtree(oldPath, newPath);
+```
+<!-- /id:example -->
 
 
+# getWhereUsed
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -251,8 +285,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: string[]
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+getWhereUsed(targetPath);
+```
+<!-- /id:example -->
 
 
+# getDefaultPlatformForPath
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -304,12 +350,14 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: string
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+getDefaultPlatformForPath(targetPath);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -327,16 +375,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

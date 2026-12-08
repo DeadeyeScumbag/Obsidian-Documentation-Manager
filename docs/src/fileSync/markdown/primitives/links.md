@@ -22,13 +22,11 @@ whereUsed:
   - "[tables](src/fileSync/markdown/blocks/tables.md)"
   - "[bug](src/fileSync/markdown/primitives/bug.md)"
 ---
-# Documentation
+# mdLink
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -99,8 +97,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: string
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+mdLink(content, targetPath);
+```
+<!-- /id:example -->
 
 
+# mdSrcLink
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -152,8 +162,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: `[{{${string}}}](vscode:${string})` | `[${string}.ts](vscode:${string})` | `[${string}.tsx](vscode:${string})`
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+mdSrcLink(filePath);
+```
+<!-- /id:example -->
 
 
+# mdHtmlLink
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -224,12 +246,14 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: string
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+mdHtmlLink(content, href);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -247,16 +271,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

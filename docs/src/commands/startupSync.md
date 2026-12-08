@@ -12,13 +12,11 @@ whereUsed:
   - "[sync-snapshot.test](tests/sync-snapshot.test.md)"
   - "[docSync](src/commands/docSync.md)"
 ---
-# Documentation
+# getSyncFingerprint
 ---
-## Description
----
-<!-- id:description -->
-
-<!-- /id:description -->
+<!-- id:functionDescription -->
+Returns a unique fingerprint for the current sync state based on the provided version, watcher config, and relevant files.
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -60,7 +58,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.version.default -->
 <!-- id:propsTable.version.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The version string to include in the fingerprint.</td>
 <!-- /id:propsTable.version.desciption -->
 </tr>
 <!-- /id:propsTable.version -->
@@ -68,10 +66,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<string>
+### Returns: Promise&lt;string&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+getSyncFingerprint(version);
+```
+<!-- /id:example -->
 
 
+# takeSyncSnapshot
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -113,7 +123,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.storage.default -->
 <!-- id:propsTable.storage.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The VS Code Memento storage to use for saving the sync snapshot.</td>
 <!-- /id:propsTable.storage.desciption -->
 </tr>
 <!-- /id:propsTable.storage -->
@@ -132,7 +142,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.root.default -->
 <!-- id:propsTable.root.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The root directory for which to take the sync snapshot.</td>
 <!-- /id:propsTable.root.desciption -->
 </tr>
 <!-- /id:propsTable.root -->
@@ -140,10 +150,28 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<SyncSnapshot | undefined>
+### Returns: Promise&lt;SyncSnapshot | undefined&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
+```ts
+takeSyncSnapshot(storage, root);
+```
+<!-- /id:example -->
 
+<!-- id:functionNotes -->
+
+## Notes
+---
+- Clears the stored sync snapshot for the given root before validating it.
+<!-- /id:functionNotes -->
+
+# saveSyncSnapshot
+---
+<!-- id:functionDescription -->
+Saves the current sync snapshot to the provided storage.
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -231,14 +259,16 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<void>
+### Returns: Promise&lt;void&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+saveSyncSnapshot(storage, root, fingerprint);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -256,16 +286,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

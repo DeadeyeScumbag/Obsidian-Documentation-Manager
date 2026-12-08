@@ -37,6 +37,10 @@
 - [ ] Fits the app’s design system and established utility patterns.
 - [ ] Uses native platform behavior where appropriate.
 - [ ] Avoids unnecessary dependencies and abstractions.
+- [ ] Documents whether the implementation uses `ToastAndroid.show`, `showWithGravity`, or `showWithGravityAndOffset`.
+- [ ] Uses supported `SHORT` or `LONG` durations and does not promise precise display times.
+- [ ] Accounts for Android version restrictions on toast positioning and does not assume custom styling or dismissal is available.
+- [ ] Defines an explicit fallback or error for callers on non-Android platforms.
 
 ## 2. API and types
 

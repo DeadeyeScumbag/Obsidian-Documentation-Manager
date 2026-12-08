@@ -23,13 +23,11 @@ whereUsed:
   - "[tables](src/fileSync/markdown/blocks/tables.md)"
   - "[bug](src/fileSync/markdown/primitives/bug.md)"
 ---
-# Documentation
+# getDefaultComponentType
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -81,8 +79,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: string
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+getDefaultComponentType(targetPath);
+```
+<!-- /id:example -->
 
 
+# getCustomDocDefaults
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -132,10 +142,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Record<string, DocPropertyValue>
+### Returns: Record&lt;string, DocPropertyValue&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+getCustomDocDefaults(targetPath);
+```
+<!-- /id:example -->
 
 
+# buildSourceYamlProps
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -185,10 +207,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<SourceYamlProps>
+### Returns: Promise&lt;SourceYamlProps&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+buildSourceYamlProps(targetPath);
+```
+<!-- /id:example -->
 
 
+# buildInitialDocProps
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -238,10 +272,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<DocProps>
+### Returns: Promise&lt;DocProps&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+buildInitialDocProps(targetPath);
+```
+<!-- /id:example -->
 
 
+# mdYAMLHeader
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -331,8 +377,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: string
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+mdYAMLHeader(props, existingYaml, lineEnding);
+```
+<!-- /id:example -->
 
 
+# extractDocProps
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -382,10 +440,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Record<string, unknown>
+### Returns: Record&lt;string, unknown&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+extractDocProps(markdown);
+```
+<!-- /id:example -->
 
 
+# resolveComponentKind
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -437,8 +507,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: string | undefined
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+resolveComponentKind(value);
+```
+<!-- /id:example -->
 
 
+# normalizePlatform
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -490,8 +572,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: string | undefined
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+normalizePlatform(value);
+```
+<!-- /id:example -->
 
 
+# normalizeDocStatus
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -543,12 +637,14 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: string | undefined
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+normalizeDocStatus(value);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -566,16 +662,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

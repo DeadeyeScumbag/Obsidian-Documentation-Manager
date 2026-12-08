@@ -21,6 +21,10 @@
 - [ ] Fits the app’s design system and established image and animation patterns.
 - [ ] Uses native platform behavior where appropriate.
 - [ ] Avoids unnecessary dependencies and abstractions.
+- [ ] Documents the image source, dimensions, resize behavior, and load or error handling independently of the animation.
+- [ ] Defines the animated properties, trigger, duration, and behavior when the source changes.
+- [ ] Uses a driver compatible with each animated property and stops or replaces animations when needed.
+- [ ] Provides a reduced-motion alternative without hiding meaningful image content.
 
 ## 2. API and types
 

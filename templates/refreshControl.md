@@ -2,12 +2,12 @@
 
 ---
 
-- **Trigger:** [How the user initiates a refresh through the wrapped scrollable content]
-- **Refresh action:** [How the wrapper invokes or delegates the refresh operation]
-- **Completion:** [How the wrapper reflects completion and stops showing the refreshing state]
-- **Failure behavior:** [How refresh errors are surfaced and how the wrapper resets its state]
-- **State ownership:** [Whether refreshing state and refresh logic are controlled by the parent, managed by the wrapper, or both]
-- **Child content:** [How children are rendered and which scrollable component or components the wrapper supports]
+- **Trigger:** [How the user initiates a refresh in the scrollable content]
+- **Refresh action:** [What `onRefresh` starts and who performs the operation]
+- **Completion:** [Who updates `refreshing` when the operation completes]
+- **Failure behavior:** [How errors are surfaced and refreshing state is reset]
+- **State ownership:** [Who owns refresh state and any wrapper-specific behavior]
+- **Scrollable content:** [Which scrollable components use the control and how it is attached]
 
 # To Do
 
@@ -22,8 +22,11 @@
 - [ ] Fits the app’s design system and established component patterns.
 - [ ] Uses native platform behavior where appropriate.
 - [ ] Avoids unnecessary dependencies and abstractions.
-- [ ] Clearly documents which scrollable child components the wrapper supports.
-- [ ] Defines how the wrapper passes refresh behavior and state to its child.
+- [ ] Documents which scrollable components use the control.
+- [ ] Attaches `RefreshControl` through a supported scrollable component's `refreshControl` prop.
+- [ ] Sets the controlled `refreshing` value when `onRefresh` runs and clears it after success or failure.
+- [ ] Documents any wrapper-specific child composition rather than assuming `RefreshControl` wraps children itself.
+- [ ] Checks platform-specific gesture behavior and available styling props.
 
 ## 2. API and types
 
@@ -33,14 +36,14 @@
 - [ ] Required, optional, and mutually exclusive props are clear.
 - [ ] Defaults are intentional and documented.
 - [ ] Refresh callback types and event payloads are defined.
-- [ ] Child and children types are appropriate for the supported composition pattern.
+- [ ] Any wrapper's child types are appropriate for its supported composition pattern.
 - [ ] Public types are exported where consumers need them.
 - [ ] Types reject invalid combinations where practical.
 - [ ] No unnecessary `any`; external data is validated at the boundary.
 - [ ] Avoids exposing internal implementation details as public props.
 - [ ] Documents whether the refresh callback may return a promise.
 - [ ] Documents how refreshing state is controlled and propagated.
-- [ ] Documents which props are forwarded to the underlying scrollable component.
+- [ ] Documents props forwarded by a wrapper to the underlying scrollable component, if applicable.
 
 ## 3. Behavior and states
 
@@ -54,12 +57,12 @@ Document expected behavior for every relevant state:
 - [ ] Refreshing
 - [ ] Refresh completed
 - [ ] Refresh failed
-- [ ] Disabled
+- [ ] Disabled, if supported
 - [ ] Empty content
 - [ ] Long or missing content
 - [ ] Repeated refresh requests
 - [ ] Refresh canceled before activation
-- [ ] Missing or unsupported child component
+- [ ] Unsupported scrollable composition, if applicable
 - [ ] Platform-specific differences
 
 ## 4. Implementation
@@ -67,12 +70,11 @@ Document expected behavior for every relevant state:
 ---
 
 - [ ] Uses appropriate React Native primitives and the project-standard scrollable component.
-- [ ] Attaches the refresh control to the actual scrollable child.
-- [ ] Defines whether the wrapper renders the scrollable container or decorates a supplied child.
+- [ ] Attaches the refresh control to the scrollable container.
+- [ ] Defines wrapper composition if a wrapper is provided.
 - [ ] Separates rendering, refresh logic, and data access where useful.
 - [ ] Keeps state local unless it must be shared or controlled.
-- [ ] Preserves child props, refs, keys, and event handlers when wrapping or cloning children.
-- [ ] Uses stable keys for rendered collections.
+- [ ] Preserves child props, refs, keys, and event handlers if wrapping or cloning children.
 - [ ] Cleans up subscriptions, timers, listeners, and async work.
 - [ ] Handles stale async results and unmounts safely.
 - [ ] Avoids mutating props, state, or shared data.
@@ -88,7 +90,7 @@ Document expected behavior for every relevant state:
 
 ---
 
-- [ ] The wrapped scrollable view exposes an appropriate accessibility role and label.
+- [ ] The scrollable content exposes an appropriate accessibility role and label where needed.
 - [ ] Refresh status is communicated to assistive technology where supported.
 - [ ] Controls and actions have clear, localized labels.
 - [ ] Busy or refreshing state is announced where relevant.
@@ -107,8 +109,8 @@ Document expected behavior for every relevant state:
 - [ ] Handles content insets and indicator positioning correctly.
 - [ ] Behaves correctly on small screens and with larger text settings.
 - [ ] Uses platform-specific visual differences intentionally.
-- [ ] Refreshing, idle, and disabled states are visually clear.
-- [ ] The wrapper does not unintentionally alter the child’s layout or appearance.
+- [ ] Refreshing and idle states are visually clear.
+- [ ] Any wrapper does not unintentionally alter the scrollable content's layout or appearance.
 
 ## 7. Performance
 
@@ -120,7 +122,7 @@ Document expected behavior for every relevant state:
 - [ ] Avoids creating avoidable inline objects or callbacks in hot paths.
 - [ ] Refresh operations remain responsive and avoid blocking the UI thread.
 - [ ] Avoids unnecessary network or data requests.
-- [ ] Avoids unnecessary child cloning or remounting.
+- [ ] Avoids unnecessary child cloning or remounting when using a wrapper.
 - [ ] Performance was checked in a release build on representative devices.
 - [ ] Any optimization is based on evidence, not assumption.
 
@@ -132,7 +134,7 @@ Document expected behavior for every relevant state:
 - [ ] Provides useful feedback for recoverable refresh failures.
 - [ ] Keeps the refreshing state accurate after success, failure, or cancellation.
 - [ ] Prevents duplicate submissions or refresh operations where needed.
-- [ ] Handles unsupported child types or missing scrollable refs predictably.
+- [ ] Handles unsupported composition or missing scrollable refs predictably where applicable.
 - [ ] Has sensible behavior when permissions or network access are unavailable.
 - [ ] Logs useful diagnostic information without leaking sensitive data.
 - [ ] Does not silently swallow errors that need to be handled.
@@ -146,13 +148,13 @@ Document expected behavior for every relevant state:
 
 ---
 
-- [ ] Renders children in the expected scrollable container.
+- [ ] Attaches the control to the expected scrollable container.
 - [ ] Tests the pull-to-refresh interaction and callback invocation.
-- [ ] Tests that refresh props and state reach the underlying scrollable component.
+- [ ] Tests that refresh state and callbacks are connected to the control.
 - [ ] Tests transition into and out of the refreshing state.
-- [ ] Covers disabled, loading, error, empty, and edge states.
+- [ ] Covers refreshing, error, empty, and supported disabled states.
 - [ ] Covers callback invocation count and relevant payloads.
-- [ ] Tests supported child types and behavior for unsupported composition.
+- [ ] Tests supported composition and behavior for unsupported composition where applicable.
 - [ ] Covers accessibility labels, roles, and busy state.
 - [ ] Tests that refreshing ends after success and failure.
 - [ ] Uses user-facing queries where possible.
@@ -165,7 +167,7 @@ Document expected behavior for every relevant state:
 
 - [ ] Verified on iOS.
 - [ ] Verified on Android.
-- [ ] Checked behavior with each supported scrollable child.
+- [ ] Checked behavior with each supported scrollable component.
 - [ ] Checked nested scrolling and gesture interaction where relevant.
 - [ ] Checked screen-reader behavior on both platforms.
 - [ ] Checked content insets and indicator positioning.
@@ -179,10 +181,10 @@ Document expected behavior for every relevant state:
 - [ ] Includes a concise usage example.
 - [ ] Documents required setup, dependencies, and platform limitations.
 - [ ] Documents props, defaults, callbacks, and refreshing state behavior.
-- [ ] Shows supported child composition patterns and important states.
+- [ ] Shows supported scrollable composition patterns and important states.
 - [ ] Notes accessibility expectations for consumers.
-- [ ] Explains how refresh behavior is connected to the wrapped scrollable content.
-- [ ] Documents child prop forwarding and ref behavior where relevant.
+- [ ] Explains how refresh behavior is connected to the scrollable content.
+- [ ] Documents wrapper prop forwarding and ref behavior where relevant.
 - [ ] Includes migration notes if the API changes.
 
 ## 11. Code review checklist
@@ -195,7 +197,7 @@ Document expected behavior for every relevant state:
 - [ ] No avoidable duplication or overengineering.
 - [ ] Tests cover important behavior, not just implementation.
 - [ ] Accessibility and platform behavior have been considered.
-- [ ] Child composition, prop forwarding, and refresh state handling have been reviewed.
+- [ ] Scrollable composition and refresh state handling have been reviewed.
 - [ ] Type checking, linting, and relevant tests pass.
 
 ## 12. Definition of done

@@ -59,6 +59,10 @@ Document the function’s behavior for each relevant state:
 - [ ] Does not request permission before the user reaches a relevant feature.
 - [ ] Uses native platform behavior and established project patterns.
 - [ ] Avoids unnecessary dependencies and abstractions.
+- [ ] Distinguishes manifest declarations from runtime permissions and requests only when required by the Android version.
+- [ ] Maps `PermissionsAndroid` results (`granted`, `denied`, and `never_ask_again`) without treating denial as a grant.
+- [ ] Handles each result independently when requesting multiple permissions.
+- [ ] Documents any unsupported-platform behavior and permissions that require a separate native flow.
 
 ## 2. API and types
 

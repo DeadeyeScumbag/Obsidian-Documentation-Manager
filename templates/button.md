@@ -22,6 +22,10 @@
 - [ ] Fits the app’s design system and established component patterns.
 - [ ] Uses native platform behavior where appropriate.
 - [ ] Avoids unnecessary dependencies and abstractions.
+- [ ] Identifies whether this wraps React Native `Button` or a custom `Pressable` button.
+- [ ] Documents the title, `onPress`, disabled behavior, and any wrapper-provided variants.
+- [ ] Does not assume native `Button` supports arbitrary children, loading state, icons, or custom styling.
+- [ ] Verifies title presentation and color behavior on each supported platform.
 
 ## 2. API and types
 
@@ -93,7 +97,7 @@ Document expected behavior for every relevant state:
 - [ ] Supports light/dark themes and other app themes where required.
 - [ ] Handles long text, localization, and right-to-left layouts.
 - [ ] Avoids hard-coded dimensions unless they are part of the design spec.
-- [ ] Has clear pressed, focused, disabled, loading, and error visuals.
+- [ ] Has clear pressed, focused, disabled, loading, and error visuals where supported.
 - [ ] Behaves correctly on small screens and with larger text settings.
 - [ ] Uses platform-specific visual differences intentionally.
 - [ ] Provides visible focus feedback for keyboard and switch navigation where applicable.
@@ -130,7 +134,7 @@ Document expected behavior for every relevant state:
 
 - [ ] Renders expected label, variant, and default state.
 - [ ] Tests press interactions and user-visible outcomes.
-- [ ] Covers disabled, loading, error, and edge states.
+- [ ] Covers disabled and any supported loading, error, and edge states.
 - [ ] Covers callback invocation and relevant payloads.
 - [ ] Tests repeated activation and duplicate-action prevention where relevant.
 - [ ] Covers accessibility labels, roles, and state.
@@ -156,7 +160,7 @@ Document expected behavior for every relevant state:
 
 - [ ] Documents props, defaults, callbacks, and state behavior.
 - [ ] Documents supported variants, sizes, and icon behavior.
-- [ ] Documents loading, disabled, and failure behavior.
+- [ ] Documents disabled and any supported loading or failure behavior.
 - [ ] Documents required setup, dependencies, and platform limitations.
 - [ ] Notes accessibility expectations for consumers.
 - [ ] Includes migration notes if the API changes.

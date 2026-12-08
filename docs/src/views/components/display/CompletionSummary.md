@@ -12,15 +12,11 @@ whereUsed:
   - "[completion-summary.test](tests/completion-summary.test.md)"
   - "[ActivityPanel](src/views/components/ActivityPanel.md)"
 ---
-# Documentation
+# CompletionTaskList
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-Shows completed Markdown checkbox tasks for the current document or the active source file's documentation root.
-
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -110,8 +106,20 @@ Shows completed Markdown checkbox tasks for the current document or the active s
 <!-- id:returns -->
 ### Returns: React.JSX.Element
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+CompletionTaskList(arg1);
+```
+<!-- /id:example -->
 
 
+# CompletionSummary
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -258,12 +266,14 @@ Shows completed Markdown checkbox tasks for the current document or the active s
 <!-- id:returns -->
 ### Returns: React.JSX.Element
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+CompletionSummary(arg1);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -281,16 +291,6 @@ Shows completed Markdown checkbox tasks for the current document or the active s
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

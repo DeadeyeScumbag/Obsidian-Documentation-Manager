@@ -17,13 +17,11 @@ whereUsed:
   - "[crud](src/fileSync/fileSystem/crud.md)"
   - "[queue](src/fileSync/scheduling/queue.md)"
 ---
-# Documentation
+# setSourceWatcherPaused
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -73,10 +71,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<void>
+### Returns: Promise&lt;void&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+setSourceWatcherPaused(value);
+```
+<!-- /id:example -->
 
 
+# getSourceWatcherStatus
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -89,8 +99,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: { status: SourceWatcherStatus; error?: string; }
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+getSourceWatcherStatus();
+```
+<!-- /id:example -->
 
 
+# registerWatcherListeners
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -140,10 +162,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: () => void
+### Returns: () =&gt; void
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+registerWatcherListeners(fsWatcher);
+```
+<!-- /id:example -->
 
 
+# startSourceWatcher
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -193,10 +227,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<void>
+### Returns: Promise&lt;void&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+startSourceWatcher(context);
+```
+<!-- /id:example -->
 
 
+# refreshSourceDetection
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -246,10 +292,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<void>
+### Returns: Promise&lt;void&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+refreshSourceDetection(resource);
+```
+<!-- /id:example -->
 
 
+# reconfigureSourceWatcher
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -260,14 +318,16 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<void>
+### Returns: Promise&lt;void&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+reconfigureSourceWatcher();
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -285,16 +345,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

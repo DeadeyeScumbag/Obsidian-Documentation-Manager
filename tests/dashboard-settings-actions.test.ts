@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, fireEvent, screen } from "@testing-library/react";
+import { readFileSync } from "node:fs";
 import { afterEach, expect, it, vi } from "vitest";
 
 vi.mock("../src/views/components/layout/OverlayScrollbar", () => ({ OverlayScrollbar: () => null }));
@@ -7,6 +8,24 @@ vi.mock("../src/views/components/layout/OverlayScrollbar", () => ({ OverlayScrol
 afterEach(() => {
   vi.unstubAllGlobals();
   document.body.replaceChildren();
+});
+
+it("places function filtering first under Markdown Generation", () => {
+  const manifest = JSON.parse(readFileSync("package.json", "utf8")) as {
+    contributes: {
+      configuration: Array<{
+        title: string;
+        properties: Record<string, { order?: number }>;
+      }>;
+    };
+  };
+  const markdownGeneration = manifest.contributes.configuration.find(
+    ({ title }) => title === "Markdown Generation",
+  );
+  const key = "source-doc-watcher.includeNonExportedFunctions";
+
+  expect(markdownGeneration?.properties[key]?.order).toBe(0);
+  expect(Object.keys(markdownGeneration?.properties ?? {})[0]).toBe(key);
 });
 
 it("reports tab changes and runs scheduler analysis from Settings", async () => {

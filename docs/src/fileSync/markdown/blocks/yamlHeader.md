@@ -14,13 +14,11 @@ whereUsed:
   - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
   - "[header](src/fileSync/markdown/blocks/header.md)"
 ---
-# Documentation
+# parseYamlHeader
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -70,10 +68,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: YAML.Document<YAML.Alias, boolean> | YAML.Document<YAML.Scalar<unknown>, boolean> | YAML.Document<YAML.YAMLMap<unknown, unknown>, boolean> | YAML.Document<YAML.YAMLSeq<unknown>, boolean>
+### Returns: YAML.Document&lt;YAML.Alias, boolean&gt; | YAML.Document&lt;YAML.Scalar&lt;unknown&gt;, boolean&gt; | YAML.Document&lt;YAML.YAMLMap&lt;unknown, unknown&gt;, boolean&gt; | YAML.Document&lt;YAML.YAMLSeq&lt;unknown&gt;, boolean&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+parseYamlHeader(existingYaml);
+```
+<!-- /id:example -->
 
 
+# updateYamlHeader
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -163,12 +173,14 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: string
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+updateYamlHeader(props, document, lineEnding);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -186,16 +198,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

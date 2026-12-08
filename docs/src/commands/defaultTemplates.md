@@ -12,13 +12,11 @@ whereUsed:
   - "[extension](extension.md)"
   - "[default-templates.test](tests/default-templates.test.md)"
 ---
-# Documentation
+# getExistingDefaultTemplates
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -87,10 +85,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<string[]>
+### Returns: Promise&lt;string[]&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+getExistingDefaultTemplates(source, destination);
+```
+<!-- /id:example -->
 
 
+# createDefaultTemplates
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -178,10 +188,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<number>
+### Returns: Promise&lt;number&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+createDefaultTemplates(source, destination, replaceExisting);
+```
+<!-- /id:example -->
 
 
+# initializeDefaultTemplates
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -288,14 +310,16 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<void>
+### Returns: Promise&lt;void&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+initializeDefaultTemplates(storage, root, source, destination);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -313,16 +337,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

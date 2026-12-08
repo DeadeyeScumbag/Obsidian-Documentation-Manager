@@ -24,6 +24,9 @@
 - [ ] Uses the appropriate function shape for the intended use.
 - [ ] Avoids unnecessary dependencies and abstractions.
 - [ ] Clearly documents the event or condition that triggers the callback.
+- [ ] Specifies the caller, invocation timing, argument values, and whether the caller uses the return value.
+- [ ] Defines whether returned promises are awaited and who handles thrown errors or rejections.
+- [ ] Describes optional, repeated, or concurrent invocation only when supported by the caller.
 
 ## 2. API and types
 

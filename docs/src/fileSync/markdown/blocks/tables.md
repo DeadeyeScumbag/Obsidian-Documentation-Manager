@@ -22,13 +22,11 @@ whereUsed:
   - "[sections](src/fileSync/markdown/blocks/sections.md)"
   - "[bug](src/fileSync/markdown/primitives/bug.md)"
 ---
-# Documentation
+# createLeftCell
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -99,8 +97,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: TableCell
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+createLeftCell(id, value);
+```
+<!-- /id:example -->
 
 
+# createCenteredCell
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -171,8 +181,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: TableCell
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+createCenteredCell(id, value);
+```
+<!-- /id:example -->
 
 
+# mdTable
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -224,12 +246,14 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: string
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+mdTable(table);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -247,16 +271,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

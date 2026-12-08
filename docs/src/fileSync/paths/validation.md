@@ -41,13 +41,11 @@ whereUsed:
   - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
   - "[links](src/fileSync/markdown/primitives/links.md)"
 ---
-# Documentation
+# isOutsideRoot
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -99,8 +97,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: boolean
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+isOutsideRoot(relativePath);
+```
+<!-- /id:example -->
 
 
+# noSymlinksInPath
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -169,10 +179,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<void>
+### Returns: Promise&lt;void&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+noSymlinksInPath(rootPath, relativePath);
+```
+<!-- /id:example -->
 
 
+# isInsideRoot
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -243,8 +265,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: boolean
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+isInsideRoot(root, target);
+```
+<!-- /id:example -->
 
 
+# ensureRegFileDest
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -294,10 +328,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<void>
+### Returns: Promise&lt;void&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+ensureRegFileDest(targetPath);
+```
+<!-- /id:example -->
 
 
+# ensurePathDoesNotExist
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -347,10 +393,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<void>
+### Returns: Promise&lt;void&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+ensurePathDoesNotExist(targetPath);
+```
+<!-- /id:example -->
 
 
+# isAbsolute
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -402,8 +460,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: boolean
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+isAbsolute(target);
+```
+<!-- /id:example -->
 
 
+# isSupportedExt
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -455,8 +525,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: boolean
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+isSupportedExt(ext);
+```
+<!-- /id:example -->
 
 
+# isSrcFileType
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -508,12 +590,14 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: boolean
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+isSrcFileType(fileName);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -531,16 +615,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

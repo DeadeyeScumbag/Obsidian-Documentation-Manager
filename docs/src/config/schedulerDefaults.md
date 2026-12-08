@@ -17,13 +17,11 @@ whereUsed:
   - "[config](src/config/config.md)"
   - "[documentationPanel](src/views/documentationPanel.md)"
 ---
-# Documentation
+# initializeSchedulerDefaults
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -92,10 +90,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<void>
+### Returns: Promise&lt;void&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+initializeSchedulerDefaults(storage, root);
+```
+<!-- /id:example -->
 
 
+# reanalyzeSchedulerDefaults
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -164,10 +174,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<SchedulerDefaults>
+### Returns: Promise&lt;SchedulerDefaults&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+reanalyzeSchedulerDefaults(storage, root);
+```
+<!-- /id:example -->
 
 
+# applyAnalyzedSchedulerOverrides
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -232,33 +254,159 @@ whereUsed:
 <!-- /id:propsTable.target.desciption -->
 </tr>
 <!-- /id:propsTable.target -->
-<!-- id:propsTable.defaults -->
+<!-- id:propsTable.hashStreamChunkSize -->
 <tr>
-<!-- id:propsTable.defaults.name -->
-<td style="vertical-align: middle;"><code>defaults</code></td>
-<!-- /id:propsTable.defaults.name -->
-<!-- id:propsTable.defaults.type -->
-<td style="vertical-align: middle; text-align: center;"><code>SchedulerDefaults</code></td>
-<!-- /id:propsTable.defaults.type -->
-<!-- id:propsTable.defaults.req -->
+<!-- id:propsTable.hashStreamChunkSize.name -->
+<td style="vertical-align: middle;"><code>hashStreamChunkSize</code></td>
+<!-- /id:propsTable.hashStreamChunkSize.name -->
+<!-- id:propsTable.hashStreamChunkSize.type -->
+<td style="vertical-align: middle; text-align: center;"><code>number</code></td>
+<!-- /id:propsTable.hashStreamChunkSize.type -->
+<!-- id:propsTable.hashStreamChunkSize.req -->
 <td style="vertical-align: middle; text-align: center;"><code>true</code></td>
-<!-- /id:propsTable.defaults.req -->
-<!-- id:propsTable.defaults.default -->
+<!-- /id:propsTable.hashStreamChunkSize.req -->
+<!-- id:propsTable.hashStreamChunkSize.default -->
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
-<!-- /id:propsTable.defaults.default -->
-<!-- id:propsTable.defaults.desciption -->
+<!-- /id:propsTable.hashStreamChunkSize.default -->
+<!-- id:propsTable.hashStreamChunkSize.desciption -->
 <td style="vertical-align: middle;"></td>
-<!-- /id:propsTable.defaults.desciption -->
+<!-- /id:propsTable.hashStreamChunkSize.desciption -->
 </tr>
-<!-- /id:propsTable.defaults -->
+<!-- /id:propsTable.hashStreamChunkSize -->
+<!-- id:propsTable.retryDelayMs -->
+<tr>
+<!-- id:propsTable.retryDelayMs.name -->
+<td style="vertical-align: middle;"><code>retryDelayMs</code></td>
+<!-- /id:propsTable.retryDelayMs.name -->
+<!-- id:propsTable.retryDelayMs.type -->
+<td style="vertical-align: middle; text-align: center;"><code>number</code></td>
+<!-- /id:propsTable.retryDelayMs.type -->
+<!-- id:propsTable.retryDelayMs.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.retryDelayMs.req -->
+<!-- id:propsTable.retryDelayMs.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.retryDelayMs.default -->
+<!-- id:propsTable.retryDelayMs.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.retryDelayMs.desciption -->
+</tr>
+<!-- /id:propsTable.retryDelayMs -->
+<!-- id:propsTable.baseRetryDelayMs -->
+<tr>
+<!-- id:propsTable.baseRetryDelayMs.name -->
+<td style="vertical-align: middle;"><code>baseRetryDelayMs</code></td>
+<!-- /id:propsTable.baseRetryDelayMs.name -->
+<!-- id:propsTable.baseRetryDelayMs.type -->
+<td style="vertical-align: middle; text-align: center;"><code>number</code></td>
+<!-- /id:propsTable.baseRetryDelayMs.type -->
+<!-- id:propsTable.baseRetryDelayMs.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.baseRetryDelayMs.req -->
+<!-- id:propsTable.baseRetryDelayMs.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.baseRetryDelayMs.default -->
+<!-- id:propsTable.baseRetryDelayMs.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.baseRetryDelayMs.desciption -->
+</tr>
+<!-- /id:propsTable.baseRetryDelayMs -->
+<!-- id:propsTable.writeStabilityMs -->
+<tr>
+<!-- id:propsTable.writeStabilityMs.name -->
+<td style="vertical-align: middle;"><code>writeStabilityMs</code></td>
+<!-- /id:propsTable.writeStabilityMs.name -->
+<!-- id:propsTable.writeStabilityMs.type -->
+<td style="vertical-align: middle; text-align: center;"><code>number</code></td>
+<!-- /id:propsTable.writeStabilityMs.type -->
+<!-- id:propsTable.writeStabilityMs.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.writeStabilityMs.req -->
+<!-- id:propsTable.writeStabilityMs.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.writeStabilityMs.default -->
+<!-- id:propsTable.writeStabilityMs.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.writeStabilityMs.desciption -->
+</tr>
+<!-- /id:propsTable.writeStabilityMs -->
+<!-- id:propsTable.writePollIntervalMs -->
+<tr>
+<!-- id:propsTable.writePollIntervalMs.name -->
+<td style="vertical-align: middle;"><code>writePollIntervalMs</code></td>
+<!-- /id:propsTable.writePollIntervalMs.name -->
+<!-- id:propsTable.writePollIntervalMs.type -->
+<td style="vertical-align: middle; text-align: center;"><code>number</code></td>
+<!-- /id:propsTable.writePollIntervalMs.type -->
+<!-- id:propsTable.writePollIntervalMs.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.writePollIntervalMs.req -->
+<!-- id:propsTable.writePollIntervalMs.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.writePollIntervalMs.default -->
+<!-- id:propsTable.writePollIntervalMs.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.writePollIntervalMs.desciption -->
+</tr>
+<!-- /id:propsTable.writePollIntervalMs -->
+<!-- id:propsTable.renameMarkDurationMs -->
+<tr>
+<!-- id:propsTable.renameMarkDurationMs.name -->
+<td style="vertical-align: middle;"><code>renameMarkDurationMs</code></td>
+<!-- /id:propsTable.renameMarkDurationMs.name -->
+<!-- id:propsTable.renameMarkDurationMs.type -->
+<td style="vertical-align: middle; text-align: center;"><code>number</code></td>
+<!-- /id:propsTable.renameMarkDurationMs.type -->
+<!-- id:propsTable.renameMarkDurationMs.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.renameMarkDurationMs.req -->
+<!-- id:propsTable.renameMarkDurationMs.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.renameMarkDurationMs.default -->
+<!-- id:propsTable.renameMarkDurationMs.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.renameMarkDurationMs.desciption -->
+</tr>
+<!-- /id:propsTable.renameMarkDurationMs -->
+<!-- id:propsTable.cleanupDebounceMs -->
+<tr>
+<!-- id:propsTable.cleanupDebounceMs.name -->
+<td style="vertical-align: middle;"><code>cleanupDebounceMs</code></td>
+<!-- /id:propsTable.cleanupDebounceMs.name -->
+<!-- id:propsTable.cleanupDebounceMs.type -->
+<td style="vertical-align: middle; text-align: center;"><code>number</code></td>
+<!-- /id:propsTable.cleanupDebounceMs.type -->
+<!-- id:propsTable.cleanupDebounceMs.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.cleanupDebounceMs.req -->
+<!-- id:propsTable.cleanupDebounceMs.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.cleanupDebounceMs.default -->
+<!-- id:propsTable.cleanupDebounceMs.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.cleanupDebounceMs.desciption -->
+</tr>
+<!-- /id:propsTable.cleanupDebounceMs -->
 </table>
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise<void>
+### Returns: Promise&lt;void&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+applyAnalyzedSchedulerOverrides(settings, target, defaults);
+```
+<!-- /id:example -->
 
 
+# getSchedulerSetting
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -348,12 +496,14 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: number
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+getSchedulerSetting(settings, key, fallback);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -371,16 +521,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

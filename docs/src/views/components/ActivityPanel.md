@@ -12,15 +12,11 @@ whereUsed:
   - "[completion-summary.test](tests/completion-summary.test.md)"
   - "[documentationPanelApp](src/views/documentationPanelApp.md)"
 ---
-# Documentation
+# ActivityPanel
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-Shows root and active-document task completion in one card, labeled with the root folder and extensionless source filename. Root totals refresh when files in that root change. The properties card has a fixed title and an icon button to open its document in Obsidian.
-
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -142,6 +138,44 @@ Shows root and active-document task completion in one card, labeled with the roo
 <!-- /id:propsTable.actionStatus.desciption -->
 </tr>
 <!-- /id:propsTable.actionStatus -->
+<!-- id:propsTable.actionError -->
+<tr>
+<!-- id:propsTable.actionError.name -->
+<td style="vertical-align: middle;"><code>actionError</code></td>
+<!-- /id:propsTable.actionError.name -->
+<!-- id:propsTable.actionError.type -->
+<td style="vertical-align: middle; text-align: center;"><code>boolean</code></td>
+<!-- /id:propsTable.actionError.type -->
+<!-- id:propsTable.actionError.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.actionError.req -->
+<!-- id:propsTable.actionError.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.actionError.default -->
+<!-- id:propsTable.actionError.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.actionError.desciption -->
+</tr>
+<!-- /id:propsTable.actionError -->
+<!-- id:propsTable.syncBusy -->
+<tr>
+<!-- id:propsTable.syncBusy.name -->
+<td style="vertical-align: middle;"><code>syncBusy</code></td>
+<!-- /id:propsTable.syncBusy.name -->
+<!-- id:propsTable.syncBusy.type -->
+<td style="vertical-align: middle; text-align: center;"><code>boolean</code></td>
+<!-- /id:propsTable.syncBusy.type -->
+<!-- id:propsTable.syncBusy.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.syncBusy.req -->
+<!-- id:propsTable.syncBusy.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.syncBusy.default -->
+<!-- id:propsTable.syncBusy.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.syncBusy.desciption -->
+</tr>
+<!-- /id:propsTable.syncBusy -->
 <!-- id:propsTable.taskError -->
 <tr>
 <!-- id:propsTable.taskError.name -->
@@ -256,6 +290,25 @@ Shows root and active-document task completion in one card, labeled with the roo
 <!-- /id:propsTable.onOpenInObsidian.desciption -->
 </tr>
 <!-- /id:propsTable.onOpenInObsidian -->
+<!-- id:propsTable.onSyncDocument -->
+<tr>
+<!-- id:propsTable.onSyncDocument.name -->
+<td style="vertical-align: middle;"><code>onSyncDocument</code></td>
+<!-- /id:propsTable.onSyncDocument.name -->
+<!-- id:propsTable.onSyncDocument.type -->
+<td style="vertical-align: middle; text-align: center;"><code>() => void</code></td>
+<!-- /id:propsTable.onSyncDocument.type -->
+<!-- id:propsTable.onSyncDocument.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.onSyncDocument.req -->
+<!-- id:propsTable.onSyncDocument.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.onSyncDocument.default -->
+<!-- id:propsTable.onSyncDocument.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.onSyncDocument.desciption -->
+</tr>
+<!-- /id:propsTable.onSyncDocument -->
 <!-- id:propsTable.onSubmit -->
 <tr>
 <!-- id:propsTable.onSubmit.name -->
@@ -281,12 +334,14 @@ Shows root and active-document task completion in one card, labeled with the roo
 <!-- id:returns -->
 ### Returns: React.JSX.Element
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+ActivityPanel(arg1);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -304,16 +359,6 @@ Shows root and active-document task completion in one card, labeled with the roo
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

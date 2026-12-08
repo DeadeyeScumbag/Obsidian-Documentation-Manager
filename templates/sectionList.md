@@ -24,6 +24,11 @@
 - [ ] Fits the app’s design system and established component patterns.
 - [ ] Uses native platform scrolling and list behavior where appropriate.
 - [ ] Avoids unnecessary dependencies and abstractions.
+- [ ] Defines the section and item data shapes, stable keys, and section header or footer rendering.
+- [ ] Passes immutable `sections` or `extraData` changes when rendered content depends on external state.
+- [ ] Documents empty sections, separators, and sticky headers when used.
+- [ ] Handles pagination signals without assuming `onEndReached` fires exactly once.
+- [ ] Accounts for off-screen rows being unmounted by virtualization.
 
 ## 2. API and types
 

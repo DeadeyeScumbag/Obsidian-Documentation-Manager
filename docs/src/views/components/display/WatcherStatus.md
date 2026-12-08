@@ -13,15 +13,11 @@ whereUsed:
   - "[watcher-status.test](tests/watcher-status.test.md)"
   - "[documentationPanelApp](src/views/documentationPanelApp.md)"
 ---
-# Documentation
+# WatcherStatus
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-Shows the watcher state with a gray, yellow, green, or red background for off, starting, watching, or error.
-
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -149,12 +145,14 @@ Shows the watcher state with a gray, yellow, green, or red background for off, s
 <!-- id:returns -->
 ### Returns: React.JSX.Element
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+WatcherStatus(arg1);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -172,16 +170,6 @@ Shows the watcher state with a gray, yellow, green, or red background for off, s
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

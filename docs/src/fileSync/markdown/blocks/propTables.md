@@ -9,7 +9,10 @@ Platforms: Both
 lastReviewed: 2026-12-04
 reviewedBy: ""
 whereUsed:
+  - "[function-selection-sync.test](tests/function-selection-sync.test.md)"
+  - "[function-usage-example.test](tests/function-usage-example.test.md)"
   - "[markdown-table-style.test](tests/markdown-table-style.test.md)"
+  - "[parameter-descriptions.test](tests/parameter-descriptions.test.md)"
   - "[docSync](src/commands/docSync.md)"
   - "[documentationPanel](src/views/documentationPanel.md)"
   - "[tags](src/fileSync/fileParsing/tags.md)"
@@ -22,13 +25,95 @@ whereUsed:
   - "[tables](src/fileSync/markdown/blocks/tables.md)"
   - "[bug](src/fileSync/markdown/primitives/bug.md)"
 ---
-# Documentation
+# prepareFunctionSections
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.markdown -->
+<tr>
+<!-- id:propsTable.markdown.name -->
+<td style="vertical-align: middle;"><code>markdown</code></td>
+<!-- /id:propsTable.markdown.name -->
+<!-- id:propsTable.markdown.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string</code></td>
+<!-- /id:propsTable.markdown.type -->
+<!-- id:propsTable.markdown.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.markdown.req -->
+<!-- id:propsTable.markdown.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.markdown.default -->
+<!-- id:propsTable.markdown.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.markdown.desciption -->
+</tr>
+<!-- /id:propsTable.markdown -->
+<!-- id:propsTable.propTables -->
+<tr>
+<!-- id:propsTable.propTables.name -->
+<td style="vertical-align: middle;"><code>propTables</code></td>
+<!-- /id:propsTable.propTables.name -->
+<!-- id:propsTable.propTables.type -->
+<td style="vertical-align: middle; text-align: center;"><code>PropsTable[]</code></td>
+<!-- /id:propsTable.propTables.type -->
+<!-- id:propsTable.propTables.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.propTables.req -->
+<!-- id:propsTable.propTables.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.propTables.default -->
+<!-- id:propsTable.propTables.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.propTables.desciption -->
+</tr>
+<!-- /id:propsTable.propTables -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: { header: string; sections: string; hidden: string; }
+<!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+prepareFunctionSections(markdown, propTables);
+```
+<!-- /id:example -->
+
+
+# mergePropDescriptions
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -80,7 +165,7 @@ whereUsed:
 <td style="vertical-align: middle;"><code>existingDescriptions</code></td>
 <!-- /id:propsTable.existingDescriptions.name -->
 <!-- id:propsTable.existingDescriptions.type -->
-<td style="vertical-align: middle; text-align: center;"><code>Map<string, string></code></td>
+<td style="vertical-align: middle; text-align: center;"><code>Map<string, Map<string, string>></code></td>
 <!-- /id:propsTable.existingDescriptions.type -->
 <!-- id:propsTable.existingDescriptions.req -->
 <td style="vertical-align: middle; text-align: center;"><code>true</code></td>
@@ -93,14 +178,45 @@ whereUsed:
 <!-- /id:propsTable.existingDescriptions.desciption -->
 </tr>
 <!-- /id:propsTable.existingDescriptions -->
+<!-- id:propsTable.existingMarkdown -->
+<tr>
+<!-- id:propsTable.existingMarkdown.name -->
+<td style="vertical-align: middle;"><code>existingMarkdown</code></td>
+<!-- /id:propsTable.existingMarkdown.name -->
+<!-- id:propsTable.existingMarkdown.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string</code></td>
+<!-- /id:propsTable.existingMarkdown.type -->
+<!-- id:propsTable.existingMarkdown.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.existingMarkdown.req -->
+<!-- id:propsTable.existingMarkdown.default -->
+<td style="vertical-align: middle; text-align: center;"><code>""</code></td>
+<!-- /id:propsTable.existingMarkdown.default -->
+<!-- id:propsTable.existingMarkdown.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.existingMarkdown.desciption -->
+</tr>
+<!-- /id:propsTable.existingMarkdown -->
 </table>
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
 ### Returns: PropsTable[]
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+mergePropDescriptions(propTables, existingDescriptions, existingMarkdown);
+```
+<!-- /id:example -->
 
 
+# extractExistingPropDescriptions
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -150,10 +266,22 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Map<string, string>
+### Returns: Map&lt;string, Map&lt;string, string&gt;&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+extractExistingPropDescriptions(markdown);
+```
+<!-- /id:example -->
 
 
+# propToTableRow
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -205,8 +333,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: TableRow
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+propToTableRow(prop);
+```
+<!-- /id:example -->
 
 
+# metaToPropTable
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -258,8 +398,20 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: PropsTable
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+metaToPropTable(meta);
+```
+<!-- /id:example -->
 
 
+# mdPropsTable
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -343,14 +495,45 @@ whereUsed:
 <!-- /id:propsTable.returnType.desciption -->
 </tr>
 <!-- /id:propsTable.returnType -->
+<!-- id:propsTable.example -->
+<tr>
+<!-- id:propsTable.example.name -->
+<td style="vertical-align: middle;"><code>example</code></td>
+<!-- /id:propsTable.example.name -->
+<!-- id:propsTable.example.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string | undefined</code></td>
+<!-- /id:propsTable.example.type -->
+<!-- id:propsTable.example.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.example.req -->
+<!-- id:propsTable.example.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.example.default -->
+<!-- id:propsTable.example.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.example.desciption -->
+</tr>
+<!-- /id:propsTable.example -->
 </table>
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
 ### Returns: string
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+mdPropsTable(tableDef, intersection, returnType, functionName, example, description);
+```
+<!-- /id:example -->
 
 
+# renderPropsSection
+---
+<!-- id:functionDescription -->
+
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -402,12 +585,14 @@ whereUsed:
 <!-- id:returns -->
 ### Returns: string
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+renderPropsSection(props);
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -425,16 +610,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

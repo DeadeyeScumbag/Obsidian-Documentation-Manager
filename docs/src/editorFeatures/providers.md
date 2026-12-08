@@ -12,13 +12,11 @@ whereUsed:
   - "[documentationPanel](src/views/documentationPanel.md)"
   - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
 ---
-# Documentation
+# createHeaderCodeLensProvider
 ---
-## Description
----
-<!-- id:description -->
+<!-- id:functionDescription -->
 
-<!-- /id:description -->
+<!-- /id:functionDescription -->
 ## Props
 ---
 <!-- id:extends -->
@@ -29,14 +27,16 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: vscode.CodeLensProvider<vscode.CodeLens>
+### Returns: vscode.CodeLensProvider&lt;vscode.CodeLens&gt;
 <!-- /id:returns -->
+<!-- id:example -->
+### Usage example
 
-## Notes
----
-<!-- id:notes -->
+```ts
+createHeaderCodeLensProvider();
+```
+<!-- /id:example -->
 
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -54,16 +54,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

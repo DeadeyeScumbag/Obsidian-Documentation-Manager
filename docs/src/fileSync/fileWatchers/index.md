@@ -15,18 +15,6 @@ whereUsed:
   - "[srcWatcher](src/fileSync/fileWatchers/srcWatcher.md)"
   - "[queue](src/fileSync/scheduling/queue.md)"
 ---
-# Documentation
----
-## Description
----
-<!-- id:description -->
-
-<!-- /id:description -->
-## Notes
----
-<!-- id:notes -->
-
-<!-- /id:notes -->
 ## Bugs
 ---
 <!-- id:bugs -->
@@ -44,16 +32,6 @@ whereUsed:
 - **Dismissal / cancellation:** [What happens, if applicable]
 - **Failure behavior:** [What the user sees and can do]
 - **State ownership:** [Internal, controlled by parent, or both]
-
-## Example
-
----
-
-```tsx
-<{{componentName}}
-    {{propName}}={{default}}
-/>
-```
 
 # To Do
 

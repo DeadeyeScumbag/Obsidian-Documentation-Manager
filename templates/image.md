@@ -22,6 +22,10 @@
 - [ ] Fits the app’s design system and established component patterns.
 - [ ] Uses native platform image behavior where appropriate.
 - [ ] Avoids unnecessary dependencies and abstractions.
+- [ ] Documents local and remote source requirements, including dimensions where needed.
+- [ ] Defines `resizeMode` or equivalent sizing behavior and loading, error, and fallback behavior.
+- [ ] Accounts for source changes and does not assume all platforms support the same formats or cache behavior.
+- [ ] Distinguishes meaningful images that need labels from decorative images.
 
 ## 2. API and types
 

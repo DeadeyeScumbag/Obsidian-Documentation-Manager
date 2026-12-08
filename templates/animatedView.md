@@ -21,6 +21,10 @@
 - [ ] Fits the app’s design system and established animation patterns.
 - [ ] Uses native platform behavior where appropriate.
 - [ ] Avoids unnecessary dependencies and abstractions.
+- [ ] Identifies the animated styles or transforms, their trigger, and their final state.
+- [ ] Verifies that the selected driver supports the animated properties.
+- [ ] Handles interruption, unmount, and reduced-motion preferences without hiding essential content.
+- [ ] Checks layout, clipping, touch handling, and accessibility of children during the transition.
 
 ## 2. API and types
 

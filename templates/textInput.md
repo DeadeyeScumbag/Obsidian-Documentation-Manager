@@ -15,7 +15,7 @@
 ---
 
 ```tsx
-<ComponentName accessibilityLabel="Example action" onPress={handlePress} />
+<TextInput accessibilityLabel="Name" value={name} onChangeText={setName} />
 ```
 
 # To Do
@@ -31,6 +31,10 @@
 - [ ] Fits the app’s design system and established component patterns.
 - [ ] Uses native text input behavior where appropriate.
 - [ ] Avoids unnecessary dependencies and abstractions.
+- [ ] Defines whether text is controlled with `value` or initialized with `defaultValue`.
+- [ ] Documents `onChangeText`, focus and blur, and submit behavior where exposed.
+- [ ] Checks keyboard type, multiline behavior, length limits, and secure entry when relevant.
+- [ ] Verifies cursor, selection, and composed text are not disrupted by formatting or validation.
 
 ## 2. API and types
 
