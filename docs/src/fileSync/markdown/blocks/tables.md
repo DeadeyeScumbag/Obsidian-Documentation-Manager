@@ -1,6 +1,5 @@
 ---
-fileName: "[tables.ts](vscode://file/storage/Projects/Obsidian%20Documentation%\
-  20Manager/src/fileSync/markdown/blocks/tables.ts)"
+fileName: "[tables.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/markdown/blocks/tables.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,26 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[markdown-table-style.test](tests/markdown-table-style.test.md)"
-  - "[watcher-controls.test](tests/watcher-controls.test.md)"
-  - "[watcher-live-timing.test](tests/watcher-live-timing.test.md)"
-  - "[docSync](src/commands/docSync.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
-  - "[tags](src/fileSync/fileParsing/tags.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
-  - "[crud](src/fileSync/markdown/crud.md)"
-  - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
-  - "[header](src/fileSync/markdown/blocks/header.md)"
-  - "[propTables](src/fileSync/markdown/blocks/propTables.md)"
-  - "[sections](src/fileSync/markdown/blocks/sections.md)"
-  - "[bug](src/fileSync/markdown/primitives/bug.md)"
+whereUsed: []
 ---
 # createLeftCell
 ---
 <!-- id:functionDescription -->
-
+Creates a table cell using the configured left-aligned style.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -70,7 +55,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.id.default -->
 <!-- id:propsTable.id.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The cell identifier.</td>
 <!-- /id:propsTable.id.desciption -->
 </tr>
 <!-- /id:propsTable.id -->
@@ -89,7 +74,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.value.default -->
 <!-- id:propsTable.value.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The cell content.</td>
 <!-- /id:propsTable.value.desciption -->
 </tr>
 <!-- /id:propsTable.value -->
@@ -111,7 +96,7 @@ createLeftCell(id, value);
 # createCenteredCell
 ---
 <!-- id:functionDescription -->
-
+Creates a table cell using the configured centered style.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -154,7 +139,7 @@ createLeftCell(id, value);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.id.default -->
 <!-- id:propsTable.id.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The cell identifier.</td>
 <!-- /id:propsTable.id.desciption -->
 </tr>
 <!-- /id:propsTable.id -->
@@ -173,7 +158,7 @@ createLeftCell(id, value);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.value.default -->
 <!-- id:propsTable.value.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The cell content.</td>
 <!-- /id:propsTable.value.desciption -->
 </tr>
 <!-- /id:propsTable.value -->
@@ -195,7 +180,7 @@ createCenteredCell(id, value);
 # mdTable
 ---
 <!-- id:functionDescription -->
-
+Renders a table as marked HTML rows and cells.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -238,7 +223,7 @@ createCenteredCell(id, value);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.table.default -->
 <!-- id:propsTable.table.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The table to render.</td>
 <!-- /id:propsTable.table.desciption -->
 </tr>
 <!-- /id:propsTable.table -->

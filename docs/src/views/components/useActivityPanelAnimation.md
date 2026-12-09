@@ -1,7 +1,5 @@
 ---
-fileName: "[useActivityPanelAnimation.ts](vscode://file/storage/Projects/Obsidi\
-  an%20Documentation%20Manager/src/views/components/useActivityPanelAnimation.t\
-  s)"
+fileName: "[useActivityPanelAnimation.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/components/useActivityPanelAnimation.ts)"
 componentType: hook
 Status: alpha
 Platforms: Both
@@ -15,7 +13,7 @@ whereUsed:
 # useActivityPanelAnimation
 ---
 <!-- id:functionDescription -->
-
+Animates changed activity panel values when switching documents.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -58,7 +56,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.propertiesFile.default -->
 <!-- id:propsTable.propertiesFile.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The current document path, if any.</td>
 <!-- /id:propsTable.propertiesFile.desciption -->
 </tr>
 <!-- /id:propsTable.propertiesFile -->
@@ -77,7 +75,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.hidden.default -->
 <!-- id:propsTable.hidden.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">Whether the activity panel is hidden.</td>
 <!-- /id:propsTable.hidden.desciption -->
 </tr>
 <!-- /id:propsTable.hidden -->
@@ -85,7 +83,7 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: React.RefObject&lt;HTMLElement | null&gt;
+### Returns: RefObject&lt;HTMLElement | null&gt;
 <!-- /id:returns -->
 <!-- id:example -->
 ### Usage example

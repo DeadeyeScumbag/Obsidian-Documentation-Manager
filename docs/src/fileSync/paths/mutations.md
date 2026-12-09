@@ -1,6 +1,5 @@
 ---
-fileName: "[mutations.ts](vscode://file/storage/Projects/Obsidian%20Documentati\
-  on%20Manager/src/fileSync/paths/mutations.ts)"
+fileName: "[mutations.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/paths/mutations.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,44 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[docSync](src/commands/docSync.md)"
-  - "[propsEditor](src/commands/propsEditor.md)"
-  - "[config](src/config/config.md)"
-  - "[constants](src/config/constants.md)"
-  - "[helpers](src/editorFeatures/helpers.md)"
-  - "[providers](src/editorFeatures/providers.md)"
-  - "[dashboardSettings](src/views/dashboardSettings.md)"
-  - "[documentActions](src/views/documentActions.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
-  - "[dependencies](src/fileSync/fileParsing/dependencies.md)"
-  - "[meta](src/fileSync/fileParsing/meta.md)"
-  - "[tags](src/fileSync/fileParsing/tags.md)"
-  - "[backups](src/fileSync/fileSystem/backups.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[resolution](src/fileSync/fileSystem/resolution.md)"
-  - "[validation](src/fileSync/fileSystem/validation.md)"
-  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
-  - "[fileTracking](src/fileSync/fileWatchers/fileTracking.md)"
-  - "[srcWatcher](src/fileSync/fileWatchers/srcWatcher.md)"
-  - "[validation](src/fileSync/fileWatchers/validation.md)"
-  - "[validation](src/fileSync/indexing/validation.md)"
-  - "[crud](src/fileSync/markdown/crud.md)"
-  - "[rootIndex](src/fileSync/markdown/rootIndex.md)"
-  - "[validation](src/fileSync/markdown/validation.md)"
-  - "[resolution](src/fileSync/paths/resolution.md)"
-  - "[cleanup](src/fileSync/scheduling/cleanup.md)"
-  - "[locking](src/fileSync/scheduling/locking.md)"
-  - "[queue](src/fileSync/scheduling/queue.md)"
-  - "[validation](src/fileSync/scheduling/validation.md)"
-  - "[files](src/fileSync/tsParsing/files.md)"
-  - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
-  - "[links](src/fileSync/markdown/primitives/links.md)"
+whereUsed: []
 ---
 # getDocRelativePath
 ---
 <!-- id:functionDescription -->
-
+Maps a source path to its documentation-relative path using the current roots.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -88,7 +55,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.sourcePath.default -->
 <!-- id:propsTable.sourcePath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The source path to map.</td>
 <!-- /id:propsTable.sourcePath.desciption -->
 </tr>
 <!-- /id:propsTable.sourcePath -->
@@ -110,7 +77,7 @@ getDocRelativePath(sourcePath);
 # toRelPath
 ---
 <!-- id:functionDescription -->
-
+Converts a path to a validated project-relative path.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -153,7 +120,7 @@ getDocRelativePath(sourcePath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The absolute or project-relative target path.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -175,7 +142,7 @@ toRelPath(targetPath);
 # normalizePath
 ---
 <!-- id:functionDescription -->
-
+Resolves a target relative to a root and rejects paths outside it.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -218,7 +185,7 @@ toRelPath(targetPath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.root.default -->
 <!-- id:propsTable.root.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The root directory.</td>
 <!-- /id:propsTable.root.desciption -->
 </tr>
 <!-- /id:propsTable.root -->
@@ -237,7 +204,7 @@ toRelPath(targetPath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.target.default -->
 <!-- id:propsTable.target.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The absolute or root-relative target.</td>
 <!-- /id:propsTable.target.desciption -->
 </tr>
 <!-- /id:propsTable.target -->
@@ -259,7 +226,7 @@ normalizePath(root, target);
 # normalizeExtension
 ---
 <!-- id:functionDescription -->
-
+Normalizes an extension to lowercase with a leading period.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -302,7 +269,7 @@ normalizePath(root, target);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.value.default -->
 <!-- id:propsTable.value.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The extension to normalize.</td>
 <!-- /id:propsTable.value.desciption -->
 </tr>
 <!-- /id:propsTable.value -->
@@ -324,7 +291,7 @@ normalizeExtension(value);
 # toPosixPath
 ---
 <!-- id:functionDescription -->
-
+Converts native path separators to forward slashes.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -367,7 +334,7 @@ normalizeExtension(value);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.filePath.default -->
 <!-- id:propsTable.filePath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The path to convert.</td>
 <!-- /id:propsTable.filePath.desciption -->
 </tr>
 <!-- /id:propsTable.filePath -->
@@ -389,7 +356,7 @@ toPosixPath(filePath);
 # repExt
 ---
 <!-- id:functionDescription -->
-
+Replaces the final extension of a path if it has one.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -432,7 +399,7 @@ toPosixPath(filePath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.filePath.default -->
 <!-- id:propsTable.filePath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The path whose extension should be replaced.</td>
 <!-- /id:propsTable.filePath.desciption -->
 </tr>
 <!-- /id:propsTable.filePath -->
@@ -451,7 +418,7 @@ toPosixPath(filePath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.newExt.default -->
 <!-- id:propsTable.newExt.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The replacement extension, with or without a leading period.</td>
 <!-- /id:propsTable.newExt.desciption -->
 </tr>
 <!-- /id:propsTable.newExt -->
@@ -473,7 +440,7 @@ repExt(filePath, newExt);
 # extractExt
 ---
 <!-- id:functionDescription -->
-
+Extracts and validates a source file extension.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -516,7 +483,7 @@ repExt(filePath, newExt);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.filePath.default -->
 <!-- id:propsTable.filePath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The source file path.</td>
 <!-- /id:propsTable.filePath.desciption -->
 </tr>
 <!-- /id:propsTable.filePath -->
@@ -538,7 +505,7 @@ extractExt(filePath);
 # getBaseName
 ---
 <!-- id:functionDescription -->
-
+Gets the final component of a path.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -581,7 +548,7 @@ extractExt(filePath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.filePath.default -->
 <!-- id:propsTable.filePath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The path to inspect.</td>
 <!-- /id:propsTable.filePath.desciption -->
 </tr>
 <!-- /id:propsTable.filePath -->
@@ -600,7 +567,7 @@ extractExt(filePath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.suffix.default -->
 <!-- id:propsTable.suffix.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">An optional suffix to remove from the basename.</td>
 <!-- /id:propsTable.suffix.desciption -->
 </tr>
 <!-- /id:propsTable.suffix -->
@@ -622,7 +589,7 @@ getBaseName(filePath, suffix);
 # getRelPath
 ---
 <!-- id:functionDescription -->
-
+Computes a path relative to a root.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -665,7 +632,7 @@ getBaseName(filePath, suffix);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.root.default -->
 <!-- id:propsTable.root.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The starting directory.</td>
 <!-- /id:propsTable.root.desciption -->
 </tr>
 <!-- /id:propsTable.root -->
@@ -684,7 +651,7 @@ getBaseName(filePath, suffix);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.filePath.default -->
 <!-- id:propsTable.filePath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The target path.</td>
 <!-- /id:propsTable.filePath.desciption -->
 </tr>
 <!-- /id:propsTable.filePath -->
@@ -706,7 +673,7 @@ getRelPath(root, filePath);
 # getDirName
 ---
 <!-- id:functionDescription -->
-
+Gets the directory portion of a path.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -749,7 +716,7 @@ getRelPath(root, filePath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.target.default -->
 <!-- id:propsTable.target.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The path to inspect.</td>
 <!-- /id:propsTable.target.desciption -->
 </tr>
 <!-- /id:propsTable.target -->
@@ -771,7 +738,7 @@ getDirName(target);
 # getExt
 ---
 <!-- id:functionDescription -->
-
+Gets the final extension of a filename.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -814,7 +781,7 @@ getDirName(target);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.fileName.default -->
 <!-- id:propsTable.fileName.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The filename or path to inspect.</td>
 <!-- /id:propsTable.fileName.desciption -->
 </tr>
 <!-- /id:propsTable.fileName -->
@@ -836,7 +803,7 @@ getExt(fileName);
 # getAbsPath
 ---
 <!-- id:functionDescription -->
-
+Resolves path segments to an absolute path.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -879,7 +846,7 @@ getExt(fileName);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targets.default -->
 <!-- id:propsTable.targets.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The path segments to resolve.</td>
 <!-- /id:propsTable.targets.desciption -->
 </tr>
 <!-- /id:propsTable.targets -->
@@ -901,7 +868,7 @@ getAbsPath(...targets);
 # joinPath
 ---
 <!-- id:functionDescription -->
-
+Joins and normalizes path segments.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -944,7 +911,7 @@ getAbsPath(...targets);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targets.default -->
 <!-- id:propsTable.targets.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The path segments to join.</td>
 <!-- /id:propsTable.targets.desciption -->
 </tr>
 <!-- /id:propsTable.targets -->
@@ -966,7 +933,7 @@ joinPath(...targets);
 # normalizeExtensions
 ---
 <!-- id:functionDescription -->
-
+Normalizes extensions and removes blank entries.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -1009,7 +976,7 @@ joinPath(...targets);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.values.default -->
 <!-- id:propsTable.values.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The extensions to normalize.</td>
 <!-- /id:propsTable.values.desciption -->
 </tr>
 <!-- /id:propsTable.values -->

@@ -4,22 +4,30 @@ I built this extension to track progress on personal projects and automate docum
 
 Obsidian Documentation Manager is a VS Code / VSCodium extension that generates Markdown documentation from TypeScript and JavaScript source files. It mirrors source directories into a documentation directory, creates and updates Markdown files as source files change, tracks to-do lists, and provides links between source files, documentation, and Obsidian.
 
+**Status: Early beta.** Features and behavior may change, and bugs are possible. Back up your source files and documentation before using ODM on an existing project.
+
 ## Features
 
 ### CodeLens
 
-CodeLens subscriptions to the markdown files display current completion percentage of all todo checkbox lists, a link that opens the linked markdown file in Obsidian, and a webview to control Obsidian YAML header properties from within VSCode
+CodeLens appears in paired source files with the documentation's checklist completion percentage, a link to open the Markdown document in Obsidian, and an action to edit its YAML properties. Completion is the number of checked boxes divided by the total number of boxes.
+
+Open in Obsidian links use the document's absolute path, so Obsidian can select the containing registered vault, including when the documentation directory is nested inside it.
 
 ### ODM Dashboard
 
 The sync status shows the currently syncing file and the number of files remaining. It and the source and documentation watcher statuses stay above the tab bar at the bottom of the dashboard. Each watcher has its own pause/play button. Already queued work finishes while paused; changes are caught up when the watcher resumes in the same session. The documentation watcher also handles template changes; pausing the source watcher does not pause template updates or manual sync. If the active workspace changes while paused, return to the indicated workspace to resume its buffered changes.
 The dashboard shows placeholders while properties and root completion load in the background; root task counts update when Markdown files are saved or changed on disk.
-Use **Sync all documentation** in the Activity tab to queue regeneration for all watched source files.
+Collapsing the Project or Document card hides its labels and details while keeping its progress bars visible. Click the card outside its controls to expand or collapse it.
+Expanded and collapsed states are retained when switching dashboard tabs or hiding the dashboard, and reset when the extension initializes.
+Project health averages the document health scores of all watched source files, including missing documents as 0%. Expand **View affected files** to open the linked source file, or the Markdown file if no unique source is available. Hover over or keyboard-focus a file for one second to see its complete issue list in a popup. The list scrolls above 10rem, and the popup can scroll independently. Broken links in other Markdown files are listed but do not change the average. The audit updates when watched files change.
+Project health caches file hashes and audit results in workspace storage across sessions. Unchanged source files reuse their results, and link results are reused when their inputs match; file contents are not stored in the cache.
+Use **Sync all documentation** in the Activity tab to queue regeneration for all watched source files. Its queued-files message clears when no files remain queued or syncing; errors remain visible.
 Click the current document's task count to expand its checkboxes grouped under collapsible Markdown headings and update them in the paired Markdown file. To Do headings are omitted; their direct tasks appear as rows. Each heading's Clear button unchecks its tasks, including those under nested headings. Save any open edits in VS Code or Obsidian first; ODM cannot see unsaved Obsidian edits.
 
 #### Obsidian Document Properties Tab
 
-The web view places configured custom Document Properties below the default properties, using source-root defaults when a field is missing from the YAML header. Existing unconfigured properties are displayed using their stored value types; unsupported values are shown read-only and preserved. Use **Add property** in the current document properties card to add a text, number, checkbox, or list field to that document only. Changes automatically update the YAML header while preserving manually entered fields.
+The web view places configured custom Document Properties below the default properties, using source-root defaults when a field is missing from the YAML header. Existing unconfigured properties are displayed using their stored value types; unsupported values are shown read-only and preserved. Use **Add property** in the current document properties card to add a text, number, checkbox, or list field to that document only. Use the × button beside a document-only property to remove it and its value; save pending property edits first. Changes automatically update the YAML header while preserving manually entered fields.
 Click the last reviewed date field to open the themed calendar, or type a date in `YYYY-MM-DD` format while it is open; separators are added as each segment is completed. Use **Today** to enter the current date. Pasting into the date field is disabled.
 
 #### ODM Settings Tab
@@ -43,16 +51,20 @@ Existing `defaultDocProps`, `customDocProps`, `docStatuses`, `platforms`, `custo
 
 ### Automatic Parent / Child Linking
 
-When you save a source file, ODM analyzes the import headers and adds a link to the component's markdown file into the whereUsed field, and removes it if the import is removed.
+When you save a source file, ODM analyzes the import headers and adds a link to the component's Markdown file into the `whereUsed` field, and removes it if the import is removed. Test and spec files and files in `test`, `tests`, or `__tests__` directories are excluded.
 Generated `Author` and `whereUsed` frontmatter properties can be enabled or disabled independently with the `source-doc-watcher.includeAuthor` and `source-doc-watcher.includeWhereUsed` settings.
 
-### Typescript Parsing
+### TypeScript Parsing
 
-ODM extracts function names, arguments, comments, and return types from your source code, parses them into headings and tables, and inserts them into the generated markdown file.
+ODM extracts function names, arguments, comments, and return types from your source code, parses them into headings and tables, and inserts them into the generated Markdown file.
 
 Each documented function has a top-level heading with its name and a `Props` section. Its description is populated from JSDoc directly above the declaration and refreshed from source on sync.
 
 By default, ODM documents exported file-level functions and public methods of exported classes. Enable **Include Non Exported Functions** (`source-doc-watcher.includeNonExportedFunctions`) to also include non-exported file-level functions and all class methods, including non-public ones. Nested functions are not included. Method headings use names such as `Service.run`; instance examples use an `instance` placeholder. When functions are excluded, their sections are retained in hidden Markdown metadata so manual edits can be restored if they are included again.
+
+Saving a watched TypeScript or JavaScript source file automatically adds missing JSDoc blocks and completes missing parameter and return tags for exported functions and public methods of exported classes. Manual document and full-sync actions also complete JSDoc before generating Markdown. Full sync requires source files with unsaved edits to be saved first; background startup and settings syncs do not independently rewrite source comments.
+
+Existing descriptions and tags are preserved. Destructured parameters receive a parent name and property paths such as `param1.user.name`; existing documented parent names are reused. Aliases use their original property names, array bindings use indexes, and defaults and named rest parameters are supported. Object rest bindings and dynamic computed keys are covered by their parent parameter rather than invented property names. Generated descriptions are left blank for you to fill in. Missing JSDoc descriptions on existing lines are underlined as warnings while editing watched source files. Documentation health also reports missing parameter descriptions and missing return descriptions for functions that return a value. **ODM: Generate JSDoc for Undocumented Functions** also works on demand, completing existing blocks and including non-exported file-level functions and class methods.
 
 To populate the **Description** column, add JSDoc to properties declared in the same source file:
 
@@ -69,13 +81,41 @@ export function Button(props: Props) {
 
 ODM expands locally declared properties into table rows whether the parameter is destructured or not. If a non-destructured parameter has no locally declared properties, it remains a single parameter row.
 
+For example, the rendered document includes:
+
+````md
+# Button
+
+## Props
+
+| Name | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| label | string | true | | Text displayed on the button. |
+
+### Returns: string
+
+### Usage example
+
+```ts
+Button(props);
+```
+
+<!-- DOC-BODY -->
+
+## Behavior contract
+
+...template content...
+````
+
+This excerpt is simplified: the generated Markdown uses an HTML table and ID markers to support later syncs. Template sections depend on the selected component type.
+
 Each function's props section also includes an editable TypeScript call example. Parameter names are placeholders; destructured parameters use placeholders such as `arg1`. Keep the example's ID markers intact to preserve edits during source sync.
 
 You can also edit the description cell in the generated Markdown table directly; keep its surrounding ID markers intact. On source sync, a source JSDoc description takes precedence; otherwise, the existing description is preserved. Preserved descriptions are matched by property name across the document, so functions sharing a property name cannot reliably retain different manual descriptions.
 
 ### Markdown Templating
 
-Markdown templates in the configured template directory and its subdirectories are discovered by ODM and added to the list of component types. The filename without `.md` is the component type; names must be unique across all folders. Templates are inserted below the markdown generated by ODM, below the &lt;<!-- DOC-BODY -->&gt; tag.
+Markdown templates in the configured template directory and its subdirectories are discovered by ODM and added to the list of component types. The filename without `.md` is the component type; names must be unique across all folders. Templates are inserted below the Markdown generated by ODM, after the `<!-- DOC-BODY -->` marker.
 
 ODM composes each document from its component template, matching framework checklists, and the universal checklist, in that order. The shared checklists are editable Markdown files in `_fragments` and are not component types. ODM detects frameworks from each source file's imports, exports, `require` calls, and dynamic imports. It includes every matching checklist, including React when imported alongside another framework. A framework-specific template also contributes its folder's checklist, even when the file imports a different framework.
 
@@ -115,21 +155,21 @@ Existing component selections are never changed automatically. When an existing 
 
 Adding a template makes it available but does not add an inference rule. For other existing workspaces, choose **Create Missing Only** when re-creating defaults to add new types without replacing custom templates, or **Replace Existing** to also update their checklists. Template changes can prompt for conflict resolution when syncing documents with manual edits.
 
-### ToDo List Tracking
-
-ODM calculates completion percentage by compiling the total number of checkboxes in a markdown file and dividing the total number that are checked by the total.
-
 ### Codebase File Tree Mirroring
 
-On startup, ODM traverses your source directories searching for files with extensions in the configured list, and compares the source path to the documentation path, and creates the directories and markdown files. If you rename, move, copy, or delete a source file, the same operation is executed on the linked markdown file to keep your documentation in sync with your source code. Renaming a configured source directory or one of its parent directories in VS Code updates the tracked root and moves its documentation directory.
+On first startup, ODM scans the configured source directories and creates paired Markdown files and directories. If you rename, move, copy, or delete a source file, the same operation is executed on the linked Markdown file to keep your documentation in sync with your source code. Renaming a configured source directory or one of its parent directories in VS Code updates the tracked root and moves its documentation directory.
 
-ODM maintains an index directly under the configured documentation root for each source root. Its filename uses the source-root directory name when unique; colliding names are disambiguated with the relative source-root path (for example, `apps-web-src.md`). Each index organizes relative Markdown links by subfolder and refreshes when documents are added or removed. The generated section is marked so text outside it is preserved; an existing unmarked file with the same name is never overwritten.
+During startup and full syncs, ODM deletes a paired Markdown file when its linked source is ignored, including any notes in that file. Documents without a matching source link and documents shared with a watched source are preserved. Save open Markdown edits before cleanup.
 
-After sync work completes, ODM saves source hashes and dependency metadata in VS Code workspace storage. On the next startup, it skips unchanged files with existing documentation and syncs changed files and affected dependents. The first startup, changed sync settings or templates, document migration changes, and an interruption during sync trigger a full sync. The **ODM: Sync All Documentation** command also forces a full sync.
+ODM maintains one `projectIndex.md` directly under the configured documentation root. It combines relative Markdown links from all tracked source roots and package entry files, groups them by documentation subfolder, and refreshes when documents are added or removed. Older generated per-root indexes are retired on refresh, preserving any text outside their generated sections. The new index also preserves text outside its generated section; an existing unmarked `projectIndex.md` is never overwritten.
 
-### Automatic Backups
+After sync work completes, ODM saves source hashes and dependency metadata in VS Code workspace storage. On later startups, it skips unchanged files with existing documentation and syncs changed files and affected dependents. Changed sync settings or templates, document migration changes, and an interruption during sync trigger a full sync. The **ODM: Sync All Documentation** command also forces a full sync. Manual edits are preserved as described below, but changing a document's component type regenerates the document after confirmation.
 
-Whenever a source file changes, before modifications to a markdown file are written, the previous markdown document is saved to a .bak file.
+### Backups and Recovery
+
+ODM does not keep a persistent backup of replaced Markdown files. File replacement uses a temporary backup for rollback, which is removed after a successful replacement.
+
+Use version control or another independent backup for both source files and documentation. To recover a file, pause the relevant watchers, restore it from your backup, and review it before resuming synchronization. Save open edits first and review any conflict prompts when syncing again.
 
 ### User Generated Markdown Preservation
 
@@ -165,11 +205,11 @@ After the initial sync, ODM scans existing documentation once for broken links w
 
 Install the packaged `.vsix` file from the Extensions view: open the view, select the **...** menu, choose **Install from VSIX...**, and select the package.
 
-To package this repository locally, install the project dependencies and `@vscode/vsce`, then run:
+To package this repository locally, install the project dependencies and `@vscode/vsce` locally, then run:
 
 ```sh
 npm install
-npm install --global @vscode/vsce
+npm install --no-save @vscode/vsce
 npm run package:vsix
 ```
 
@@ -183,15 +223,34 @@ The package is written to `dist/`; `npm run install:local` installs it using the
 4. Customize templates in `docs/templates` and edit the content below the `<!-- DOC-BODY -->` marker in generated documents.
 5. To update the active source file manually, run **ODM: Generate or Update** from the Command Palette or click on the regen button at the top of the current document properties card. Use **ODM: Generate or Update All** to force a full sync.
 
-## Debugging
+## Development
+
+Install Node.js and npm, then install dependencies and run the checks:
+
+```sh
+npm ci
+npm run typecheck
+npm test
+```
+
+To debug the extension, open this repository in VS Code and use an extension-host launch configuration pointing to a test workspace. Run `npm run compile:dev` before launching, or configure it as the launch task. Avoid using a workspace with unbacked-up files: the extension can modify source and documentation files.
 
 The project disables VS Code's experimental JavaScript Network view to avoid an extension-host startup crash in Node's network inspector. This affects JavaScript debugging in this workspace.
 
 In an extension development window, startup milestones are logged as `[ODM startup]` in the Extension Host output. Times are measured from activation and include dashboard registration, webview readiness, runtime loading, and the first dashboard state.
 
+## Troubleshooting
+
+- **A source file is not syncing:** Check the configured source roots, file extensions, and excluded files and directories in Settings. Confirm the source watcher is running, or use **ODM: Rescan Source Directories** to detect roots again.
+- **Templates are missing or conflicting:** Use **ODM: Re-create Default Templates** to restore missing defaults. Template names must be unique; resolve duplicates and save any open edits before retrying.
+- **Links are broken:** Run **ODM: Check Documentation Health** to locate findings, then **ODM: Repair Broken Obsidian Links** to review suggested replacements. Some links require manual repair.
+- **A sync fails:** Check notifications and the Extension Host output for details. Save open source and Markdown edits before retrying; use **ODM: Sync All Documentation** to queue a full sync.
+
 ## Configuration
 
 On first startup, ODM detects directories named `src`, `source`, or `lib` that contain supported TypeScript or JavaScript files and saves them to the editable `source-doc-watcher.sourceRoots` workspace setting. Edit or remove entries there; set the list to `[]` to disable tracking. Run **ODM: Rescan Source Directories** to replace the list with newly detected roots. A root such as `admin/src` is mirrored under `docs/admin`; renaming that root or its parent in VS Code updates the setting and moves the corresponding documentation.
+
+When loading configuration, ODM also checks `package.json` entry fields (`main`, `module`, `browser`, `bin`, and `exports`) for TypeScript or JavaScript source files directly in the workspace root. Compiled entry paths can match root-level source counterparts: for example, `dist/extension.js` matches `extension.ts`. These individual files are watched and documented alongside the source directories without watching the entire workspace. Their paired Markdown files live directly under the documentation root. Explicitly setting `sourceRoots` to `[]` disables this tracking too.
 
 ## Commands
 
@@ -199,8 +258,20 @@ Run these commands from the VS Code Command Palette:
 
 - **ODM: Generate or Update** — generate or update documentation for the active source file.
 - **ODM: Generate or Update All** and **ODM: Sync All Documentation** — force a full documentation sync.
+- **ODM: Generate JSDoc for Undocumented Functions** — add editable JSDoc skeletons and complete missing parameter and return tags in existing blocks in the active TypeScript or JavaScript file.
+- **ODM: Check Documentation Health** — find missing paired documents, JSDoc function, parameter or return descriptions, empty generated descriptions or usage examples, and broken internal links. Select a finding to open its location.
+- The dashboard also shows a weighted health score for the active document and an expandable audit with clickable finding locations. A missing paired document scores 0; otherwise documentation checks are normalized by their configured weights. Test results are not included.
+- Link checks resolve relative paths, documentation-root paths, and links to notes in the containing Obsidian vault.
 - **ODM: Repair Broken Obsidian Links** — scan documentation and choose replacements for identifiable broken links.
 - **ODM: Open Documentation Properties Editor** — open the properties editor for the active source file's paired Markdown document.
 - **ODM: Rescan Source Directories** — detect source directories again and update the tracked roots.
 - **ODM: Re-create Default Templates** — restore missing default templates or replace existing defaults.
 - **ODM: Re-analyze Scheduler Defaults** — measure workspace storage and system memory, then apply scheduler defaults.
+
+## Contributing
+
+Report bugs and feature requests in [GitHub Issues](https://github.com/DeadeyeScumbag/Obsidian-Documentation-Manager/issues). For bugs, include reproduction steps, expected and actual behavior, extension and VS Code versions, and relevant error output with sensitive information removed. Contributions can be submitted as pull requests; run the checks above before submitting.
+
+## License
+
+This project is licensed under the [GNU Affero General Public License, version 3](./License.md).

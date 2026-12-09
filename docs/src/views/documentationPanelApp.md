@@ -1,6 +1,5 @@
 ---
-fileName: "[documentationPanelApp.tsx](vscode://file/storage/Projects/Obsidian%\
-  20Documentation%20Manager/src/views/documentationPanelApp.tsx)"
+fileName: "[documentationPanelApp.tsx](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/documentationPanelApp.tsx)"
 componentType: generic
 Status: alpha
 Platforms: Both

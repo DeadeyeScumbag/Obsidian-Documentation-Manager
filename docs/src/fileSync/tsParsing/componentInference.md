@@ -1,6 +1,5 @@
 ---
-fileName: "[componentInference.ts](vscode://file/storage/Projects/Obsidian%20Do\
-  cumentation%20Manager/src/fileSync/tsParsing/componentInference.ts)"
+fileName: "[componentInference.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/tsParsing/componentInference.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -9,14 +8,13 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[component-inference.test](tests/component-inference.test.md)"
   - "[documentationPanel](src/views/documentationPanel.md)"
   - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
 ---
 # inferComponentType
 ---
 <!-- id:functionDescription -->
-
+Infers a component type from a source file and its framework context.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -59,7 +57,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The source file path.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -78,7 +76,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.allowed.default -->
 <!-- id:propsTable.allowed.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The allowed component kinds.</td>
 <!-- /id:propsTable.allowed.desciption -->
 </tr>
 <!-- /id:propsTable.allowed -->

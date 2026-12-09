@@ -1,7 +1,5 @@
 ---
-fileName: "[DirectorySettingEditor.tsx](vscode://file/storage/Projects/Obsidian\
-  %20Documentation%20Manager/src/views/components/forms/DirectorySettingEditor.\
-  tsx)"
+fileName: "[DirectorySettingEditor.tsx](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/components/forms/DirectorySettingEditor.tsx)"
 componentType: reactComponent
 Status: alpha
 Platforms: Both
@@ -15,7 +13,7 @@ whereUsed:
 # DirectorySettingEditor
 ---
 <!-- id:functionDescription -->
-
+Renders a directory setting with browse and list controls.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -161,7 +159,7 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: React.JSX.Element
+### Returns: JSX.Element
 <!-- /id:returns -->
 <!-- id:example -->
 ### Usage example

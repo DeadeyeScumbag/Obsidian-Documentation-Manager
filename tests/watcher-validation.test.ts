@@ -14,7 +14,9 @@ vi.mock("../src/fileSync/paths", () => ({
   getBaseName: (filePath: string) =>
     filePath.replaceAll("\\", "/").split("/").pop() ?? "",
   getRelPath: (root: string, filePath: string) =>
-    filePath.startsWith(`${root}/`) ? filePath.slice(root.length + 1) : filePath,
+    filePath.startsWith(`${root}/`)
+      ? filePath.slice(root.length + 1)
+      : filePath,
   pathSep: "/",
 }));
 
@@ -33,9 +35,7 @@ describe("watcher path validation", () => {
   });
 
   it("rejects ignored directories", () => {
-    expect(
-      shouldIgnorePath("/workspace/generated/src/button.ts"),
-    ).toBe(true);
+    expect(shouldIgnorePath("/workspace/generated/src/button.ts")).toBe(true);
   });
 
   it("rejects ignored filenames and suffixes", () => {

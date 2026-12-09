@@ -1,6 +1,5 @@
 ---
-fileName: "[idBlocks.ts](vscode://file/storage/Projects/Obsidian%20Documentatio\
-  n%20Manager/src/fileSync/markdown/blocks/idBlocks.ts)"
+fileName: "[idBlocks.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/markdown/blocks/idBlocks.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -9,26 +8,13 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[function-selection-sync.test](tests/function-selection-sync.test.md)"
-  - "[watcher-controls.test](tests/watcher-controls.test.md)"
-  - "[watcher-live-timing.test](tests/watcher-live-timing.test.md)"
-  - "[docSync](src/commands/docSync.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
-  - "[tags](src/fileSync/fileParsing/tags.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
-  - "[crud](src/fileSync/markdown/crud.md)"
-  - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
-  - "[header](src/fileSync/markdown/blocks/header.md)"
+  - "[documentationHealth](src/fileSync/markdown/documentationHealth.md)"
   - "[propTables](src/fileSync/markdown/blocks/propTables.md)"
-  - "[sections](src/fileSync/markdown/blocks/sections.md)"
-  - "[tables](src/fileSync/markdown/blocks/tables.md)"
-  - "[bug](src/fileSync/markdown/primitives/bug.md)"
 ---
 # extractIdBlock
 ---
 <!-- id:functionDescription -->
-
+Extracts content enclosed by matching ID markers.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -71,7 +57,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.markdown.default -->
 <!-- id:propsTable.markdown.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The Markdown to search.</td>
 <!-- /id:propsTable.markdown.desciption -->
 </tr>
 <!-- /id:propsTable.markdown -->
@@ -90,7 +76,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.id.default -->
 <!-- id:propsTable.id.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The marker identifier.</td>
 <!-- /id:propsTable.id.desciption -->
 </tr>
 <!-- /id:propsTable.id -->

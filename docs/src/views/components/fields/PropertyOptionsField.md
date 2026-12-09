@@ -1,7 +1,5 @@
 ---
-fileName: "[PropertyOptionsField.tsx](vscode://file/storage/Projects/Obsidian%2\
-  0Documentation%20Manager/src/views/components/fields/PropertyOptionsField.tsx\
-  )"
+fileName: "[PropertyOptionsField.tsx](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/components/fields/PropertyOptionsField.tsx)"
 componentType: reactComponent
 Status: alpha
 Platforms: Both
@@ -15,7 +13,7 @@ whereUsed:
 # PropertyOptionsField
 ---
 <!-- id:functionDescription -->
-
+Renders a select field for a property's configured options.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -104,7 +102,7 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: React.JSX.Element
+### Returns: JSX.Element
 <!-- /id:returns -->
 <!-- id:example -->
 ### Usage example

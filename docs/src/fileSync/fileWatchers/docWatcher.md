@@ -1,6 +1,5 @@
 ---
-fileName: "[docWatcher.ts](vscode://file/storage/Projects/Obsidian%20Documentat\
-  ion%20Manager/src/fileSync/fileWatchers/docWatcher.ts)"
+fileName: "[docWatcher.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/fileWatchers/docWatcher.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,19 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[watcher-controls.test](tests/watcher-controls.test.md)"
-  - "[watcher-live-timing.test](tests/watcher-live-timing.test.md)"
-  - "[docSync](src/commands/docSync.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[srcWatcher](src/fileSync/fileWatchers/srcWatcher.md)"
-  - "[queue](src/fileSync/scheduling/queue.md)"
+whereUsed: []
 ---
 # getDocumentationWatcherStatus
 ---
 <!-- id:functionDescription -->
-
+Gets the current documentation watcher state.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -46,7 +38,7 @@ getDocumentationWatcherStatus();
 # setDocumentationWatcherPaused
 ---
 <!-- id:functionDescription -->
-
+Pauses documentation event processing or replays queued events when resumed.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -89,7 +81,7 @@ getDocumentationWatcherStatus();
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.value.default -->
 <!-- id:propsTable.value.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">Whether the watcher should be paused.</td>
 <!-- /id:propsTable.value.desciption -->
 </tr>
 <!-- /id:propsTable.value -->
@@ -111,7 +103,7 @@ setDocumentationWatcherPaused(value);
 # startDocumentationWatcher
 ---
 <!-- id:functionDescription -->
-
+Starts watching documentation and template files.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -154,7 +146,7 @@ setDocumentationWatcherPaused(value);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.context.default -->
 <!-- id:propsTable.context.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The extension context used to register cleanup.</td>
 <!-- /id:propsTable.context.desciption -->
 </tr>
 <!-- /id:propsTable.context -->
@@ -176,7 +168,7 @@ startDocumentationWatcher(context);
 # reconfigureDocumentationWatcher
 ---
 <!-- id:functionDescription -->
-
+Updates an active documentation watcher to use the current paths.
 <!-- /id:functionDescription -->
 ## Props
 ---

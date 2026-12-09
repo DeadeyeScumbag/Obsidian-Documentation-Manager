@@ -1,6 +1,5 @@
 ---
-fileName: "[resolution.ts](vscode://file/storage/Projects/Obsidian%20Documentat\
-  ion%20Manager/src/fileSync/paths/resolution.ts)"
+fileName: "[resolution.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/paths/resolution.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,44 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[docSync](src/commands/docSync.md)"
-  - "[propsEditor](src/commands/propsEditor.md)"
-  - "[config](src/config/config.md)"
-  - "[constants](src/config/constants.md)"
-  - "[helpers](src/editorFeatures/helpers.md)"
-  - "[providers](src/editorFeatures/providers.md)"
-  - "[dashboardSettings](src/views/dashboardSettings.md)"
-  - "[documentActions](src/views/documentActions.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
-  - "[dependencies](src/fileSync/fileParsing/dependencies.md)"
-  - "[meta](src/fileSync/fileParsing/meta.md)"
-  - "[tags](src/fileSync/fileParsing/tags.md)"
-  - "[backups](src/fileSync/fileSystem/backups.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[resolution](src/fileSync/fileSystem/resolution.md)"
-  - "[validation](src/fileSync/fileSystem/validation.md)"
-  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
-  - "[fileTracking](src/fileSync/fileWatchers/fileTracking.md)"
-  - "[srcWatcher](src/fileSync/fileWatchers/srcWatcher.md)"
-  - "[validation](src/fileSync/fileWatchers/validation.md)"
-  - "[validation](src/fileSync/indexing/validation.md)"
-  - "[crud](src/fileSync/markdown/crud.md)"
-  - "[rootIndex](src/fileSync/markdown/rootIndex.md)"
-  - "[validation](src/fileSync/markdown/validation.md)"
-  - "[mutations](src/fileSync/paths/mutations.md)"
-  - "[cleanup](src/fileSync/scheduling/cleanup.md)"
-  - "[locking](src/fileSync/scheduling/locking.md)"
-  - "[queue](src/fileSync/scheduling/queue.md)"
-  - "[validation](src/fileSync/scheduling/validation.md)"
-  - "[files](src/fileSync/tsParsing/files.md)"
-  - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
-  - "[links](src/fileSync/markdown/primitives/links.md)"
+whereUsed: []
 ---
 # resInRoot
 ---
 <!-- id:functionDescription -->
-
+Resolves a relative path within a root, rejecting escapes and symbolic links.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -88,7 +55,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.root.default -->
 <!-- id:propsTable.root.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The managed root directory.</td>
 <!-- /id:propsTable.root.desciption -->
 </tr>
 <!-- /id:propsTable.root -->
@@ -107,7 +74,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.relativePath.default -->
 <!-- id:propsTable.relativePath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The path relative to the root.</td>
 <!-- /id:propsTable.relativePath.desciption -->
 </tr>
 <!-- /id:propsTable.relativePath -->
@@ -129,7 +96,7 @@ resInRoot(root, relativePath);
 # resPath
 ---
 <!-- id:functionDescription -->
-
+Resolves a managed file or directory path within a root.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -172,7 +139,7 @@ resInRoot(root, relativePath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.root.default -->
 <!-- id:propsTable.root.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The managed root directory.</td>
 <!-- /id:propsTable.root.desciption -->
 </tr>
 <!-- /id:propsTable.root -->
@@ -191,7 +158,7 @@ resInRoot(root, relativePath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The relative target path.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -210,7 +177,7 @@ resInRoot(root, relativePath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.kind.default -->
 <!-- id:propsTable.kind.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">Whether the target is a file or directory; files use the Markdown extension.</td>
 <!-- /id:propsTable.kind.desciption -->
 </tr>
 <!-- /id:propsTable.kind -->
@@ -232,7 +199,7 @@ resPath(root, targetPath, kind);
 # createSiblingTempPath
 ---
 <!-- id:functionDescription -->
-
+Creates a unique temporary path alongside a target.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -275,7 +242,7 @@ resPath(root, targetPath, kind);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The path whose directory will contain the temporary file.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -294,7 +261,7 @@ resPath(root, targetPath, kind);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.suffix.default -->
 <!-- id:propsTable.suffix.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The suffix to append to the temporary filename.</td>
 <!-- /id:propsTable.suffix.desciption -->
 </tr>
 <!-- /id:propsTable.suffix -->

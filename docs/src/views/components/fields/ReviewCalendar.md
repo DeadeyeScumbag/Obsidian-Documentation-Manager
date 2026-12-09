@@ -1,6 +1,5 @@
 ---
-fileName: "[ReviewCalendar.tsx](vscode://file/storage/Projects/Obsidian%20Docum\
-  entation%20Manager/src/views/components/fields/ReviewCalendar.tsx)"
+fileName: "[ReviewCalendar.tsx](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/components/fields/ReviewCalendar.tsx)"
 componentType: reactComponent
 Status: alpha
 Platforms: Both
@@ -14,7 +13,7 @@ whereUsed:
 # ReviewCalendar
 ---
 <!-- id:functionDescription -->
-
+Renders a localized calendar for selecting a review date.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -141,7 +140,7 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: React.JSX.Element
+### Returns: JSX.Element
 <!-- /id:returns -->
 <!-- id:example -->
 ### Usage example

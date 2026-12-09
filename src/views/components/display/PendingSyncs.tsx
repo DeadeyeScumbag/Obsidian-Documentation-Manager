@@ -1,3 +1,10 @@
+/**
+ * Displays the number of pending syncs and the file currently being processed.
+ * @param param1 The pending sync properties.
+ * @param param1.files The queued file paths.
+ * @param param1.currentFile The file currently being synchronized, if any.
+ * @returns The pending sync status.
+ */
 export function PendingSyncs({
   files,
   currentFile,

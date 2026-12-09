@@ -1,6 +1,5 @@
 ---
-fileName: "[validation.ts](vscode://file/storage/Projects/Obsidian%20Documentat\
-  ion%20Manager/src/fileSync/tsParsing/validation.ts)"
+fileName: "[validation.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/tsParsing/validation.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,18 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[docSync](src/commands/docSync.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[comments](src/fileSync/tsParsing/comments.md)"
-  - "[files](src/fileSync/tsParsing/files.md)"
-  - "[functions](src/fileSync/tsParsing/functions.md)"
-  - "[types](src/fileSync/tsParsing/types.md)"
+whereUsed: []
 ---
 # isDeclaredInFile
 ---
 <!-- id:functionDescription -->
-
+Checks whether a symbol has a declaration in a given file.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -62,7 +55,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.symbol.default -->
 <!-- id:propsTable.symbol.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The symbol to inspect.</td>
 <!-- /id:propsTable.symbol.desciption -->
 </tr>
 <!-- /id:propsTable.symbol -->
@@ -81,7 +74,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.filePath.default -->
 <!-- id:propsTable.filePath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The source file path to match.</td>
 <!-- /id:propsTable.filePath.desciption -->
 </tr>
 <!-- /id:propsTable.filePath -->

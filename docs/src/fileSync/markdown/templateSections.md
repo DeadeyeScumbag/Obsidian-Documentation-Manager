@@ -1,6 +1,5 @@
 ---
-fileName: "[templateSections.ts](vscode://file/storage/Projects/Obsidian%20Docu\
-  mentation%20Manager/src/fileSync/markdown/templateSections.ts)"
+fileName: "[templateSections.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/markdown/templateSections.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -9,11 +8,9 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[markdown-component-fallback.test](tests/markdown-component-fallback.test.\
-    md)"
-  - "[template-body.test](tests/template-body.test.md)"
   - "[obsidianLinkRepair](src/commands/obsidianLinkRepair.md)"
   - "[crud](src/fileSync/markdown/crud.md)"
+  - "[documentationHealth](src/fileSync/markdown/documentationHealth.md)"
   - "[obsidianLinks](src/fileSync/markdown/obsidianLinks.md)"
   - "[templateBody](src/fileSync/markdown/templateBody.md)"
   - "[templateMerge](src/fileSync/markdown/templateMerge.md)"
@@ -21,7 +18,7 @@ whereUsed:
 # markdownEvents
 ---
 <!-- id:functionDescription -->
-
+Parses Markdown into micromark events with table and math extensions.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -64,7 +61,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.markdown.default -->
 <!-- id:propsTable.markdown.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The Markdown content to parse.</td>
 <!-- /id:propsTable.markdown.desciption -->
 </tr>
 <!-- /id:propsTable.markdown -->
@@ -86,7 +83,7 @@ markdownEvents(markdown);
 # maskObsidianComments
 ---
 <!-- id:functionDescription -->
-
+Masks Obsidian comments while leaving protected Markdown constructs intact.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -129,7 +126,7 @@ markdownEvents(markdown);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.markdown.default -->
 <!-- id:propsTable.markdown.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The Markdown content.</td>
 <!-- /id:propsTable.markdown.desciption -->
 </tr>
 <!-- /id:propsTable.markdown -->
@@ -148,7 +145,7 @@ markdownEvents(markdown);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.preserveColumns.default -->
 <!-- id:propsTable.preserveColumns.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">Whether masked characters should be replaced with spaces.</td>
 <!-- /id:propsTable.preserveColumns.desciption -->
 </tr>
 <!-- /id:propsTable.preserveColumns -->
@@ -170,7 +167,7 @@ maskObsidianComments(markdown, preserveColumns);
 # maskMarkdownExamples
 ---
 <!-- id:functionDescription -->
-
+Masks comments and example-like Markdown constructs while preserving offsets.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -213,7 +210,7 @@ maskObsidianComments(markdown, preserveColumns);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.markdown.default -->
 <!-- id:propsTable.markdown.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The Markdown content.</td>
 <!-- /id:propsTable.markdown.desciption -->
 </tr>
 <!-- /id:propsTable.markdown -->
@@ -235,7 +232,7 @@ maskMarkdownExamples(markdown);
 # parseMarkedSections
 ---
 <!-- id:functionDescription -->
-
+Parses and validates named template section markers.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -278,7 +275,7 @@ maskMarkdownExamples(markdown);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.markdown.default -->
 <!-- id:propsTable.markdown.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The Markdown content.</td>
 <!-- /id:propsTable.markdown.desciption -->
 </tr>
 <!-- /id:propsTable.markdown -->
@@ -300,7 +297,7 @@ parseMarkedSections(markdown);
 # parseTemplateSections
 ---
 <!-- id:functionDescription -->
-
+Splits Markdown into heading-based template sections.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -343,7 +340,7 @@ parseMarkedSections(markdown);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.markdown.default -->
 <!-- id:propsTable.markdown.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The Markdown content.</td>
 <!-- /id:propsTable.markdown.desciption -->
 </tr>
 <!-- /id:propsTable.markdown -->
@@ -362,7 +359,7 @@ parseMarkedSections(markdown);
 <td style="vertical-align: middle; text-align: center;"><code>false</code></td>
 <!-- /id:propsTable.includeContainerHeadings.default -->
 <!-- id:propsTable.includeContainerHeadings.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">Whether to include headings inside containers.</td>
 <!-- /id:propsTable.includeContainerHeadings.desciption -->
 </tr>
 <!-- /id:propsTable.includeContainerHeadings -->
@@ -384,7 +381,7 @@ parseTemplateSections(markdown, includeContainerHeadings);
 # createTemplateBaseline
 ---
 <!-- id:functionDescription -->
-
+Creates a hashed baseline of a component template's sections.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -427,7 +424,7 @@ parseTemplateSections(markdown, includeContainerHeadings);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.componentType.default -->
 <!-- id:propsTable.componentType.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The component kind associated with the template.</td>
 <!-- /id:propsTable.componentType.desciption -->
 </tr>
 <!-- /id:propsTable.componentType -->
@@ -446,7 +443,7 @@ parseTemplateSections(markdown, includeContainerHeadings);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.template.default -->
 <!-- id:propsTable.template.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The template Markdown.</td>
 <!-- /id:propsTable.template.desciption -->
 </tr>
 <!-- /id:propsTable.template -->
@@ -468,7 +465,7 @@ createTemplateBaseline(componentType, template);
 # readTemplateBaseline
 ---
 <!-- id:functionDescription -->
-
+Reads and removes template baseline metadata from a document header.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -511,7 +508,7 @@ createTemplateBaseline(componentType, template);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.header.default -->
 <!-- id:propsTable.header.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The Markdown header.</td>
 <!-- /id:propsTable.header.desciption -->
 </tr>
 <!-- /id:propsTable.header -->
@@ -533,7 +530,7 @@ readTemplateBaseline(header);
 # addTemplateBaseline
 ---
 <!-- id:functionDescription -->
-
+Appends encoded template baseline metadata to a document header.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -576,7 +573,7 @@ readTemplateBaseline(header);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.header.default -->
 <!-- id:propsTable.header.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The Markdown header.</td>
 <!-- /id:propsTable.header.desciption -->
 </tr>
 <!-- /id:propsTable.header -->

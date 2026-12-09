@@ -1,6 +1,5 @@
 ---
-fileName: "[obsidianLinkUpdates.ts](vscode://file/storage/Projects/Obsidian%20D\
-  ocumentation%20Manager/src/fileSync/markdown/obsidianLinkUpdates.ts)"
+fileName: "[obsidianLinkUpdates.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/markdown/obsidianLinkUpdates.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -9,7 +8,7 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[obsidian-link-updates.test](tests/obsidian-link-updates.test.md)"
+  - "[documentationHealth](src/commands/documentationHealth.md)"
   - "[obsidianLinkRepair](src/commands/obsidianLinkRepair.md)"
   - "[propsEditor](src/commands/propsEditor.md)"
   - "[documentationPanel](src/views/documentationPanel.md)"
@@ -18,7 +17,7 @@ whereUsed:
 # findVaultRoot
 ---
 <!-- id:functionDescription -->
-
+Searches upward from a document for an Obsidian vault.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -61,7 +60,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.documentPath.default -->
 <!-- id:propsTable.documentPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The document path.</td>
 <!-- /id:propsTable.documentPath.desciption -->
 </tr>
 <!-- /id:propsTable.documentPath -->
@@ -83,7 +82,7 @@ findVaultRoot(documentPath);
 # markdownFiles
 ---
 <!-- id:functionDescription -->
-
+Collects Markdown files under a documentation root.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -126,7 +125,7 @@ findVaultRoot(documentPath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.root.default -->
 <!-- id:propsTable.root.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The documentation root to scan.</td>
 <!-- /id:propsTable.root.desciption -->
 </tr>
 <!-- /id:propsTable.root -->
@@ -145,7 +144,7 @@ findVaultRoot(documentPath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.templates.default -->
 <!-- id:propsTable.templates.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The template directory to exclude from the scan.</td>
 <!-- /id:propsTable.templates.desciption -->
 </tr>
 <!-- /id:propsTable.templates -->
@@ -167,7 +166,7 @@ markdownFiles(root, templates);
 # prepareObsidianLinkUpdates
 ---
 <!-- id:functionDescription -->
-
+Prepares link updates for targets removed from a changed document.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -210,7 +209,7 @@ markdownFiles(root, templates);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.documentPath.default -->
 <!-- id:propsTable.documentPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The changed document path.</td>
 <!-- /id:propsTable.documentPath.desciption -->
 </tr>
 <!-- /id:propsTable.documentPath -->
@@ -229,7 +228,7 @@ markdownFiles(root, templates);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.original.default -->
 <!-- id:propsTable.original.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The original document content.</td>
 <!-- /id:propsTable.original.desciption -->
 </tr>
 <!-- /id:propsTable.original -->
@@ -248,7 +247,7 @@ markdownFiles(root, templates);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.updated.default -->
 <!-- id:propsTable.updated.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The proposed document content.</td>
 <!-- /id:propsTable.updated.desciption -->
 </tr>
 <!-- /id:propsTable.updated -->
@@ -281,7 +280,7 @@ markdownFiles(root, templates);
 ### Usage example
 
 ```ts
-prepareObsidianLinkUpdates(documentPath, original, updated);
+prepareObsidianLinkUpdates(documentPath, original, updated, options);
 ```
 <!-- /id:example -->
 

@@ -1,6 +1,5 @@
 ---
-fileName: "[PendingSyncs.tsx](vscode://file/storage/Projects/Obsidian%20Documen\
-  tation%20Manager/src/views/components/display/PendingSyncs.tsx)"
+fileName: "[PendingSyncs.tsx](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/components/display/PendingSyncs.tsx)"
 componentType: reactComponent
 Status: alpha
 Platforms: Both
@@ -9,13 +8,12 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[pending-syncs.test](tests/pending-syncs.test.md)"
   - "[documentationPanelApp](src/views/documentationPanelApp.md)"
 ---
 # PendingSyncs
 ---
 <!-- id:functionDescription -->
-
+Displays the number of pending syncs and the file currently being processed.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -85,7 +83,7 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: React.JSX.Element
+### Returns: JSX.Element
 <!-- /id:returns -->
 <!-- id:example -->
 ### Usage example

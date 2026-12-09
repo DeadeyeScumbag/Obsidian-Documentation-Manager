@@ -1,6 +1,5 @@
 ---
-fileName: "[errors.ts](vscode://file/storage/Projects/Obsidian%20Documentation%\
-  20Manager/src/fileSync/fileSystem/errors.ts)"
+fileName: "[errors.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/fileSystem/errors.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,30 +7,7 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[docSync](src/commands/docSync.md)"
-  - "[obsidianLinkRepair](src/commands/obsidianLinkRepair.md)"
-  - "[propsEditor](src/commands/propsEditor.md)"
-  - "[startupSync](src/commands/startupSync.md)"
-  - "[constants](src/config/constants.md)"
-  - "[helpers](src/editorFeatures/helpers.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
-  - "[handlers](src/fileSync/errorHandling/handlers.md)"
-  - "[tags](src/fileSync/fileParsing/tags.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[resolution](src/fileSync/fileSystem/resolution.md)"
-  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
-  - "[fileTracking](src/fileSync/fileWatchers/fileTracking.md)"
-  - "[srcWatcher](src/fileSync/fileWatchers/srcWatcher.md)"
-  - "[writeStability](src/fileSync/fileWatchers/writeStability.md)"
-  - "[composedTemplate](src/fileSync/markdown/composedTemplate.md)"
-  - "[crud](src/fileSync/markdown/crud.md)"
-  - "[obsidianLinkUpdates](src/fileSync/markdown/obsidianLinkUpdates.md)"
-  - "[rootIndex](src/fileSync/markdown/rootIndex.md)"
-  - "[resolution](src/fileSync/paths/resolution.md)"
-  - "[validation](src/fileSync/paths/validation.md)"
-  - "[cleanup](src/fileSync/scheduling/cleanup.md)"
-  - "[queue](src/fileSync/scheduling/queue.md)"
+whereUsed: []
 ---
 ## Bugs
 ---

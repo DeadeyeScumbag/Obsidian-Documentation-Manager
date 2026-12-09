@@ -1,6 +1,5 @@
 ---
-fileName: "[cssDeclarations.ts](vscode://file/storage/Projects/Obsidian%20Docum\
-  entation%20Manager/src/views/components/forms/cssDeclarations.ts)"
+fileName: "[cssDeclarations.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/components/forms/cssDeclarations.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -9,16 +8,14 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[PropsTableHeaderContent](src/views/components/forms/PropsTableHeaderConte\
-    nt.md)"
+  - "[PropsTableHeaderContent](src/views/components/forms/PropsTableHeaderContent.md)"
   - "[SettingEditor](src/views/components/forms/SettingEditor.md)"
-  - "[TableHeaderCellEditor](src/views/components/forms/TableHeaderCellEditor.m\
-    d)"
+  - "[TableHeaderCellEditor](src/views/components/forms/TableHeaderCellEditor.md)"
 ---
 # lintCssDeclarations
 ---
 <!-- id:functionDescription -->
-
+Validates CSS declarations and reports the first syntax or value error.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -61,7 +58,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.source.default -->
 <!-- id:propsTable.source.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The CSS declaration text.</td>
 <!-- /id:propsTable.source.desciption -->
 </tr>
 <!-- /id:propsTable.source -->

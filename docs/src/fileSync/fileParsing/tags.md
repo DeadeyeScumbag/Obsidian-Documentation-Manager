@@ -1,6 +1,5 @@
 ---
-fileName: "[tags.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20\
-  Manager/src/fileSync/fileParsing/tags.ts)"
+fileName: "[tags.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/fileParsing/tags.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,17 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[direct-import-remap.test](tests/direct-import-remap.test.md)"
-  - "[docSync](src/commands/docSync.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[cleanup](src/fileSync/scheduling/cleanup.md)"
-  - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
+whereUsed: []
 ---
 # refreshWhereUsedField
 ---
 <!-- id:functionDescription -->
-
+Refreshes the where-used property of an existing source document when enabled.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -61,7 +55,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The source file path.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -83,7 +77,7 @@ refreshWhereUsedField(targetPath);
 # syncDependentWhereUsed
 ---
 <!-- id:functionDescription -->
-
+Updates dependency tracking and refreshes where-used entries for changed dependencies.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -126,7 +120,7 @@ refreshWhereUsedField(targetPath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The source file path.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -148,7 +142,7 @@ syncDependentWhereUsed(targetPath);
 # remapDirectImportsSubtree
 ---
 <!-- id:functionDescription -->
-
+Remaps tracked imports after a source path or subtree is renamed.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -191,7 +185,7 @@ syncDependentWhereUsed(targetPath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.oldPath.default -->
 <!-- id:propsTable.oldPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The previous source path.</td>
 <!-- /id:propsTable.oldPath.desciption -->
 </tr>
 <!-- /id:propsTable.oldPath -->
@@ -210,7 +204,7 @@ syncDependentWhereUsed(targetPath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.newPath.default -->
 <!-- id:propsTable.newPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The new source path.</td>
 <!-- /id:propsTable.newPath.desciption -->
 </tr>
 <!-- /id:propsTable.newPath -->
@@ -232,7 +226,7 @@ remapDirectImportsSubtree(oldPath, newPath);
 # getWhereUsed
 ---
 <!-- id:functionDescription -->
-
+Finds documentation links for consumers of a source file and its re-export chain.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -275,7 +269,7 @@ remapDirectImportsSubtree(oldPath, newPath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The source file path.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -297,7 +291,7 @@ getWhereUsed(targetPath);
 # getDefaultPlatformForPath
 ---
 <!-- id:functionDescription -->
-
+Finds the most specific configured platform for a source path.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -340,7 +334,7 @@ getWhereUsed(targetPath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The project-relative source path.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->

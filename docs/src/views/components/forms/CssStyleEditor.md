@@ -1,6 +1,5 @@
 ---
-fileName: "[CssStyleEditor.tsx](vscode://file/storage/Projects/Obsidian%20Docum\
-  entation%20Manager/src/views/components/forms/CssStyleEditor.tsx)"
+fileName: "[CssStyleEditor.tsx](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/components/forms/CssStyleEditor.tsx)"
 componentType: reactComponent
 Status: alpha
 Platforms: Both
@@ -10,13 +9,12 @@ Author:
   - deadman
 whereUsed:
   - "[SettingEditor](src/views/components/forms/SettingEditor.md)"
-  - "[TableHeaderCellEditor](src/views/components/forms/TableHeaderCellEditor.m\
-    d)"
+  - "[TableHeaderCellEditor](src/views/components/forms/TableHeaderCellEditor.md)"
 ---
 # CssStyleEditor
 ---
 <!-- id:functionDescription -->
-
+Renders a CSS declaration editor with syntax highlighting.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -162,7 +160,7 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: React.JSX.Element
+### Returns: JSX.Element
 <!-- /id:returns -->
 <!-- id:example -->
 ### Usage example

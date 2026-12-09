@@ -11,7 +11,13 @@ describe("WatcherStatus", () => {
     ["error", "error"],
   ] as const)("shows %s as %s without a status dot", (status, label) => {
     const html = renderToStaticMarkup(
-      createElement(WatcherStatus, { watcher: { status }, target: "source", busy: false, controlError: "", onToggle: () => undefined }),
+      createElement(WatcherStatus, {
+        watcher: { status },
+        target: "source",
+        busy: false,
+        controlError: "",
+        onToggle: () => undefined,
+      }),
     );
 
     expect(html).toContain('aria-label="Source watcher"');

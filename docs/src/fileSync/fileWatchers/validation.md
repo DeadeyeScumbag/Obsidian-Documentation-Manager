@@ -1,6 +1,5 @@
 ---
-fileName: "[validation.ts](vscode://file/storage/Projects/Obsidian%20Documentat\
-  ion%20Manager/src/fileSync/fileWatchers/validation.ts)"
+fileName: "[validation.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/fileWatchers/validation.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -9,17 +8,12 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[watcher-validation.test](tests/watcher-validation.test.md)"
-  - "[docSync](src/commands/docSync.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[srcWatcher](src/fileSync/fileWatchers/srcWatcher.md)"
-  - "[queue](src/fileSync/scheduling/queue.md)"
+  - "[fileTracking](src/fileSync/fileWatchers/fileTracking.md)"
 ---
 # isWatchedFile
 ---
 <!-- id:functionDescription -->
-
+Checks whether a path matches the watched source extension pattern.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -62,7 +56,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.filePath.default -->
 <!-- id:propsTable.filePath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The file path to check.</td>
 <!-- /id:propsTable.filePath.desciption -->
 </tr>
 <!-- /id:propsTable.filePath -->
@@ -84,7 +78,7 @@ isWatchedFile(filePath);
 # shouldIgnorePath
 ---
 <!-- id:functionDescription -->
-
+Checks whether a path matches configured directory, filename, or extension exclusions.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -127,7 +121,7 @@ isWatchedFile(filePath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.filePath.default -->
 <!-- id:propsTable.filePath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The path to check.</td>
 <!-- /id:propsTable.filePath.desciption -->
 </tr>
 <!-- /id:propsTable.filePath -->

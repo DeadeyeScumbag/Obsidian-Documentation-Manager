@@ -1,6 +1,5 @@
 ---
-fileName: "[files.ts](vscode://file/storage/Projects/Obsidian%20Documentation%2\
-  0Manager/src/fileSync/tsParsing/files.ts)"
+fileName: "[files.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/tsParsing/files.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,18 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[function-usage-example.test](tests/function-usage-example.test.md)"
-  - "[docSync](src/commands/docSync.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[comments](src/fileSync/tsParsing/comments.md)"
-  - "[functions](src/fileSync/tsParsing/functions.md)"
-  - "[types](src/fileSync/tsParsing/types.md)"
+whereUsed: []
 ---
 # getSourceFile
 ---
 <!-- id:functionDescription -->
-
+Loads and refreshes a source file from its configured source project.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -62,7 +55,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The absolute or project-relative source path.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -84,7 +77,7 @@ getSourceFile(targetPath);
 # parseFile
 ---
 <!-- id:functionDescription -->
-
+Extracts function metadata from a source file.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -127,7 +120,7 @@ getSourceFile(targetPath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The source file path.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->

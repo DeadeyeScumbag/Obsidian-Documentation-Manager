@@ -1,6 +1,5 @@
 ---
-fileName: "[errorMessage.ts](vscode://file/storage/Projects/Obsidian%20Document\
-  ation%20Manager/src/errorMessage.ts)"
+fileName: "[errorMessage.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/errorMessage.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -21,7 +20,7 @@ whereUsed:
 # getErrorMessage
 ---
 <!-- id:functionDescription -->
-
+Converts an unknown error into a message.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -64,7 +63,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.error.default -->
 <!-- id:propsTable.error.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The error or value to describe.</td>
 <!-- /id:propsTable.error.desciption -->
 </tr>
 <!-- /id:propsTable.error -->

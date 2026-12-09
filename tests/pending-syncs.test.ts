@@ -30,7 +30,9 @@ describe("PendingSyncs", () => {
   });
 
   it("shows zero when no files remain", () => {
-    const html = renderToStaticMarkup(createElement(PendingSyncs, { files: [] }));
+    const html = renderToStaticMarkup(
+      createElement(PendingSyncs, { files: [] }),
+    );
 
     expect(html).toContain("Pending syncs (0)");
   });

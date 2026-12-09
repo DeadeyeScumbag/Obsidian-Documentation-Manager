@@ -1,6 +1,5 @@
 ---
-fileName: "[constants.ts](vscode://file/storage/Projects/Obsidian%20Documentati\
-  on%20Manager/src/config/constants.ts)"
+fileName: "[constants.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/config/constants.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,55 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[doc-props-config.test](tests/doc-props-config.test.md)"
-  - "[markdown-table-style.test](tests/markdown-table-style.test.md)"
-  - "[source-extension-watcher.test](tests/source-extension-watcher.test.md)"
-  - "[startup-sync-lifecycle.test](tests/startup-sync-lifecycle.test.md)"
-  - "[typed-doc-properties.test](tests/typed-doc-properties.test.md)"
-  - "[docSync](src/commands/docSync.md)"
-  - "[obsidianLinkRepair](src/commands/obsidianLinkRepair.md)"
-  - "[propsEditor](src/commands/propsEditor.md)"
-  - "[startupSync](src/commands/startupSync.md)"
-  - "[helpers](src/editorFeatures/helpers.md)"
-  - "[providers](src/editorFeatures/providers.md)"
-  - "[dashboardSettings](src/views/dashboardSettings.md)"
-  - "[documentActions](src/views/documentActions.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
-  - "[checks](src/fileSync/errorHandling/checks.md)"
-  - "[handlers](src/fileSync/errorHandling/handlers.md)"
-  - "[dependencies](src/fileSync/fileParsing/dependencies.md)"
-  - "[tags](src/fileSync/fileParsing/tags.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[resolution](src/fileSync/fileSystem/resolution.md)"
-  - "[validation](src/fileSync/fileSystem/validation.md)"
-  - "[changeTracking](src/fileSync/fileWatchers/changeTracking.md)"
-  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
-  - "[fileTracking](src/fileSync/fileWatchers/fileTracking.md)"
-  - "[srcWatcher](src/fileSync/fileWatchers/srcWatcher.md)"
-  - "[validation](src/fileSync/fileWatchers/validation.md)"
-  - "[crud](src/fileSync/markdown/crud.md)"
-  - "[obsidianLinkUpdates](src/fileSync/markdown/obsidianLinkUpdates.md)"
-  - "[rootIndex](src/fileSync/markdown/rootIndex.md)"
-  - "[validation](src/fileSync/markdown/validation.md)"
-  - "[mutations](src/fileSync/paths/mutations.md)"
-  - "[validation](src/fileSync/paths/validation.md)"
-  - "[cleanup](src/fileSync/scheduling/cleanup.md)"
-  - "[locking](src/fileSync/scheduling/locking.md)"
-  - "[queue](src/fileSync/scheduling/queue.md)"
-  - "[validation](src/fileSync/scheduling/validation.md)"
-  - "[componentInference](src/fileSync/tsParsing/componentInference.md)"
-  - "[files](src/fileSync/tsParsing/files.md)"
-  - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
-  - "[propTables](src/fileSync/markdown/blocks/propTables.md)"
-  - "[tables](src/fileSync/markdown/blocks/tables.md)"
-  - "[checkbox](src/fileSync/markdown/primitives/checkbox.md)"
-  - "[links](src/fileSync/markdown/primitives/links.md)"
+whereUsed: []
 ---
 # reloadComponentKinds
 ---
 <!-- id:functionDescription -->
-
+Refreshes the set of available component kinds.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -82,7 +38,7 @@ reloadComponentKinds();
 # reloadSchedulerConstants
 ---
 <!-- id:functionDescription -->
-
+Reloads the scheduler constants by fetching the latest watcher configuration for the given resource.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -125,7 +81,7 @@ reloadComponentKinds();
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.resource.default -->
 <!-- id:propsTable.resource.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The resource URI for which to reload the scheduler constants.</td>
 <!-- /id:propsTable.resource.desciption -->
 </tr>
 <!-- /id:propsTable.resource -->
@@ -147,7 +103,7 @@ reloadSchedulerConstants(resource);
 # reloadDocumentPropertyConstants
 ---
 <!-- id:functionDescription -->
-
+Reloads the document property constants by fetching the latest watcher configuration for the given resource.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -190,7 +146,7 @@ reloadSchedulerConstants(resource);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.resource.default -->
 <!-- id:propsTable.resource.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The resource URI for which to reload the document property constants.</td>
 <!-- /id:propsTable.resource.desciption -->
 </tr>
 <!-- /id:propsTable.resource -->
@@ -212,7 +168,7 @@ reloadDocumentPropertyConstants(resource);
 # reloadConstants
 ---
 <!-- id:functionDescription -->
-
+Reloads all relevant constants by fetching the latest watcher configuration for the given resource.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -255,7 +211,7 @@ reloadDocumentPropertyConstants(resource);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.resource.default -->
 <!-- id:propsTable.resource.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The resource URI for which to reload the constants.</td>
 <!-- /id:propsTable.resource.desciption -->
 </tr>
 <!-- /id:propsTable.resource -->
@@ -277,7 +233,7 @@ reloadConstants(resource);
 # setSourceFileExtensions
 ---
 <!-- id:functionDescription -->
-
+Updates the source file extensions and the pattern used to match watched files.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -320,7 +276,7 @@ reloadConstants(resource);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.extensions.default -->
 <!-- id:propsTable.extensions.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The source file extensions to match.</td>
 <!-- /id:propsTable.extensions.desciption -->
 </tr>
 <!-- /id:propsTable.extensions -->
@@ -342,7 +298,7 @@ setSourceFileExtensions(extensions);
 # setDetectedSourceConfiguration
 ---
 <!-- id:functionDescription -->
-
+Sets the detected source configuration for the constants.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -385,7 +341,7 @@ setSourceFileExtensions(extensions);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.languages.default -->
 <!-- id:propsTable.languages.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The detected source languages.</td>
 <!-- /id:propsTable.languages.desciption -->
 </tr>
 <!-- /id:propsTable.languages -->
@@ -404,7 +360,7 @@ setSourceFileExtensions(extensions);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.sourceFileExtensions.default -->
 <!-- id:propsTable.sourceFileExtensions.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The detected source file extensions.</td>
 <!-- /id:propsTable.sourceFileExtensions.desciption -->
 </tr>
 <!-- /id:propsTable.sourceFileExtensions -->
@@ -423,7 +379,7 @@ setSourceFileExtensions(extensions);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.ignoreFileExtensions.default -->
 <!-- id:propsTable.ignoreFileExtensions.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The detected ignore file extensions.</td>
 <!-- /id:propsTable.ignoreFileExtensions.desciption -->
 </tr>
 <!-- /id:propsTable.ignoreFileExtensions -->
@@ -445,7 +401,7 @@ setDetectedSourceConfiguration(languages, sourceFileExtensions, ignoreFileExtens
 # initConstants
 ---
 <!-- id:functionDescription -->
-
+Initializes the constants for the given resource if they have not been initialized yet.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -488,7 +444,7 @@ setDetectedSourceConfiguration(languages, sourceFileExtensions, ignoreFileExtens
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.resource.default -->
 <!-- id:propsTable.resource.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The resource URI for which to initialize the constants.</td>
 <!-- /id:propsTable.resource.desciption -->
 </tr>
 <!-- /id:propsTable.resource -->
@@ -510,7 +466,7 @@ initConstants(resource);
 # getSourceProjects
 ---
 <!-- id:functionDescription -->
-
+Retrieves cached source projects or creates them for the current source roots.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -536,7 +492,7 @@ getSourceProjects();
 # resetSourceProjects
 ---
 <!-- id:functionDescription -->
-
+Resets the cached source projects, forcing a re-evaluation on the next call to getSourceProjects.
 <!-- /id:functionDescription -->
 ## Props
 ---

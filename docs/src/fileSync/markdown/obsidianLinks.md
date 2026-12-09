@@ -1,6 +1,5 @@
 ---
-fileName: "[obsidianLinks.ts](vscode://file/storage/Projects/Obsidian%20Documen\
-  tation%20Manager/src/fileSync/markdown/obsidianLinks.ts)"
+fileName: "[obsidianLinks.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/markdown/obsidianLinks.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -9,15 +8,14 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[obsidian-link-updates.test](tests/obsidian-link-updates.test.md)"
-  - "[obsidian-links.test](tests/obsidian-links.test.md)"
   - "[obsidianLinkRepair](src/commands/obsidianLinkRepair.md)"
+  - "[documentationHealth](src/fileSync/markdown/documentationHealth.md)"
   - "[obsidianLinkUpdates](src/fileSync/markdown/obsidianLinkUpdates.md)"
 ---
 # obsidianAliases
 ---
 <!-- id:functionDescription -->
-
+Reads string aliases from Markdown frontmatter.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -60,7 +58,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.markdown.default -->
 <!-- id:propsTable.markdown.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The Markdown document content.</td>
 <!-- /id:propsTable.markdown.desciption -->
 </tr>
 <!-- /id:propsTable.markdown -->
@@ -82,7 +80,7 @@ obsidianAliases(markdown);
 # obsidianTargets
 ---
 <!-- id:functionDescription -->
-
+Finds heading and block targets outside Markdown examples and frontmatter.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -125,7 +123,7 @@ obsidianAliases(markdown);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.markdown.default -->
 <!-- id:propsTable.markdown.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The Markdown document content.</td>
 <!-- /id:propsTable.markdown.desciption -->
 </tr>
 <!-- /id:propsTable.markdown -->
@@ -147,7 +145,7 @@ obsidianTargets(markdown);
 # matchingTargets
 ---
 <!-- id:functionDescription -->
-
+Matches an Obsidian anchor against heading or block targets.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -190,7 +188,7 @@ obsidianTargets(markdown);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.anchor.default -->
 <!-- id:propsTable.anchor.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The heading path or block anchor.</td>
 <!-- /id:propsTable.anchor.desciption -->
 </tr>
 <!-- /id:propsTable.anchor -->
@@ -209,7 +207,7 @@ obsidianTargets(markdown);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targets.default -->
 <!-- id:propsTable.targets.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The targets to search.</td>
 <!-- /id:propsTable.targets.desciption -->
 </tr>
 <!-- /id:propsTable.targets -->
@@ -231,7 +229,7 @@ matchingTargets(anchor, targets);
 # obsidianLinks
 ---
 <!-- id:functionDescription -->
-
+Finds Markdown and wiki links containing anchors.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -274,7 +272,7 @@ matchingTargets(anchor, targets);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.markdown.default -->
 <!-- id:propsTable.markdown.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The Markdown document content.</td>
 <!-- /id:propsTable.markdown.desciption -->
 </tr>
 <!-- /id:propsTable.markdown -->
@@ -296,7 +294,7 @@ obsidianLinks(markdown);
 # linkTargetsDocument
 ---
 <!-- id:functionDescription -->
-
+Determines whether a link resolves to a document or requires disambiguation.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -453,7 +451,7 @@ obsidianLinks(markdown);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.sourcePath.default -->
 <!-- id:propsTable.sourcePath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The path of the document containing the link.</td>
 <!-- /id:propsTable.sourcePath.desciption -->
 </tr>
 <!-- /id:propsTable.sourcePath -->
@@ -472,7 +470,7 @@ obsidianLinks(markdown);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The candidate destination document.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -491,7 +489,7 @@ obsidianLinks(markdown);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.vaultRoot.default -->
 <!-- id:propsTable.vaultRoot.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The optional vault root for wiki paths.</td>
 <!-- /id:propsTable.vaultRoot.desciption -->
 </tr>
 <!-- /id:propsTable.vaultRoot -->
@@ -510,7 +508,7 @@ obsidianLinks(markdown);
 <td style="vertical-align: middle; text-align: center;"><code>[]</code></td>
 <!-- /id:propsTable.aliases.default -->
 <!-- id:propsTable.aliases.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The destination document's aliases.</td>
 <!-- /id:propsTable.aliases.desciption -->
 </tr>
 <!-- /id:propsTable.aliases -->
@@ -532,7 +530,7 @@ linkTargetsDocument(link, sourcePath, targetPath, vaultRoot, aliases);
 # replaceObsidianLinks
 ---
 <!-- id:functionDescription -->
-
+Replaces selected link anchors while preserving their surrounding Markdown.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -575,7 +573,7 @@ linkTargetsDocument(link, sourcePath, targetPath, vaultRoot, aliases);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.markdown.default -->
 <!-- id:propsTable.markdown.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The Markdown document content.</td>
 <!-- /id:propsTable.markdown.desciption -->
 </tr>
 <!-- /id:propsTable.markdown -->
@@ -594,7 +592,7 @@ linkTargetsDocument(link, sourcePath, targetPath, vaultRoot, aliases);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.replacements.default -->
 <!-- id:propsTable.replacements.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The links and replacement targets.</td>
 <!-- /id:propsTable.replacements.desciption -->
 </tr>
 <!-- /id:propsTable.replacements -->

@@ -1,6 +1,5 @@
 ---
-fileName: "[fileTracking.ts](vscode://file/storage/Projects/Obsidian%20Document\
-  ation%20Manager/src/fileSync/fileWatchers/fileTracking.ts)"
+fileName: "[fileTracking.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/fileWatchers/fileTracking.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,17 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[docSync](src/commands/docSync.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[srcWatcher](src/fileSync/fileWatchers/srcWatcher.md)"
-  - "[queue](src/fileSync/scheduling/queue.md)"
+whereUsed: []
 ---
 # collectWatchedFiles
 ---
 <!-- id:functionDescription -->
-
+Collects watched source files under a directory or at a single file path.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -61,7 +55,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.dirPath.default -->
 <!-- id:propsTable.dirPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The source directory or file to inspect.</td>
 <!-- /id:propsTable.dirPath.desciption -->
 </tr>
 <!-- /id:propsTable.dirPath -->

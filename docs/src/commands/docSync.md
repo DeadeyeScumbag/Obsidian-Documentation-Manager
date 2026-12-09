@@ -1,6 +1,5 @@
 ---
-fileName: "[docSync.ts](vscode://file/storage/Projects/Obsidian%20Documentation\
-  %20Manager/src/commands/docSync.ts)"
+fileName: "[docSync.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/commands/docSync.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -9,14 +8,13 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[startup-dependencies.test](tests/startup-dependencies.test.md)"
-  - "[sync-backpressure.test](tests/sync-backpressure.test.md)"
   - "[documentationPanel](src/views/documentationPanel.md)"
 ---
 # syncFileDocumentation
 ---
 <!-- id:functionDescription -->
-
+Synchronizes the documentation for a single source file.
+Completes missing JSDoc and queues the saved source file for synchronization.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -59,7 +57,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.document.default -->
 <!-- id:propsTable.document.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The text document representing the source file to synchronize.</td>
 <!-- /id:propsTable.document.desciption -->
 </tr>
 <!-- /id:propsTable.document -->
@@ -81,7 +79,8 @@ syncFileDocumentation(document);
 # syncAllDocumentation
 ---
 <!-- id:functionDescription -->
-
+Synchronizes the documentation for all watched source files.
+Optionally generates JSDoc comments before queueing synchronization and updates the documentation indexes.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -89,7 +88,46 @@ syncFileDocumentation(document);
 
 <!-- /id:extends -->
 <!-- id:propsTable -->
-
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.generateJsDoc -->
+<tr>
+<!-- id:propsTable.generateJsDoc.name -->
+<td style="vertical-align: middle;"><code>generateJsDoc</code></td>
+<!-- /id:propsTable.generateJsDoc.name -->
+<!-- id:propsTable.generateJsDoc.type -->
+<td style="vertical-align: middle; text-align: center;"><code>boolean</code></td>
+<!-- /id:propsTable.generateJsDoc.type -->
+<!-- id:propsTable.generateJsDoc.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.generateJsDoc.req -->
+<!-- id:propsTable.generateJsDoc.default -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.generateJsDoc.default -->
+<!-- id:propsTable.generateJsDoc.desciption -->
+<td style="vertical-align: middle;">Whether to generate JSDoc comments for the source files before synchronization.</td>
+<!-- /id:propsTable.generateJsDoc.desciption -->
+</tr>
+<!-- /id:propsTable.generateJsDoc -->
+</table>
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
@@ -99,7 +137,7 @@ syncFileDocumentation(document);
 ### Usage example
 
 ```ts
-syncAllDocumentation();
+syncAllDocumentation(generateJsDoc);
 ```
 <!-- /id:example -->
 
@@ -107,7 +145,7 @@ syncAllDocumentation();
 # deferDocumentPropertiesSync
 ---
 <!-- id:functionDescription -->
-
+Defers documentation synchronization for all watched source files.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -133,7 +171,7 @@ deferDocumentPropertiesSync();
 # syncChangedDocumentation
 ---
 <!-- id:functionDescription -->
-
+Queues synchronization for source files affected by changes since the last snapshot and refreshes the documentation indexes.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -176,7 +214,7 @@ deferDocumentPropertiesSync();
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.snapshot.default -->
 <!-- id:propsTable.snapshot.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The snapshot containing the previous state of the source files.</td>
 <!-- /id:propsTable.snapshot.desciption -->
 </tr>
 <!-- /id:propsTable.snapshot -->
@@ -198,7 +236,8 @@ syncChangedDocumentation(snapshot);
 # syncDocumentationForComponentType
 ---
 <!-- id:functionDescription -->
-
+Synchronizes the documentation for all source files of a specific component type.
+Queues files whose paired documentation uses the specified component type.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -241,7 +280,7 @@ syncChangedDocumentation(snapshot);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.componentType.default -->
 <!-- id:propsTable.componentType.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The type of component whose documentation should be synchronized.</td>
 <!-- /id:propsTable.componentType.desciption -->
 </tr>
 <!-- /id:propsTable.componentType -->

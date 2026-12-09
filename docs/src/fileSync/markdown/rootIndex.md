@@ -1,6 +1,5 @@
 ---
-fileName: "[rootIndex.ts](vscode://file/storage/Projects/Obsidian%20Documentati\
-  on%20Manager/src/fileSync/markdown/rootIndex.ts)"
+fileName: "[rootIndex.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/markdown/rootIndex.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,27 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[root-markdown-index.test](tests/root-markdown-index.test.md)"
-  - "[watcher-controls.test](tests/watcher-controls.test.md)"
-  - "[watcher-live-timing.test](tests/watcher-live-timing.test.md)"
-  - "[docSync](src/commands/docSync.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
-  - "[tags](src/fileSync/fileParsing/tags.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
-  - "[crud](src/fileSync/markdown/crud.md)"
-  - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
-  - "[header](src/fileSync/markdown/blocks/header.md)"
-  - "[propTables](src/fileSync/markdown/blocks/propTables.md)"
-  - "[sections](src/fileSync/markdown/blocks/sections.md)"
-  - "[tables](src/fileSync/markdown/blocks/tables.md)"
-  - "[bug](src/fileSync/markdown/primitives/bug.md)"
+whereUsed: []
 ---
 # refreshDocumentationRootIndexes
 ---
 <!-- id:functionDescription -->
-
+Refreshes the combined project documentation index and removes obsolete managed indexes.
 <!-- /id:functionDescription -->
 ## Props
 ---

@@ -1,6 +1,5 @@
 ---
-fileName: "[DocPropsEditor.tsx](vscode://file/storage/Projects/Obsidian%20Docum\
-  entation%20Manager/src/views/components/forms/DocPropsEditor.tsx)"
+fileName: "[DocPropsEditor.tsx](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/components/forms/DocPropsEditor.tsx)"
 componentType: reactComponent
 Status: alpha
 Platforms: Both
@@ -9,12 +8,211 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
+  - "[AddPropertyForm](src/views/components/forms/AddPropertyForm.md)"
   - "[SettingEditor](src/views/components/forms/SettingEditor.md)"
 ---
+# DocPropertyCreationForm
+---
+<!-- id:functionDescription -->
+Renders a form for creating a document property definition.
+<!-- /id:functionDescription -->
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.componentKinds -->
+<tr>
+<!-- id:propsTable.componentKinds.name -->
+<td style="vertical-align: middle;"><code>componentKinds</code></td>
+<!-- /id:propsTable.componentKinds.name -->
+<!-- id:propsTable.componentKinds.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string[]</code></td>
+<!-- /id:propsTable.componentKinds.type -->
+<!-- id:propsTable.componentKinds.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.componentKinds.req -->
+<!-- id:propsTable.componentKinds.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.componentKinds.default -->
+<!-- id:propsTable.componentKinds.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.componentKinds.desciption -->
+</tr>
+<!-- /id:propsTable.componentKinds -->
+<!-- id:propsTable.busy -->
+<tr>
+<!-- id:propsTable.busy.name -->
+<td style="vertical-align: middle;"><code>busy</code></td>
+<!-- /id:propsTable.busy.name -->
+<!-- id:propsTable.busy.type -->
+<td style="vertical-align: middle; text-align: center;"><code>boolean</code></td>
+<!-- /id:propsTable.busy.type -->
+<!-- id:propsTable.busy.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.busy.req -->
+<!-- id:propsTable.busy.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.busy.default -->
+<!-- id:propsTable.busy.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.busy.desciption -->
+</tr>
+<!-- /id:propsTable.busy -->
+<!-- id:propsTable.dirty -->
+<tr>
+<!-- id:propsTable.dirty.name -->
+<td style="vertical-align: middle;"><code>dirty</code></td>
+<!-- /id:propsTable.dirty.name -->
+<!-- id:propsTable.dirty.type -->
+<td style="vertical-align: middle; text-align: center;"><code>boolean</code></td>
+<!-- /id:propsTable.dirty.type -->
+<!-- id:propsTable.dirty.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.dirty.req -->
+<!-- id:propsTable.dirty.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.dirty.default -->
+<!-- id:propsTable.dirty.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.dirty.desciption -->
+</tr>
+<!-- /id:propsTable.dirty -->
+<!-- id:propsTable.onDirty -->
+<tr>
+<!-- id:propsTable.onDirty.name -->
+<td style="vertical-align: middle;"><code>onDirty</code></td>
+<!-- /id:propsTable.onDirty.name -->
+<!-- id:propsTable.onDirty.type -->
+<td style="vertical-align: middle; text-align: center;"><code>() => void</code></td>
+<!-- /id:propsTable.onDirty.type -->
+<!-- id:propsTable.onDirty.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.onDirty.req -->
+<!-- id:propsTable.onDirty.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.onDirty.default -->
+<!-- id:propsTable.onDirty.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.onDirty.desciption -->
+</tr>
+<!-- /id:propsTable.onDirty -->
+<!-- id:propsTable.onValidateName -->
+<tr>
+<!-- id:propsTable.onValidateName.name -->
+<td style="vertical-align: middle;"><code>onValidateName</code></td>
+<!-- /id:propsTable.onValidateName.name -->
+<!-- id:propsTable.onValidateName.type -->
+<td style="vertical-align: middle; text-align: center;"><code>(name: string) => string | undefined</code></td>
+<!-- /id:propsTable.onValidateName.type -->
+<!-- id:propsTable.onValidateName.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.onValidateName.req -->
+<!-- id:propsTable.onValidateName.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.onValidateName.default -->
+<!-- id:propsTable.onValidateName.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.onValidateName.desciption -->
+</tr>
+<!-- /id:propsTable.onValidateName -->
+<!-- id:propsTable.onSave -->
+<tr>
+<!-- id:propsTable.onSave.name -->
+<td style="vertical-align: middle;"><code>onSave</code></td>
+<!-- /id:propsTable.onSave.name -->
+<!-- id:propsTable.onSave.type -->
+<td style="vertical-align: middle; text-align: center;"><code>(name: string, field: DocPropertyDefinition, automatic?: boolean) => string | undefined</code></td>
+<!-- /id:propsTable.onSave.type -->
+<!-- id:propsTable.onSave.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.onSave.req -->
+<!-- id:propsTable.onSave.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.onSave.default -->
+<!-- id:propsTable.onSave.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.onSave.desciption -->
+</tr>
+<!-- /id:propsTable.onSave -->
+<!-- id:propsTable.onCancel -->
+<tr>
+<!-- id:propsTable.onCancel.name -->
+<td style="vertical-align: middle;"><code>onCancel</code></td>
+<!-- /id:propsTable.onCancel.name -->
+<!-- id:propsTable.onCancel.type -->
+<td style="vertical-align: middle; text-align: center;"><code>() => void</code></td>
+<!-- /id:propsTable.onCancel.type -->
+<!-- id:propsTable.onCancel.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.onCancel.req -->
+<!-- id:propsTable.onCancel.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.onCancel.default -->
+<!-- id:propsTable.onCancel.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.onCancel.desciption -->
+</tr>
+<!-- /id:propsTable.onCancel -->
+<!-- id:propsTable.submitLabel -->
+<tr>
+<!-- id:propsTable.submitLabel.name -->
+<td style="vertical-align: middle;"><code>submitLabel</code></td>
+<!-- /id:propsTable.submitLabel.name -->
+<!-- id:propsTable.submitLabel.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string</code></td>
+<!-- /id:propsTable.submitLabel.type -->
+<!-- id:propsTable.submitLabel.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.submitLabel.req -->
+<!-- id:propsTable.submitLabel.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.submitLabel.default -->
+<!-- id:propsTable.submitLabel.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.submitLabel.desciption -->
+</tr>
+<!-- /id:propsTable.submitLabel -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: JSX.Element
+<!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+DocPropertyCreationForm(arg1);
+```
+<!-- /id:example -->
+
+
 # DocPropsEditor
 ---
 <!-- id:functionDescription -->
-
+Renders editors for configured document property definitions.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -179,7 +377,7 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: React.JSX.Element
+### Returns: JSX.Element
 <!-- /id:returns -->
 <!-- id:example -->
 ### Usage example

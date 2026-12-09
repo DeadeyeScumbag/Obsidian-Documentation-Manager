@@ -1,5 +1,9 @@
 import type { PanelSettingField } from "../../documentationPanel";
 
+/**
+ * Renders the directory browse icon.
+ * @returns The folder icon.
+ */
 function FolderIcon() {
   return (
     <svg
@@ -19,7 +23,25 @@ function FolderIcon() {
   );
 }
 
-export function DirectorySettingEditor({ setting, value, items, disabled, onBrowse, onCommit }: {
+/**
+ * Renders a directory setting with browse and list controls.
+ * @param param1 The directory editor properties.
+ * @param param1.setting The setting metadata.
+ * @param param1.value The current single-directory value.
+ * @param param1.items The current directory list.
+ * @param param1.disabled Whether the controls are disabled.
+ * @param param1.onBrowse Opens the directory picker for the setting or list entry.
+ * @param param1.onCommit Saves an updated directory list.
+ * @returns The directory setting editor.
+ */
+export function DirectorySettingEditor({
+  setting,
+  value,
+  items,
+  disabled,
+  onBrowse,
+  onCommit,
+}: {
   setting: PanelSettingField;
   value: unknown;
   items: string[];
@@ -51,7 +73,9 @@ export function DirectorySettingEditor({ setting, value, items, disabled, onBrow
     <div className="setting-list">
       {items.map((item, index) => (
         <div className="setting-list-item" key={`${index}-${item}`}>
-          <span className="directory-value" title={item}>{item}</span>
+          <span className="directory-value" title={item}>
+            {item}
+          </span>
           <div className="list-actions">
             <button
               className="setting-action-button"
@@ -69,9 +93,13 @@ export function DirectorySettingEditor({ setting, value, items, disabled, onBrow
               disabled={disabled}
               aria-label={`Remove ${setting.label} item`}
               title="Remove directory"
-              onClick={() => onCommit(items.filter((_, itemIndex) => itemIndex !== index))}
+              onClick={() =>
+                onCommit(items.filter((_, itemIndex) => itemIndex !== index))
+              }
             >
-              <span className="setting-action-symbol" aria-hidden="true">×</span>
+              <span className="setting-action-symbol" aria-hidden="true">
+                ×
+              </span>
             </button>
           </div>
         </div>
@@ -84,7 +112,9 @@ export function DirectorySettingEditor({ setting, value, items, disabled, onBrow
         title="Add directory"
         onClick={() => onBrowse(setting.key)}
       >
-        <span className="setting-action-symbol" aria-hidden="true">+</span>
+        <span className="setting-action-symbol" aria-hidden="true">
+          +
+        </span>
       </button>
     </div>
   );

@@ -1,6 +1,5 @@
 ---
-fileName: "[validation.ts](vscode://file/storage/Projects/Obsidian%20Documentat\
-  ion%20Manager/src/fileSync/paths/validation.ts)"
+fileName: "[validation.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/paths/validation.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,45 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[docSync](src/commands/docSync.md)"
-  - "[propsEditor](src/commands/propsEditor.md)"
-  - "[config](src/config/config.md)"
-  - "[constants](src/config/constants.md)"
-  - "[helpers](src/editorFeatures/helpers.md)"
-  - "[providers](src/editorFeatures/providers.md)"
-  - "[dashboardSettings](src/views/dashboardSettings.md)"
-  - "[documentActions](src/views/documentActions.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
-  - "[dependencies](src/fileSync/fileParsing/dependencies.md)"
-  - "[meta](src/fileSync/fileParsing/meta.md)"
-  - "[tags](src/fileSync/fileParsing/tags.md)"
-  - "[backups](src/fileSync/fileSystem/backups.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[resolution](src/fileSync/fileSystem/resolution.md)"
-  - "[validation](src/fileSync/fileSystem/validation.md)"
-  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
-  - "[fileTracking](src/fileSync/fileWatchers/fileTracking.md)"
-  - "[srcWatcher](src/fileSync/fileWatchers/srcWatcher.md)"
-  - "[validation](src/fileSync/fileWatchers/validation.md)"
-  - "[validation](src/fileSync/indexing/validation.md)"
-  - "[crud](src/fileSync/markdown/crud.md)"
-  - "[rootIndex](src/fileSync/markdown/rootIndex.md)"
-  - "[validation](src/fileSync/markdown/validation.md)"
-  - "[mutations](src/fileSync/paths/mutations.md)"
-  - "[resolution](src/fileSync/paths/resolution.md)"
-  - "[cleanup](src/fileSync/scheduling/cleanup.md)"
-  - "[locking](src/fileSync/scheduling/locking.md)"
-  - "[queue](src/fileSync/scheduling/queue.md)"
-  - "[validation](src/fileSync/scheduling/validation.md)"
-  - "[files](src/fileSync/tsParsing/files.md)"
-  - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
-  - "[links](src/fileSync/markdown/primitives/links.md)"
+whereUsed: []
 ---
 # isOutsideRoot
 ---
 <!-- id:functionDescription -->
-
+Checks whether a relative path escapes its root or is absolute.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -89,7 +55,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.relativePath.default -->
 <!-- id:propsTable.relativePath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The path relative to the root.</td>
 <!-- /id:propsTable.relativePath.desciption -->
 </tr>
 <!-- /id:propsTable.relativePath -->
@@ -111,7 +77,7 @@ isOutsideRoot(relativePath);
 # noSymlinksInPath
 ---
 <!-- id:functionDescription -->
-
+Rejects symbolic links in existing components of a managed path.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -154,7 +120,7 @@ isOutsideRoot(relativePath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.rootPath.default -->
 <!-- id:propsTable.rootPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The root from which to check.</td>
 <!-- /id:propsTable.rootPath.desciption -->
 </tr>
 <!-- /id:propsTable.rootPath -->
@@ -173,7 +139,7 @@ isOutsideRoot(relativePath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.relativePath.default -->
 <!-- id:propsTable.relativePath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The path to check beneath the root.</td>
 <!-- /id:propsTable.relativePath.desciption -->
 </tr>
 <!-- /id:propsTable.relativePath -->
@@ -195,7 +161,7 @@ noSymlinksInPath(rootPath, relativePath);
 # isInsideRoot
 ---
 <!-- id:functionDescription -->
-
+Checks whether a target is the root or lies beneath it.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -238,7 +204,7 @@ noSymlinksInPath(rootPath, relativePath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.root.default -->
 <!-- id:propsTable.root.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The root path.</td>
 <!-- /id:propsTable.root.desciption -->
 </tr>
 <!-- /id:propsTable.root -->
@@ -257,7 +223,7 @@ noSymlinksInPath(rootPath, relativePath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.target.default -->
 <!-- id:propsTable.target.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The target path to check.</td>
 <!-- /id:propsTable.target.desciption -->
 </tr>
 <!-- /id:propsTable.target -->
@@ -279,7 +245,7 @@ isInsideRoot(root, target);
 # ensureRegFileDest
 ---
 <!-- id:functionDescription -->
-
+Rejects an existing destination unless it is a regular file.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -322,7 +288,7 @@ isInsideRoot(root, target);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The destination path to check.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -344,7 +310,7 @@ ensureRegFileDest(targetPath);
 # ensurePathDoesNotExist
 ---
 <!-- id:functionDescription -->
-
+Rejects a destination that already exists.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -387,7 +353,7 @@ ensureRegFileDest(targetPath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The destination path to check.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -409,7 +375,7 @@ ensurePathDoesNotExist(targetPath);
 # isAbsolute
 ---
 <!-- id:functionDescription -->
-
+Checks whether a path is absolute.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -452,7 +418,7 @@ ensurePathDoesNotExist(targetPath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.target.default -->
 <!-- id:propsTable.target.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The path to check.</td>
 <!-- /id:propsTable.target.desciption -->
 </tr>
 <!-- /id:propsTable.target -->
@@ -474,7 +440,7 @@ isAbsolute(target);
 # isSupportedExt
 ---
 <!-- id:functionDescription -->
-
+Checks whether an extension is configured for source files.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -517,7 +483,7 @@ isAbsolute(target);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.ext.default -->
 <!-- id:propsTable.ext.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The extension to check.</td>
 <!-- /id:propsTable.ext.desciption -->
 </tr>
 <!-- /id:propsTable.ext -->
@@ -539,7 +505,7 @@ isSupportedExt(ext);
 # isSrcFileType
 ---
 <!-- id:functionDescription -->
-
+Checks whether a filename ends with a configured source extension.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -582,7 +548,7 @@ isSupportedExt(ext);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.fileName.default -->
 <!-- id:propsTable.fileName.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The filename to check.</td>
 <!-- /id:propsTable.fileName.desciption -->
 </tr>
 <!-- /id:propsTable.fileName -->

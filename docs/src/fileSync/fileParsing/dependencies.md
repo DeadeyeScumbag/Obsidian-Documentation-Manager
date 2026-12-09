@@ -1,6 +1,5 @@
 ---
-fileName: "[dependencies.ts](vscode://file/storage/Projects/Obsidian%20Document\
-  ation%20Manager/src/fileSync/fileParsing/dependencies.ts)"
+fileName: "[dependencies.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/fileParsing/dependencies.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,17 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[docSync](src/commands/docSync.md)"
-  - "[tags](src/fileSync/fileParsing/tags.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[cleanup](src/fileSync/scheduling/cleanup.md)"
-  - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
+whereUsed: []
 ---
 # getDirectDependencies
 ---
 <!-- id:functionDescription -->
-
+Finds resolved imports and re-exports within the project.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -61,7 +55,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The source file path.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->

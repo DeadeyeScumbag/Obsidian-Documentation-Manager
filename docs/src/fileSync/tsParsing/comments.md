@@ -1,6 +1,5 @@
 ---
-fileName: "[comments.ts](vscode://file/storage/Projects/Obsidian%20Documentatio\
-  n%20Manager/src/fileSync/tsParsing/comments.ts)"
+fileName: "[comments.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/tsParsing/comments.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,17 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[docSync](src/commands/docSync.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[files](src/fileSync/tsParsing/files.md)"
-  - "[functions](src/fileSync/tsParsing/functions.md)"
-  - "[types](src/fileSync/tsParsing/types.md)"
+whereUsed: []
 ---
 # extractJsDocDescription
 ---
 <!-- id:functionDescription -->
-
+Extracts and normalizes JSDoc descriptions from a property signature.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -61,7 +55,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.signature.default -->
 <!-- id:propsTable.signature.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The property signature, if available.</td>
 <!-- /id:propsTable.signature.desciption -->
 </tr>
 <!-- /id:propsTable.signature -->
@@ -83,7 +77,7 @@ extractJsDocDescription(signature);
 # extractParamJsDoc
 ---
 <!-- id:functionDescription -->
-
+Extracts the documentation associated with a parameter symbol.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -126,7 +120,7 @@ extractJsDocDescription(signature);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.param.default -->
 <!-- id:propsTable.param.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The parameter declaration.</td>
 <!-- /id:propsTable.param.desciption -->
 </tr>
 <!-- /id:propsTable.param -->
@@ -148,7 +142,7 @@ extractParamJsDoc(param);
 # extractPropDefinition
 ---
 <!-- id:functionDescription -->
-
+Builds a property definition from a TypeScript symbol.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -191,7 +185,7 @@ extractParamJsDoc(param);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.property.default -->
 <!-- id:propsTable.property.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The property symbol to inspect.</td>
 <!-- /id:propsTable.property.desciption -->
 </tr>
 <!-- /id:propsTable.property -->
@@ -210,7 +204,7 @@ extractParamJsDoc(param);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.fallbackNode.default -->
 <!-- id:propsTable.fallbackNode.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The context to use when the symbol has no value declaration.</td>
 <!-- /id:propsTable.fallbackNode.desciption -->
 </tr>
 <!-- /id:propsTable.fallbackNode -->

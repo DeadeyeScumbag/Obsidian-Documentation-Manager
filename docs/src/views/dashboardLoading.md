@@ -1,6 +1,5 @@
 ---
-fileName: "[dashboardLoading.ts](vscode://file/storage/Projects/Obsidian%20Docu\
-  mentation%20Manager/src/views/dashboardLoading.ts)"
+fileName: "[dashboardLoading.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/dashboardLoading.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -9,8 +8,6 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[completion-summary.test](tests/completion-summary.test.md)"
-  - "[dashboard-provider.test](tests/dashboard-provider.test.md)"
   - "[dashboardProvider](src/views/dashboardProvider.md)"
   - "[documentationPanelApp](src/views/documentationPanelApp.md)"
   - "[ActivityPanel](src/views/components/ActivityPanel.md)"

@@ -11,7 +11,8 @@ vi.mock("vscode", () => ({
     workspaceFolders: [{ uri: { fsPath: "/workspace" } }],
     getConfiguration: () => ({
       get: (key: string, fallback: unknown) => mocks.values[key] ?? fallback,
-      inspect: (key: string) => key in mocks.values ? { workspaceValue: mocks.values[key] } : undefined,
+      inspect: (key: string) =>
+        key in mocks.values ? { workspaceValue: mocks.values[key] } : undefined,
     }),
   },
   window: { activeTextEditor: undefined },
@@ -55,23 +56,34 @@ describe("document property configuration", () => {
     expect(constants.CUSTOM_DOC_PROPS).toEqual({ owner: "Alice" });
   });
 
-  it.each(["status", "author", "WhereUsed"])("rejects reserved property %s", (name) => {
-    mocks.values = {
-      docProps: {
-        ...DEFAULT_DOC_PROPERTY_DEFINITIONS,
-        [name]: { type: "text", default: "value", validValues: [] },
-      },
-    };
-    expect(() => getWatcherConfig()).toThrow(/reserved|duplicate/);
-  });
+  it.each(["status", "author", "WhereUsed"])(
+    "rejects reserved property %s",
+    (name) => {
+      mocks.values = {
+        docProps: {
+          ...DEFAULT_DOC_PROPERTY_DEFINITIONS,
+          [name]: { type: "text", default: "value", validValues: [] },
+        },
+      };
+      expect(() => getWatcherConfig()).toThrow(/reserved|duplicate/);
+    },
+  );
 
   it("uses machine defaults only for scheduler settings without explicit values", async () => {
     const stored = {
-      retryDelayMs: 300, hashStreamChunkSize: 16384, baseRetryDelayMs: 600,
-      writeStabilityMs: 750, writePollIntervalMs: 150,
-      renameMarkDurationMs: 2250, cleanupDebounceMs: 1500,
+      retryDelayMs: 300,
+      hashStreamChunkSize: 16384,
+      baseRetryDelayMs: 600,
+      writeStabilityMs: 750,
+      writePollIntervalMs: 150,
+      renameMarkDurationMs: 2250,
+      cleanupDebounceMs: 1500,
     };
-    const storage = { get: vi.fn().mockReturnValue(stored), update: vi.fn(), keys: vi.fn() } as vscode.Memento;
+    const storage = {
+      get: vi.fn().mockReturnValue(stored),
+      update: vi.fn(),
+      keys: vi.fn(),
+    } as vscode.Memento;
     await initializeSchedulerDefaults(storage, "/workspace");
     mocks.values = { retryDelayMs: 42, maxRetries: 7 };
     const config = getWatcherConfig();
@@ -79,7 +91,11 @@ describe("document property configuration", () => {
     expect(config.hashStreamChunkSize).toBe(16384);
     expect(config.writeStabilityMs).toBe(750);
     expect(config.maxRetries).toBe(7);
-    constants.setDetectedSourceConfiguration(["typescript", "javascript"], [".ts", ".js"], []);
+    constants.setDetectedSourceConfiguration(
+      ["typescript", "javascript"],
+      [".ts", ".js"],
+      [],
+    );
     constants.reloadSchedulerConstants();
     expect(constants.SOURCE_LANGUAGE).toBe("mixed");
     expect(constants.HASH_STREAM_CHUNK_SIZE).toBe(16384);
@@ -94,7 +110,11 @@ describe("document property configuration", () => {
         Status: { type: "text", default: "beta", validValues: ["beta"] },
       },
     };
-    constants.setDetectedSourceConfiguration(["typescript", "javascript"], [".ts", ".js"], []);
+    constants.setDetectedSourceConfiguration(
+      ["typescript", "javascript"],
+      [".ts", ".js"],
+      [],
+    );
     constants.reloadDocumentPropertyConstants();
     expect(constants.DEFAULT_DOC_PROPS.Status).toBe("beta");
     expect(constants.INCLUDE_AUTHOR).toBe(false);

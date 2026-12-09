@@ -1,6 +1,5 @@
 ---
-fileName: "[backups.ts](vscode://file/storage/Projects/Obsidian%20Documentation\
-  %20Manager/src/fileSync/fileSystem/backups.ts)"
+fileName: "[backups.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/fileSystem/backups.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,35 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[docSync](src/commands/docSync.md)"
-  - "[obsidianLinkRepair](src/commands/obsidianLinkRepair.md)"
-  - "[propsEditor](src/commands/propsEditor.md)"
-  - "[startupSync](src/commands/startupSync.md)"
-  - "[constants](src/config/constants.md)"
-  - "[helpers](src/editorFeatures/helpers.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
-  - "[handlers](src/fileSync/errorHandling/handlers.md)"
-  - "[tags](src/fileSync/fileParsing/tags.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[resolution](src/fileSync/fileSystem/resolution.md)"
-  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
-  - "[fileTracking](src/fileSync/fileWatchers/fileTracking.md)"
-  - "[srcWatcher](src/fileSync/fileWatchers/srcWatcher.md)"
-  - "[writeStability](src/fileSync/fileWatchers/writeStability.md)"
-  - "[composedTemplate](src/fileSync/markdown/composedTemplate.md)"
-  - "[crud](src/fileSync/markdown/crud.md)"
-  - "[obsidianLinkUpdates](src/fileSync/markdown/obsidianLinkUpdates.md)"
-  - "[rootIndex](src/fileSync/markdown/rootIndex.md)"
-  - "[resolution](src/fileSync/paths/resolution.md)"
-  - "[validation](src/fileSync/paths/validation.md)"
-  - "[cleanup](src/fileSync/scheduling/cleanup.md)"
-  - "[queue](src/fileSync/scheduling/queue.md)"
+whereUsed: []
 ---
 # rollbackStagedRename
 ---
 <!-- id:functionDescription -->
-
+Restores staged source and destination files after a failed replacement.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -79,7 +55,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.originalError.default -->
 <!-- id:propsTable.originalError.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The error that caused the rollback.</td>
 <!-- /id:propsTable.originalError.desciption -->
 </tr>
 <!-- /id:propsTable.originalError -->
@@ -98,7 +74,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.fromPath.default -->
 <!-- id:propsTable.fromPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The original source path.</td>
 <!-- /id:propsTable.fromPath.desciption -->
 </tr>
 <!-- /id:propsTable.fromPath -->
@@ -117,7 +93,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.toPath.default -->
 <!-- id:propsTable.toPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The original destination path.</td>
 <!-- /id:propsTable.toPath.desciption -->
 </tr>
 <!-- /id:propsTable.toPath -->
@@ -136,7 +112,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.stagedPath.default -->
 <!-- id:propsTable.stagedPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The staged source path, if the source was moved.</td>
 <!-- /id:propsTable.stagedPath.desciption -->
 </tr>
 <!-- /id:propsTable.stagedPath -->
@@ -155,7 +131,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.backupPath.default -->
 <!-- id:propsTable.backupPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The backup destination path, if one was created.</td>
 <!-- /id:propsTable.backupPath.desciption -->
 </tr>
 <!-- /id:propsTable.backupPath -->
@@ -177,7 +153,7 @@ rollbackStagedRename(originalError, fromPath, toPath, stagedPath, backupPath);
 # cleanupBackupFile
 ---
 <!-- id:functionDescription -->
-
+Removes a backup after replacement, logging any cleanup failure.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -220,7 +196,7 @@ rollbackStagedRename(originalError, fromPath, toPath, stagedPath, backupPath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.backupPath.default -->
 <!-- id:propsTable.backupPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The backup file path.</td>
 <!-- /id:propsTable.backupPath.desciption -->
 </tr>
 <!-- /id:propsTable.backupPath -->
@@ -242,7 +218,7 @@ cleanupBackupFile(backupPath);
 # replaceFileWithStagedRename
 ---
 <!-- id:functionDescription -->
-
+Replaces a destination using a staged rename and rolls back on failure.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -285,7 +261,7 @@ cleanupBackupFile(backupPath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.fromPath.default -->
 <!-- id:propsTable.fromPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The source file to move.</td>
 <!-- /id:propsTable.fromPath.desciption -->
 </tr>
 <!-- /id:propsTable.fromPath -->
@@ -304,7 +280,7 @@ cleanupBackupFile(backupPath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.toPath.default -->
 <!-- id:propsTable.toPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The destination file to replace.</td>
 <!-- /id:propsTable.toPath.desciption -->
 </tr>
 <!-- /id:propsTable.toPath -->

@@ -1,6 +1,5 @@
 ---
-fileName: "[templateMerge.ts](vscode://file/storage/Projects/Obsidian%20Documen\
-  tation%20Manager/src/fileSync/markdown/templateMerge.ts)"
+fileName: "[templateMerge.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/markdown/templateMerge.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -9,17 +8,13 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[markdown-component-fallback.test](tests/markdown-component-fallback.test.\
-    md)"
-  - "[template-body.test](tests/template-body.test.md)"
-  - "[template-conflict-prompt.test](tests/template-conflict-prompt.test.md)"
   - "[crud](src/fileSync/markdown/crud.md)"
   - "[templateConflictPrompt](src/fileSync/markdown/templateConflictPrompt.md)"
 ---
 # mergeTemplateBody
 ---
 <!-- id:functionDescription -->
-
+Merges a changed template into an existing body using the previous baseline.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -62,7 +57,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.existingBody.default -->
 <!-- id:propsTable.existingBody.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The current document body.</td>
 <!-- /id:propsTable.existingBody.desciption -->
 </tr>
 <!-- /id:propsTable.existingBody -->
@@ -81,7 +76,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.template.default -->
 <!-- id:propsTable.template.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The new template body.</td>
 <!-- /id:propsTable.template.desciption -->
 </tr>
 <!-- /id:propsTable.template -->
@@ -100,7 +95,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.componentType.default -->
 <!-- id:propsTable.componentType.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The component kind for the new baseline.</td>
 <!-- /id:propsTable.componentType.desciption -->
 </tr>
 <!-- /id:propsTable.componentType -->
@@ -119,7 +114,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.baseline.default -->
 <!-- id:propsTable.baseline.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The previously applied template baseline, if available.</td>
 <!-- /id:propsTable.baseline.desciption -->
 </tr>
 <!-- /id:propsTable.baseline -->
@@ -138,7 +133,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.chooseSectionsToKeep.default -->
 <!-- id:propsTable.chooseSectionsToKeep.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">Resolves conflicting and newly added sections.</td>
 <!-- /id:propsTable.chooseSectionsToKeep.desciption -->
 </tr>
 <!-- /id:propsTable.chooseSectionsToKeep -->

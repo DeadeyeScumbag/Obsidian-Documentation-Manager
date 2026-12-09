@@ -1,6 +1,5 @@
 ---
-fileName: "[meta.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20\
-  Manager/src/fileSync/fileParsing/meta.ts)"
+fileName: "[meta.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/fileParsing/meta.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,17 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[docSync](src/commands/docSync.md)"
-  - "[tags](src/fileSync/fileParsing/tags.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[cleanup](src/fileSync/scheduling/cleanup.md)"
-  - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
+whereUsed: []
 ---
 # getDocumentName
 ---
 <!-- id:functionDescription -->
-
+Gets a document's display name, using the parent directory for index files.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -61,7 +55,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.markdownPath.default -->
 <!-- id:propsTable.markdownPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The Markdown document path.</td>
 <!-- /id:propsTable.markdownPath.desciption -->
 </tr>
 <!-- /id:propsTable.markdownPath -->

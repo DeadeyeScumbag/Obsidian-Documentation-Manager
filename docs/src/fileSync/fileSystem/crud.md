@@ -1,6 +1,5 @@
 ---
-fileName: "[crud.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20\
-  Manager/src/fileSync/fileSystem/crud.ts)"
+fileName: "[crud.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/fileSystem/crud.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,35 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[documentation-sync-hash.test](tests/documentation-sync-hash.test.md)"
-  - "[docSync](src/commands/docSync.md)"
-  - "[obsidianLinkRepair](src/commands/obsidianLinkRepair.md)"
-  - "[propsEditor](src/commands/propsEditor.md)"
-  - "[startupSync](src/commands/startupSync.md)"
-  - "[constants](src/config/constants.md)"
-  - "[helpers](src/editorFeatures/helpers.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
-  - "[handlers](src/fileSync/errorHandling/handlers.md)"
-  - "[tags](src/fileSync/fileParsing/tags.md)"
-  - "[resolution](src/fileSync/fileSystem/resolution.md)"
-  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
-  - "[fileTracking](src/fileSync/fileWatchers/fileTracking.md)"
-  - "[srcWatcher](src/fileSync/fileWatchers/srcWatcher.md)"
-  - "[writeStability](src/fileSync/fileWatchers/writeStability.md)"
-  - "[composedTemplate](src/fileSync/markdown/composedTemplate.md)"
-  - "[crud](src/fileSync/markdown/crud.md)"
-  - "[obsidianLinkUpdates](src/fileSync/markdown/obsidianLinkUpdates.md)"
-  - "[rootIndex](src/fileSync/markdown/rootIndex.md)"
-  - "[resolution](src/fileSync/paths/resolution.md)"
-  - "[validation](src/fileSync/paths/validation.md)"
-  - "[cleanup](src/fileSync/scheduling/cleanup.md)"
-  - "[queue](src/fileSync/scheduling/queue.md)"
+whereUsed: []
 ---
 # createDir
 ---
 <!-- id:functionDescription -->
-
+Creates a directory inside a managed root.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -79,7 +55,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.root.default -->
 <!-- id:propsTable.root.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The managed root directory.</td>
 <!-- /id:propsTable.root.desciption -->
 </tr>
 <!-- /id:propsTable.root -->
@@ -98,7 +74,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>"."</code></td>
 <!-- /id:propsTable.relDir.default -->
 <!-- id:propsTable.relDir.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The relative directory to create.</td>
 <!-- /id:propsTable.relDir.desciption -->
 </tr>
 <!-- /id:propsTable.relDir -->
@@ -120,7 +96,7 @@ createDir(root, relDir);
 # readDir
 ---
 <!-- id:functionDescription -->
-
+Reads directory entries, treating a missing directory as empty.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -163,7 +139,7 @@ createDir(root, relDir);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.target.default -->
 <!-- id:propsTable.target.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The directory to read.</td>
 <!-- /id:propsTable.target.desciption -->
 </tr>
 <!-- /id:propsTable.target -->
@@ -242,7 +218,7 @@ readDir(target, options);
 # updateFile
 ---
 <!-- id:functionDescription -->
-
+Replaces an existing regular file using a staged write.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -285,7 +261,7 @@ readDir(target, options);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.root.default -->
 <!-- id:propsTable.root.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The managed root directory.</td>
 <!-- /id:propsTable.root.desciption -->
 </tr>
 <!-- /id:propsTable.root -->
@@ -304,7 +280,7 @@ readDir(target, options);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.relFile.default -->
 <!-- id:propsTable.relFile.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The file path relative to the root.</td>
 <!-- /id:propsTable.relFile.desciption -->
 </tr>
 <!-- /id:propsTable.relFile -->
@@ -323,7 +299,7 @@ readDir(target, options);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.extension.default -->
 <!-- id:propsTable.extension.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The destination extension.</td>
 <!-- /id:propsTable.extension.desciption -->
 </tr>
 <!-- /id:propsTable.extension -->
@@ -342,7 +318,7 @@ readDir(target, options);
 <td style="vertical-align: middle; text-align: center;"><code>""</code></td>
 <!-- /id:propsTable.contents.default -->
 <!-- id:propsTable.contents.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The new file contents.</td>
 <!-- /id:propsTable.contents.desciption -->
 </tr>
 <!-- /id:propsTable.contents -->
@@ -361,7 +337,7 @@ readDir(target, options);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.beforeReplace.default -->
 <!-- id:propsTable.beforeReplace.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">An optional check to run before replacing the file.</td>
 <!-- /id:propsTable.beforeReplace.desciption -->
 </tr>
 <!-- /id:propsTable.beforeReplace -->
@@ -383,7 +359,7 @@ updateFile(root, relFile, extension, contents, beforeReplace);
 # createMDFile
 ---
 <!-- id:functionDescription -->
-
+Creates a Markdown file inside a managed root if it does not already exist.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -426,7 +402,7 @@ updateFile(root, relFile, extension, contents, beforeReplace);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.root.default -->
 <!-- id:propsTable.root.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The managed root directory.</td>
 <!-- /id:propsTable.root.desciption -->
 </tr>
 <!-- /id:propsTable.root -->
@@ -445,7 +421,7 @@ updateFile(root, relFile, extension, contents, beforeReplace);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.relFile.default -->
 <!-- id:propsTable.relFile.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The relative source or Markdown file path.</td>
 <!-- /id:propsTable.relFile.desciption -->
 </tr>
 <!-- /id:propsTable.relFile -->
@@ -464,7 +440,7 @@ updateFile(root, relFile, extension, contents, beforeReplace);
 <td style="vertical-align: middle; text-align: center;"><code>""</code></td>
 <!-- /id:propsTable.contents.default -->
 <!-- id:propsTable.contents.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The initial file contents.</td>
 <!-- /id:propsTable.contents.desciption -->
 </tr>
 <!-- /id:propsTable.contents -->
@@ -486,7 +462,7 @@ createMDFile(root, relFile, contents);
 # remove
 ---
 <!-- id:functionDescription -->
-
+Removes a managed file or directory when it matches the expected type.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -529,7 +505,7 @@ createMDFile(root, relFile, contents);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.root.default -->
 <!-- id:propsTable.root.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The managed root directory.</td>
 <!-- /id:propsTable.root.desciption -->
 </tr>
 <!-- /id:propsTable.root -->
@@ -548,7 +524,7 @@ createMDFile(root, relFile, contents);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.relPath.default -->
 <!-- id:propsTable.relPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The relative target path.</td>
 <!-- /id:propsTable.relPath.desciption -->
 </tr>
 <!-- /id:propsTable.relPath -->
@@ -567,7 +543,7 @@ createMDFile(root, relFile, contents);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.kind.default -->
 <!-- id:propsTable.kind.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The expected target type.</td>
 <!-- /id:propsTable.kind.desciption -->
 </tr>
 <!-- /id:propsTable.kind -->
@@ -589,7 +565,7 @@ remove(root, relPath, kind);
 # rename
 ---
 <!-- id:functionDescription -->
-
+Renames a managed file or directory, replacing existing regular files.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -632,7 +608,7 @@ remove(root, relPath, kind);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.root.default -->
 <!-- id:propsTable.root.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The managed root directory.</td>
 <!-- /id:propsTable.root.desciption -->
 </tr>
 <!-- /id:propsTable.root -->
@@ -651,7 +627,7 @@ remove(root, relPath, kind);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.fromRelativePath.default -->
 <!-- id:propsTable.fromRelativePath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The source path relative to the root.</td>
 <!-- /id:propsTable.fromRelativePath.desciption -->
 </tr>
 <!-- /id:propsTable.fromRelativePath -->
@@ -670,7 +646,7 @@ remove(root, relPath, kind);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.toRelativePath.default -->
 <!-- id:propsTable.toRelativePath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The destination path relative to the root.</td>
 <!-- /id:propsTable.toRelativePath.desciption -->
 </tr>
 <!-- /id:propsTable.toRelativePath -->
@@ -689,7 +665,7 @@ remove(root, relPath, kind);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.kind.default -->
 <!-- id:propsTable.kind.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The target type.</td>
 <!-- /id:propsTable.kind.desciption -->
 </tr>
 <!-- /id:propsTable.kind -->
@@ -711,7 +687,7 @@ rename(root, fromRelativePath, toRelativePath, kind);
 # readStableHash
 ---
 <!-- id:functionDescription -->
-
+Hashes a file after verifying that its metadata did not change during the read.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -754,7 +730,7 @@ rename(root, fromRelativePath, toRelativePath, kind);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.filePath.default -->
 <!-- id:propsTable.filePath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The file to hash.</td>
 <!-- /id:propsTable.filePath.desciption -->
 </tr>
 <!-- /id:propsTable.filePath -->
@@ -776,7 +752,7 @@ readStableHash(filePath);
 # readFile
 ---
 <!-- id:functionDescription -->
-
+Reads a file as text.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -819,7 +795,7 @@ readStableHash(filePath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.filePath.default -->
 <!-- id:propsTable.filePath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The path to read.</td>
 <!-- /id:propsTable.filePath.desciption -->
 </tr>
 <!-- /id:propsTable.filePath -->
@@ -838,7 +814,7 @@ readStableHash(filePath);
 <td style="vertical-align: middle; text-align: center;"><code>"utf8"</code></td>
 <!-- /id:propsTable.options.default -->
 <!-- id:propsTable.options.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The encoding or file reading options.</td>
 <!-- /id:propsTable.options.desciption -->
 </tr>
 <!-- /id:propsTable.options -->
@@ -860,7 +836,7 @@ readFile(filePath, options);
 # fsStat
 ---
 <!-- id:functionDescription -->
-
+Reads file statistics, treating a missing path as unavailable.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -903,7 +879,7 @@ readFile(filePath, options);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.target.default -->
 <!-- id:propsTable.target.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The path to inspect.</td>
 <!-- /id:propsTable.target.desciption -->
 </tr>
 <!-- /id:propsTable.target -->
@@ -925,7 +901,7 @@ fsStat(target);
 # tryHandleRename
 ---
 <!-- id:functionDescription -->
-
+Handles a detected source rename and remaps its documentation and indexes.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -968,7 +944,7 @@ fsStat(target);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The new source path.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -987,7 +963,7 @@ fsStat(target);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.stats.default -->
 <!-- id:propsTable.stats.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The new path's file statistics.</td>
 <!-- /id:propsTable.stats.desciption -->
 </tr>
 <!-- /id:propsTable.stats -->
@@ -1006,7 +982,7 @@ fsStat(target);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.inodeId.default -->
 <!-- id:propsTable.inodeId.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The identifier used to find the previous path.</td>
 <!-- /id:propsTable.inodeId.desciption -->
 </tr>
 <!-- /id:propsTable.inodeId -->
@@ -1028,7 +1004,7 @@ tryHandleRename(targetPath, stats, inodeId);
 # handleFile
 ---
 <!-- id:functionDescription -->
-
+Synchronizes a changed source file and its dependent documentation.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -1071,7 +1047,7 @@ tryHandleRename(targetPath, stats, inodeId);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The source path relative to the project root.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -1090,7 +1066,7 @@ tryHandleRename(targetPath, stats, inodeId);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.detectCopies.default -->
 <!-- id:propsTable.detectCopies.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">Whether to check for another file with the same hash.</td>
 <!-- /id:propsTable.detectCopies.desciption -->
 </tr>
 <!-- /id:propsTable.detectCopies -->

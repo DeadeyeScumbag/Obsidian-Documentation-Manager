@@ -1,6 +1,5 @@
 ---
-fileName: "[docProperties.ts](vscode://file/storage/Projects/Obsidian%20Documen\
-  tation%20Manager/src/config/docProperties.ts)"
+fileName: "[docProperties.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/config/docProperties.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -9,10 +8,6 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[doc-props-config.test](tests/doc-props-config.test.md)"
-  - "[setting-editor-interaction.test](tests/setting-editor-interaction.test.md)"
-  - "[typed-doc-properties.test](tests/typed-doc-properties.test.md)"
-  - "[typed-property-editor.test](tests/typed-property-editor.test.md)"
   - "[propsEditor](src/commands/propsEditor.md)"
   - "[config](src/config/config.md)"
   - "[constants](src/config/constants.md)"
@@ -20,6 +15,7 @@ whereUsed:
   - "[dashboardSettings](src/views/dashboardSettings.md)"
   - "[documentationPanel](src/views/documentationPanel.md)"
   - "[documentationPanelApp](src/views/documentationPanelApp.md)"
+  - "[documentPropertyMetadata](src/views/documentPropertyMetadata.md)"
   - "[ActivityPanel](src/views/components/ActivityPanel.md)"
   - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
   - "[PropertyEditor](src/views/components/fields/PropertyEditor.md)"
@@ -34,7 +30,7 @@ whereUsed:
 # isReservedDocPropertyName
 ---
 <!-- id:functionDescription -->
-
+Checks whether a document property name is reserved.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -77,7 +73,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.name.default -->
 <!-- id:propsTable.name.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The property name to check.</td>
 <!-- /id:propsTable.name.desciption -->
 </tr>
 <!-- /id:propsTable.name -->
@@ -99,7 +95,7 @@ isReservedDocPropertyName(name);
 # resolveDefaultComponentType
 ---
 <!-- id:functionDescription -->
-
+Selects the generic or general component kind when available.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -142,7 +138,7 @@ isReservedDocPropertyName(name);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.componentKinds.default -->
 <!-- id:propsTable.componentKinds.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The available component kinds.</td>
 <!-- /id:propsTable.componentKinds.desciption -->
 </tr>
 <!-- /id:propsTable.componentKinds -->
@@ -164,7 +160,7 @@ resolveDefaultComponentType(componentKinds);
 # getDocPropertyOptions
 ---
 <!-- id:functionDescription -->
-
+Resolves the allowed values for a document property.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -207,7 +203,7 @@ resolveDefaultComponentType(componentKinds);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.name.default -->
 <!-- id:propsTable.name.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The property name.</td>
 <!-- /id:propsTable.name.desciption -->
 </tr>
 <!-- /id:propsTable.name -->
@@ -226,7 +222,7 @@ resolveDefaultComponentType(componentKinds);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.definitions.default -->
 <!-- id:propsTable.definitions.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The configured property definitions.</td>
 <!-- /id:propsTable.definitions.desciption -->
 </tr>
 <!-- /id:propsTable.definitions -->
@@ -245,7 +241,7 @@ resolveDefaultComponentType(componentKinds);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.componentKinds.default -->
 <!-- id:propsTable.componentKinds.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The available component kinds.</td>
 <!-- /id:propsTable.componentKinds.desciption -->
 </tr>
 <!-- /id:propsTable.componentKinds -->
@@ -267,7 +263,7 @@ getDocPropertyOptions(name, definitions, componentKinds);
 # isUntypedDocPropertyValue
 ---
 <!-- id:functionDescription -->
-
+Checks whether a value has a supported document property shape.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -310,7 +306,7 @@ getDocPropertyOptions(name, definitions, componentKinds);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.value.default -->
 <!-- id:propsTable.value.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The value to check.</td>
 <!-- /id:propsTable.value.desciption -->
 </tr>
 <!-- /id:propsTable.value -->
@@ -332,7 +328,7 @@ isUntypedDocPropertyValue(value);
 # copyRenamedRootDefaults
 ---
 <!-- id:functionDescription -->
-
+Copies per-root property defaults to renamed source root keys.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -375,7 +371,7 @@ isUntypedDocPropertyValue(value);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.fields.default -->
 <!-- id:propsTable.fields.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The document property definitions.</td>
 <!-- /id:propsTable.fields.desciption -->
 </tr>
 <!-- /id:propsTable.fields -->
@@ -394,7 +390,7 @@ isUntypedDocPropertyValue(value);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.oldRoots.default -->
 <!-- id:propsTable.oldRoots.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The original source roots.</td>
 <!-- /id:propsTable.oldRoots.desciption -->
 </tr>
 <!-- /id:propsTable.oldRoots -->
@@ -413,7 +409,7 @@ isUntypedDocPropertyValue(value);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.newRoots.default -->
 <!-- id:propsTable.newRoots.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The corresponding renamed source roots.</td>
 <!-- /id:propsTable.newRoots.desciption -->
 </tr>
 <!-- /id:propsTable.newRoots -->
@@ -435,7 +431,7 @@ copyRenamedRootDefaults(fields, oldRoots, newRoots);
 # isDocPropertyValue
 ---
 <!-- id:functionDescription -->
-
+Checks a property value against its type and optional allowed values.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -478,7 +474,7 @@ copyRenamedRootDefaults(fields, oldRoots, newRoots);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.type.default -->
 <!-- id:propsTable.type.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The document property type.</td>
 <!-- /id:propsTable.type.desciption -->
 </tr>
 <!-- /id:propsTable.type -->
@@ -497,7 +493,7 @@ copyRenamedRootDefaults(fields, oldRoots, newRoots);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.value.default -->
 <!-- id:propsTable.value.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The value to validate.</td>
 <!-- /id:propsTable.value.desciption -->
 </tr>
 <!-- /id:propsTable.value -->
@@ -516,7 +512,7 @@ copyRenamedRootDefaults(fields, oldRoots, newRoots);
 <td style="vertical-align: middle; text-align: center;"><code>[]</code></td>
 <!-- /id:propsTable.validValues.default -->
 <!-- id:propsTable.validValues.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The allowed scalar values, or an empty list for unrestricted values.</td>
 <!-- /id:propsTable.validValues.desciption -->
 </tr>
 <!-- /id:propsTable.validValues -->
@@ -538,7 +534,7 @@ isDocPropertyValue(type, value, validValues);
 # validateDocPropertyDefinition
 ---
 <!-- id:functionDescription -->
-
+Validates a document property definition, including defaults and allowed values.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -581,7 +577,7 @@ isDocPropertyValue(type, value, validValues);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.name.default -->
 <!-- id:propsTable.name.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The property name.</td>
 <!-- /id:propsTable.name.desciption -->
 </tr>
 <!-- /id:propsTable.name -->
@@ -600,7 +596,7 @@ isDocPropertyValue(type, value, validValues);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.value.default -->
 <!-- id:propsTable.value.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The definition to validate.</td>
 <!-- /id:propsTable.value.desciption -->
 </tr>
 <!-- /id:propsTable.value -->
@@ -622,7 +618,7 @@ validateDocPropertyDefinition(name, value);
 # validateDocProperties
 ---
 <!-- id:functionDescription -->
-
+Validates document property names and definitions for a configuration context.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -665,7 +661,7 @@ validateDocPropertyDefinition(name, value);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.fields.default -->
 <!-- id:propsTable.fields.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The property definitions to validate.</td>
 <!-- /id:propsTable.fields.desciption -->
 </tr>
 <!-- /id:propsTable.fields -->
@@ -684,7 +680,7 @@ validateDocPropertyDefinition(name, value);
 <td style="vertical-align: middle; text-align: center;"><code>"config"</code></td>
 <!-- /id:propsTable.context.default -->
 <!-- id:propsTable.context.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The context used to select validation messages.</td>
 <!-- /id:propsTable.context.desciption -->
 </tr>
 <!-- /id:propsTable.context -->
@@ -698,7 +694,7 @@ validateDocPropertyDefinition(name, value);
 ### Usage example
 
 ```ts
-validateDocProperties(fields, messages);
+validateDocProperties(fields, context);
 ```
 <!-- /id:example -->
 

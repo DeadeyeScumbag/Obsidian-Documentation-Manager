@@ -1,6 +1,5 @@
 ---
-fileName: "[dashboardSettings.ts](vscode://file/storage/Projects/Obsidian%20Doc\
-  umentation%20Manager/src/views/dashboardSettings.ts)"
+fileName: "[dashboardSettings.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/dashboardSettings.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -14,7 +13,7 @@ whereUsed:
 # getSettingsState
 ---
 <!-- id:functionDescription -->
-
+Builds dashboard setting state from schemas and the active workspace configuration.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -57,7 +56,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.configurationGroups.default -->
 <!-- id:propsTable.configurationGroups.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The parsed configuration groups.</td>
 <!-- /id:propsTable.configurationGroups.desciption -->
 </tr>
 <!-- /id:propsTable.configurationGroups -->
@@ -79,7 +78,7 @@ getSettingsState(configurationGroups);
 # saveConfigurationSetting
 ---
 <!-- id:functionDescription -->
-
+Validates and saves a dashboard configuration setting.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -122,7 +121,7 @@ getSettingsState(configurationGroups);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.groups.default -->
 <!-- id:propsTable.groups.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The known configuration groups.</td>
 <!-- /id:propsTable.groups.desciption -->
 </tr>
 <!-- /id:propsTable.groups -->
@@ -141,7 +140,7 @@ getSettingsState(configurationGroups);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.key.default -->
 <!-- id:propsTable.key.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The setting key.</td>
 <!-- /id:propsTable.key.desciption -->
 </tr>
 <!-- /id:propsTable.key -->
@@ -160,7 +159,7 @@ getSettingsState(configurationGroups);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.value.default -->
 <!-- id:propsTable.value.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The value to save.</td>
 <!-- /id:propsTable.value.desciption -->
 </tr>
 <!-- /id:propsTable.value -->
@@ -182,7 +181,7 @@ saveConfigurationSetting(groups, key, value);
 # browseSettingDirectory
 ---
 <!-- id:functionDescription -->
-
+Prompts for a workspace directory and saves it to a directory setting.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -225,7 +224,7 @@ saveConfigurationSetting(groups, key, value);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.groups.default -->
 <!-- id:propsTable.groups.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The known configuration groups.</td>
 <!-- /id:propsTable.groups.desciption -->
 </tr>
 <!-- /id:propsTable.groups -->
@@ -244,7 +243,7 @@ saveConfigurationSetting(groups, key, value);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.key.default -->
 <!-- id:propsTable.key.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The directory setting key.</td>
 <!-- /id:propsTable.key.desciption -->
 </tr>
 <!-- /id:propsTable.key -->
@@ -263,7 +262,7 @@ saveConfigurationSetting(groups, key, value);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.index.default -->
 <!-- id:propsTable.index.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The source root index to replace, if editing an existing entry.</td>
 <!-- /id:propsTable.index.desciption -->
 </tr>
 <!-- /id:propsTable.index -->
@@ -282,7 +281,7 @@ saveConfigurationSetting(groups, key, value);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.expectedRoot.default -->
 <!-- id:propsTable.expectedRoot.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The expected existing value at the selected index.</td>
 <!-- /id:propsTable.expectedRoot.desciption -->
 </tr>
 <!-- /id:propsTable.expectedRoot -->

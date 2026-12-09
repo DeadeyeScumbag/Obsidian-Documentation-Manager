@@ -1,6 +1,5 @@
 ---
-fileName: "[documentActions.ts](vscode://file/storage/Projects/Obsidian%20Docum\
-  entation%20Manager/src/views/documentActions.ts)"
+fileName: "[documentActions.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/documentActions.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -14,7 +13,7 @@ whereUsed:
 # saveTask
 ---
 <!-- id:functionDescription -->
-
+Updates and saves a task in the active source file's paired Markdown document.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -57,7 +56,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The paired Markdown file path.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -76,7 +75,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.line.default -->
 <!-- id:propsTable.line.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The zero-based task line.</td>
 <!-- /id:propsTable.line.desciption -->
 </tr>
 <!-- /id:propsTable.line -->
@@ -95,7 +94,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.source.default -->
 <!-- id:propsTable.source.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The expected original task line.</td>
 <!-- /id:propsTable.source.desciption -->
 </tr>
 <!-- /id:propsTable.source -->
@@ -114,7 +113,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.checked.default -->
 <!-- id:propsTable.checked.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The desired checked state.</td>
 <!-- /id:propsTable.checked.desciption -->
 </tr>
 <!-- /id:propsTable.checked -->
@@ -136,7 +135,7 @@ saveTask(targetPath, line, source, checked);
 # openInObsidian
 ---
 <!-- id:functionDescription -->
-
+Opens the active source file's paired Markdown document in Obsidian.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -179,7 +178,7 @@ saveTask(targetPath, line, source, checked);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The expected paired Markdown path.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->

@@ -5,6 +5,12 @@ import {
 } from "../src/fileSync/paths/docRelative";
 
 describe("mapSourcePathToDocumentationPath", () => {
+  it("maps workspace-root entry files alongside directory roots", () => {
+    expect(mapSourcePathToDocumentationPath("extension.ts", "/workspace", [
+      "/workspace/src", "/workspace/extension.ts",
+    ])).toBe("extension.ts");
+  });
+
   it("maps nested conventional roots to their containing project directory", () => {
     expect(
       mapSourcePathToDocumentationPath(

@@ -1,6 +1,5 @@
 ---
-fileName: "[propsEditor.ts](vscode://file/storage/Projects/Obsidian%20Documenta\
-  tion%20Manager/src/commands/propsEditor.ts)"
+fileName: "[propsEditor.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/commands/propsEditor.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,14 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[standalone-typed-properties.test](tests/standalone-typed-properties.test.\
-    md)"
+whereUsed: []
 ---
 # openPropsEditor
 ---
 <!-- id:functionDescription -->
-
+Opens the properties editor for a given Markdown document, allowing the user to view and edit its frontmatter properties.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -58,7 +55,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The path to the target Markdown document.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -77,7 +74,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.sourcePath.default -->
 <!-- id:propsTable.sourcePath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">Optional path to the source Markdown document for resolving defaults.</td>
 <!-- /id:propsTable.sourcePath.desciption -->
 </tr>
 <!-- /id:propsTable.sourcePath -->

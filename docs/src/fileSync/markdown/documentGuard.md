@@ -1,6 +1,5 @@
 ---
-fileName: "[documentGuard.ts](vscode://file/storage/Projects/Obsidian%20Documen\
-  tation%20Manager/src/fileSync/markdown/documentGuard.ts)"
+fileName: "[documentGuard.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/markdown/documentGuard.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -18,7 +17,7 @@ whereUsed:
 # guardDocumentation
 ---
 <!-- id:functionDescription -->
-
+Guards a Markdown document against editor or disk changes during sync.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -61,7 +60,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.path.default -->
 <!-- id:propsTable.path.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The document path.</td>
 <!-- /id:propsTable.path.desciption -->
 </tr>
 <!-- /id:propsTable.path -->
@@ -80,7 +79,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.original.default -->
 <!-- id:propsTable.original.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The content expected to remain unchanged.</td>
 <!-- /id:propsTable.original.desciption -->
 </tr>
 <!-- /id:propsTable.original -->

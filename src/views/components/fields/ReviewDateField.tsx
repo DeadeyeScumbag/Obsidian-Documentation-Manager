@@ -1,8 +1,25 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { advanceReviewDateInput, formatLocalReviewDate, parseReviewDate, startOfMonth, utcDate } from "./reviewDate";
+import {
+  advanceReviewDateInput,
+  formatLocalReviewDate,
+  parseReviewDate,
+  startOfMonth,
+  utcDate,
+} from "./reviewDate";
 import { ReviewCalendar } from "./ReviewCalendar";
-export { advanceReviewDateInput, formatLocalReviewDate, parseReviewDate } from "./reviewDate";
+export {
+  advanceReviewDateInput,
+  formatLocalReviewDate,
+  parseReviewDate,
+} from "./reviewDate";
 
+/**
+ * Renders a validated review date input with a calendar picker.
+ * @param param1 The review date field properties.
+ * @param param1.value The current date string.
+ * @param param1.onChange Receives the edited or selected date.
+ * @returns The review date field.
+ */
 export function ReviewDateField({
   value,
   onChange,
@@ -36,7 +53,10 @@ export function ReviewDateField({
   useEffect(() => {
     if (!open) return;
     const closeOutside = (event: PointerEvent) => {
-      if (event.target instanceof Node && !field.current?.contains(event.target)) {
+      if (
+        event.target instanceof Node &&
+        !field.current?.contains(event.target)
+      ) {
         setOpen(false);
       }
     };
@@ -120,12 +140,17 @@ export function ReviewDateField({
                 advanced.cursor !== target.selectionStart ||
                 advanced.selectionEnd !== target.selectionEnd
               ) {
-                target.setSelectionRange(advanced.cursor, advanced.selectionEnd);
+                target.setSelectionRange(
+                  advanced.cursor,
+                  advanced.selectionEnd,
+                );
               }
               next = advanced.value;
             }
             target.setCustomValidity(
-              next && !parseReviewDate(next) ? "Enter a valid date in YYYY-MM-DD format." : "",
+              next && !parseReviewDate(next)
+                ? "Enter a valid date in YYYY-MM-DD format."
+                : "",
             );
             onChange(next);
           }}
@@ -139,8 +164,13 @@ export function ReviewDateField({
           Today
         </button>
         {open && (
-          <ReviewCalendar id={calendarId} month={month} selected={selected}
-            onMonthChange={setMonth} onSelect={selectDate} />
+          <ReviewCalendar
+            id={calendarId}
+            month={month}
+            selected={selected}
+            onMonthChange={setMonth}
+            onSelect={selectDate}
+          />
         )}
       </div>
       {!selected && (

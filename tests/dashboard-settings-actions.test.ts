@@ -3,7 +3,9 @@ import { act, fireEvent, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it, vi } from "vitest";
 
-vi.mock("../src/views/components/layout/OverlayScrollbar", () => ({ OverlayScrollbar: () => null }));
+vi.mock("../src/views/components/layout/OverlayScrollbar", () => ({
+  OverlayScrollbar: () => null,
+}));
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -31,30 +33,73 @@ it("places function filtering first under Markdown Generation", () => {
 it("reports tab changes and runs scheduler analysis from Settings", async () => {
   const postMessage = vi.fn();
   vi.stubGlobal("acquireVsCodeApi", () => ({ postMessage }));
+  vi.stubGlobal("matchMedia", () => ({ matches: true }));
   document.body.innerHTML = '<div id="root"></div>';
-  await act(async () => { await import("../src/views/documentationPanelApp"); });
-  act(() => {
-    window.dispatchEvent(new MessageEvent("message", { data: {
-      type: "state",
-      state: {
-        watcher: { status: "watching" }, documentationWatcher: { status: "watching" },
-        pendingFiles: [], componentKinds: [],
-        settingGroups: [{ title: "Scheduler Settings", settings: [] }],
-      },
-    } }));
+  await act(async () => {
+    await import("../src/views/documentationPanelApp");
   });
+  const state = {
+    watcher: { status: "watching" },
+    documentationWatcher: { status: "watching" },
+    pendingFiles: [],
+    componentKinds: [],
+    settingGroups: [{ title: "Scheduler Settings", settings: [] }],
+    propertiesFile: "/workspace/docs/first.md",
+    documentName: "First",
+  };
+  act(() => {
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        data: {
+          type: "state",
+          state,
+        },
+      }),
+    );
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Expand Project details" }));
+  fireEvent.click(screen.getByRole("button", { name: "Expand Document: First details" }));
   fireEvent.click(screen.getByRole("tab", { name: "Settings" }));
-  expect(postMessage).toHaveBeenCalledWith({ type: "setDashboardTab", settings: true });
-  const button = screen.getByRole("button", { name: "Re-analyze" }) as HTMLButtonElement;
+  expect(postMessage).toHaveBeenCalledWith({
+    type: "setDashboardTab",
+    settings: true,
+  });
+  const settingsGroup = screen.getByText("Scheduler Settings").closest("details")!;
+  expect(settingsGroup.open).toBe(false);
+  fireEvent.click(screen.getByText("Scheduler Settings"));
+  expect(settingsGroup.open).toBe(true);
+  const button = screen.getByRole("button", {
+    name: "Re-analyze",
+  }) as HTMLButtonElement;
   fireEvent.click(button);
-  expect(postMessage).toHaveBeenCalledWith({ type: "reanalyzeSchedulerDefaults" });
+  expect(postMessage).toHaveBeenCalledWith({
+    type: "reanalyzeSchedulerDefaults",
+  });
   expect(button.disabled).toBe(true);
   act(() => {
-    window.dispatchEvent(new MessageEvent("message", { data: {
-      type: "schedulerAnalysisResult", success: true,
-    } }));
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        data: {
+          type: "schedulerAnalysisResult",
+          success: true,
+        },
+      }),
+    );
   });
   expect(button.disabled).toBe(false);
   fireEvent.click(screen.getByRole("tab", { name: /Activity/ }));
-  expect(postMessage).toHaveBeenCalledWith({ type: "setDashboardTab", settings: false });
+  expect(postMessage).toHaveBeenCalledWith({
+    type: "setDashboardTab",
+    settings: false,
+  });
+  expect(screen.getByRole("button", { name: "Collapse Project details" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Collapse Document: First details" })).toBeTruthy();
+  act(() => {
+    window.dispatchEvent(new MessageEvent("message", {
+      data: { type: "state", state: { ...state, propertiesFile: "/workspace/docs/second.md", documentName: "Second" } },
+    }));
+  });
+  expect(screen.getByRole("button", { name: "Collapse Document: Second details" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("tab", { name: "Settings" }));
+  expect(settingsGroup.open).toBe(true);
 });

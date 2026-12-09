@@ -1,6 +1,5 @@
 ---
-fileName: "[settingSchema.ts](vscode://file/storage/Projects/Obsidian%20Documen\
-  tation%20Manager/src/views/settingSchema.ts)"
+fileName: "[settingSchema.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/settingSchema.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -15,7 +14,7 @@ whereUsed:
 # parseConfigurationGroups
 ---
 <!-- id:functionDescription -->
-
+Extracts dashboard setting groups from contributed configuration metadata.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -58,7 +57,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.value.default -->
 <!-- id:propsTable.value.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The configuration contribution or list of contributions.</td>
 <!-- /id:propsTable.value.desciption -->
 </tr>
 <!-- /id:propsTable.value -->
@@ -80,7 +79,7 @@ parseConfigurationGroups(value);
 # isRecord
 ---
 <!-- id:functionDescription -->
-
+Checks whether a value is a non-array object.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -123,7 +122,7 @@ parseConfigurationGroups(value);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.value.default -->
 <!-- id:propsTable.value.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The value to check.</td>
 <!-- /id:propsTable.value.desciption -->
 </tr>
 <!-- /id:propsTable.value -->
@@ -145,7 +144,7 @@ isRecord(value);
 # isSettingSchema
 ---
 <!-- id:functionDescription -->
-
+Checks whether a value has a supported nested setting schema shape.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -188,7 +187,7 @@ isRecord(value);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.value.default -->
 <!-- id:propsTable.value.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The schema candidate.</td>
 <!-- /id:propsTable.value.desciption -->
 </tr>
 <!-- /id:propsTable.value -->
@@ -210,7 +209,7 @@ isSettingSchema(value);
 # isValidSettingValue
 ---
 <!-- id:functionDescription -->
-
+Validates a setting value against its schema and nested constraints.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -462,7 +461,7 @@ isSettingSchema(value);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.value.default -->
 <!-- id:propsTable.value.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The value to validate.</td>
 <!-- /id:propsTable.value.desciption -->
 </tr>
 <!-- /id:propsTable.value -->

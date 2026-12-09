@@ -1,6 +1,5 @@
 ---
-fileName: "[checkbox.ts](vscode://file/storage/Projects/Obsidian%20Documentatio\
-  n%20Manager/src/fileSync/markdown/primitives/checkbox.ts)"
+fileName: "[checkbox.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/markdown/primitives/checkbox.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,26 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[watcher-controls.test](tests/watcher-controls.test.md)"
-  - "[watcher-live-timing.test](tests/watcher-live-timing.test.md)"
-  - "[docSync](src/commands/docSync.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
-  - "[tags](src/fileSync/fileParsing/tags.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
-  - "[crud](src/fileSync/markdown/crud.md)"
-  - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
-  - "[header](src/fileSync/markdown/blocks/header.md)"
-  - "[propTables](src/fileSync/markdown/blocks/propTables.md)"
-  - "[sections](src/fileSync/markdown/blocks/sections.md)"
-  - "[tables](src/fileSync/markdown/blocks/tables.md)"
-  - "[bug](src/fileSync/markdown/primitives/bug.md)"
+whereUsed: []
 ---
 # mdCheckbox
 ---
 <!-- id:functionDescription -->
-
+Formats a checkbox using the configured prefix.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -70,7 +55,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.label.default -->
 <!-- id:propsTable.label.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The checkbox label.</td>
 <!-- /id:propsTable.label.desciption -->
 </tr>
 <!-- /id:propsTable.label -->

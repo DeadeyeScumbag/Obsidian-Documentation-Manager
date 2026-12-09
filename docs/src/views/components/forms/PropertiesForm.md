@@ -1,6 +1,5 @@
 ---
-fileName: "[PropertiesForm.tsx](vscode://file/storage/Projects/Obsidian%20Docum\
-  entation%20Manager/src/views/components/forms/PropertiesForm.tsx)"
+fileName: "[PropertiesForm.tsx](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/components/forms/PropertiesForm.tsx)"
 componentType: reactComponent
 Status: alpha
 Platforms: Both
@@ -9,14 +8,12 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[review-date-field.test](tests/review-date-field.test.md)"
-  - "[typed-property-editor.test](tests/typed-property-editor.test.md)"
   - "[ActivityPanel](src/views/components/ActivityPanel.md)"
 ---
 # PropertiesForm
 ---
 <!-- id:functionDescription -->
-
+Renders editable document properties and component suggestions.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -177,6 +174,63 @@ whereUsed:
 <!-- /id:propsTable.suggestionBusy.desciption -->
 </tr>
 <!-- /id:propsTable.suggestionBusy -->
+<!-- id:propsTable.removeBusy -->
+<tr>
+<!-- id:propsTable.removeBusy.name -->
+<td style="vertical-align: middle;"><code>removeBusy</code></td>
+<!-- /id:propsTable.removeBusy.name -->
+<!-- id:propsTable.removeBusy.type -->
+<td style="vertical-align: middle; text-align: center;"><code>boolean</code></td>
+<!-- /id:propsTable.removeBusy.type -->
+<!-- id:propsTable.removeBusy.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.removeBusy.req -->
+<!-- id:propsTable.removeBusy.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.removeBusy.default -->
+<!-- id:propsTable.removeBusy.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.removeBusy.desciption -->
+</tr>
+<!-- /id:propsTable.removeBusy -->
+<!-- id:propsTable.removeDisabled -->
+<tr>
+<!-- id:propsTable.removeDisabled.name -->
+<td style="vertical-align: middle;"><code>removeDisabled</code></td>
+<!-- /id:propsTable.removeDisabled.name -->
+<!-- id:propsTable.removeDisabled.type -->
+<td style="vertical-align: middle; text-align: center;"><code>boolean</code></td>
+<!-- /id:propsTable.removeDisabled.type -->
+<!-- id:propsTable.removeDisabled.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.removeDisabled.req -->
+<!-- id:propsTable.removeDisabled.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.removeDisabled.default -->
+<!-- id:propsTable.removeDisabled.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.removeDisabled.desciption -->
+</tr>
+<!-- /id:propsTable.removeDisabled -->
+<!-- id:propsTable.onRemoveProperty -->
+<tr>
+<!-- id:propsTable.onRemoveProperty.name -->
+<td style="vertical-align: middle;"><code>onRemoveProperty</code></td>
+<!-- /id:propsTable.onRemoveProperty.name -->
+<!-- id:propsTable.onRemoveProperty.type -->
+<td style="vertical-align: middle; text-align: center;"><code>((key: string) => void) | undefined</code></td>
+<!-- /id:propsTable.onRemoveProperty.type -->
+<!-- id:propsTable.onRemoveProperty.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.onRemoveProperty.req -->
+<!-- id:propsTable.onRemoveProperty.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.onRemoveProperty.default -->
+<!-- id:propsTable.onRemoveProperty.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.onRemoveProperty.desciption -->
+</tr>
+<!-- /id:propsTable.onRemoveProperty -->
 <!-- id:propsTable.onComponentSuggestion -->
 <tr>
 <!-- id:propsTable.onComponentSuggestion.name -->
@@ -276,7 +330,7 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: React.JSX.Element
+### Returns: JSX.Element
 <!-- /id:returns -->
 <!-- id:example -->
 ### Usage example

@@ -14,7 +14,9 @@ describe("computeFileHash", () => {
   it("hashes files across multiple stream chunks", async () => {
     const directory = await mkdtemp(join(tmpdir(), "obsidian-doc-hash-"));
     const filePath = join(directory, "source.ts");
-    const content = Buffer.from("source content spanning many chunks".repeat(100));
+    const content = Buffer.from(
+      "source content spanning many chunks".repeat(100),
+    );
 
     try {
       await writeFile(filePath, content);

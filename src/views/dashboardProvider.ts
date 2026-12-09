@@ -1,0 +1,153 @@
+import * as vscode from "vscode";
+import { getErrorMessage } from "../errorMessage";
+import type { DocumentationPanelProvider } from "./documentationPanel";
+import {
+  loadingCompletion,
+  loadingFooter,
+  loadingProperties,
+} from "./dashboardLoading";
+
+/**
+ * Initializes a dashboard webview with its loading layout and resource URIs.
+ * @param view The webview view to initialize.
+ * @param extensionUri The extension installation URI.
+ */
+export function initializeDashboardWebview(
+  view: vscode.WebviewView,
+  extensionUri: vscode.Uri,
+): void {
+  view.webview.options = {
+    enableScripts: true,
+    localResourceRoots: [vscode.Uri.joinPath(extensionUri, "dist", "webview")],
+  };
+  const scriptUri = view.webview.asWebviewUri(
+    vscode.Uri.joinPath(extensionUri, "dist", "webview", "activityPanel.js"),
+  );
+  const styleUri = view.webview.asWebviewUri(
+    vscode.Uri.joinPath(extensionUri, "dist", "webview", "activityPanel.css"),
+  );
+  const csp = `default-src 'none'; style-src ${view.webview.cspSource}; script-src ${view.webview.cspSource};`;
+  view.webview.html = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="${csp}">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="${styleUri}">
+</head>
+<body>
+  <div id="root">
+    <main class="panel-shell">
+      <div class="dashboard-panel" aria-busy="true">
+        <div class="completion-loading" aria-busy="true">${loadingCompletion}</div>
+        <section class="content-card" aria-labelledby="properties-title" aria-busy="true">${loadingProperties}</section>
+      </div>
+      <div class="panel-bottom">
+        <footer class="panel-footer" aria-busy="true">${loadingFooter}</footer>
+        <nav class="panel-tabs" role="tablist" aria-label="ODM panel">
+          <button type="button" role="tab" aria-selected="true" disabled>Activity</button>
+          <button type="button" role="tab" aria-selected="false" disabled>Settings</button>
+        </nav>
+      </div>
+    </main>
+  </div>
+  <script src="${scriptUri}"></script>
+</body>
+</html>`;
+}
+
+/**
+ * Creates a dashboard provider that loads its implementation when a workspace is available.
+ * @param extensionUri The extension installation URI.
+ * @param load The function that loads the dashboard provider.
+ * @param profile Records dashboard initialization phases.
+ * @returns The deferred webview view provider.
+ */
+export function createDeferredDashboardProvider(
+  extensionUri: vscode.Uri,
+  load: () => Promise<DocumentationPanelProvider>,
+  profile: (phase: string) => void,
+): vscode.WebviewViewProvider {
+  return {
+    resolveWebviewView(view) {
+      let disposed = false;
+      let ready = false;
+      let started = false;
+      let initializationError: string | undefined;
+      const postMessage = (message: object) => {
+        void Promise.resolve(view.webview.postMessage(message)).then(
+          (delivered) => {
+            if (!delivered && !disposed) {
+              console.error(
+                "Failed to deliver documentation panel initialization status.",
+              );
+            }
+          },
+          (error: unknown) => {
+            console.error(
+              "Failed to deliver documentation panel initialization status:",
+              error,
+            );
+          },
+        );
+      };
+      const reportError = () => {
+        if (ready && initializationError && !disposed) {
+          postMessage({
+            type: "initializationError",
+            error: initializationError,
+          });
+        }
+      };
+      const messages = view.webview.onDidReceiveMessage((message: unknown) => {
+        if (
+          message &&
+          typeof message === "object" &&
+          "type" in message &&
+          message.type === "ready"
+        ) {
+          ready = true;
+          profile("dashboard webview ready");
+          reportError();
+        }
+      });
+      const start = () => {
+        if (disposed || started) return;
+        if (!vscode.workspace.workspaceFolders?.length) {
+          initializationError = "Open a workspace folder to use the dashboard.";
+          reportError();
+          return;
+        }
+        initializationError = undefined;
+        if (ready) postMessage({ type: "initializing" });
+        started = true;
+        void load()
+          .then((provider) => {
+            if (disposed) return;
+            provider.attachWebviewView(view, ready);
+            messages.dispose();
+            workspaceChanges.dispose();
+          })
+          .catch((error: unknown) => {
+            if (disposed) return;
+            console.error(
+              "Failed to initialize the documentation panel:",
+              error,
+            );
+            initializationError = getErrorMessage(error);
+            reportError();
+          });
+      };
+      const workspaceChanges =
+        vscode.workspace.onDidChangeWorkspaceFolders(start);
+      view.onDidDispose(() => {
+        disposed = true;
+        messages.dispose();
+        workspaceChanges.dispose();
+      });
+      initializeDashboardWebview(view, extensionUri);
+      profile("dashboard webview created");
+      start();
+    },
+  };
+}

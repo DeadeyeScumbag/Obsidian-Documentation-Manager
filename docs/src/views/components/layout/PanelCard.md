@@ -1,6 +1,5 @@
 ---
-fileName: "[PanelCard.tsx](vscode://file/storage/Projects/Obsidian%20Documentat\
-  ion%20Manager/src/views/components/layout/PanelCard.tsx)"
+fileName: "[PanelCard.tsx](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/components/layout/PanelCard.tsx)"
 componentType: reactComponent
 Status: alpha
 Platforms: Both
@@ -10,11 +9,12 @@ Author:
   - deadman
 whereUsed:
   - "[ActivityPanel](src/views/components/ActivityPanel.md)"
+  - "[ExpandableCompletionCard](src/views/components/display/ExpandableCompletionCard.md)"
 ---
 # PanelCard
 ---
 <!-- id:functionDescription -->
-
+Renders a section using the panel card style.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -65,7 +65,7 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: React.JSX.Element
+### Returns: JSX.Element
 <!-- /id:returns -->
 <!-- id:example -->
 ### Usage example

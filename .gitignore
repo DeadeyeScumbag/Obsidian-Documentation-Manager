@@ -2,7 +2,6 @@
 .vscode-test/**
 node_modules/**
 out/**
-**/*.ts
 !vitest.config.ts
 !tests/**/*.test.ts
 **/*.map
@@ -16,3 +15,4 @@ webpack.config.js
 /.github
 /dist/**
 /docs/templates/**
+/docs/.obsidian/

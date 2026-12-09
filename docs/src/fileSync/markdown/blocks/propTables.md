@@ -1,6 +1,5 @@
 ---
-fileName: "[propTables.ts](vscode://file/storage/Projects/Obsidian%20Documentat\
-  ion%20Manager/src/fileSync/markdown/blocks/propTables.ts)"
+fileName: "[propTables.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/markdown/blocks/propTables.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -9,28 +8,12 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[function-selection-sync.test](tests/function-selection-sync.test.md)"
-  - "[function-usage-example.test](tests/function-usage-example.test.md)"
-  - "[markdown-table-style.test](tests/markdown-table-style.test.md)"
-  - "[parameter-descriptions.test](tests/parameter-descriptions.test.md)"
-  - "[watcher-controls.test](tests/watcher-controls.test.md)"
-  - "[watcher-live-timing.test](tests/watcher-live-timing.test.md)"
-  - "[docSync](src/commands/docSync.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
-  - "[tags](src/fileSync/fileParsing/tags.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
   - "[crud](src/fileSync/markdown/crud.md)"
-  - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
-  - "[header](src/fileSync/markdown/blocks/header.md)"
-  - "[sections](src/fileSync/markdown/blocks/sections.md)"
-  - "[tables](src/fileSync/markdown/blocks/tables.md)"
-  - "[bug](src/fileSync/markdown/primitives/bug.md)"
 ---
 # prepareFunctionSections
 ---
 <!-- id:functionDescription -->
-
+Preserves excluded function sections and restores sections that become active again.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -73,7 +56,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.markdown.default -->
 <!-- id:propsTable.markdown.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The existing document header.</td>
 <!-- /id:propsTable.markdown.desciption -->
 </tr>
 <!-- /id:propsTable.markdown -->
@@ -92,7 +75,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.propTables.default -->
 <!-- id:propsTable.propTables.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The currently selected function tables.</td>
 <!-- /id:propsTable.propTables.desciption -->
 </tr>
 <!-- /id:propsTable.propTables -->
@@ -114,7 +97,7 @@ prepareFunctionSections(markdown, propTables);
 # mergePropDescriptions
 ---
 <!-- id:functionDescription -->
-
+Preserves existing examples and fills empty generated property descriptions.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -157,7 +140,7 @@ prepareFunctionSections(markdown, propTables);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.propTables.default -->
 <!-- id:propsTable.propTables.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The generated function tables.</td>
 <!-- /id:propsTable.propTables.desciption -->
 </tr>
 <!-- /id:propsTable.propTables -->
@@ -176,7 +159,7 @@ prepareFunctionSections(markdown, propTables);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.existingDescriptions.default -->
 <!-- id:propsTable.existingDescriptions.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">Existing descriptions keyed by function and property.</td>
 <!-- /id:propsTable.existingDescriptions.desciption -->
 </tr>
 <!-- /id:propsTable.existingDescriptions -->
@@ -195,7 +178,7 @@ prepareFunctionSections(markdown, propTables);
 <td style="vertical-align: middle; text-align: center;"><code>""</code></td>
 <!-- /id:propsTable.existingMarkdown.default -->
 <!-- id:propsTable.existingMarkdown.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The existing Markdown containing function examples.</td>
 <!-- /id:propsTable.existingMarkdown.desciption -->
 </tr>
 <!-- /id:propsTable.existingMarkdown -->
@@ -217,7 +200,7 @@ mergePropDescriptions(propTables, existingDescriptions, existingMarkdown);
 # extractExistingPropDescriptions
 ---
 <!-- id:functionDescription -->
-
+Extracts nonempty property descriptions from marked function tables.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -260,7 +243,7 @@ mergePropDescriptions(propTables, existingDescriptions, existingMarkdown);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.markdown.default -->
 <!-- id:propsTable.markdown.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The existing Markdown content.</td>
 <!-- /id:propsTable.markdown.desciption -->
 </tr>
 <!-- /id:propsTable.markdown -->
@@ -282,7 +265,7 @@ extractExistingPropDescriptions(markdown);
 # propToTableRow
 ---
 <!-- id:functionDescription -->
-
+Converts a property definition into a documentation table row.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -325,7 +308,7 @@ extractExistingPropDescriptions(markdown);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.prop.default -->
 <!-- id:propsTable.prop.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The property definition.</td>
 <!-- /id:propsTable.prop.desciption -->
 </tr>
 <!-- /id:propsTable.prop -->
@@ -347,7 +330,7 @@ propToTableRow(prop);
 # metaToPropTable
 ---
 <!-- id:functionDescription -->
-
+Converts function metadata into a property table and section content.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -390,7 +373,7 @@ propToTableRow(prop);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.meta.default -->
 <!-- id:propsTable.meta.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The function metadata.</td>
 <!-- /id:propsTable.meta.desciption -->
 </tr>
 <!-- /id:propsTable.meta -->
@@ -412,7 +395,7 @@ metaToPropTable(meta);
 # mdPropsTable
 ---
 <!-- id:functionDescription -->
-
+Renders a function's properties, inherited types, return type, and example.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -455,7 +438,7 @@ metaToPropTable(meta);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.tableDef.default -->
 <!-- id:propsTable.tableDef.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The property table to render.</td>
 <!-- /id:propsTable.tableDef.desciption -->
 </tr>
 <!-- /id:propsTable.tableDef -->
@@ -474,7 +457,7 @@ metaToPropTable(meta);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.intersection.default -->
 <!-- id:propsTable.intersection.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The optional inherited type text.</td>
 <!-- /id:propsTable.intersection.desciption -->
 </tr>
 <!-- /id:propsTable.intersection -->
@@ -493,7 +476,7 @@ metaToPropTable(meta);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.returnType.default -->
 <!-- id:propsTable.returnType.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The function return type.</td>
 <!-- /id:propsTable.returnType.desciption -->
 </tr>
 <!-- /id:propsTable.returnType -->
@@ -512,7 +495,7 @@ metaToPropTable(meta);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.example.default -->
 <!-- id:propsTable.example.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The optional Markdown usage example.</td>
 <!-- /id:propsTable.example.desciption -->
 </tr>
 <!-- /id:propsTable.example -->
@@ -534,7 +517,7 @@ mdPropsTable(tableDef, intersection, returnType, example);
 # renderPropsSection
 ---
 <!-- id:functionDescription -->
-
+Renders a complete function documentation section.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -577,7 +560,7 @@ mdPropsTable(tableDef, intersection, returnType, example);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.props.default -->
 <!-- id:propsTable.props.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The function's table, description, example, and notes.</td>
 <!-- /id:propsTable.props.desciption -->
 </tr>
 <!-- /id:propsTable.props -->

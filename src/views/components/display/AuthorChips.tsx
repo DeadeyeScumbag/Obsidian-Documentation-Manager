@@ -1,8 +1,10 @@
-export function AuthorChips({
-  authors,
-}: {
-  authors: string | string[];
-}) {
+/**
+ * Displays unique, nonempty authors as chips.
+ * @param param1 The author display properties.
+ * @param param1.authors One or more author names.
+ * @returns The author list or an empty-state message.
+ */
+export function AuthorChips({ authors }: { authors: string | string[] }) {
   const users = [
     ...new Set(
       (Array.isArray(authors) ? authors : [authors])

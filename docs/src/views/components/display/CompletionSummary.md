@@ -1,6 +1,5 @@
 ---
-fileName: "[CompletionSummary.tsx](vscode://file/storage/Projects/Obsidian%20Do\
-  cumentation%20Manager/src/views/components/display/CompletionSummary.tsx)"
+fileName: "[CompletionSummary.tsx](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/components/display/CompletionSummary.tsx)"
 componentType: reactComponent
 Status: alpha
 Platforms: Both
@@ -9,13 +8,12 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[completion-summary.test](tests/completion-summary.test.md)"
   - "[ActivityPanel](src/views/components/ActivityPanel.md)"
 ---
 # CompletionSummary
 ---
 <!-- id:functionDescription -->
-
+Displays document completion and, when available, an expandable task list.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -58,7 +56,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.completion.default -->
 <!-- id:propsTable.completion.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">Completion statistics for the displayed document.</td>
 <!-- /id:propsTable.completion.desciption -->
 </tr>
 <!-- /id:propsTable.completion -->
@@ -77,7 +75,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.label.default -->
 <!-- id:propsTable.label.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">Label shown beside the completion percentage and on the progress bar.</td>
 <!-- /id:propsTable.label.desciption -->
 </tr>
 <!-- /id:propsTable.label -->
@@ -96,10 +94,29 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.loading.default -->
 <!-- id:propsTable.loading.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">Whether completion data is currently being loaded.</td>
 <!-- /id:propsTable.loading.desciption -->
 </tr>
 <!-- /id:propsTable.loading -->
+<!-- id:propsTable.compact -->
+<tr>
+<!-- id:propsTable.compact.name -->
+<td style="vertical-align: middle;"><code>compact</code></td>
+<!-- /id:propsTable.compact.name -->
+<!-- id:propsTable.compact.type -->
+<td style="vertical-align: middle; text-align: center;"><code>boolean</code></td>
+<!-- /id:propsTable.compact.type -->
+<!-- id:propsTable.compact.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.compact.req -->
+<!-- id:propsTable.compact.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.compact.default -->
+<!-- id:propsTable.compact.desciption -->
+<td style="vertical-align: middle;">Whether to show only the progress bar and errors.</td>
+<!-- /id:propsTable.compact.desciption -->
+</tr>
+<!-- /id:propsTable.compact -->
 <!-- id:propsTable.tasks -->
 <tr>
 <!-- id:propsTable.tasks.name -->
@@ -115,7 +132,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.tasks.default -->
 <!-- id:propsTable.tasks.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">Tasks that can be shown and toggled in the expandable list.</td>
 <!-- /id:propsTable.tasks.desciption -->
 </tr>
 <!-- /id:propsTable.tasks -->
@@ -134,7 +151,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.error.default -->
 <!-- id:propsTable.error.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">Error message to display beneath the completion details.</td>
 <!-- /id:propsTable.error.desciption -->
 </tr>
 <!-- /id:propsTable.error -->
@@ -161,7 +178,7 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: React.JSX.Element
+### Returns: JSX.Element
 <!-- /id:returns -->
 <!-- id:example -->
 ### Usage example

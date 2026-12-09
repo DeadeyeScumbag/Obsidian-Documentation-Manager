@@ -26,10 +26,18 @@ interface PanelMessage {
   [key: string]: unknown;
 }
 
+/**
+ * Acquires the VS Code webview messaging and state API.
+ * @returns The webview API.
+ */
 declare function acquireVsCodeApi(): VsCodeApi;
 
 const vscode = acquireVsCodeApi();
 
+/**
+ * Sends a pending task update to the extension host.
+ * @param pending The task update to send.
+ */
 function sendTask(pending: PendingTask) {
   vscode.postMessage({
     type: "saveTask",
@@ -49,6 +57,10 @@ const loadingState: PanelState = {
   propertiesLoading: true,
 };
 
+/**
+ * Renders the dashboard and coordinates webview state and actions.
+ * @returns The documentation dashboard.
+ */
 function DocumentationPanelApp() {
   const [state, setState] = useState<PanelState>();
   const [initializationError, setInitializationError] = useState("");
@@ -62,6 +74,7 @@ function DocumentationPanelApp() {
   const [actionError, setActionError] = useState(false);
   const [addPropertyStatus, setAddPropertyStatus] = useState("");
   const [addingProperty, setAddingProperty] = useState(false);
+  const [removingProperty, setRemovingProperty] = useState(false);
   const [syncBusy, setSyncBusy] = useState(false);
   const [syncAllBusy, setSyncAllBusy] = useState(false);
   const [syncAllStatus, setSyncAllStatus] = useState("");
@@ -101,8 +114,11 @@ function DocumentationPanelApp() {
   const syncFile = useRef<string | undefined>(undefined);
   const pendingAddProperty = useRef<{ filePath: string; requestId: number } | undefined>(undefined);
   const addPropertyRequestId = useRef(0);
+  const pendingRemoveProperty = useRef<{ filePath: string; requestId: number; name: string } | undefined>(undefined);
+  const removePropertyRequestId = useRef(0);
   const syncAfterSave = useRef<{ filePath: string; revision: number } | undefined>(undefined);
   const syncAllAfterSave = useRef<{ filePath: string; revision: number } | undefined>(undefined);
+  const syncAllQueued = useRef(false);
   draftPropertiesRef.current = draftProperties;
   stateRef.current = state;
 
@@ -196,6 +212,21 @@ function DocumentationPanelApp() {
         setAddPropertyStatus(message.success ? "" : String(message.error));
         return;
       }
+      if (message.type === "removePropertyResult") {
+        const pending = pendingRemoveProperty.current;
+        if (!pending || message.filePath !== pending.filePath || message.requestId !== pending.requestId) return;
+        pendingRemoveProperty.current = undefined;
+        setRemovingProperty(false);
+        if (message.success) {
+          setState((current) => current && current.propertiesFile === pending.filePath ? {
+            ...current,
+            properties: current.properties?.filter((property) => property.key !== pending.name),
+          } : current);
+        }
+        setActionStatus(message.success ? "" : String(message.error));
+        setActionError(!message.success);
+        return;
+      }
       if (message.type === "syncDocumentResult") {
         if (message.filePath !== syncFile.current) return;
         syncFile.current = undefined;
@@ -205,6 +236,7 @@ function DocumentationPanelApp() {
         return;
       }
       if (message.type === "syncAllResult") {
+        syncAllQueued.current = !!message.success;
         setSyncAllBusy(false);
         setSyncAllStatus(message.success
           ? `Queued ${message.count} source files for documentation sync.`
@@ -288,6 +320,13 @@ function DocumentationPanelApp() {
   }, []);
 
   useEffect(() => {
+    if (syncAllQueued.current && state && !state.pendingFiles.length && !state.currentFile) {
+      syncAllQueued.current = false;
+      setSyncAllStatus("");
+    }
+  }, [state, syncAllStatus]);
+
+  useEffect(() => {
     if (state) vscode.postMessage({ type: "setDashboardTab", settings: activeTab === "settings" });
   }, [activeTab, !!state]);
 
@@ -318,6 +357,8 @@ function DocumentationPanelApp() {
       pendingAddProperty.current = undefined;
       setAddingProperty(false);
       setAddPropertyStatus("");
+      pendingRemoveProperty.current = undefined;
+      setRemovingProperty(false);
     }
     if (
       signature !== propertiesSignature.current &&
@@ -468,6 +509,8 @@ function DocumentationPanelApp() {
             actionError={actionError}
             addPropertyStatus={addPropertyStatus}
             addingProperty={addingProperty}
+            removingProperty={removingProperty}
+            removePropertyDisabled={addingProperty || propertiesDirty || pendingPropertySaves.current.size > 0}
             syncBusy={syncBusy}
             syncAllBusy={syncAllBusy}
             syncAllStatus={syncAllStatus}
@@ -495,14 +538,24 @@ function DocumentationPanelApp() {
               if (queue.length === 1) sendTask(pending);
             }}
             onPropertyChange={updateProperty}
-            onAddProperty={(name, value) => {
+            onAddProperty={(name, field) => {
               const filePath = displayState.propertiesFile;
               if (!filePath || pendingAddProperty.current) return;
               const requestId = ++addPropertyRequestId.current;
               pendingAddProperty.current = { filePath, requestId };
               setAddingProperty(true);
               setAddPropertyStatus("");
-              vscode.postMessage({ type: "addProperty", filePath, requestId, name, value });
+              vscode.postMessage({ type: "addProperty", filePath, requestId, name, field });
+            }}
+            onRemoveProperty={(name) => {
+              const filePath = displayState.propertiesFile;
+              if (!filePath || pendingRemoveProperty.current || addingProperty || propertiesDirty || pendingPropertySaves.current.size) return;
+              const requestId = ++removePropertyRequestId.current;
+              pendingRemoveProperty.current = { filePath, requestId, name };
+              setRemovingProperty(true);
+              setActionStatus("");
+              setActionError(false);
+              vscode.postMessage({ type: "removeProperty", filePath, requestId, name });
             }}
             onPropertyTextFocus={() => {
               propertyTextFocused.current = true;
@@ -542,6 +595,12 @@ function DocumentationPanelApp() {
               setSyncAllBusy(true);
               setSyncAllError(false);
               setSyncAllStatus("Queuing documentation sync…");
+            }}
+            onOpenHealthFinding={(index) => {
+              vscode.postMessage({ type: "openHealthFinding", index });
+            }}
+            onOpenProjectHealthFile={(index) => {
+              vscode.postMessage({ type: "openProjectHealthFile", index, revision: displayState.projectHealthRevision });
             }}
             onSubmit={(event) => {
               event.preventDefault();

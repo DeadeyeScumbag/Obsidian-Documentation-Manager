@@ -18,7 +18,9 @@ const mocks = vi.hoisted(() => ({
 vi.mock("vscode", () => ({
   Disposable: class {
     constructor(private callback: () => void) {}
-    dispose() { this.callback(); }
+    dispose() {
+      this.callback();
+    }
   },
   window: { showErrorMessage: vi.fn(), showInformationMessage: vi.fn() },
   commands: { executeCommand: mocks.executeCommand },
@@ -27,7 +29,10 @@ vi.mock("chokidar", async (importOriginal) => {
   const actual = await importOriginal<typeof import("chokidar")>();
   return {
     default: {
-      watch: (_paths: string[], options: ConstructorParameters<typeof actual.FSWatcher>[0]) => {
+      watch: (
+        _paths: string[],
+        options: ConstructorParameters<typeof actual.FSWatcher>[0],
+      ) => {
         const watcher = new actual.FSWatcher(options);
         mocks.watchers.push(watcher);
         return watcher;
@@ -40,17 +45,25 @@ vi.mock("../src/config", () => ({
   srcRoots: ["/workspace/src"],
   docRoot: "/workspace/docs",
   templateRoot: "/workspace/templates",
-  get WRITE_STABILITY_MS() { return mocks.stability; },
-  get WRITE_POLL_INTERVAL_MS() { return mocks.poll; },
+  get WRITE_STABILITY_MS() {
+    return mocks.stability;
+  },
+  get WRITE_POLL_INTERVAL_MS() {
+    return mocks.poll;
+  },
   detectSourceConfiguration: vi.fn(async () => ({
-    detectedSourceFileExtensions: [], languages: [], sourceFileExtensions: [], ignoreFileExtensions: [],
+    detectedSourceFileExtensions: [],
+    languages: [],
+    sourceFileExtensions: [],
+    ignoreFileExtensions: [],
   })),
   persistDetectedSourceExtensions: vi.fn(async () => undefined),
   setDetectedSourceConfiguration: vi.fn(),
   reloadComponentKinds: vi.fn(),
 }));
 vi.mock("../src/fileSync/paths", () => ({
-  getRelPath: (_root: string, value: string) => value.slice("/workspace/".length),
+  getRelPath: (_root: string, value: string) =>
+    value.slice("/workspace/".length),
   toRelPath: (value: string) => value.slice("/workspace/".length),
   getExt: (value: string) => value.slice(value.lastIndexOf(".")),
   getBaseName: (value: string, suffix?: string) => path.basename(value, suffix),
@@ -69,7 +82,9 @@ vi.mock("../src/fileSync/scheduling", () => ({
   scheduleCleanup: mocks.cleanup,
   isSuppressedWrite: () => false,
 }));
-vi.mock("../src/editorFeatures", () => ({ refreshHeaderCodeLenses: mocks.lenses }));
+vi.mock("../src/editorFeatures", () => ({
+  refreshHeaderCodeLenses: mocks.lenses,
+}));
 vi.mock("../src/fileSync/markdown", () => ({
   isTemplateFile: (value: string) => value.startsWith("/workspace/templates/"),
   refreshDocumentationRootIndexes: vi.fn(async () => undefined),
@@ -162,7 +177,8 @@ describe("live watcher timing", () => {
     await vi.advanceTimersByTimeAsync(1);
     expect(mocks.executeCommand).toHaveBeenCalledOnce();
     expect(mocks.executeCommand).toHaveBeenCalledWith(
-      "source-doc-watcher.syncComponentDocumentation", "view",
+      "source-doc-watcher.syncComponentDocumentation",
+      "view",
     );
   });
 
@@ -202,12 +218,17 @@ describe("live watcher timing", () => {
     await startSourceWatcher(context);
     const [source] = mocks.watchers;
     source.emit("ready");
-    mocks.stat.mockResolvedValueOnce(stats).mockResolvedValue({ ...stats, size: 20 });
+    mocks.stat
+      .mockResolvedValueOnce(stats)
+      .mockResolvedValue({ ...stats, size: 20 });
     source.emit("change", "/workspace/src/growing.ts");
     await vi.advanceTimersByTimeAsync(699);
     expect(mocks.queue).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(1);
-    expect(mocks.queue).toHaveBeenCalledWith("src/growing.ts", expect.objectContaining({ size: 20 }));
+    expect(mocks.queue).toHaveBeenCalledWith(
+      "src/growing.ts",
+      expect.objectContaining({ size: 20 }),
+    );
   });
 
   it("keeps a new change received while a missing-file check is in flight", async () => {
@@ -215,7 +236,12 @@ describe("live watcher timing", () => {
     const [source] = mocks.watchers;
     source.emit("ready");
     let finish!: (value: undefined) => void;
-    mocks.stat.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+    mocks.stat.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
     source.emit("change", "/workspace/src/file.ts");
     await vi.advanceTimersByTimeAsync(100);
     source.emit("change", "/workspace/src/file.ts");
@@ -244,6 +270,9 @@ describe("live watcher timing", () => {
     mocks.stat.mockRejectedValueOnce(new Error("stat failed"));
     source.emit("change", "/workspace/src/old.ts");
     await vi.advanceTimersByTimeAsync(100);
-    expect(log).toHaveBeenCalledWith("Watcher error:", expect.objectContaining({ message: "stat failed" }));
+    expect(log).toHaveBeenCalledWith(
+      "Watcher error:",
+      expect.objectContaining({ message: "stat failed" }),
+    );
   });
 });

@@ -1,6 +1,5 @@
 ---
-fileName: "[composedTemplate.ts](vscode://file/storage/Projects/Obsidian%20Docu\
-  mentation%20Manager/src/fileSync/markdown/composedTemplate.ts)"
+fileName: "[composedTemplate.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/markdown/composedTemplate.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -9,13 +8,12 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[composed-template.test](tests/composed-template.test.md)"
   - "[crud](src/fileSync/markdown/crud.md)"
 ---
 # readComposedTemplate
 ---
 <!-- id:functionDescription -->
-
+Reads a component template and combines it with included framework and universal fragments.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -58,7 +56,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.templatePath.default -->
 <!-- id:propsTable.templatePath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The component template path.</td>
 <!-- /id:propsTable.templatePath.desciption -->
 </tr>
 <!-- /id:propsTable.templatePath -->
@@ -77,7 +75,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.root.default -->
 <!-- id:propsTable.root.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The template root containing shared fragments.</td>
 <!-- /id:propsTable.root.desciption -->
 </tr>
 <!-- /id:propsTable.root -->
@@ -96,7 +94,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>[]</code></td>
 <!-- /id:propsTable.frameworks.default -->
 <!-- id:propsTable.frameworks.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The framework fragment names to include.</td>
 <!-- /id:propsTable.frameworks.desciption -->
 </tr>
 <!-- /id:propsTable.frameworks -->

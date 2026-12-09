@@ -1,6 +1,5 @@
 ---
-fileName: "[inputEvents.ts](vscode://file/storage/Projects/Obsidian%20Documenta\
-  tion%20Manager/src/views/components/fields/inputEvents.ts)"
+fileName: "[inputEvents.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/components/fields/inputEvents.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -16,7 +15,7 @@ whereUsed:
 # isTextInput
 ---
 <!-- id:functionDescription -->
-
+Checks whether an event target accepts text input.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -59,7 +58,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.element.default -->
 <!-- id:propsTable.element.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The event target to inspect.</td>
 <!-- /id:propsTable.element.desciption -->
 </tr>
 <!-- /id:propsTable.element -->

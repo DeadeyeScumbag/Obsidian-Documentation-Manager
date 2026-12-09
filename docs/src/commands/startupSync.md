@@ -1,6 +1,5 @@
 ---
-fileName: "[startupSync.ts](vscode://file/storage/Projects/Obsidian%20Documenta\
-  tion%20Manager/src/commands/startupSync.ts)"
+fileName: "[startupSync.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/commands/startupSync.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -9,7 +8,6 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[sync-snapshot.test](tests/sync-snapshot.test.md)"
   - "[docSync](src/commands/docSync.md)"
 ---
 # getSyncFingerprint
@@ -80,7 +78,8 @@ getSyncFingerprint(version);
 # takeSyncSnapshot
 ---
 <!-- id:functionDescription -->
-
+Takes a snapshot of the current sync state for the given root directory.
+This will read the stored sync snapshot from the provided VS Code Memento storage and validate it.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -123,7 +122,7 @@ getSyncFingerprint(version);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.storage.default -->
 <!-- id:propsTable.storage.desciption -->
-<td style="vertical-align: middle;">The VS Code Memento storage to use for saving the sync snapshot.</td>
+<td style="vertical-align: middle;">The VS Code Memento storage to use for saving the sync snapshot. The VS Code Memento storage to use for retrieving the sync snapshot.</td>
 <!-- /id:propsTable.storage.desciption -->
 </tr>
 <!-- /id:propsTable.storage -->
@@ -213,7 +212,7 @@ Saves the current sync snapshot to the provided storage.
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.storage.default -->
 <!-- id:propsTable.storage.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The VS Code Memento storage to use for saving the sync snapshot.</td>
 <!-- /id:propsTable.storage.desciption -->
 </tr>
 <!-- /id:propsTable.storage -->
@@ -232,7 +231,7 @@ Saves the current sync snapshot to the provided storage.
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.root.default -->
 <!-- id:propsTable.root.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The root directory for which to save the sync snapshot.</td>
 <!-- /id:propsTable.root.desciption -->
 </tr>
 <!-- /id:propsTable.root -->
@@ -251,7 +250,7 @@ Saves the current sync snapshot to the provided storage.
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.fingerprint.default -->
 <!-- id:propsTable.fingerprint.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The fingerprint representing the current sync state.</td>
 <!-- /id:propsTable.fingerprint.desciption -->
 </tr>
 <!-- /id:propsTable.fingerprint -->

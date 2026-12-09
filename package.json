@@ -1,7 +1,7 @@
 {
   "name": "obsidian-doc-manager",
   "displayName": "Obsidian Documentation Manager",
-  "version": "0.1.1",
+  "version": "0.3.0",
   "publisher": "local",
   "repository": {
     "type": "git",
@@ -91,7 +91,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Workspace-relative source directories to watch. Detected once from `src`, `source`, or `lib` directories when unset; edit this list to add or remove roots, or set it to [] to disable tracking. Renaming a tracked directory or its parent in VS Code updates the list automatically. Run ODM: Rescan Source Directories to replace it with newly detected roots."
+            "description": "Workspace-relative source directories to watch. Detected once from `src`, `source`, or `lib` directories when unset; edit this list to add or remove roots, or set it to [] to disable tracking. Workspace-root TypeScript/JavaScript source counterparts of package.json entry points are also tracked automatically. Renaming a tracked directory or its parent in VS Code updates the list automatically. Run ODM: Rescan Source Directories to replace it with newly detected roots."
           },
           "source-doc-watcher.rootFrameworks": {
             "type": "object",
@@ -541,6 +541,14 @@
       {
         "command": "source-doc-watcher.openPropEditor",
         "title": "ODM: Open Documentation Properties Editor"
+      },
+      {
+        "command": "source-doc-watcher.auditDocumentation",
+        "title": "ODM: Check Documentation Health"
+      },
+      {
+        "command": "source-doc-watcher.generateJsDocs",
+        "title": "ODM: Generate JSDoc for Undocumented Functions"
       },
       {
         "command": "source-doc-watcher.rescanSourceRoots",

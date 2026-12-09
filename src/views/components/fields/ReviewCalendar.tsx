@@ -1,12 +1,33 @@
 import { formatDate, utcDate } from "./reviewDate";
 
+/**
+ * Checks whether a locale exposes week-start information.
+ * @param locale The locale to inspect.
+ * @returns Whether the locale provides getWeekInfo.
+ */
 function hasWeekInfo(
   locale: Intl.Locale,
 ): locale is Intl.Locale & { getWeekInfo(): { firstDay: number } } {
   return "getWeekInfo" in locale && typeof locale.getWeekInfo === "function";
 }
 
-export function ReviewCalendar({ id, month, selected, onMonthChange, onSelect }: {
+/**
+ * Renders a localized calendar for selecting a review date.
+ * @param param1 The calendar properties.
+ * @param param1.id The calendar element identifier.
+ * @param param1.month The UTC month to display.
+ * @param param1.selected The selected UTC date, if any.
+ * @param param1.onMonthChange Receives a newly selected month.
+ * @param param1.onSelect Receives the selected date string.
+ * @returns The review date calendar.
+ */
+export function ReviewCalendar({
+  id,
+  month,
+  selected,
+  onMonthChange,
+  onSelect,
+}: {
   id: string;
   month: Date;
   selected: Date | undefined;
@@ -15,7 +36,9 @@ export function ReviewCalendar({ id, month, selected, onMonthChange, onSelect }:
 }) {
   const year = month.getUTCFullYear();
   const monthIndex = month.getUTCMonth();
-  const locale = new Intl.Locale(new Intl.DateTimeFormat().resolvedOptions().locale);
+  const locale = new Intl.Locale(
+    new Intl.DateTimeFormat().resolvedOptions().locale,
+  );
   const weekStart = hasWeekInfo(locale) ? locale.getWeekInfo().firstDay % 7 : 0;
   const firstDay = (month.getUTCDay() - weekStart + 7) % 7;
   const daysInMonth = utcDate(year, monthIndex + 1, 0).getUTCDate();
@@ -34,7 +57,12 @@ export function ReviewCalendar({ id, month, selected, onMonthChange, onSelect }:
   });
 
   return (
-    <div id={id} className="date-calendar" role="dialog" aria-label="Choose review date">
+    <div
+      id={id}
+      className="date-calendar"
+      role="dialog"
+      aria-label="Choose review date"
+    >
       <div className="date-calendar-heading">
         <button
           type="button"
@@ -57,7 +85,9 @@ export function ReviewCalendar({ id, month, selected, onMonthChange, onSelect }:
       <div className="date-calendar-grid">
         {Array.from({ length: 7 }, (_, index) => (
           <span key={`weekday-${index}`} aria-hidden="true">
-            {weekdayFormat.format(utcDate(year, monthIndex, 1 - firstDay + index))}
+            {weekdayFormat.format(
+              utcDate(year, monthIndex, 1 - firstDay + index),
+            )}
           </span>
         ))}
         {Array.from({ length: firstDay }, (_, index) => (

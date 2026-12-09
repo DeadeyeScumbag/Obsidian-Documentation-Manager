@@ -1,6 +1,5 @@
 ---
-fileName: "[PanelTabPanel.tsx](vscode://file/storage/Projects/Obsidian%20Docume\
-  ntation%20Manager/src/views/components/layout/PanelTabPanel.tsx)"
+fileName: "[PanelTabPanel.tsx](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/components/layout/PanelTabPanel.tsx)"
 componentType: reactComponent
 Status: alpha
 Platforms: Both
@@ -15,7 +14,7 @@ whereUsed:
 # PanelTabPanel
 ---
 <!-- id:functionDescription -->
-
+Renders a labeled panel for a dashboard tab.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -142,7 +141,7 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: React.JSX.Element
+### Returns: JSX.Element
 <!-- /id:returns -->
 <!-- id:example -->
 ### Usage example

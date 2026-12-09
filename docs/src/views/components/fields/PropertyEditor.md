@@ -1,6 +1,5 @@
 ---
-fileName: "[PropertyEditor.tsx](vscode://file/storage/Projects/Obsidian%20Docum\
-  entation%20Manager/src/views/components/fields/PropertyEditor.tsx)"
+fileName: "[PropertyEditor.tsx](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/components/fields/PropertyEditor.tsx)"
 componentType: reactComponent
 Status: alpha
 Platforms: Both
@@ -9,14 +8,12 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[review-date-field.test](tests/review-date-field.test.md)"
-  - "[typed-property-editor.test](tests/typed-property-editor.test.md)"
   - "[PropertiesForm](src/views/components/forms/PropertiesForm.md)"
 ---
 # PropertyEditor
 ---
 <!-- id:functionDescription -->
-
+Chooses an editor for a document property and its configured type.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -143,7 +140,7 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: React.JSX.Element
+### Returns: JSX.Element
 <!-- /id:returns -->
 <!-- id:example -->
 ### Usage example

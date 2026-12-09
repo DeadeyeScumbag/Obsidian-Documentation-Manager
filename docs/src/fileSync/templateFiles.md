@@ -1,6 +1,5 @@
 ---
-fileName: "[templateFiles.ts](vscode://file/storage/Projects/Obsidian%20Documen\
-  tation%20Manager/src/fileSync/templateFiles.ts)"
+fileName: "[templateFiles.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/templateFiles.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -9,8 +8,6 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[composed-template.test](tests/composed-template.test.md)"
-  - "[template-files.test](tests/template-files.test.md)"
   - "[defaultTemplates](src/commands/defaultTemplates.md)"
   - "[startupSync](src/commands/startupSync.md)"
   - "[resolution](src/fileSync/fileSystem/resolution.md)"
@@ -20,7 +17,7 @@ whereUsed:
 # scanTemplateFiles
 ---
 <!-- id:functionDescription -->
-
+Scans a template directory for component template files.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -63,7 +60,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.root.default -->
 <!-- id:propsTable.root.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The template root directory.</td>
 <!-- /id:propsTable.root.desciption -->
 </tr>
 <!-- /id:propsTable.root -->
@@ -85,7 +82,7 @@ scanTemplateFiles(root);
 # scanTemplateFilesAsync
 ---
 <!-- id:functionDescription -->
-
+Asynchronously scans a template directory for template files.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -128,7 +125,7 @@ scanTemplateFiles(root);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.root.default -->
 <!-- id:propsTable.root.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The template root directory.</td>
 <!-- /id:propsTable.root.desciption -->
 </tr>
 <!-- /id:propsTable.root -->
@@ -147,7 +144,7 @@ scanTemplateFiles(root);
 <td style="vertical-align: middle; text-align: center;"><code>false</code></td>
 <!-- /id:propsTable.includeFragments.default -->
 <!-- id:propsTable.includeFragments.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">Whether to include shared fragment templates.</td>
 <!-- /id:propsTable.includeFragments.desciption -->
 </tr>
 <!-- /id:propsTable.includeFragments -->

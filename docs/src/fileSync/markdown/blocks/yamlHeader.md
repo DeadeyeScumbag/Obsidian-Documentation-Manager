@@ -1,6 +1,5 @@
 ---
-fileName: "[yamlHeader.ts](vscode://file/storage/Projects/Obsidian%20Documentat\
-  ion%20Manager/src/fileSync/markdown/blocks/yamlHeader.ts)"
+fileName: "[yamlHeader.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/markdown/blocks/yamlHeader.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -9,7 +8,9 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[yaml-header.test](tests/yaml-header.test.md)"
+  - "[propsEditor](src/commands/propsEditor.md)"
+  - "[documentationPanel](src/views/documentationPanel.md)"
+  - "[tags](src/fileSync/fileParsing/tags.md)"
   - "[crud](src/fileSync/markdown/crud.md)"
   - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
   - "[header](src/fileSync/markdown/blocks/header.md)"
@@ -17,7 +18,7 @@ whereUsed:
 # parseYamlHeader
 ---
 <!-- id:functionDescription -->
-
+Parses a YAML header and rejects invalid input.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -60,7 +61,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.existingYaml.default -->
 <!-- id:propsTable.existingYaml.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The YAML header content.</td>
 <!-- /id:propsTable.existingYaml.desciption -->
 </tr>
 <!-- /id:propsTable.existingYaml -->
@@ -82,7 +83,7 @@ parseYamlHeader(existingYaml);
 # updateYamlHeader
 ---
 <!-- id:functionDescription -->
-
+Updates generated properties in a parsed YAML header while retaining other metadata.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -125,7 +126,7 @@ parseYamlHeader(existingYaml);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.props.default -->
 <!-- id:propsTable.props.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The source-derived properties to apply.</td>
 <!-- /id:propsTable.props.desciption -->
 </tr>
 <!-- /id:propsTable.props -->
@@ -144,7 +145,7 @@ parseYamlHeader(existingYaml);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.document.default -->
 <!-- id:propsTable.document.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The YAML document to update.</td>
 <!-- /id:propsTable.document.desciption -->
 </tr>
 <!-- /id:propsTable.document -->
@@ -163,7 +164,7 @@ parseYamlHeader(existingYaml);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.lineEnding.default -->
 <!-- id:propsTable.lineEnding.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The line ending to use in the result.</td>
 <!-- /id:propsTable.lineEnding.desciption -->
 </tr>
 <!-- /id:propsTable.lineEnding -->

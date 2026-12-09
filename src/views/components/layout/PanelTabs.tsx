@@ -7,7 +7,21 @@ interface PanelTabsProps {
   onChange(tab: PanelTab): void;
 }
 
-export function PanelTabs({ activeTab, saveStatus, saveError, onChange }: PanelTabsProps) {
+/**
+ * Renders dashboard tabs and the current save status.
+ * @param param1 The tab properties.
+ * @param param1.activeTab The selected tab.
+ * @param param1.saveStatus The save status message.
+ * @param param1.saveError Whether the save status represents an error.
+ * @param param1.onChange Receives the newly selected tab.
+ * @returns The tab navigation.
+ */
+export function PanelTabs({
+  activeTab,
+  saveStatus,
+  saveError,
+  onChange,
+}: PanelTabsProps) {
   return (
     <nav className="panel-tabs" role="tablist" aria-label="ODM panel">
       <button

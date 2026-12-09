@@ -1,6 +1,5 @@
 ---
-fileName: "[CheckboxField.tsx](vscode://file/storage/Projects/Obsidian%20Docume\
-  ntation%20Manager/src/views/components/fields/CheckboxField.tsx)"
+fileName: "[CheckboxField.tsx](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/components/fields/CheckboxField.tsx)"
 componentType: reactComponent
 Status: alpha
 Platforms: Both
@@ -15,7 +14,7 @@ whereUsed:
 # CheckboxField
 ---
 <!-- id:functionDescription -->
-
+Renders a controlled checkbox with an optional visible label.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -161,7 +160,7 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: React.JSX.Element
+### Returns: JSX.Element
 <!-- /id:returns -->
 <!-- id:example -->
 ### Usage example

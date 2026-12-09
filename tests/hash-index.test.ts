@@ -20,7 +20,10 @@ import {
   findOtherPathByHash,
   setKnownHash,
 } from "../src/fileSync/indexing/mutation";
-import { fileHashIndex, knownHashes } from "../src/fileSync/indexing/indices";
+import {
+  fileHashIndex,
+  knownHashes,
+} from "../src/fileSync/indexing/indices";
 
 describe("clearKnownHashes", () => {
   beforeEach(() => {

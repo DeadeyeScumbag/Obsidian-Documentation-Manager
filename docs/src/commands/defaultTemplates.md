@@ -1,6 +1,5 @@
 ---
-fileName: "[defaultTemplates.ts](vscode://file/storage/Projects/Obsidian%20Docu\
-  mentation%20Manager/src/commands/defaultTemplates.ts)"
+fileName: "[defaultTemplates.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/commands/defaultTemplates.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -10,12 +9,11 @@ Author:
   - deadman
 whereUsed:
   - "[extension](extension.md)"
-  - "[default-templates.test](tests/default-templates.test.md)"
 ---
 # getExistingDefaultTemplates
 ---
 <!-- id:functionDescription -->
-
+Retrieves the list of default templates that already exist in the workspace.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -58,7 +56,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.source.default -->
 <!-- id:propsTable.source.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The source directory containing the default templates.</td>
 <!-- /id:propsTable.source.desciption -->
 </tr>
 <!-- /id:propsTable.source -->
@@ -77,7 +75,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.destination.default -->
 <!-- id:propsTable.destination.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The destination directory in the workspace.</td>
 <!-- /id:propsTable.destination.desciption -->
 </tr>
 <!-- /id:propsTable.destination -->
@@ -99,7 +97,7 @@ getExistingDefaultTemplates(source, destination);
 # createDefaultTemplates
 ---
 <!-- id:functionDescription -->
-
+Creates default templates in the workspace, optionally replacing existing ones.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -142,7 +140,7 @@ getExistingDefaultTemplates(source, destination);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.source.default -->
 <!-- id:propsTable.source.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The source directory containing the default templates.</td>
 <!-- /id:propsTable.source.desciption -->
 </tr>
 <!-- /id:propsTable.source -->
@@ -161,7 +159,7 @@ getExistingDefaultTemplates(source, destination);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.destination.default -->
 <!-- id:propsTable.destination.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The destination directory in the workspace.</td>
 <!-- /id:propsTable.destination.desciption -->
 </tr>
 <!-- /id:propsTable.destination -->
@@ -180,7 +178,7 @@ getExistingDefaultTemplates(source, destination);
 <td style="vertical-align: middle; text-align: center;"><code>false</code></td>
 <!-- /id:propsTable.replaceExisting.default -->
 <!-- id:propsTable.replaceExisting.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">Whether to replace existing templates with the same name.</td>
 <!-- /id:propsTable.replaceExisting.desciption -->
 </tr>
 <!-- /id:propsTable.replaceExisting -->
@@ -202,7 +200,7 @@ createDefaultTemplates(source, destination, replaceExisting);
 # initializeDefaultTemplates
 ---
 <!-- id:functionDescription -->
-
+Initializes the default templates in the workspace if they haven't been initialized already.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -245,7 +243,7 @@ createDefaultTemplates(source, destination, replaceExisting);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.storage.default -->
 <!-- id:propsTable.storage.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The VS Code Memento storage to track initialization state.</td>
 <!-- /id:propsTable.storage.desciption -->
 </tr>
 <!-- /id:propsTable.storage -->
@@ -264,7 +262,7 @@ createDefaultTemplates(source, destination, replaceExisting);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.root.default -->
 <!-- id:propsTable.root.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The root directory of the workspace.</td>
 <!-- /id:propsTable.root.desciption -->
 </tr>
 <!-- /id:propsTable.root -->
@@ -283,7 +281,7 @@ createDefaultTemplates(source, destination, replaceExisting);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.source.default -->
 <!-- id:propsTable.source.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The source directory containing the default templates.</td>
 <!-- /id:propsTable.source.desciption -->
 </tr>
 <!-- /id:propsTable.source -->
@@ -302,7 +300,7 @@ createDefaultTemplates(source, destination, replaceExisting);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.destination.default -->
 <!-- id:propsTable.destination.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The destination directory in the workspace.</td>
 <!-- /id:propsTable.destination.desciption -->
 </tr>
 <!-- /id:propsTable.destination -->

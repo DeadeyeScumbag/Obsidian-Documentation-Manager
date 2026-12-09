@@ -1,6 +1,5 @@
 ---
-fileName: "[RootFrameworksEditor.tsx](vscode://file/storage/Projects/Obsidian%2\
-  0Documentation%20Manager/src/views/components/forms/RootFrameworksEditor.tsx)"
+fileName: "[RootFrameworksEditor.tsx](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/components/forms/RootFrameworksEditor.tsx)"
 componentType: reactComponent
 Status: alpha
 Platforms: Both
@@ -14,7 +13,7 @@ whereUsed:
 # RootFrameworksEditor
 ---
 <!-- id:functionDescription -->
-
+Renders framework override selectors for source roots.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -141,7 +140,7 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: React.JSX.Element
+### Returns: JSX.Element
 <!-- /id:returns -->
 <!-- id:example -->
 ### Usage example

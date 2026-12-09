@@ -1,6 +1,5 @@
 ---
-fileName: "[reviewDate.ts](vscode://file/storage/Projects/Obsidian%20Documentat\
-  ion%20Manager/src/views/components/fields/reviewDate.ts)"
+fileName: "[reviewDate.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/components/fields/reviewDate.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -9,14 +8,13 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[review-date-field.test](tests/review-date-field.test.md)"
   - "[PropertyEditor](src/views/components/fields/PropertyEditor.md)"
   - "[ReviewCalendar](src/views/components/fields/ReviewCalendar.md)"
 ---
 # utcDate
 ---
 <!-- id:functionDescription -->
-
+Constructs a UTC date from calendar components.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -59,7 +57,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.year.default -->
 <!-- id:propsTable.year.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The full year.</td>
 <!-- /id:propsTable.year.desciption -->
 </tr>
 <!-- /id:propsTable.year -->
@@ -78,7 +76,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.month.default -->
 <!-- id:propsTable.month.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The zero-based month.</td>
 <!-- /id:propsTable.month.desciption -->
 </tr>
 <!-- /id:propsTable.month -->
@@ -97,7 +95,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.day.default -->
 <!-- id:propsTable.day.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The day of the month.</td>
 <!-- /id:propsTable.day.desciption -->
 </tr>
 <!-- /id:propsTable.day -->
@@ -119,7 +117,7 @@ utcDate(year, month, day);
 # parseReviewDate
 ---
 <!-- id:functionDescription -->
-
+Parses a valid review date in year-month-day format.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -162,7 +160,7 @@ utcDate(year, month, day);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.value.default -->
 <!-- id:propsTable.value.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The date string.</td>
 <!-- /id:propsTable.value.desciption -->
 </tr>
 <!-- /id:propsTable.value -->
@@ -184,7 +182,7 @@ parseReviewDate(value);
 # advanceReviewDateInput
 ---
 <!-- id:functionDescription -->
-
+Inserts date separators and advances selection while editing a review date.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -227,7 +225,7 @@ parseReviewDate(value);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.value.default -->
 <!-- id:propsTable.value.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The current input value.</td>
 <!-- /id:propsTable.value.desciption -->
 </tr>
 <!-- /id:propsTable.value -->
@@ -246,7 +244,7 @@ parseReviewDate(value);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.cursor.default -->
 <!-- id:propsTable.cursor.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The current cursor position.</td>
 <!-- /id:propsTable.cursor.desciption -->
 </tr>
 <!-- /id:propsTable.cursor -->
@@ -265,7 +263,7 @@ parseReviewDate(value);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.inputType.default -->
 <!-- id:propsTable.inputType.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The input event type.</td>
 <!-- /id:propsTable.inputType.desciption -->
 </tr>
 <!-- /id:propsTable.inputType -->
@@ -284,7 +282,7 @@ parseReviewDate(value);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.data.default -->
 <!-- id:propsTable.data.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The inserted text, if available.</td>
 <!-- /id:propsTable.data.desciption -->
 </tr>
 <!-- /id:propsTable.data -->
@@ -306,7 +304,7 @@ advanceReviewDateInput(value, cursor, inputType, data);
 # formatDate
 ---
 <!-- id:functionDescription -->
-
+Formats the UTC calendar date as year-month-day.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -349,7 +347,7 @@ advanceReviewDateInput(value, cursor, inputType, data);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.date.default -->
 <!-- id:propsTable.date.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The date to format.</td>
 <!-- /id:propsTable.date.desciption -->
 </tr>
 <!-- /id:propsTable.date -->
@@ -371,7 +369,7 @@ formatDate(date);
 # formatLocalReviewDate
 ---
 <!-- id:functionDescription -->
-
+Formats a date's local calendar components as a review date.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -414,7 +412,7 @@ formatDate(date);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.date.default -->
 <!-- id:propsTable.date.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The local date to format.</td>
 <!-- /id:propsTable.date.desciption -->
 </tr>
 <!-- /id:propsTable.date -->
@@ -436,7 +434,7 @@ formatLocalReviewDate(date);
 # startOfMonth
 ---
 <!-- id:functionDescription -->
-
+Gets the start of the date's UTC month.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -479,7 +477,7 @@ formatLocalReviewDate(date);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.date.default -->
 <!-- id:propsTable.date.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The date whose month to use.</td>
 <!-- /id:propsTable.date.desciption -->
 </tr>
 <!-- /id:propsTable.date -->

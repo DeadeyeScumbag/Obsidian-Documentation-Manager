@@ -84,10 +84,16 @@ describe("file event queue", () => {
   it("shows deferred files without blocking normal watcher work", async () => {
     setDeferredFileEvents(["src/deferred.ts", "src/watched.ts"]);
     const event = queueFileEvent("src/watched.ts", makeStats(1, 2));
-    expect(getPendingFileEvents()).toEqual(["src/watched.ts", "src/deferred.ts"]);
+    expect(getPendingFileEvents()).toEqual([
+      "src/watched.ts",
+      "src/deferred.ts",
+    ]);
     await event;
     expect(mocks.handleFile).toHaveBeenCalledWith("src/watched.ts", true);
-    expect(getPendingFileEvents()).toEqual(["src/deferred.ts", "src/watched.ts"]);
+    expect(getPendingFileEvents()).toEqual([
+      "src/deferred.ts",
+      "src/watched.ts",
+    ]);
     setDeferredFileEvents([]);
     expect(getPendingFileEvents()).toEqual([]);
   });
@@ -116,12 +122,15 @@ describe("file event queue", () => {
     });
 
     const first = templateConflictSession.run(session, () =>
-      queueFileEvent("src/first.ts", makeStats(1, 2)));
+      queueFileEvent("src/first.ts", makeStats(1, 2)),
+    );
     const second = templateConflictSession.run(session, () =>
-      queueFileEvent("src/second.ts", makeStats(1, 3)));
+      queueFileEvent("src/second.ts", makeStats(1, 3)),
+    );
     const unrelated = queueFileEvent("src/unrelated.ts", makeStats(1, 4));
     const nextSync = templateConflictSession.run({ skipAll: false }, () =>
-      queueFileEvent("src/next.ts", makeStats(1, 5)));
+      queueFileEvent("src/next.ts", makeStats(1, 5)),
+    );
     await Promise.all([first, second, unrelated, nextSync]);
 
     expect(states).toEqual([false, true, undefined, false]);
@@ -129,16 +138,28 @@ describe("file event queue", () => {
 
   it("invalidates the source hash when a forced event actually starts", async () => {
     let finish!: () => void;
-    mocks.handleFile.mockImplementationOnce(() => new Promise<void>((resolve) => { finish = resolve; }));
+    mocks.handleFile.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+    );
     const active = queueFileEvent("src/file.ts", makeStats(1, 2));
     await vi.waitFor(() => expect(mocks.handleFile).toHaveBeenCalledOnce());
-    const forced = queueFileEvent("src/file.ts", makeStats(1, 2), false, 0, true);
+    const forced = queueFileEvent(
+      "src/file.ts",
+      makeStats(1, 2),
+      false,
+      0,
+      true,
+    );
     expect(mocks.deleteKnownHash).not.toHaveBeenCalled();
     finish();
     await Promise.all([active, forced]);
     expect(mocks.deleteKnownHash).toHaveBeenCalledWith("src/file.ts");
-    expect(mocks.deleteKnownHash.mock.invocationCallOrder[0])
-      .toBeLessThan(mocks.handleFile.mock.invocationCallOrder[1]);
+    expect(mocks.deleteKnownHash.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.handleFile.mock.invocationCallOrder[1],
+    );
   });
 
   it("keeps same-path events on opposite sides of a cleanup task", async () => {
@@ -164,9 +185,10 @@ describe("file event queue", () => {
   it("tracks the active file and all queued events across a cleanup barrier", async () => {
     let releaseFirst!: () => void;
     mocks.handleFile.mockImplementationOnce(
-      () => new Promise<void>((resolve) => {
-        releaseFirst = resolve;
-      }),
+      () =>
+        new Promise<void>((resolve) => {
+          releaseFirst = resolve;
+        }),
     );
 
     const first = queueFileEvent("src/file.ts", makeStats(1, 2));
@@ -240,16 +262,23 @@ describe("file event queue", () => {
       unsubscribe();
     }
 
-    expect(states.every((state) => !state.current && !state.pending.length))
-      .toBe(true);
-    expect(mocks.createDir).toHaveBeenCalledWith("/workspace/docs", "src/nested");
+    expect(
+      states.every((state) => !state.current && !state.pending.length),
+    ).toBe(true);
+    expect(mocks.createDir).toHaveBeenCalledWith(
+      "/workspace/docs",
+      "src/nested",
+    );
   });
 
   it("waits for checkpoint invalidation before processing a file", async () => {
     let release!: () => void;
-    const beforeTask = vi.fn(() => new Promise<void>((resolve) => {
-      release = resolve;
-    }));
+    const beforeTask = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve;
+        }),
+    );
     const finished = vi.fn();
     const unsubscribe = onDidFinishFilesystemTask(finished);
     setBeforeFilesystemTask(beforeTask);
@@ -292,10 +321,11 @@ describe("file event queue", () => {
   it("checkpoints behind queued work without breaking event coalescing", async () => {
     let release!: () => void;
     mocks.handleFile.mockImplementationOnce(
-      (path: string) => new Promise<void>((resolve) => {
-        mocks.order.push(`file:${path}`);
-        release = resolve;
-      }),
+      (path: string) =>
+        new Promise<void>((resolve) => {
+          mocks.order.push(`file:${path}`);
+          release = resolve;
+        }),
     );
 
     const first = queueFileEvent("src/first.ts", makeStats(1, 2));

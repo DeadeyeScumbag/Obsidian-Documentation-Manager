@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import YAML from "yaml";
 import {
   parseYamlHeader,
   updateYamlHeader,
@@ -53,6 +54,25 @@ describe("updateYamlHeader", () => {
     ).toBe(
       'fileName: "[current.ts](vscode:/current.ts)"\nPlatforms: Both\nwhereUsed:\n  - src/new.ts\n',
     );
+  });
+
+  it("keeps long links on one line and repairs previously wrapped links", () => {
+    const link = "[TableHeaderCellEditor](src/views/components/forms/TableHeaderCellEditor.md)";
+    const existingYaml = [
+      'fileName: "[current.ts](vscode:/current.ts)"',
+      "whereUsed:",
+      '  - "[TableHeaderCellEditor](src/views/components/forms/TableHeaderCellEditor.m\\',
+      '    d)"',
+      "",
+    ].join("\n");
+    const result = updateYamlHeader(
+      { fileName: "[current.ts](vscode:/current.ts)", whereUsed: [link] },
+      parseYamlHeader(existingYaml),
+      "\n",
+    );
+
+    expect(result).toContain(`  - "${link}"\n`);
+    expect(YAML.parse(result).whereUsed).toEqual([link]);
   });
 
   it("adds the current author while preserving existing authors", () => {

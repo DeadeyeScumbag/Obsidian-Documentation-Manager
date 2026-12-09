@@ -1,6 +1,5 @@
 ---
-fileName: "[WatcherStatus.tsx](vscode://file/storage/Projects/Obsidian%20Docume\
-  ntation%20Manager/src/views/components/display/WatcherStatus.tsx)"
+fileName: "[WatcherStatus.tsx](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/components/display/WatcherStatus.tsx)"
 componentType: reactComponent
 Status: alpha
 Platforms: Both
@@ -9,14 +8,12 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[watcher-control-ui.test](tests/watcher-control-ui.test.md)"
-  - "[watcher-status.test](tests/watcher-status.test.md)"
   - "[documentationPanelApp](src/views/documentationPanelApp.md)"
 ---
 # WatcherStatus
 ---
 <!-- id:functionDescription -->
-
+Displays watcher status and a pause or resume control.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -143,7 +140,7 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: React.JSX.Element
+### Returns: JSX.Element
 <!-- /id:returns -->
 <!-- id:example -->
 ### Usage example

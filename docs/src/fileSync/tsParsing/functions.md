@@ -1,6 +1,5 @@
 ---
-fileName: "[functions.ts](vscode://file/storage/Projects/Obsidian%20Documentati\
-  on%20Manager/src/fileSync/tsParsing/functions.ts)"
+fileName: "[functions.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/tsParsing/functions.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -9,103 +8,12 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[function-usage-example.test](tests/function-usage-example.test.md)"
-  - "[markdown-table-style.test](tests/markdown-table-style.test.md)"
-  - "[parameter-descriptions.test](tests/parameter-descriptions.test.md)"
-  - "[docSync](src/commands/docSync.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[comments](src/fileSync/tsParsing/comments.md)"
-  - "[files](src/fileSync/tsParsing/files.md)"
-  - "[types](src/fileSync/tsParsing/types.md)"
+  - "[jsDocDiagnostics](src/editorFeatures/jsDocDiagnostics.md)"
 ---
-# getExportedFunctions
----
-<!-- id:functionDescription -->
-
-<!-- /id:functionDescription -->
-## Props
----
-<!-- id:extends -->
-
-<!-- /id:extends -->
-<!-- id:propsTable -->
-<table>
-<!-- id:propsTable.header -->
-<tr>
-<!-- id:propsTable.header.name -->
-<th style="vertical-align: middle;">Name</th>
-<!-- /id:propsTable.header.name -->
-<!-- id:propsTable.header.type -->
-<th style="vertical-align: middle; text-align: center;">Type</th>
-<!-- /id:propsTable.header.type -->
-<!-- id:propsTable.header.required -->
-<th style="vertical-align: middle; text-align: center;">Required</th>
-<!-- /id:propsTable.header.required -->
-<!-- id:propsTable.header.default -->
-<th style="vertical-align: middle; text-align: center;">Default</th>
-<!-- /id:propsTable.header.default -->
-<!-- id:propsTable.header.description -->
-<th style="vertical-align: middle;">Description</th>
-<!-- /id:propsTable.header.description -->
-</tr>
-<!-- /id:propsTable.header -->
-<!-- id:propsTable.sourceFile -->
-<tr>
-<!-- id:propsTable.sourceFile.name -->
-<td style="vertical-align: middle;"><code>sourceFile</code></td>
-<!-- /id:propsTable.sourceFile.name -->
-<!-- id:propsTable.sourceFile.type -->
-<td style="vertical-align: middle; text-align: center;"><code>SourceFile</code></td>
-<!-- /id:propsTable.sourceFile.type -->
-<!-- id:propsTable.sourceFile.req -->
-<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
-<!-- /id:propsTable.sourceFile.req -->
-<!-- id:propsTable.sourceFile.default -->
-<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
-<!-- /id:propsTable.sourceFile.default -->
-<!-- id:propsTable.sourceFile.desciption -->
-<td style="vertical-align: middle;"></td>
-<!-- /id:propsTable.sourceFile.desciption -->
-</tr>
-<!-- /id:propsTable.sourceFile -->
-<!-- id:propsTable.includeNonExported -->
-<tr>
-<!-- id:propsTable.includeNonExported.name -->
-<td style="vertical-align: middle;"><code>includeNonExported</code></td>
-<!-- /id:propsTable.includeNonExported.name -->
-<!-- id:propsTable.includeNonExported.type -->
-<td style="vertical-align: middle; text-align: center;"><code>boolean</code></td>
-<!-- /id:propsTable.includeNonExported.type -->
-<!-- id:propsTable.includeNonExported.req -->
-<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
-<!-- /id:propsTable.includeNonExported.req -->
-<!-- id:propsTable.includeNonExported.default -->
-<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
-<!-- /id:propsTable.includeNonExported.default -->
-<!-- id:propsTable.includeNonExported.desciption -->
-<td style="vertical-align: middle;"></td>
-<!-- /id:propsTable.includeNonExported.desciption -->
-</tr>
-<!-- /id:propsTable.includeNonExported -->
-</table>
-<!-- /id:propsTable -->
-
-<!-- id:returns -->
-### Returns: { name: string; node: ExtractedFunctionNode; }[]
-<!-- /id:returns -->
-<!-- id:example -->
-### Usage example
-
-```ts
-getExportedFunctions(sourceFile, includeNonExported);
-```
-<!-- /id:example -->
-
-
 # getArguments
 ---
 <!-- id:functionDescription -->
-
+Extracts positional arguments and object properties from a function.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -148,7 +56,7 @@ getExportedFunctions(sourceFile, includeNonExported);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.fn.default -->
 <!-- id:propsTable.fn.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The function to inspect.</td>
 <!-- /id:propsTable.fn.desciption -->
 </tr>
 <!-- /id:propsTable.fn -->
@@ -170,7 +78,7 @@ getArguments(fn);
 # getFunctionDescription
 ---
 <!-- id:functionDescription -->
-
+Gets the description from the last JSDoc block attached to a function.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -213,7 +121,7 @@ getArguments(fn);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.fn.default -->
 <!-- id:propsTable.fn.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The function to inspect.</td>
 <!-- /id:propsTable.fn.desciption -->
 </tr>
 <!-- /id:propsTable.fn -->
@@ -235,7 +143,7 @@ getFunctionDescription(fn);
 # getFunctionNotes
 ---
 <!-- id:functionDescription -->
-
+Collects descriptions from JSDoc blocks inside a function body.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -278,7 +186,7 @@ getFunctionDescription(fn);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.fn.default -->
 <!-- id:propsTable.fn.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The function to inspect.</td>
 <!-- /id:propsTable.fn.desciption -->
 </tr>
 <!-- /id:propsTable.fn -->
@@ -300,7 +208,7 @@ getFunctionNotes(fn);
 # getUsageExample
 ---
 <!-- id:functionDescription -->
-
+Constructs a call example from a function's parameters and enclosing class.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -343,7 +251,7 @@ getFunctionNotes(fn);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.name.default -->
 <!-- id:propsTable.name.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The function name to use for non-method calls.</td>
 <!-- /id:propsTable.name.desciption -->
 </tr>
 <!-- /id:propsTable.name -->
@@ -362,7 +270,7 @@ getFunctionNotes(fn);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.fn.default -->
 <!-- id:propsTable.fn.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The function to inspect.</td>
 <!-- /id:propsTable.fn.desciption -->
 </tr>
 <!-- /id:propsTable.fn -->
@@ -384,7 +292,7 @@ getUsageExample(name, fn);
 # extractDestructuredParam
 ---
 <!-- id:functionDescription -->
-
+Extracts local properties and external intersections from an object parameter.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -427,7 +335,7 @@ getUsageExample(name, fn);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.param.default -->
 <!-- id:propsTable.param.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The parameter declaration.</td>
 <!-- /id:propsTable.param.desciption -->
 </tr>
 <!-- /id:propsTable.param -->
@@ -446,7 +354,7 @@ getUsageExample(name, fn);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.type.default -->
 <!-- id:propsTable.type.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The resolved parameter type.</td>
 <!-- /id:propsTable.type.desciption -->
 </tr>
 <!-- /id:propsTable.type -->
@@ -468,7 +376,7 @@ extractDestructuredParam(param, type);
 # extractPositionalParam
 ---
 <!-- id:functionDescription -->
-
+Extracts a positional parameter's type, default, and description.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -511,7 +419,7 @@ extractDestructuredParam(param, type);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.param.default -->
 <!-- id:propsTable.param.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The parameter declaration.</td>
 <!-- /id:propsTable.param.desciption -->
 </tr>
 <!-- /id:propsTable.param -->
@@ -530,7 +438,7 @@ extractDestructuredParam(param, type);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.type.default -->
 <!-- id:propsTable.type.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The resolved parameter type.</td>
 <!-- /id:propsTable.type.desciption -->
 </tr>
 <!-- /id:propsTable.type -->

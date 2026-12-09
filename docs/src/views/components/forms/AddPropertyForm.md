@@ -1,6 +1,5 @@
 ---
-fileName: "[AddPropertyForm.tsx](vscode://file/storage/Projects/Obsidian%20Docu\
-  mentation%20Manager/src/views/components/forms/AddPropertyForm.tsx)"
+fileName: "[AddPropertyForm.tsx](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/components/forms/AddPropertyForm.tsx)"
 componentType: reactComponent
 Status: alpha
 Platforms: Both
@@ -14,7 +13,7 @@ whereUsed:
 # AddPropertyForm
 ---
 <!-- id:functionDescription -->
-
+Renders an expandable form for adding a custom document property.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -80,13 +79,51 @@ whereUsed:
 <!-- /id:propsTable.error.desciption -->
 </tr>
 <!-- /id:propsTable.error -->
+<!-- id:propsTable.existingNames -->
+<tr>
+<!-- id:propsTable.existingNames.name -->
+<td style="vertical-align: middle;"><code>existingNames</code></td>
+<!-- /id:propsTable.existingNames.name -->
+<!-- id:propsTable.existingNames.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string[]</code></td>
+<!-- /id:propsTable.existingNames.type -->
+<!-- id:propsTable.existingNames.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.existingNames.req -->
+<!-- id:propsTable.existingNames.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.existingNames.default -->
+<!-- id:propsTable.existingNames.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.existingNames.desciption -->
+</tr>
+<!-- /id:propsTable.existingNames -->
+<!-- id:propsTable.componentKinds -->
+<tr>
+<!-- id:propsTable.componentKinds.name -->
+<td style="vertical-align: middle;"><code>componentKinds</code></td>
+<!-- /id:propsTable.componentKinds.name -->
+<!-- id:propsTable.componentKinds.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string[]</code></td>
+<!-- /id:propsTable.componentKinds.type -->
+<!-- id:propsTable.componentKinds.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.componentKinds.req -->
+<!-- id:propsTable.componentKinds.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.componentKinds.default -->
+<!-- id:propsTable.componentKinds.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.componentKinds.desciption -->
+</tr>
+<!-- /id:propsTable.componentKinds -->
 <!-- id:propsTable.onAdd -->
 <tr>
 <!-- id:propsTable.onAdd.name -->
 <td style="vertical-align: middle;"><code>onAdd</code></td>
 <!-- /id:propsTable.onAdd.name -->
 <!-- id:propsTable.onAdd.type -->
-<td style="vertical-align: middle; text-align: center;"><code>(name: string, value: DocPropertyValue) => void</code></td>
+<td style="vertical-align: middle; text-align: center;"><code>(name: string, field: DocPropertyDefinition) => void</code></td>
 <!-- /id:propsTable.onAdd.type -->
 <!-- id:propsTable.onAdd.req -->
 <td style="vertical-align: middle; text-align: center;"><code>true</code></td>
@@ -103,7 +140,7 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: React.JSX.Element
+### Returns: JSX.Element
 <!-- /id:returns -->
 <!-- id:example -->
 ### Usage example

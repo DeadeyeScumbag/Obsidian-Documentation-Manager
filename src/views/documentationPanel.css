@@ -85,6 +85,12 @@ html::-webkit-scrollbar {
   border-radius: 4px;
 }
 
+.loading-action {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
 .loading-chip {
   display: inline-block;
   padding: 5px 9px;
@@ -312,6 +318,161 @@ input[type="checkbox"]:checked::after {
   gap: 8px;
 }
 
+.completion-loading {
+  display: grid;
+  gap: 12px;
+}
+
+.completion-card-heading {
+  align-items: center;
+}
+
+.completion-card-heading > h2 {
+  min-width: 0;
+  margin: 0;
+}
+
+.completion-card-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 28px;
+  padding: 2px 0;
+  border: 0;
+  color: var(--vscode-foreground);
+  background: transparent;
+  text-align: left;
+}
+
+.completion-card-toggle:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}
+
+.completion-card-toggle > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.completion-card-subtitle {
+  font-size: 0.82em;
+  font-weight: 400;
+}
+
+.completion-card-chevron {
+  flex: 0 0 12px;
+  width: 12px;
+  height: 12px;
+  transition: transform 250ms ease;
+}
+
+.completion-card-toggle[aria-expanded="true"] .completion-card-chevron {
+  transform: rotate(90deg);
+}
+
+.completion-card-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+}
+
+.completion-card-details {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 250ms ease;
+}
+
+.completion-card-details[data-expanded="true"] {
+  grid-template-rows: 1fr;
+}
+
+.completion-card-details-content {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.completion-card-details-inner {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.completion-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 250ms ease, margin-top 250ms ease, margin-bottom 250ms ease;
+}
+
+.completion-reveal[data-expanded="true"] {
+  grid-template-rows: 1fr;
+}
+
+.completion-reveal > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.completion.completion-summary {
+  gap: 0;
+}
+
+.completion-summary > .completion-reveal:first-child[data-expanded="true"] {
+  margin-bottom: 7px;
+}
+
+.completion-summary > progress + .completion-reveal[data-expanded="true"] {
+  margin-top: 7px;
+}
+
+.completion-caption-content {
+  display: grid;
+}
+
+.completion-caption-content > .completion-reveal[data-expanded="true"] {
+  margin-top: 8px;
+}
+
+.completion-summary > .error {
+  margin-top: 7px;
+}
+
+@supports (interpolate-size: allow-keywords) and (transition-behavior: allow-discrete) {
+  .settings-group,
+  .completion-task-section,
+  .health-audit {
+    interpolate-size: allow-keywords;
+  }
+
+  .settings-group::details-content,
+  .completion-task-section::details-content,
+  .health-audit::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size 250ms ease, content-visibility 250ms allow-discrete;
+  }
+
+  .settings-group[open]::details-content,
+  .completion-task-section[open]::details-content,
+  .health-audit[open]::details-content {
+    block-size: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .completion-card-chevron,
+  .completion-card-details,
+  .completion-reveal {
+    transition: none;
+  }
+
+  .settings-group::details-content,
+  .completion-task-section::details-content,
+  .health-audit::details-content {
+    transition: none;
+  }
+}
+
 .eyebrow {
   color: var(--vscode-descriptionForeground);
   font-size: 0.72em;
@@ -410,6 +571,96 @@ progress::-webkit-progress-value {
   text-decoration: underline;
 }
 
+.health-audit summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.health-audit summary::-webkit-details-marker {
+  display: none;
+}
+
+.health-audit summary:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}
+
+.health-audit-content {
+  display: grid;
+  gap: 8px;
+}
+
+.health-affected-files {
+  max-height: 10rem;
+  overflow-y: auto;
+}
+
+.health-issues-popup {
+  position: fixed;
+  z-index: 100;
+  left: 8px;
+  right: 8px;
+  max-height: 45vh;
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid var(--vscode-editorHoverWidget-border);
+  color: var(--vscode-editorHoverWidget-foreground);
+  background: var(--vscode-editorHoverWidget-background);
+  box-shadow: 0 2px 8px var(--vscode-widget-shadow);
+  overflow-wrap: anywhere;
+}
+
+.health-issues-popup ul {
+  margin: 8px 0 0;
+  padding-inline-start: 20px;
+}
+
+.health-checks,
+.health-findings {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.health-checks > li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.health-finding-link {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: 2px;
+  padding: 4px 0;
+  border: 0;
+  color: var(--vscode-foreground);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.health-finding-link:hover {
+  color: var(--vscode-textLink-foreground);
+}
+
+.health-finding-link:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}
+
+.health-finding-link > .muted {
+  font-size: 0.9em;
+}
+
+.health-audit-empty {
+  margin: 0;
+}
+
 .completion-tasks {
   display: grid;
   gap: 6px;
@@ -487,18 +738,6 @@ progress::-webkit-progress-value {
   flex-shrink: 0;
 }
 
-.root-completion-heading {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.root-completion-path {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
 .error {
   color: var(--vscode-errorForeground);
 }
@@ -537,11 +776,6 @@ progress::-webkit-progress-value {
   margin-bottom: 12px;
 }
 
-.properties-actions {
-  display: flex;
-  flex-shrink: 0;
-}
-
 .quiet-button {
   display: inline-flex;
   align-items: center;
@@ -559,6 +793,17 @@ progress::-webkit-progress-value {
   gap: 12px;
 }
 
+.document-property-row {
+  display: flex;
+  align-items: start;
+  gap: 6px;
+}
+
+.document-property-row > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
 .component-suggestion {
   display: flex;
   align-items: center;
@@ -574,10 +819,21 @@ progress::-webkit-progress-value {
   color: var(--vscode-charts-green, #388a34);
 }
 
-.add-property-form {
+.add-property-reveal {
   display: grid;
-  gap: 8px;
-  margin-top: 12px;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 180ms ease, opacity 180ms ease;
+}
+
+.add-property-reveal[data-expanded="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.add-property-reveal-inner {
+  min-height: 0;
+  overflow: hidden;
 }
 
 .property-row {

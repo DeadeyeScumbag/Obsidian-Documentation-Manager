@@ -1,6 +1,5 @@
 ---
-fileName: "[handlers.ts](vscode://file/storage/Projects/Obsidian%20Documentatio\
-  n%20Manager/src/fileSync/errorHandling/handlers.ts)"
+fileName: "[handlers.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/errorHandling/handlers.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,19 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[docSync](src/commands/docSync.md)"
-  - "[helpers](src/editorFeatures/helpers.md)"
-  - "[backups](src/fileSync/fileSystem/backups.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[resolution](src/fileSync/fileSystem/resolution.md)"
-  - "[validation](src/fileSync/fileSystem/validation.md)"
-  - "[queue](src/fileSync/scheduling/queue.md)"
+whereUsed: []
 ---
 # handleEventError
 ---
 <!-- id:functionDescription -->
-
+Retries changing files or reports non-missing filesystem event errors.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -63,7 +55,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.error.default -->
 <!-- id:propsTable.error.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The event processing error.</td>
 <!-- /id:propsTable.error.desciption -->
 </tr>
 <!-- /id:propsTable.error -->
@@ -82,7 +74,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The affected path.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -101,7 +93,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.stats.default -->
 <!-- id:propsTable.stats.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The file statistics associated with the event.</td>
 <!-- /id:propsTable.stats.desciption -->
 </tr>
 <!-- /id:propsTable.stats -->
@@ -120,7 +112,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.detectCopies.default -->
 <!-- id:propsTable.detectCopies.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">Whether the retry should detect copies.</td>
 <!-- /id:propsTable.detectCopies.desciption -->
 </tr>
 <!-- /id:propsTable.detectCopies -->
@@ -139,7 +131,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.attempt.default -->
 <!-- id:propsTable.attempt.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The current retry attempt.</td>
 <!-- /id:propsTable.attempt.desciption -->
 </tr>
 <!-- /id:propsTable.attempt -->
@@ -158,7 +150,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>false</code></td>
 <!-- /id:propsTable.force.default -->
 <!-- id:propsTable.force.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">Whether the retry should bypass unchanged-file checks.</td>
 <!-- /id:propsTable.force.desciption -->
 </tr>
 <!-- /id:propsTable.force -->

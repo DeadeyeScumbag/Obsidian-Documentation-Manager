@@ -1,6 +1,5 @@
 ---
-fileName: "[mutation.ts](vscode://file/storage/Projects/Obsidian%20Documentatio\
-  n%20Manager/src/fileSync/indexing/mutation.ts)"
+fileName: "[mutation.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/indexing/mutation.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,22 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[hash-index.test](tests/hash-index.test.md)"
-  - "[subtree-index.test](tests/subtree-index.test.md)"
-  - "[docSync](src/commands/docSync.md)"
-  - "[startupSync](src/commands/startupSync.md)"
-  - "[tags](src/fileSync/fileParsing/tags.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[resolution](src/fileSync/fileSystem/resolution.md)"
-  - "[cleanup](src/fileSync/scheduling/cleanup.md)"
-  - "[locking](src/fileSync/scheduling/locking.md)"
-  - "[queue](src/fileSync/scheduling/queue.md)"
+whereUsed: []
 ---
 # clearKnownHashes
 ---
 <!-- id:functionDescription -->
-
+Clears all recorded file hashes and their reverse index.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -49,7 +38,7 @@ clearKnownHashes();
 # remapKnownSubtree
 ---
 <!-- id:functionDescription -->
-
+Remaps indexed files and hashes after a directory rename.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -92,7 +81,7 @@ clearKnownHashes();
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.oldDir.default -->
 <!-- id:propsTable.oldDir.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The previous directory path.</td>
 <!-- /id:propsTable.oldDir.desciption -->
 </tr>
 <!-- /id:propsTable.oldDir -->
@@ -111,7 +100,7 @@ clearKnownHashes();
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.newDir.default -->
 <!-- id:propsTable.newDir.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The new directory path.</td>
 <!-- /id:propsTable.newDir.desciption -->
 </tr>
 <!-- /id:propsTable.newDir -->
@@ -133,7 +122,7 @@ remapKnownSubtree(oldDir, newDir);
 # clearKnownSubtree
 ---
 <!-- id:functionDescription -->
-
+Removes indexed files and hashes beneath a directory.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -176,7 +165,7 @@ remapKnownSubtree(oldDir, newDir);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.dir.default -->
 <!-- id:propsTable.dir.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The subtree root to clear.</td>
 <!-- /id:propsTable.dir.desciption -->
 </tr>
 <!-- /id:propsTable.dir -->
@@ -198,7 +187,7 @@ clearKnownSubtree(dir);
 # setKnownFile
 ---
 <!-- id:functionDescription -->
-
+Records a file's identifier in the forward and reverse indexes.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -241,7 +230,7 @@ clearKnownSubtree(dir);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.filePath.default -->
 <!-- id:propsTable.filePath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The indexed file path.</td>
 <!-- /id:propsTable.filePath.desciption -->
 </tr>
 <!-- /id:propsTable.filePath -->
@@ -260,7 +249,7 @@ clearKnownSubtree(dir);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.id.default -->
 <!-- id:propsTable.id.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The file identifier.</td>
 <!-- /id:propsTable.id.desciption -->
 </tr>
 <!-- /id:propsTable.id -->
@@ -282,7 +271,7 @@ setKnownFile(filePath, id);
 # deleteKnownFile
 ---
 <!-- id:functionDescription -->
-
+Removes a file's identifier from the indexes.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -325,7 +314,7 @@ setKnownFile(filePath, id);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.filePath.default -->
 <!-- id:propsTable.filePath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The indexed file path.</td>
 <!-- /id:propsTable.filePath.desciption -->
 </tr>
 <!-- /id:propsTable.filePath -->
@@ -347,7 +336,7 @@ deleteKnownFile(filePath);
 # findPathsById
 ---
 <!-- id:functionDescription -->
-
+Finds all indexed paths associated with a file identifier.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -390,7 +379,7 @@ deleteKnownFile(filePath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.id.default -->
 <!-- id:propsTable.id.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The file identifier to look up.</td>
 <!-- /id:propsTable.id.desciption -->
 </tr>
 <!-- /id:propsTable.id -->
@@ -412,7 +401,7 @@ findPathsById(id);
 # setKnownHash
 ---
 <!-- id:functionDescription -->
-
+Records a file's hash in the forward and reverse indexes.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -455,7 +444,7 @@ findPathsById(id);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.filePath.default -->
 <!-- id:propsTable.filePath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The indexed file path.</td>
 <!-- /id:propsTable.filePath.desciption -->
 </tr>
 <!-- /id:propsTable.filePath -->
@@ -474,7 +463,7 @@ findPathsById(id);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.hash.default -->
 <!-- id:propsTable.hash.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The file content hash.</td>
 <!-- /id:propsTable.hash.desciption -->
 </tr>
 <!-- /id:propsTable.hash -->
@@ -496,7 +485,7 @@ setKnownHash(filePath, hash);
 # deleteKnownHash
 ---
 <!-- id:functionDescription -->
-
+Removes a file's hash from the indexes.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -539,7 +528,7 @@ setKnownHash(filePath, hash);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.filePath.default -->
 <!-- id:propsTable.filePath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The indexed file path.</td>
 <!-- /id:propsTable.filePath.desciption -->
 </tr>
 <!-- /id:propsTable.filePath -->
@@ -561,7 +550,7 @@ deleteKnownHash(filePath);
 # findOtherPathByHash
 ---
 <!-- id:functionDescription -->
-
+Finds another indexed file with the same hash.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -604,7 +593,7 @@ deleteKnownHash(filePath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.hash.default -->
 <!-- id:propsTable.hash.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The hash to look up.</td>
 <!-- /id:propsTable.hash.desciption -->
 </tr>
 <!-- /id:propsTable.hash -->
@@ -623,7 +612,7 @@ deleteKnownHash(filePath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.currentPath.default -->
 <!-- id:propsTable.currentPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The path to exclude from the result.</td>
 <!-- /id:propsTable.currentPath.desciption -->
 </tr>
 <!-- /id:propsTable.currentPath -->

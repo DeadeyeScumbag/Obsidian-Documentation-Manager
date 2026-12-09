@@ -1,6 +1,5 @@
 ---
-fileName: "[header.ts](vscode://file/storage/Projects/Obsidian%20Documentation%\
-  20Manager/src/fileSync/markdown/blocks/header.ts)"
+fileName: "[header.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/markdown/blocks/header.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,26 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[markdown-table-style.test](tests/markdown-table-style.test.md)"
-  - "[watcher-controls.test](tests/watcher-controls.test.md)"
-  - "[watcher-live-timing.test](tests/watcher-live-timing.test.md)"
-  - "[docSync](src/commands/docSync.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
-  - "[tags](src/fileSync/fileParsing/tags.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
-  - "[crud](src/fileSync/markdown/crud.md)"
-  - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
-  - "[propTables](src/fileSync/markdown/blocks/propTables.md)"
-  - "[sections](src/fileSync/markdown/blocks/sections.md)"
-  - "[tables](src/fileSync/markdown/blocks/tables.md)"
-  - "[bug](src/fileSync/markdown/primitives/bug.md)"
+whereUsed: []
 ---
 # mdHeader
 ---
 <!-- id:functionDescription -->
-
+Renders the documentation header with properties, notes, and bugs.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -70,7 +55,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.docProps.default -->
 <!-- id:propsTable.docProps.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The generated document properties.</td>
 <!-- /id:propsTable.docProps.desciption -->
 </tr>
 <!-- /id:propsTable.docProps -->
@@ -89,7 +74,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.props.default -->
 <!-- id:propsTable.props.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The property tables to render.</td>
 <!-- /id:propsTable.props.desciption -->
 </tr>
 <!-- /id:propsTable.props -->
@@ -108,7 +93,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>"{{notes}}"</code></td>
 <!-- /id:propsTable.notes.default -->
 <!-- id:propsTable.notes.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The notes content or template placeholder.</td>
 <!-- /id:propsTable.notes.desciption -->
 </tr>
 <!-- /id:propsTable.notes -->
@@ -127,7 +112,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.bugList.default -->
 <!-- id:propsTable.bugList.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The optional bugs to render.</td>
 <!-- /id:propsTable.bugList.desciption -->
 </tr>
 <!-- /id:propsTable.bugList -->
@@ -146,7 +131,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.existingYaml.default -->
 <!-- id:propsTable.existingYaml.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The existing YAML document to update, if any.</td>
 <!-- /id:propsTable.existingYaml.desciption -->
 </tr>
 <!-- /id:propsTable.existingYaml -->
@@ -165,7 +150,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>"\n"</code></td>
 <!-- /id:propsTable.lineEnding.default -->
 <!-- id:propsTable.lineEnding.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The line ending to use when updating YAML.</td>
 <!-- /id:propsTable.lineEnding.desciption -->
 </tr>
 <!-- /id:propsTable.lineEnding -->

@@ -1,6 +1,5 @@
 ---
-fileName: "[frameworkRegistry.ts](vscode://file/storage/Projects/Obsidian%20Doc\
-  umentation%20Manager/src/config/frameworkRegistry.ts)"
+fileName: "[frameworkRegistry.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/config/frameworkRegistry.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both

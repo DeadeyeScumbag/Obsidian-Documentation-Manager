@@ -1,6 +1,5 @@
 ---
-fileName: "[SettingsPanel.tsx](vscode://file/storage/Projects/Obsidian%20Docume\
-  ntation%20Manager/src/views/components/SettingsPanel.tsx)"
+fileName: "[SettingsPanel.tsx](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/components/SettingsPanel.tsx)"
 componentType: reactComponent
 Status: alpha
 Platforms: Both
@@ -9,13 +8,12 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[setting-editor-interaction.test](tests/setting-editor-interaction.test.md)"
   - "[documentationPanelApp](src/views/documentationPanelApp.md)"
 ---
 # SettingsPanel
 ---
 <!-- id:functionDescription -->
-
+Renders grouped dashboard settings and scheduler analysis controls.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -294,7 +292,7 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: React.JSX.Element
+### Returns: JSX.Element
 <!-- /id:returns -->
 <!-- id:example -->
 ### Usage example

@@ -31,9 +31,14 @@ const mocks = vi.hoisted(() => ({
 vi.mock("vscode", () => ({
   Disposable: class {
     constructor(private callback: () => void) {}
-    dispose() { this.callback(); }
+    dispose() {
+      this.callback();
+    }
   },
-  window: { showErrorMessage: mocks.showErrorMessage, showInformationMessage: vi.fn() },
+  window: {
+    showErrorMessage: mocks.showErrorMessage,
+    showInformationMessage: vi.fn(),
+  },
   commands: { executeCommand: mocks.executeCommand },
 }));
 vi.mock("chokidar", () => ({
@@ -51,19 +56,32 @@ vi.mock("chokidar", () => ({
   },
 }));
 vi.mock("../src/config", () => ({
-  get projectRoot() { return mocks.root; },
-  get srcRoots() { return [`${mocks.root}/src`]; },
-  get docRoot() { return `${mocks.root}/docs`; },
-  get templateRoot() { return `${mocks.root}/templates`; },
-  get WRITE_STABILITY_MS() { return mocks.stability; },
-  get WRITE_POLL_INTERVAL_MS() { return mocks.poll; },
+  get projectRoot() {
+    return mocks.root;
+  },
+  get srcRoots() {
+    return [`${mocks.root}/src`];
+  },
+  get docRoot() {
+    return `${mocks.root}/docs`;
+  },
+  get templateRoot() {
+    return `${mocks.root}/templates`;
+  },
+  get WRITE_STABILITY_MS() {
+    return mocks.stability;
+  },
+  get WRITE_POLL_INTERVAL_MS() {
+    return mocks.poll;
+  },
   detectSourceConfiguration: mocks.detect,
   persistDetectedSourceExtensions: vi.fn(async () => undefined),
   setDetectedSourceConfiguration: vi.fn(),
   reloadComponentKinds: mocks.reloadKinds,
 }));
 vi.mock("../src/fileSync/paths", () => ({
-  getRelPath: (_root: string, path: string) => path.slice(mocks.root.length + 1),
+  getRelPath: (_root: string, path: string) =>
+    path.slice(mocks.root.length + 1),
   toRelPath: (path: string) => path.slice(mocks.root.length + 1),
   getBaseName: (file: string, suffix?: string) => path.basename(file, suffix),
   getDirName: (file: string) => path.dirname(file),
@@ -84,13 +102,25 @@ vi.mock("../src/fileSync/scheduling", () => ({
 vi.mock("../src/fileSync/fileSystem", () => ({ fsStat: mocks.stat }));
 vi.mock("../src/fileSync/fileWatchers/writeStability", () => ({
   WriteStability: class {
-    constructor(private onStable: (event: "add" | "change", path: string, stats: typeof mocks.stats) => void) {}
-    queue(event: "add" | "change", path: string) { this.onStable(event, path, mocks.stats); }
-    cancel() { return mocks.cancelWrite(); }
+    constructor(
+      private onStable: (
+        event: "add" | "change",
+        path: string,
+        stats: typeof mocks.stats,
+      ) => void,
+    ) {}
+    queue(event: "add" | "change", path: string) {
+      this.onStable(event, path, mocks.stats);
+    }
+    cancel() {
+      return mocks.cancelWrite();
+    }
     clear() {}
   },
 }));
-vi.mock("../src/editorFeatures", () => ({ refreshHeaderCodeLenses: mocks.refreshLenses }));
+vi.mock("../src/editorFeatures", () => ({
+  refreshHeaderCodeLenses: mocks.refreshLenses,
+}));
 vi.mock("../src/fileSync/markdown", () => ({
   isTemplateFile: (file: string) => file.startsWith(`${mocks.root}/templates/`),
   refreshDocumentationRootIndexes: vi.fn(async () => undefined),
@@ -109,6 +139,7 @@ import {
   reconfigureDocumentationWatcher,
 } from "../src/fileSync/fileWatchers/docWatcher";
 import { refreshDocumentationRootIndexes } from "../src/fileSync/markdown";
+import * as frameworks from "../src/config/frameworks";
 
 describe("watcher controls", () => {
   const subscriptions: vscode.Disposable[] = [];
@@ -160,22 +191,35 @@ describe("watcher controls", () => {
     expect(mocks.queue).toHaveBeenCalledWith("src/a.ts", stats);
     expect(mocks.cleanup).toHaveBeenCalledWith("src/b.ts", "file");
     expect(mocks.queue).toHaveBeenCalledWith("src/new", stats);
-    expect(mocks.queue.mock.invocationCallOrder[1]).toBeLessThan(mocks.cleanup.mock.invocationCallOrder[0]);
-    expect(mocks.cleanup.mock.invocationCallOrder[0]).toBeLessThan(mocks.queue.mock.invocationCallOrder[2]);
+    expect(mocks.queue.mock.invocationCallOrder[1]).toBeLessThan(
+      mocks.cleanup.mock.invocationCallOrder[0],
+    );
+    expect(mocks.cleanup.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.queue.mock.invocationCallOrder[2],
+    );
   });
 
   it("resyncs when a source-root manifest changes and buffers changes while paused", async () => {
+    const invalidate = vi.spyOn(frameworks, "invalidateFrameworkManifest");
     await startSourceWatcher(context);
     const watcher = mocks.watchers[0];
     watcher.emit("ready");
     watcher.emit("change", "/workspace/package.json", stats);
-    await vi.waitFor(() => expect(mocks.executeCommand).toHaveBeenCalledWith("source-doc-watcher.syncAll"));
+    expect(invalidate).toHaveBeenCalledWith("/workspace/package.json");
+    await vi.waitFor(() =>
+      expect(mocks.executeCommand).toHaveBeenCalledWith(
+        "source-doc-watcher.syncAll",
+      ),
+    );
     mocks.executeCommand.mockClear();
     await setSourceWatcherPaused(true);
     watcher.emit("change", "/workspace/src/package.json", stats);
+    expect(invalidate).toHaveBeenCalledWith("/workspace/src/package.json");
     expect(mocks.executeCommand).not.toHaveBeenCalled();
     await setSourceWatcherPaused(false);
-    expect(mocks.executeCommand).toHaveBeenCalledWith("source-doc-watcher.syncAll");
+    expect(mocks.executeCommand).toHaveBeenCalledWith(
+      "source-doc-watcher.syncAll",
+    );
   });
 
   it("buffers events arriving during resume and retains failed events for retry", async () => {
@@ -186,20 +230,38 @@ describe("watcher controls", () => {
     mocks.watched.mockReturnValue(false);
     mocks.detect.mockRejectedValueOnce(new Error("detection failed"));
     watcher.emit("add", "/workspace/src/new.js", stats);
-    await expect(setSourceWatcherPaused(false)).rejects.toThrow("detection failed");
+    await expect(setSourceWatcherPaused(false)).rejects.toThrow(
+      "detection failed",
+    );
     expect(getSourceWatcherStatus().status).toBe("paused");
 
     let finish!: (value: object) => void;
-    mocks.detect.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+    mocks.detect.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
     const resume = setSourceWatcherPaused(false);
-    await expect(setSourceWatcherPaused(false)).rejects.toThrow("already resuming");
+    await expect(setSourceWatcherPaused(false)).rejects.toThrow(
+      "already resuming",
+    );
     await vi.waitFor(() => expect(mocks.detect).toHaveBeenCalledTimes(3));
     mocks.watched.mockReturnValue(true);
     watcher.emit("unlink", "/workspace/src/removed.ts");
     expect(mocks.cleanup).not.toHaveBeenCalled();
-    finish({ detectedSourceFileExtensions: [], languages: [], sourceFileExtensions: [], ignoreFileExtensions: [] });
+    finish({
+      detectedSourceFileExtensions: [],
+      languages: [],
+      sourceFileExtensions: [],
+      ignoreFileExtensions: [],
+    });
     await resume;
-    expect(mocks.queueWatched).toHaveBeenCalledWith("/workspace/src/new.js", stats, true);
+    expect(mocks.queueWatched).toHaveBeenCalledWith(
+      "/workspace/src/new.js",
+      stats,
+      true,
+    );
     expect(mocks.cleanup).toHaveBeenCalledWith("src/removed.ts", "file");
   });
 
@@ -234,7 +296,10 @@ describe("watcher controls", () => {
     watcher.emit("ready");
     await setSourceWatcherPaused(true);
     watcher.emit("change", "/workspace/src/replaced.ts", stats);
-    mocks.stat.mockResolvedValue({ isFile: () => false, isDirectory: () => true });
+    mocks.stat.mockResolvedValue({
+      isFile: () => false,
+      isDirectory: () => true,
+    });
     await setSourceWatcherPaused(false);
     expect(mocks.queue).not.toHaveBeenCalled();
   });
@@ -247,7 +312,9 @@ describe("watcher controls", () => {
     watcher.emit("unlink", "/workspace/src/a.ts");
     mocks.root = "/other";
     await reconfigureSourceWatcher();
-    await expect(setSourceWatcherPaused(false)).rejects.toThrow("Switch back to /workspace");
+    await expect(setSourceWatcherPaused(false)).rejects.toThrow(
+      "Switch back to /workspace",
+    );
     expect(mocks.cleanup).not.toHaveBeenCalled();
     mocks.root = "/workspace";
     await reconfigureSourceWatcher();
@@ -262,7 +329,12 @@ describe("watcher controls", () => {
     await setSourceWatcherPaused(true);
     watcher.emit("change", "/workspace/src/a.ts", stats);
     let finish!: (value: typeof stats) => void;
-    mocks.stat.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+    mocks.stat.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
     const resume = setSourceWatcherPaused(false);
     mocks.root = "/other";
     finish(stats);
@@ -308,7 +380,8 @@ describe("watcher controls", () => {
     expect(mocks.refreshLenses).toHaveBeenCalledOnce();
     expect(mocks.reloadKinds).toHaveBeenCalledOnce();
     expect(mocks.executeCommand).toHaveBeenCalledWith(
-      "source-doc-watcher.syncComponentDocumentation", "component",
+      "source-doc-watcher.syncComponentDocumentation",
+      "component",
     );
     await setSourceWatcherPaused(true);
     docs.emit("change", "/workspace/docs/b.md");
@@ -323,14 +396,16 @@ describe("watcher controls", () => {
     startDocumentationWatcher(context);
     const docs = mocks.watchers[0];
     docs.emit("ready");
-    const initialCalls = vi.mocked(refreshDocumentationRootIndexes).mock.calls.length;
+    const initialCalls = vi.mocked(refreshDocumentationRootIndexes).mock.calls
+      .length;
 
     docs.emit("add", "/workspace/docs/src/new.md");
     docs.emit("unlink", "/workspace/docs/src/old.md");
     await new Promise((resolve) => setTimeout(resolve, 0));
 
-    expect(vi.mocked(refreshDocumentationRootIndexes).mock.calls.length)
-      .toBeGreaterThan(initialCalls);
+    expect(
+      vi.mocked(refreshDocumentationRootIndexes).mock.calls.length,
+    ).toBeGreaterThan(initialCalls);
   });
 
   it("syncs templates added after the initial scan, including atomic replacements", async () => {
@@ -342,7 +417,8 @@ describe("watcher controls", () => {
     watcher.emit("unlink", "/workspace/templates/component.md");
     watcher.emit("add", "/workspace/templates/component.md");
     expect(mocks.executeCommand).toHaveBeenCalledWith(
-      "source-doc-watcher.syncComponentDocumentation", "component",
+      "source-doc-watcher.syncComponentDocumentation",
+      "component",
     );
   });
 
@@ -353,7 +429,8 @@ describe("watcher controls", () => {
     watcher.emit("change", "/workspace/templates/react-native/button.md");
     expect(mocks.reloadKinds).toHaveBeenCalledOnce();
     expect(mocks.executeCommand).toHaveBeenCalledWith(
-      "source-doc-watcher.syncComponentDocumentation", "button",
+      "source-doc-watcher.syncComponentDocumentation",
+      "button",
     );
   });
 
@@ -367,7 +444,9 @@ describe("watcher controls", () => {
     mocks.cancelWrite.mockReturnValue(true);
     watcher.emit("unlink", "/workspace/templates/_fragments/react.md");
     expect(mocks.executeCommand).toHaveBeenCalledOnce();
-    expect(mocks.executeCommand).toHaveBeenCalledWith("source-doc-watcher.syncAll");
+    expect(mocks.executeCommand).toHaveBeenCalledWith(
+      "source-doc-watcher.syncAll",
+    );
     expect(mocks.showErrorMessage).toHaveBeenCalledWith(
       "Shared template was removed: /workspace/templates/_fragments/react.md",
     );
@@ -380,7 +459,9 @@ describe("watcher controls", () => {
     await setDocumentationWatcherPaused(true);
     watcher.emit("change", "/workspace/templates/component.md");
     mocks.stat.mockRejectedValueOnce(new Error("stat failed"));
-    await expect(setDocumentationWatcherPaused(false)).rejects.toThrow("stat failed");
+    await expect(setDocumentationWatcherPaused(false)).rejects.toThrow(
+      "stat failed",
+    );
     expect(getDocumentationWatcherStatus().status).toBe("paused");
     expect(mocks.executeCommand).not.toHaveBeenCalled();
     await setDocumentationWatcherPaused(false);
@@ -394,9 +475,16 @@ describe("watcher controls", () => {
     await setDocumentationWatcherPaused(true);
     watcher.emit("change", "/workspace/templates/component.md");
     let finish!: (value: typeof stats) => void;
-    mocks.stat.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+    mocks.stat.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
     const resume = setDocumentationWatcherPaused(false);
-    await expect(setDocumentationWatcherPaused(false)).rejects.toThrow("already resuming");
+    await expect(setDocumentationWatcherPaused(false)).rejects.toThrow(
+      "already resuming",
+    );
     watcher.emit("change", "/workspace/docs/a.md");
     expect(mocks.refreshLenses).not.toHaveBeenCalled();
     finish(stats);
@@ -426,7 +514,9 @@ describe("watcher controls", () => {
     watcher.emit("change", "/workspace/docs/a.md");
     mocks.root = "/other";
     await reconfigureDocumentationWatcher();
-    await expect(setDocumentationWatcherPaused(false)).rejects.toThrow("Switch back to /workspace");
+    await expect(setDocumentationWatcherPaused(false)).rejects.toThrow(
+      "Switch back to /workspace",
+    );
     expect(mocks.refreshLenses).not.toHaveBeenCalled();
     mocks.root = "/workspace";
     await reconfigureDocumentationWatcher();
@@ -439,7 +529,10 @@ describe("watcher controls", () => {
     startDocumentationWatcher(context);
     const watcher = mocks.watchers[0];
     watcher.emit("error", new Error("failed"));
-    expect(getDocumentationWatcherStatus()).toEqual({ status: "error", error: "Error: failed" });
+    expect(getDocumentationWatcherStatus()).toEqual({
+      status: "error",
+      error: "Error: failed",
+    });
     subscriptions.pop()?.dispose();
     expect(getDocumentationWatcherStatus().status).toBe("stopped");
     expect(log).toHaveBeenCalled();

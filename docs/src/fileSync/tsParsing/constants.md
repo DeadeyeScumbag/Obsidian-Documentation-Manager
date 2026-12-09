@@ -1,6 +1,5 @@
 ---
-fileName: "[constants.ts](vscode://file/storage/Projects/Obsidian%20Documentati\
-  on%20Manager/src/fileSync/tsParsing/constants.ts)"
+fileName: "[constants.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/tsParsing/constants.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,13 +7,7 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[docSync](src/commands/docSync.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[comments](src/fileSync/tsParsing/comments.md)"
-  - "[files](src/fileSync/tsParsing/files.md)"
-  - "[functions](src/fileSync/tsParsing/functions.md)"
-  - "[types](src/fileSync/tsParsing/types.md)"
+whereUsed: []
 ---
 ## Bugs
 ---

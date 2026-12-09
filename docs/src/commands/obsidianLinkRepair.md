@@ -1,6 +1,5 @@
 ---
-fileName: "[obsidianLinkRepair.ts](vscode://file/storage/Projects/Obsidian%20Do\
-  cumentation%20Manager/src/commands/obsidianLinkRepair.ts)"
+fileName: "[obsidianLinkRepair.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/commands/obsidianLinkRepair.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,13 +7,13 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[obsidian-link-repair.test](tests/obsidian-link-repair.test.md)"
+whereUsed: []
 ---
 # repairExistingObsidianLinks
 ---
 <!-- id:functionDescription -->
-
+Repairs existing Obsidian links in the project's markdown files.
+This will attempt to resolve broken links by checking against known notes and their aliases.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -40,7 +39,8 @@ repairExistingObsidianLinks();
 # migrateExistingObsidianLinks
 ---
 <!-- id:functionDescription -->
-
+Migrates existing Obsidian links for the given workspace.
+This will attempt to repair any broken links in the markdown files within the documentation root.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -83,7 +83,7 @@ repairExistingObsidianLinks();
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.storage.default -->
 <!-- id:propsTable.storage.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The VS Code memento storage to track migration progress.</td>
 <!-- /id:propsTable.storage.desciption -->
 </tr>
 <!-- /id:propsTable.storage -->
@@ -102,7 +102,7 @@ repairExistingObsidianLinks();
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.workspace.default -->
 <!-- id:propsTable.workspace.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The root path of the workspace to analyze.</td>
 <!-- /id:propsTable.workspace.desciption -->
 </tr>
 <!-- /id:propsTable.workspace -->

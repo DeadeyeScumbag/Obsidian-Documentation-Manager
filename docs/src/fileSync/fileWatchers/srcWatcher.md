@@ -1,6 +1,5 @@
 ---
-fileName: "[srcWatcher.ts](vscode://file/storage/Projects/Obsidian%20Documentat\
-  ion%20Manager/src/fileSync/fileWatchers/srcWatcher.ts)"
+fileName: "[srcWatcher.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/fileWatchers/srcWatcher.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,19 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[source-extension-watcher.test](tests/source-extension-watcher.test.md)"
-  - "[watcher-controls.test](tests/watcher-controls.test.md)"
-  - "[watcher-live-timing.test](tests/watcher-live-timing.test.md)"
-  - "[docSync](src/commands/docSync.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[queue](src/fileSync/scheduling/queue.md)"
+whereUsed: []
 ---
 # setSourceWatcherPaused
 ---
 <!-- id:functionDescription -->
-
+Pauses source event processing or replays queued events when resumed.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -63,7 +55,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.value.default -->
 <!-- id:propsTable.value.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">Whether the watcher should be paused.</td>
 <!-- /id:propsTable.value.desciption -->
 </tr>
 <!-- /id:propsTable.value -->
@@ -85,7 +77,7 @@ setSourceWatcherPaused(value);
 # getSourceWatcherStatus
 ---
 <!-- id:functionDescription -->
-
+Gets the current source watcher state.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -111,7 +103,7 @@ getSourceWatcherStatus();
 # registerWatcherListeners
 ---
 <!-- id:functionDescription -->
-
+Registers source watcher listeners and write-stability handling.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -154,7 +146,7 @@ getSourceWatcherStatus();
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.fsWatcher.default -->
 <!-- id:propsTable.fsWatcher.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The filesystem watcher to attach to.</td>
 <!-- /id:propsTable.fsWatcher.desciption -->
 </tr>
 <!-- /id:propsTable.fsWatcher -->
@@ -176,7 +168,7 @@ registerWatcherListeners(fsWatcher);
 # startSourceWatcher
 ---
 <!-- id:functionDescription -->
-
+Starts watching source roots and framework manifests.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -219,7 +211,7 @@ registerWatcherListeners(fsWatcher);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.context.default -->
 <!-- id:propsTable.context.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The extension context used to register cleanup.</td>
 <!-- /id:propsTable.context.desciption -->
 </tr>
 <!-- /id:propsTable.context -->
@@ -241,7 +233,7 @@ startSourceWatcher(context);
 # refreshSourceDetection
 ---
 <!-- id:functionDescription -->
-
+Detects and applies the current source language and extension configuration.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -284,7 +276,7 @@ startSourceWatcher(context);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.resource.default -->
 <!-- id:propsTable.resource.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The optional workspace resource.</td>
 <!-- /id:propsTable.resource.desciption -->
 </tr>
 <!-- /id:propsTable.resource -->
@@ -306,7 +298,7 @@ refreshSourceDetection(resource);
 # reconfigureSourceWatcher
 ---
 <!-- id:functionDescription -->
-
+Updates an active source watcher to use the current roots and manifests.
 <!-- /id:functionDescription -->
 ## Props
 ---

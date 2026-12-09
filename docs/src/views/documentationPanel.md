@@ -1,6 +1,5 @@
 ---
-fileName: "[documentationPanel.ts](vscode://file/storage/Projects/Obsidian%20Do\
-  cumentation%20Manager/src/views/documentationPanel.ts)"
+fileName: "[documentationPanel.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/documentationPanel.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -9,9 +8,6 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[dashboard-provider.test](tests/dashboard-provider.test.md)"
-  - "[root-completion-refresh.test](tests/root-completion-refresh.test.md)"
-  - "[setting-editor-interaction.test](tests/setting-editor-interaction.test.md)"
   - "[dashboardProvider](src/views/dashboardProvider.md)"
   - "[dashboardSettings](src/views/dashboardSettings.md)"
   - "[documentationPanelApp](src/views/documentationPanelApp.md)"
@@ -22,8 +18,7 @@ whereUsed:
   - "[WatcherStatus](src/views/components/display/WatcherStatus.md)"
   - "[PropertyEditor](src/views/components/fields/PropertyEditor.md)"
   - "[PropertyOptionsField](src/views/components/fields/PropertyOptionsField.md)"
-  - "[DirectorySettingEditor](src/views/components/forms/DirectorySettingEditor\
-    .md)"
+  - "[DirectorySettingEditor](src/views/components/forms/DirectorySettingEditor.md)"
   - "[NumberSettingEditor](src/views/components/forms/NumberSettingEditor.md)"
   - "[PropertiesForm](src/views/components/forms/PropertiesForm.md)"
   - "[SettingEditor](src/views/components/forms/SettingEditor.md)"
@@ -31,7 +26,7 @@ whereUsed:
 # DocumentationPanelProvider.waitForPendingSaves
 ---
 <!-- id:functionDescription -->
-
+Waits for pending dashboard save queues to flush.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -57,7 +52,7 @@ instance.waitForPendingSaves();
 # DocumentationPanelProvider.resolveWebviewView
 ---
 <!-- id:functionDescription -->
-
+Initializes and attaches a dashboard webview.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -100,7 +95,7 @@ instance.waitForPendingSaves();
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.view.default -->
 <!-- id:propsTable.view.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The webview view to resolve.</td>
 <!-- /id:propsTable.view.desciption -->
 </tr>
 <!-- /id:propsTable.view -->
@@ -119,7 +114,7 @@ instance.waitForPendingSaves();
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable._context.default -->
 <!-- id:propsTable._context.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The VS Code webview resolution context.</td>
 <!-- /id:propsTable._context.desciption -->
 </tr>
 <!-- /id:propsTable._context -->
@@ -141,7 +136,7 @@ instance.resolveWebviewView(view, _context);
 # DocumentationPanelProvider.attachWebviewView
 ---
 <!-- id:functionDescription -->
-
+Connects dashboard state and event handlers to a webview.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -184,7 +179,7 @@ instance.resolveWebviewView(view, _context);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.view.default -->
 <!-- id:propsTable.view.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The webview view to attach.</td>
 <!-- /id:propsTable.view.desciption -->
 </tr>
 <!-- /id:propsTable.view -->
@@ -203,7 +198,7 @@ instance.resolveWebviewView(view, _context);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.initiallyReady.default -->
 <!-- id:propsTable.initiallyReady.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">Whether the webview has already reported readiness.</td>
 <!-- /id:propsTable.initiallyReady.desciption -->
 </tr>
 <!-- /id:propsTable.initiallyReady -->

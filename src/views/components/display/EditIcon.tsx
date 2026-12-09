@@ -1,3 +1,7 @@
+/**
+ * Edit icon component
+ * @returns JSX element representing an edit icon
+ */
 export function EditIcon() {
   return (
     <svg

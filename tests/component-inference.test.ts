@@ -1,15 +1,24 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const state = vi.hoisted(() => ({ files: new Map<string, string>(), frameworks: ["nextjs"] as string[], fileFrameworks: [] as string[] }));
+const state = vi.hoisted(() => ({
+  files: new Map<string, string>(),
+  frameworks: ["nextjs"] as string[],
+  fileFrameworks: [] as string[],
+}));
 vi.mock("node:fs/promises", () => ({
-  default: { readFile: async (file: string) => {
-    const text = state.files.get(file);
-    if (text === undefined) throw new Error(`Missing ${file}`);
-    return text;
-  } },
+  default: {
+    readFile: async (file: string) => {
+      const text = state.files.get(file);
+      if (text === undefined) throw new Error(`Missing ${file}`);
+      return text;
+    },
+  },
 }));
 vi.mock("../src/config", () => ({
-  projectRoot: "/project", sourceRootNames: ["src"], ROOT_FRAMEWORKS: {}, FRAMEWORK_DEFINITIONS: {},
+  projectRoot: "/project",
+  sourceRootNames: ["src"],
+  ROOT_FRAMEWORKS: {},
+  FRAMEWORK_DEFINITIONS: {},
 }));
 vi.mock("../src/config/frameworks", () => ({
   detectRootFrameworks: async () => state.frameworks,
@@ -19,7 +28,15 @@ vi.mock("../src/config/frameworks", () => ({
 import { inferComponentType } from "../src/fileSync/tsParsing/componentInference";
 
 describe("component inference", () => {
-  const allowed = ["generic", "hook", "reactComponent", "nextPage", "nextLayout", "nextBoundary", "nextRouteHandler"];
+  const allowed = [
+    "generic",
+    "hook",
+    "reactComponent",
+    "nextPage",
+    "nextLayout",
+    "nextBoundary",
+    "nextRouteHandler",
+  ];
   beforeEach(() => {
     state.files.clear();
     state.frameworks = ["nextjs"];
@@ -41,11 +58,20 @@ describe("component inference", () => {
   });
 
   it("recognizes a single exported hook, not comments or unexported functions", async () => {
-    state.files.set("/project/src/useData.ts", 'export function useData() { return 1; }');
+    state.files.set(
+      "/project/src/useData.ts",
+      "export function useData() { return 1; }",
+    );
     expect(await inferComponentType("src/useData.ts", allowed)).toBe("hook");
-    state.files.set("/project/src/useData.ts", '// export function useData() {}\nfunction useData() {}');
+    state.files.set(
+      "/project/src/useData.ts",
+      "// export function useData() {}\nfunction useData() {}",
+    );
     expect(await inferComponentType("src/useData.ts", allowed)).toBeUndefined();
-    state.files.set("/project/src/useData.ts", 'export const useOne = () => 1, useTwo = () => 2;');
+    state.files.set(
+      "/project/src/useData.ts",
+      "export const useOne = () => 1, useTwo = () => 2;",
+    );
     expect(await inferComponentType("src/useData.ts", allowed)).toBeUndefined();
     state.files.set("/project/src/useData.ts", "export function useData() {}");
     state.frameworks = [];
@@ -53,9 +79,14 @@ describe("component inference", () => {
   });
 
   it("recognizes a single exported web component with JSX, but not ambiguous native code", async () => {
-    state.files.set("/project/src/Widget.tsx", "export const Widget = () => <div />;");
+    state.files.set(
+      "/project/src/Widget.tsx",
+      "export const Widget = () => <div />;",
+    );
     state.frameworks = ["react"];
-    expect(await inferComponentType("src/Widget.tsx", allowed)).toBe("reactComponent");
+    expect(await inferComponentType("src/Widget.tsx", allowed)).toBe(
+      "reactComponent",
+    );
     state.frameworks = ["react", "react-native"];
     expect(await inferComponentType("src/Widget.tsx", allowed)).toBeUndefined();
     state.frameworks = ["react"];
@@ -63,39 +94,71 @@ describe("component inference", () => {
     expect(await inferComponentType("src/Widget.tsx", allowed)).toBeUndefined();
     state.fileFrameworks = [];
     state.frameworks = ["react"];
-    state.files.set("/project/src/Widget.tsx", "export const Widget = () => <div />; export function useData() {}");
+    state.files.set(
+      "/project/src/Widget.tsx",
+      "export const Widget = () => <div />; export function useData() {}",
+    );
     expect(await inferComponentType("src/Widget.tsx", allowed)).toBeUndefined();
   });
 
   it("recognizes the filename-matching component when a file also exports JSX helpers", async () => {
     state.frameworks = ["react"];
-    state.files.set("/project/src/CompletionSummary.tsx", `
+    state.files.set(
+      "/project/src/CompletionSummary.tsx",
+      `
       export function CompletionTaskList() { return <div />; }
       export function CompletionSummary() { return <section><CompletionTaskList /></section>; }
-    `);
-    expect(await inferComponentType("src/CompletionSummary.tsx", allowed)).toBe("reactComponent");
-    expect(await inferComponentType("src/CompletionSummary.tsx", ["generic"])).toBeUndefined();
+    `,
+    );
+    expect(await inferComponentType("src/CompletionSummary.tsx", allowed)).toBe(
+      "reactComponent",
+    );
+    expect(
+      await inferComponentType("src/CompletionSummary.tsx", ["generic"]),
+    ).toBeUndefined();
     state.frameworks = ["react-native"];
-    expect(await inferComponentType("src/CompletionSummary.tsx", allowed)).toBeUndefined();
+    expect(
+      await inferComponentType("src/CompletionSummary.tsx", allowed),
+    ).toBeUndefined();
     state.frameworks = ["react"];
-    state.files.set("/project/src/CompletionSummary.tsx", `
+    state.files.set(
+      "/project/src/CompletionSummary.tsx",
+      `
       export function First() { return <div />; }
       export function Second() { return <div />; }
-    `);
-    expect(await inferComponentType("src/CompletionSummary.tsx", allowed)).toBeUndefined();
-    state.files.set("/project/src/CompletionSummary.tsx", `
+    `,
+    );
+    expect(
+      await inferComponentType("src/CompletionSummary.tsx", allowed),
+    ).toBeUndefined();
+    state.files.set(
+      "/project/src/CompletionSummary.tsx",
+      `
       export function CompletionSummary() { return <div />; }
       export function useCompletion() {}
-    `);
-    expect(await inferComponentType("src/CompletionSummary.tsx", allowed)).toBeUndefined();
+    `,
+    );
+    expect(
+      await inferComponentType("src/CompletionSummary.tsx", allowed),
+    ).toBeUndefined();
   });
   it("does not select unavailable or disallowed templates", async () => {
-    state.files.set("/project/src/useData.ts", "export const useData = () => 1;");
-    expect(await inferComponentType("src/useData.ts", ["generic"])).toBeUndefined();
+    state.files.set(
+      "/project/src/useData.ts",
+      "export const useData = () => 1;",
+    );
+    expect(
+      await inferComponentType("src/useData.ts", ["generic"]),
+    ).toBeUndefined();
   });
 
   it("does not mistake unrelated folders for Next.js routers", async () => {
-    state.files.set("/project/src/components/pages/example.tsx", "export default function Example() {}");
-    expect(await inferComponentType("src/components/pages/example.tsx", allowed)).toBeUndefined();
+    state.files.set(
+      "/project/src/components/pages/example.tsx",
+      "export default function Example() {}",
+    );
+    expect(
+      await inferComponentType("src/components/pages/example.tsx", allowed),
+    ).toBeUndefined();
   });
 });

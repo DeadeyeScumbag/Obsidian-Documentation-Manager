@@ -1,6 +1,5 @@
 ---
-fileName: "[dashboardProvider.ts](vscode://file/storage/Projects/Obsidian%20Doc\
-  umentation%20Manager/src/views/dashboardProvider.ts)"
+fileName: "[dashboardProvider.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/dashboardProvider.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -10,13 +9,12 @@ Author:
   - deadman
 whereUsed:
   - "[extension](extension.md)"
-  - "[dashboard-provider.test](tests/dashboard-provider.test.md)"
   - "[documentationPanel](src/views/documentationPanel.md)"
 ---
 # initializeDashboardWebview
 ---
 <!-- id:functionDescription -->
-
+Initializes a dashboard webview with its loading layout and resource URIs.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -59,7 +57,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.view.default -->
 <!-- id:propsTable.view.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The webview view to initialize.</td>
 <!-- /id:propsTable.view.desciption -->
 </tr>
 <!-- /id:propsTable.view -->
@@ -78,7 +76,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.extensionUri.default -->
 <!-- id:propsTable.extensionUri.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The extension installation URI.</td>
 <!-- /id:propsTable.extensionUri.desciption -->
 </tr>
 <!-- /id:propsTable.extensionUri -->
@@ -100,7 +98,7 @@ initializeDashboardWebview(view, extensionUri);
 # createDeferredDashboardProvider
 ---
 <!-- id:functionDescription -->
-
+Creates a dashboard provider that loads its implementation when a workspace is available.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -143,7 +141,7 @@ initializeDashboardWebview(view, extensionUri);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.extensionUri.default -->
 <!-- id:propsTable.extensionUri.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The extension installation URI.</td>
 <!-- /id:propsTable.extensionUri.desciption -->
 </tr>
 <!-- /id:propsTable.extensionUri -->
@@ -162,7 +160,7 @@ initializeDashboardWebview(view, extensionUri);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.load.default -->
 <!-- id:propsTable.load.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The function that loads the dashboard provider.</td>
 <!-- /id:propsTable.load.desciption -->
 </tr>
 <!-- /id:propsTable.load -->
@@ -181,7 +179,7 @@ initializeDashboardWebview(view, extensionUri);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.profile.default -->
 <!-- id:propsTable.profile.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">Records dashboard initialization phases.</td>
 <!-- /id:propsTable.profile.desciption -->
 </tr>
 <!-- /id:propsTable.profile -->

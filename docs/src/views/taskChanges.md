@@ -1,6 +1,5 @@
 ---
-fileName: "[taskChanges.ts](vscode://file/storage/Projects/Obsidian%20Documenta\
-  tion%20Manager/src/views/taskChanges.ts)"
+fileName: "[taskChanges.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/taskChanges.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -9,14 +8,13 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[completion-summary.test](tests/completion-summary.test.md)"
   - "[documentationPanel](src/views/documentationPanel.md)"
   - "[documentationPanelApp](src/views/documentationPanelApp.md)"
 ---
 # applyPendingTask
 ---
 <!-- id:functionDescription -->
-
+Applies a pending task toggle to the displayed task list and completion statistics.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -59,7 +57,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.state.default -->
 <!-- id:propsTable.state.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The current panel state.</td>
 <!-- /id:propsTable.state.desciption -->
 </tr>
 <!-- /id:propsTable.state -->

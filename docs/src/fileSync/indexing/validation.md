@@ -1,6 +1,5 @@
 ---
-fileName: "[validation.ts](vscode://file/storage/Projects/Obsidian%20Documentat\
-  ion%20Manager/src/fileSync/indexing/validation.ts)"
+fileName: "[validation.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/indexing/validation.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,23 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[path-validation.test](tests/path-validation.test.md)"
-  - "[subtree-index.test](tests/subtree-index.test.md)"
-  - "[docSync](src/commands/docSync.md)"
-  - "[startupSync](src/commands/startupSync.md)"
-  - "[tags](src/fileSync/fileParsing/tags.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[resolution](src/fileSync/fileSystem/resolution.md)"
-  - "[mutation](src/fileSync/indexing/mutation.md)"
-  - "[cleanup](src/fileSync/scheduling/cleanup.md)"
-  - "[locking](src/fileSync/scheduling/locking.md)"
-  - "[queue](src/fileSync/scheduling/queue.md)"
+whereUsed: []
 ---
 # isPathInSubtree
 ---
 <!-- id:functionDescription -->
-
+Checks whether a path is a subtree root or one of its descendants.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -67,7 +55,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The path to check.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -86,7 +74,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.rootDir.default -->
 <!-- id:propsTable.rootDir.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The subtree root.</td>
 <!-- /id:propsTable.rootDir.desciption -->
 </tr>
 <!-- /id:propsTable.rootDir -->

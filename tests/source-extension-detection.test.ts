@@ -8,6 +8,7 @@ const vscode = vi.hoisted(() => {
     configuredLanguage: undefined as string | undefined,
     configuredIgnoreFileExtensions: undefined as string[] | undefined,
     configuredSourceRoots: undefined as string[] | undefined,
+    packageEntries: [] as string[],
     folder: { uri: { fsPath: "/workspace" } },
     settings: {
       get: vi.fn((key: string, fallback?: unknown) => {
@@ -86,12 +87,18 @@ vi.mock("vscode", () => ({
   },
 }));
 
+vi.mock("../src/config/sourceEntries", () => ({
+  getPackageSourceEntries: () => vscode.packageEntries,
+  isSourceEntryRoot: (root: string) => vscode.packageEntries.some((entry) => root === `/workspace/${entry}`),
+}));
+
 import {
   detectSourceConfiguration,
   detectSourceRoots,
   initializeSourceRoots,
   persistDetectedSourceExtensions,
   rescanSourceRoots,
+  getWatcherConfig,
 } from "../src/config/config";
 
 describe("detectSourceConfiguration", () => {
@@ -102,7 +109,27 @@ describe("detectSourceConfiguration", () => {
     vscode.configuredLanguage = undefined;
     vscode.configuredIgnoreFileExtensions = undefined;
     vscode.configuredSourceRoots = undefined;
+    vscode.packageEntries = [];
     vscode.settings.update.mockClear();
+  });
+
+  it("adds package source entries without making the whole workspace a source root", async () => {
+    vscode.packageEntries = ["extension.ts"];
+    expect(getWatcherConfig().srcRoots).toEqual(["src", "extension.ts"]);
+    vscode.files = [{ fsPath: "/workspace/extension.ts" }];
+    await detectSourceConfiguration();
+    expect(vscode.workspace.findFiles).toHaveBeenCalledWith(
+      expect.objectContaining({ base: { fsPath: "/workspace" }, pattern: "extension.ts" }),
+    );
+    expect(vscode.settings.update).not.toHaveBeenCalled();
+  });
+
+  it("does not duplicate covered entries and respects disabled source tracking", () => {
+    vscode.packageEntries = ["extension.ts"];
+    vscode.configuredSourceRoots = ["."];
+    expect(getWatcherConfig().srcRoots).toEqual(["."]);
+    vscode.configuredSourceRoots = [];
+    expect(getWatcherConfig().srcRoots).toEqual([]);
   });
 
   it("detects both languages and skips ignored files", async () => {

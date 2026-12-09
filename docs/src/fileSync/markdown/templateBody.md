@@ -1,6 +1,5 @@
 ---
-fileName: "[templateBody.ts](vscode://file/storage/Projects/Obsidian%20Document\
-  ation%20Manager/src/fileSync/markdown/templateBody.ts)"
+fileName: "[templateBody.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/markdown/templateBody.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -9,13 +8,12 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[template-body.test](tests/template-body.test.md)"
   - "[templateMerge](src/fileSync/markdown/templateMerge.md)"
 ---
 # mergeTemplateSections
 ---
 <!-- id:functionDescription -->
-
+Merges marked user content from an existing body into a template.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -58,7 +56,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.existingBody.default -->
 <!-- id:propsTable.existingBody.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The existing document body.</td>
 <!-- /id:propsTable.existingBody.desciption -->
 </tr>
 <!-- /id:propsTable.existingBody -->
@@ -77,7 +75,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.template.default -->
 <!-- id:propsTable.template.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The new template body.</td>
 <!-- /id:propsTable.template.desciption -->
 </tr>
 <!-- /id:propsTable.template -->
@@ -99,7 +97,7 @@ mergeTemplateSections(existingBody, template);
 # updateComponentTemplate
 ---
 <!-- id:functionDescription -->
-
+Replaces a document's template body while preserving marked content.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -142,7 +140,7 @@ mergeTemplateSections(existingBody, template);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.markdown.default -->
 <!-- id:propsTable.markdown.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The existing Markdown document.</td>
 <!-- /id:propsTable.markdown.desciption -->
 </tr>
 <!-- /id:propsTable.markdown -->
@@ -161,7 +159,7 @@ mergeTemplateSections(existingBody, template);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.bodyMarker.default -->
 <!-- id:propsTable.bodyMarker.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The marker separating the header and body.</td>
 <!-- /id:propsTable.bodyMarker.desciption -->
 </tr>
 <!-- /id:propsTable.bodyMarker -->
@@ -180,7 +178,7 @@ mergeTemplateSections(existingBody, template);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.componentType.default -->
 <!-- id:propsTable.componentType.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The component kind to record.</td>
 <!-- /id:propsTable.componentType.desciption -->
 </tr>
 <!-- /id:propsTable.componentType -->
@@ -199,7 +197,7 @@ mergeTemplateSections(existingBody, template);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.template.default -->
 <!-- id:propsTable.template.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The replacement template body.</td>
 <!-- /id:propsTable.template.desciption -->
 </tr>
 <!-- /id:propsTable.template -->

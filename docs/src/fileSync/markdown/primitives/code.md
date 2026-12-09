@@ -1,6 +1,5 @@
 ---
-fileName: "[code.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20\
-  Manager/src/fileSync/markdown/primitives/code.ts)"
+fileName: "[code.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/markdown/primitives/code.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,26 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[watcher-controls.test](tests/watcher-controls.test.md)"
-  - "[watcher-live-timing.test](tests/watcher-live-timing.test.md)"
-  - "[docSync](src/commands/docSync.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
-  - "[tags](src/fileSync/fileParsing/tags.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
-  - "[crud](src/fileSync/markdown/crud.md)"
-  - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
-  - "[header](src/fileSync/markdown/blocks/header.md)"
-  - "[propTables](src/fileSync/markdown/blocks/propTables.md)"
-  - "[sections](src/fileSync/markdown/blocks/sections.md)"
-  - "[tables](src/fileSync/markdown/blocks/tables.md)"
-  - "[bug](src/fileSync/markdown/primitives/bug.md)"
+whereUsed: []
 ---
 # mdCode
 ---
 <!-- id:functionDescription -->
-
+Wraps content in an HTML code element.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -70,7 +55,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.content.default -->
 <!-- id:propsTable.content.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The code content.</td>
 <!-- /id:propsTable.content.desciption -->
 </tr>
 <!-- /id:propsTable.content -->
@@ -89,7 +74,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>false</code></td>
 <!-- /id:propsTable.newLine.default -->
 <!-- id:propsTable.newLine.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">Whether to prepend a newline.</td>
 <!-- /id:propsTable.newLine.desciption -->
 </tr>
 <!-- /id:propsTable.newLine -->

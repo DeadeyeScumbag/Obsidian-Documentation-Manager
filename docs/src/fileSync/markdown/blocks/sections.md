@@ -1,6 +1,5 @@
 ---
-fileName: "[sections.ts](vscode://file/storage/Projects/Obsidian%20Documentatio\
-  n%20Manager/src/fileSync/markdown/blocks/sections.ts)"
+fileName: "[sections.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/markdown/blocks/sections.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,25 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[watcher-controls.test](tests/watcher-controls.test.md)"
-  - "[watcher-live-timing.test](tests/watcher-live-timing.test.md)"
-  - "[docSync](src/commands/docSync.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
-  - "[tags](src/fileSync/fileParsing/tags.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
-  - "[crud](src/fileSync/markdown/crud.md)"
-  - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
-  - "[header](src/fileSync/markdown/blocks/header.md)"
-  - "[propTables](src/fileSync/markdown/blocks/propTables.md)"
-  - "[tables](src/fileSync/markdown/blocks/tables.md)"
-  - "[bug](src/fileSync/markdown/primitives/bug.md)"
+whereUsed: []
 ---
 # mdDescription
 ---
 <!-- id:functionDescription -->
-
+Renders a description section with an editable ID block.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -69,7 +55,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.description.default -->
 <!-- id:propsTable.description.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The section content.</td>
 <!-- /id:propsTable.description.desciption -->
 </tr>
 <!-- /id:propsTable.description -->
@@ -91,7 +77,7 @@ mdDescription(description);
 # mdNotes
 ---
 <!-- id:functionDescription -->
-
+Renders a notes section with an editable ID block.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -134,7 +120,7 @@ mdDescription(description);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.notes.default -->
 <!-- id:propsTable.notes.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The section content.</td>
 <!-- /id:propsTable.notes.desciption -->
 </tr>
 <!-- /id:propsTable.notes -->
@@ -156,7 +142,7 @@ mdNotes(notes);
 # mdBugs
 ---
 <!-- id:functionDescription -->
-
+Renders a bugs section with entries or an empty ID block.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -199,7 +185,7 @@ mdNotes(notes);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.bugList.default -->
 <!-- id:propsTable.bugList.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The optional list of bugs.</td>
 <!-- /id:propsTable.bugList.desciption -->
 </tr>
 <!-- /id:propsTable.bugList -->

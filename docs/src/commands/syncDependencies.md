@@ -1,6 +1,5 @@
 ---
-fileName: "[syncDependencies.ts](vscode://file/storage/Projects/Obsidian%20Docu\
-  mentation%20Manager/src/commands/syncDependencies.ts)"
+fileName: "[syncDependencies.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/commands/syncDependencies.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -14,7 +13,7 @@ whereUsed:
 # expandAffectedDependents
 ---
 <!-- id:functionDescription -->
-
+Expands the set of affected files to include all dependents based on the provided dependency graphs.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -57,7 +56,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.affected.default -->
 <!-- id:propsTable.affected.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The set of initially affected files, which will be updated to include all dependents.</td>
 <!-- /id:propsTable.affected.desciption -->
 </tr>
 <!-- /id:propsTable.affected -->
@@ -76,7 +75,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.files.default -->
 <!-- id:propsTable.files.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">A map of all files to consider.</td>
 <!-- /id:propsTable.files.desciption -->
 </tr>
 <!-- /id:propsTable.files -->
@@ -95,7 +94,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.graphs.default -->
 <!-- id:propsTable.graphs.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">One or more dependency graphs mapping files to their dependencies.</td>
 <!-- /id:propsTable.graphs.desciption -->
 </tr>
 <!-- /id:propsTable.graphs -->

@@ -35,9 +35,13 @@ describe("Obsidian links", () => {
       { kind: "heading", parts: ["Parent", "Callout heading"] },
       { kind: "block", parts: ["block-id"] },
     ]);
-    expect(matchingTargets("parent#callout heading", targets)).toEqual([targets[1]]);
+    expect(matchingTargets("parent#callout heading", targets)).toEqual([
+      targets[1],
+    ]);
     expect(matchingTargets("^block-id", targets)).toEqual([targets[2]]);
-    expect(obsidianTargets("---\n---\n# Heading\n")).toEqual([{ kind: "heading", parts: ["Heading"] }]);
+    expect(obsidianTargets("---\n---\n# Heading\n")).toEqual([
+      { kind: "heading", parts: ["Heading"] },
+    ]);
   });
 
   it("matches multiline headings with tab-indented blockquote and list content", () => {
@@ -58,17 +62,25 @@ describe("Obsidian links", () => {
       "[ref]: ./Note.md#Old",
     ].join("\n");
     const links = obsidianLinks(markdown);
-    expect(links.map((link) => [link.destination, link.anchor, link.wiki])).toEqual([
+    expect(
+      links.map((link) => [link.destination, link.anchor, link.wiki]),
+    ).toEqual([
       ["", "Old", true],
       ["path/Note", "^old", true],
       ["Note", "Old", true],
       ["./Note.md", "Old heading", false],
       ["./Note.md", "Old", false],
     ]);
-    const updated = replaceObsidianLinks(markdown, links.map((link) => ({
-      link, target: { kind: "heading", parts: ["New heading"] },
-    })));
-    expect(updated).toContain("[[#New heading|alias]] ![[path/Note#New heading]]");
+    const updated = replaceObsidianLinks(
+      markdown,
+      links.map((link) => ({
+        link,
+        target: { kind: "heading", parts: ["New heading"] },
+      })),
+    );
+    expect(updated).toContain(
+      "[[#New heading|alias]] ![[path/Note#New heading]]",
+    );
     expect(updated).toContain("[[Note#New heading\\|table alias]]");
     expect(updated).toContain("[link](./Note.md#New%20heading)");
     expect(updated).toContain("`[[#Old]]`");
@@ -76,13 +88,20 @@ describe("Obsidian links", () => {
   });
 
   it("distinguishes local and explicit paths from ambiguous short links", () => {
-    const links = obsidianLinks("[[#Old]] [[Note#Old]] [[docs/Note#Old]] [link](./Note.md#Old) [[Alias#Old]]");
+    const links = obsidianLinks(
+      "[[#Old]] [[Note#Old]] [[docs/Note#Old]] [link](./Note.md#Old) [[Alias#Old]]",
+    );
     const source = "/vault/docs/Other.md";
     const target = "/vault/docs/Note.md";
     const aliases = obsidianAliases("---\naliases: [Alias]\n---\n# Old\n");
-    expect(links.map((link) => linkTargetsDocument(link, source, target, "/vault", aliases)))
-      .toEqual(["no", "ambiguous", "yes", "yes", "ambiguous"]);
-    expect(linkTargetsDocument(links[0], target, target, undefined)).toBe("yes");
+    expect(
+      links.map((link) =>
+        linkTargetsDocument(link, source, target, "/vault", aliases),
+      ),
+    ).toEqual(["no", "ambiguous", "yes", "yes", "ambiguous"]);
+    expect(linkTargetsDocument(links[0], target, target, undefined)).toBe(
+      "yes",
+    );
   });
 
   it("identifies links in YAML properties for conservative handling", () => {

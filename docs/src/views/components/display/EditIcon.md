@@ -1,6 +1,5 @@
 ---
-fileName: "[EditIcon.tsx](vscode://file/storage/Projects/Obsidian%20Documentati\
-  on%20Manager/src/views/components/display/EditIcon.tsx)"
+fileName: "[EditIcon.tsx](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/components/display/EditIcon.tsx)"
 componentType: reactComponent
 Status: alpha
 Platforms: Both
@@ -11,14 +10,13 @@ Author:
 whereUsed:
   - "[DocPropsEditor](src/views/components/forms/DocPropsEditor.md)"
   - "[SettingEditor](src/views/components/forms/SettingEditor.md)"
-  - "[TableHeaderCellEditor](src/views/components/forms/TableHeaderCellEditor.m\
-    d)"
+  - "[TableHeaderCellEditor](src/views/components/forms/TableHeaderCellEditor.md)"
   - "[TextListEditor](src/views/components/forms/TextListEditor.md)"
 ---
 # EditIcon
 ---
 <!-- id:functionDescription -->
-
+Edit icon component
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -30,7 +28,7 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: React.JSX.Element
+### Returns: JSX.Element
 <!-- /id:returns -->
 <!-- id:example -->
 ### Usage example

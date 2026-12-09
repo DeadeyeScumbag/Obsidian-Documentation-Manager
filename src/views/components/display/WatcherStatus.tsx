@@ -1,5 +1,15 @@
 import type { PanelState } from "../../documentationPanel";
 
+/**
+ * Displays watcher status and a pause or resume control.
+ * @param param1 The watcher status properties.
+ * @param param1.watcher The current watcher state.
+ * @param param1.target The watcher being displayed.
+ * @param param1.busy Whether a watcher action is in progress.
+ * @param param1.controlError An error from a watcher control action.
+ * @param param1.onToggle Called to pause or resume the watcher.
+ * @returns The watcher status section.
+ */
 export function WatcherStatus({
   watcher,
   target,
@@ -16,7 +26,8 @@ export function WatcherStatus({
   const status = watcher.status === "stopped" ? "off" : watcher.status;
   const isPaused = watcher.status === "paused";
   const action = `${isPaused ? "Resume" : "Pause"} ${target} watcher`;
-  const label = target === "source" ? "Source watcher" : "Documentation watcher";
+  const label =
+    target === "source" ? "Source watcher" : "Documentation watcher";
 
   return (
     <section aria-label={label}>
@@ -24,7 +35,9 @@ export function WatcherStatus({
         <div className="watcher-label">
           <span className="eyebrow">{label.toUpperCase()}</span>
           {(controlError || watcher.error) && (
-            <span className="watcher-error error" role="status">{controlError || watcher.error}</span>
+            <span className="watcher-error error" role="status">
+              {controlError || watcher.error}
+            </span>
           )}
         </div>
         <div className="watcher-controls">
@@ -37,8 +50,19 @@ export function WatcherStatus({
             disabled={busy || (watcher.status !== "watching" && !isPaused)}
             onClick={onToggle}
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
-              {isPaused ? <path d="M8 5v14l11-7z" /> : <path d="M6 5h4v14H6zm8 0h4v14h-4z" />}
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              aria-hidden="true"
+              focusable="false"
+            >
+              {isPaused ? (
+                <path d="M8 5v14l11-7z" />
+              ) : (
+                <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+              )}
             </svg>
           </button>
         </div>

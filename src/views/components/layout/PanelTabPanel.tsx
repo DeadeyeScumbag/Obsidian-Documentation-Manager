@@ -8,6 +8,17 @@ interface PanelTabPanelProps extends PropsWithChildren {
   panelRef?: RefObject<HTMLElement | null>;
 }
 
+/**
+ * Renders a labeled panel for a dashboard tab.
+ * @param param1 The tab panel properties.
+ * @param param1.id The panel element identifier.
+ * @param param1.className The panel CSS class.
+ * @param param1.labelledBy The identifier of the labeling tab.
+ * @param param1.hidden Whether the panel is hidden.
+ * @param param1.panelRef An optional reference to the panel element.
+ * @param param1.children The panel content.
+ * @returns The tab panel section.
+ */
 export function PanelTabPanel({
   id,
   className,

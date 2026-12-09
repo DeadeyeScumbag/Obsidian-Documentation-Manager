@@ -1,6 +1,5 @@
 ---
-fileName: "[OverlayScrollbar.tsx](vscode://file/storage/Projects/Obsidian%20Doc\
-  umentation%20Manager/src/views/components/layout/OverlayScrollbar.tsx)"
+fileName: "[OverlayScrollbar.tsx](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/components/layout/OverlayScrollbar.tsx)"
 componentType: reactComponent
 Status: alpha
 Platforms: Both
@@ -9,13 +8,12 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[overlay-scrollbar.test](tests/overlay-scrollbar.test.md)"
   - "[documentationPanelApp](src/views/documentationPanelApp.md)"
 ---
 # getScrollbarMetrics
 ---
 <!-- id:functionDescription -->
-
+Calculates the overlay scrollbar thumb size and position.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -58,7 +56,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.scrollHeight.default -->
 <!-- id:propsTable.scrollHeight.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The total scrollable content height.</td>
 <!-- /id:propsTable.scrollHeight.desciption -->
 </tr>
 <!-- /id:propsTable.scrollHeight -->
@@ -77,7 +75,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.viewportHeight.default -->
 <!-- id:propsTable.viewportHeight.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The visible viewport height.</td>
 <!-- /id:propsTable.viewportHeight.desciption -->
 </tr>
 <!-- /id:propsTable.viewportHeight -->
@@ -96,7 +94,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.scrollTop.default -->
 <!-- id:propsTable.scrollTop.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The current scroll offset.</td>
 <!-- /id:propsTable.scrollTop.desciption -->
 </tr>
 <!-- /id:propsTable.scrollTop -->
@@ -115,7 +113,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>viewportHeight</code></td>
 <!-- /id:propsTable.trackHeight.default -->
 <!-- id:propsTable.trackHeight.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The scrollbar track height.</td>
 <!-- /id:propsTable.trackHeight.desciption -->
 </tr>
 <!-- /id:propsTable.trackHeight -->
@@ -137,7 +135,7 @@ getScrollbarMetrics(scrollHeight, viewportHeight, scrollTop, trackHeight);
 # OverlayScrollbar
 ---
 <!-- id:functionDescription -->
-
+Renders an interactive overlay scrollbar for the dashboard.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -149,7 +147,7 @@ getScrollbarMetrics(scrollHeight, viewportHeight, scrollTop, trackHeight);
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: React.JSX.Element | null
+### Returns: JSX.Element | null
 <!-- /id:returns -->
 <!-- id:example -->
 ### Usage example

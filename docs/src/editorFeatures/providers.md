@@ -1,6 +1,5 @@
 ---
-fileName: "[providers.ts](vscode://file/storage/Projects/Obsidian%20Documentati\
-  on%20Manager/src/editorFeatures/providers.ts)"
+fileName: "[providers.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/editorFeatures/providers.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,15 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[documentActions](src/views/documentActions.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
-  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
+whereUsed: []
 ---
 # createHeaderCodeLensProvider
 ---
 <!-- id:functionDescription -->
-
+Creates a CodeLens provider for paired documentation actions and task progress.
 <!-- /id:functionDescription -->
 ## Props
 ---

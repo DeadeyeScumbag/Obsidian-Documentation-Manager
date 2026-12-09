@@ -1,6 +1,5 @@
 ---
-fileName: "[cleanup.ts](vscode://file/storage/Projects/Obsidian%20Documentation\
-  %20Manager/src/fileSync/scheduling/cleanup.ts)"
+fileName: "[cleanup.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/scheduling/cleanup.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,28 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[sync-cleanup-checkpoint.test](tests/sync-cleanup-checkpoint.test.md)"
-  - "[docSync](src/commands/docSync.md)"
-  - "[obsidianLinkRepair](src/commands/obsidianLinkRepair.md)"
-  - "[propsEditor](src/commands/propsEditor.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
-  - "[handlers](src/fileSync/errorHandling/handlers.md)"
-  - "[tags](src/fileSync/fileParsing/tags.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
-  - "[srcWatcher](src/fileSync/fileWatchers/srcWatcher.md)"
-  - "[mutation](src/fileSync/indexing/mutation.md)"
-  - "[crud](src/fileSync/markdown/crud.md)"
-  - "[obsidianLinkUpdates](src/fileSync/markdown/obsidianLinkUpdates.md)"
-  - "[locking](src/fileSync/scheduling/locking.md)"
-  - "[queue](src/fileSync/scheduling/queue.md)"
-  - "[validation](src/fileSync/scheduling/validation.md)"
+whereUsed: []
 ---
 # scheduleCleanup
 ---
 <!-- id:functionDescription -->
-
+Schedules debounced documentation cleanup for a deleted source.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -72,7 +55,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The deleted source path.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -91,7 +74,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.kind.default -->
 <!-- id:propsTable.kind.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The deleted target type.</td>
 <!-- /id:propsTable.kind.desciption -->
 </tr>
 <!-- /id:propsTable.kind -->
@@ -113,7 +96,7 @@ scheduleCleanup(targetPath, kind);
 # executeCleanup
 ---
 <!-- id:functionDescription -->
-
+Removes documentation for a source that remains deleted after the debounce.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -156,7 +139,7 @@ scheduleCleanup(targetPath, kind);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The deleted source path.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -175,7 +158,7 @@ scheduleCleanup(targetPath, kind);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.kind.default -->
 <!-- id:propsTable.kind.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The deleted target type.</td>
 <!-- /id:propsTable.kind.desciption -->
 </tr>
 <!-- /id:propsTable.kind -->
@@ -194,7 +177,7 @@ scheduleCleanup(targetPath, kind);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.timer.default -->
 <!-- id:propsTable.timer.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The timer identifying the pending cleanup.</td>
 <!-- /id:propsTable.timer.desciption -->
 </tr>
 <!-- /id:propsTable.timer -->
@@ -216,7 +199,7 @@ executeCleanup(targetPath, kind, timer);
 # clearKnownTarget
 ---
 <!-- id:functionDescription -->
-
+Clears indexes for a removed source and refreshes affected dependencies.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -259,7 +242,7 @@ executeCleanup(targetPath, kind, timer);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The removed source path.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -278,7 +261,7 @@ executeCleanup(targetPath, kind, timer);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.kind.default -->
 <!-- id:propsTable.kind.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The removed target type.</td>
 <!-- /id:propsTable.kind.desciption -->
 </tr>
 <!-- /id:propsTable.kind -->
@@ -300,7 +283,7 @@ clearKnownTarget(targetPath, kind);
 # clearPendingDelete
 ---
 <!-- id:functionDescription -->
-
+Cancels a pending deletion for a path.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -343,7 +326,7 @@ clearKnownTarget(targetPath, kind);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.filePath.default -->
 <!-- id:propsTable.filePath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The path whose deletion should be cancelled.</td>
 <!-- /id:propsTable.filePath.desciption -->
 </tr>
 <!-- /id:propsTable.filePath -->
@@ -365,7 +348,7 @@ clearPendingDelete(filePath);
 # clearDeleteTimer
 ---
 <!-- id:functionDescription -->
-
+Clears a deletion timer for a path.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -408,7 +391,7 @@ clearPendingDelete(filePath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.filePath.default -->
 <!-- id:propsTable.filePath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The path whose timer should be cleared.</td>
 <!-- /id:propsTable.filePath.desciption -->
 </tr>
 <!-- /id:propsTable.filePath -->
@@ -430,7 +413,7 @@ clearDeleteTimer(filePath);
 # clearPendingTimersForSubtree
 ---
 <!-- id:functionDescription -->
-
+Clears deletion timers for paths within a directory subtree.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -473,7 +456,7 @@ clearDeleteTimer(filePath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.dir.default -->
 <!-- id:propsTable.dir.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The subtree root.</td>
 <!-- /id:propsTable.dir.desciption -->
 </tr>
 <!-- /id:propsTable.dir -->

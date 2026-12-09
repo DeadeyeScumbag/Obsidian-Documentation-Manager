@@ -1,6 +1,5 @@
 ---
-fileName: "[docPropsMigration.ts](vscode://file/storage/Projects/Obsidian%20Doc\
-  umentation%20Manager/src/config/docPropsMigration.ts)"
+fileName: "[docPropsMigration.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/config/docPropsMigration.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,56 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[doc-props-migration.test](tests/doc-props-migration.test.md)"
-  - "[markdown-table-style.test](tests/markdown-table-style.test.md)"
-  - "[source-extension-watcher.test](tests/source-extension-watcher.test.md)"
-  - "[startup-sync-lifecycle.test](tests/startup-sync-lifecycle.test.md)"
-  - "[typed-doc-properties.test](tests/typed-doc-properties.test.md)"
-  - "[docSync](src/commands/docSync.md)"
-  - "[obsidianLinkRepair](src/commands/obsidianLinkRepair.md)"
-  - "[propsEditor](src/commands/propsEditor.md)"
-  - "[startupSync](src/commands/startupSync.md)"
-  - "[constants](src/config/constants.md)"
-  - "[helpers](src/editorFeatures/helpers.md)"
-  - "[providers](src/editorFeatures/providers.md)"
-  - "[dashboardSettings](src/views/dashboardSettings.md)"
-  - "[documentActions](src/views/documentActions.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
-  - "[checks](src/fileSync/errorHandling/checks.md)"
-  - "[handlers](src/fileSync/errorHandling/handlers.md)"
-  - "[dependencies](src/fileSync/fileParsing/dependencies.md)"
-  - "[tags](src/fileSync/fileParsing/tags.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[resolution](src/fileSync/fileSystem/resolution.md)"
-  - "[validation](src/fileSync/fileSystem/validation.md)"
-  - "[changeTracking](src/fileSync/fileWatchers/changeTracking.md)"
-  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
-  - "[fileTracking](src/fileSync/fileWatchers/fileTracking.md)"
-  - "[srcWatcher](src/fileSync/fileWatchers/srcWatcher.md)"
-  - "[validation](src/fileSync/fileWatchers/validation.md)"
-  - "[crud](src/fileSync/markdown/crud.md)"
-  - "[obsidianLinkUpdates](src/fileSync/markdown/obsidianLinkUpdates.md)"
-  - "[rootIndex](src/fileSync/markdown/rootIndex.md)"
-  - "[validation](src/fileSync/markdown/validation.md)"
-  - "[mutations](src/fileSync/paths/mutations.md)"
-  - "[validation](src/fileSync/paths/validation.md)"
-  - "[cleanup](src/fileSync/scheduling/cleanup.md)"
-  - "[locking](src/fileSync/scheduling/locking.md)"
-  - "[queue](src/fileSync/scheduling/queue.md)"
-  - "[validation](src/fileSync/scheduling/validation.md)"
-  - "[componentInference](src/fileSync/tsParsing/componentInference.md)"
-  - "[files](src/fileSync/tsParsing/files.md)"
-  - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
-  - "[propTables](src/fileSync/markdown/blocks/propTables.md)"
-  - "[tables](src/fileSync/markdown/blocks/tables.md)"
-  - "[checkbox](src/fileSync/markdown/primitives/checkbox.md)"
-  - "[links](src/fileSync/markdown/primitives/links.md)"
+whereUsed: []
 ---
 # migrateDocPropsSettings
 ---
 <!-- id:functionDescription -->
-
+Migrates legacy document property settings into the typed property configuration.
 <!-- /id:functionDescription -->
 ## Props
 ---

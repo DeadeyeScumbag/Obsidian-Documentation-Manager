@@ -1,6 +1,5 @@
 ---
-fileName: "[ActivityPanel.tsx](vscode://file/storage/Projects/Obsidian%20Docume\
-  ntation%20Manager/src/views/components/ActivityPanel.tsx)"
+fileName: "[ActivityPanel.tsx](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/components/ActivityPanel.tsx)"
 componentType: reactComponent
 Status: alpha
 Platforms: Both
@@ -9,13 +8,12 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[completion-summary.test](tests/completion-summary.test.md)"
   - "[documentationPanelApp](src/views/documentationPanelApp.md)"
 ---
 # ActivityPanel
 ---
 <!-- id:functionDescription -->
-
+Renders documentation health, completion, sync actions, and property editors.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -195,6 +193,44 @@ whereUsed:
 <!-- /id:propsTable.addingProperty.desciption -->
 </tr>
 <!-- /id:propsTable.addingProperty -->
+<!-- id:propsTable.removingProperty -->
+<tr>
+<!-- id:propsTable.removingProperty.name -->
+<td style="vertical-align: middle;"><code>removingProperty</code></td>
+<!-- /id:propsTable.removingProperty.name -->
+<!-- id:propsTable.removingProperty.type -->
+<td style="vertical-align: middle; text-align: center;"><code>boolean</code></td>
+<!-- /id:propsTable.removingProperty.type -->
+<!-- id:propsTable.removingProperty.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.removingProperty.req -->
+<!-- id:propsTable.removingProperty.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.removingProperty.default -->
+<!-- id:propsTable.removingProperty.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.removingProperty.desciption -->
+</tr>
+<!-- /id:propsTable.removingProperty -->
+<!-- id:propsTable.removePropertyDisabled -->
+<tr>
+<!-- id:propsTable.removePropertyDisabled.name -->
+<td style="vertical-align: middle;"><code>removePropertyDisabled</code></td>
+<!-- /id:propsTable.removePropertyDisabled.name -->
+<!-- id:propsTable.removePropertyDisabled.type -->
+<td style="vertical-align: middle; text-align: center;"><code>boolean</code></td>
+<!-- /id:propsTable.removePropertyDisabled.type -->
+<!-- id:propsTable.removePropertyDisabled.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.removePropertyDisabled.req -->
+<!-- id:propsTable.removePropertyDisabled.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.removePropertyDisabled.default -->
+<!-- id:propsTable.removePropertyDisabled.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.removePropertyDisabled.desciption -->
+</tr>
+<!-- /id:propsTable.removePropertyDisabled -->
 <!-- id:propsTable.syncBusy -->
 <tr>
 <!-- id:propsTable.syncBusy.name -->
@@ -353,7 +389,7 @@ whereUsed:
 <td style="vertical-align: middle;"><code>onAddProperty</code></td>
 <!-- /id:propsTable.onAddProperty.name -->
 <!-- id:propsTable.onAddProperty.type -->
-<td style="vertical-align: middle; text-align: center;"><code>(name: string, value: DocPropertyValue) => void</code></td>
+<td style="vertical-align: middle; text-align: center;"><code>(name: string, field: DocPropertyDefinition) => void</code></td>
 <!-- /id:propsTable.onAddProperty.type -->
 <!-- id:propsTable.onAddProperty.req -->
 <td style="vertical-align: middle; text-align: center;"><code>true</code></td>
@@ -366,6 +402,25 @@ whereUsed:
 <!-- /id:propsTable.onAddProperty.desciption -->
 </tr>
 <!-- /id:propsTable.onAddProperty -->
+<!-- id:propsTable.onRemoveProperty -->
+<tr>
+<!-- id:propsTable.onRemoveProperty.name -->
+<td style="vertical-align: middle;"><code>onRemoveProperty</code></td>
+<!-- /id:propsTable.onRemoveProperty.name -->
+<!-- id:propsTable.onRemoveProperty.type -->
+<td style="vertical-align: middle; text-align: center;"><code>((name: string) => void) | undefined</code></td>
+<!-- /id:propsTable.onRemoveProperty.type -->
+<!-- id:propsTable.onRemoveProperty.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.onRemoveProperty.req -->
+<!-- id:propsTable.onRemoveProperty.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.onRemoveProperty.default -->
+<!-- id:propsTable.onRemoveProperty.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.onRemoveProperty.desciption -->
+</tr>
+<!-- /id:propsTable.onRemoveProperty -->
 <!-- id:propsTable.onPropertyTextFocus -->
 <tr>
 <!-- id:propsTable.onPropertyTextFocus.name -->
@@ -461,6 +516,44 @@ whereUsed:
 <!-- /id:propsTable.onSyncAll.desciption -->
 </tr>
 <!-- /id:propsTable.onSyncAll -->
+<!-- id:propsTable.onOpenHealthFinding -->
+<tr>
+<!-- id:propsTable.onOpenHealthFinding.name -->
+<td style="vertical-align: middle;"><code>onOpenHealthFinding</code></td>
+<!-- /id:propsTable.onOpenHealthFinding.name -->
+<!-- id:propsTable.onOpenHealthFinding.type -->
+<td style="vertical-align: middle; text-align: center;"><code>((index: number) => void) | undefined</code></td>
+<!-- /id:propsTable.onOpenHealthFinding.type -->
+<!-- id:propsTable.onOpenHealthFinding.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.onOpenHealthFinding.req -->
+<!-- id:propsTable.onOpenHealthFinding.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.onOpenHealthFinding.default -->
+<!-- id:propsTable.onOpenHealthFinding.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.onOpenHealthFinding.desciption -->
+</tr>
+<!-- /id:propsTable.onOpenHealthFinding -->
+<!-- id:propsTable.onOpenProjectHealthFile -->
+<tr>
+<!-- id:propsTable.onOpenProjectHealthFile.name -->
+<td style="vertical-align: middle;"><code>onOpenProjectHealthFile</code></td>
+<!-- /id:propsTable.onOpenProjectHealthFile.name -->
+<!-- id:propsTable.onOpenProjectHealthFile.type -->
+<td style="vertical-align: middle; text-align: center;"><code>((index: number) => void) | undefined</code></td>
+<!-- /id:propsTable.onOpenProjectHealthFile.type -->
+<!-- id:propsTable.onOpenProjectHealthFile.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.onOpenProjectHealthFile.req -->
+<!-- id:propsTable.onOpenProjectHealthFile.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.onOpenProjectHealthFile.default -->
+<!-- id:propsTable.onOpenProjectHealthFile.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.onOpenProjectHealthFile.desciption -->
+</tr>
+<!-- /id:propsTable.onOpenProjectHealthFile -->
 <!-- id:propsTable.onComponentSuggestion -->
 <tr>
 <!-- id:propsTable.onComponentSuggestion.name -->
@@ -503,7 +596,7 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: React.JSX.Element
+### Returns: JSX.Element
 <!-- /id:returns -->
 <!-- id:example -->
 ### Usage example

@@ -1,6 +1,5 @@
 ---
-fileName: "[writeStability.ts](vscode://file/storage/Projects/Obsidian%20Docume\
-  ntation%20Manager/src/fileSync/fileWatchers/writeStability.ts)"
+fileName: "[writeStability.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/fileWatchers/writeStability.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -15,7 +14,7 @@ whereUsed:
 # WriteStability.queue
 ---
 <!-- id:functionDescription -->
-
+Queues a file event until its writes have settled.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -58,7 +57,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.event.default -->
 <!-- id:propsTable.event.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The initial add or change event.</td>
 <!-- /id:propsTable.event.desciption -->
 </tr>
 <!-- /id:propsTable.event -->
@@ -77,7 +76,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.path.default -->
 <!-- id:propsTable.path.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The file path to monitor.</td>
 <!-- /id:propsTable.path.desciption -->
 </tr>
 <!-- /id:propsTable.path -->
@@ -96,7 +95,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.threshold.default -->
 <!-- id:propsTable.threshold.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The required stable duration in milliseconds.</td>
 <!-- /id:propsTable.threshold.desciption -->
 </tr>
 <!-- /id:propsTable.threshold -->
@@ -115,7 +114,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.interval.default -->
 <!-- id:propsTable.interval.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The polling interval in milliseconds.</td>
 <!-- /id:propsTable.interval.desciption -->
 </tr>
 <!-- /id:propsTable.interval -->
@@ -137,7 +136,7 @@ instance.queue(event, path, threshold, interval);
 # WriteStability.cancel
 ---
 <!-- id:functionDescription -->
-
+Cancels a pending file event.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -180,7 +179,7 @@ instance.queue(event, path, threshold, interval);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.path.default -->
 <!-- id:propsTable.path.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The file path to cancel.</td>
 <!-- /id:propsTable.path.desciption -->
 </tr>
 <!-- /id:propsTable.path -->
@@ -202,7 +201,7 @@ instance.cancel(path);
 # WriteStability.clear
 ---
 <!-- id:functionDescription -->
-
+Cancels all pending file events.
 <!-- /id:functionDescription -->
 ## Props
 ---

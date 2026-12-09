@@ -1,6 +1,5 @@
 ---
-fileName: "[FormField.tsx](vscode://file/storage/Projects/Obsidian%20Documentat\
-  ion%20Manager/src/views/components/fields/FormField.tsx)"
+fileName: "[FormField.tsx](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/components/fields/FormField.tsx)"
 componentType: reactComponent
 Status: alpha
 Platforms: Both
@@ -11,12 +10,11 @@ Author:
 whereUsed:
   - "[PropertyEditor](src/views/components/fields/PropertyEditor.md)"
   - "[PropertyOptionsField](src/views/components/fields/PropertyOptionsField.md)"
-  - "[AddPropertyForm](src/views/components/forms/AddPropertyForm.md)"
 ---
 # FormField
 ---
 <!-- id:functionDescription -->
-
+Wraps a form control in a labeled property field.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -86,7 +84,7 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: React.JSX.Element
+### Returns: JSX.Element
 <!-- /id:returns -->
 <!-- id:example -->
 ### Usage example

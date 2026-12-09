@@ -1,6 +1,5 @@
 ---
-fileName: "[templateConflictPrompt.ts](vscode://file/storage/Projects/Obsidian%\
-  20Documentation%20Manager/src/fileSync/markdown/templateConflictPrompt.ts)"
+fileName: "[templateConflictPrompt.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/markdown/templateConflictPrompt.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -9,13 +8,12 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[template-conflict-prompt.test](tests/template-conflict-prompt.test.md)"
   - "[crud](src/fileSync/markdown/crud.md)"
 ---
 # chooseTemplateSections
 ---
 <!-- id:functionDescription -->
-
+Prompts for which existing sections to retain during a template update.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -58,7 +56,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.documentPath.default -->
 <!-- id:propsTable.documentPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The affected document path.</td>
 <!-- /id:propsTable.documentPath.desciption -->
 </tr>
 <!-- /id:propsTable.documentPath -->
@@ -77,7 +75,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.conflicts.default -->
 <!-- id:propsTable.conflicts.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The conflicting sections to choose between.</td>
 <!-- /id:propsTable.conflicts.desciption -->
 </tr>
 <!-- /id:propsTable.conflicts -->
@@ -96,7 +94,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>[]</code></td>
 <!-- /id:propsTable.additions.default -->
 <!-- id:propsTable.additions.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The new sections to preview.</td>
 <!-- /id:propsTable.additions.desciption -->
 </tr>
 <!-- /id:propsTable.additions -->
@@ -110,7 +108,7 @@ whereUsed:
 ### Usage example
 
 ```ts
-chooseTemplateSections(documentPath, conflicts);
+chooseTemplateSections(documentPath, conflicts, additions);
 ```
 <!-- /id:example -->
 

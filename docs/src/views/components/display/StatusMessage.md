@@ -1,6 +1,5 @@
 ---
-fileName: "[StatusMessage.tsx](vscode://file/storage/Projects/Obsidian%20Docume\
-  ntation%20Manager/src/views/components/display/StatusMessage.tsx)"
+fileName: "[StatusMessage.tsx](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/components/display/StatusMessage.tsx)"
 componentType: reactComponent
 Status: alpha
 Platforms: Both
@@ -12,16 +11,14 @@ whereUsed:
   - "[ActivityPanel](src/views/components/ActivityPanel.md)"
   - "[AddPropertyForm](src/views/components/forms/AddPropertyForm.md)"
   - "[PropertiesForm](src/views/components/forms/PropertiesForm.md)"
-  - "[PropsTableHeaderContent](src/views/components/forms/PropsTableHeaderConte\
-    nt.md)"
+  - "[PropsTableHeaderContent](src/views/components/forms/PropsTableHeaderContent.md)"
   - "[SettingEditor](src/views/components/forms/SettingEditor.md)"
-  - "[TableHeaderCellEditor](src/views/components/forms/TableHeaderCellEditor.m\
-    d)"
+  - "[TableHeaderCellEditor](src/views/components/forms/TableHeaderCellEditor.md)"
 ---
 # StatusMessage
 ---
 <!-- id:functionDescription -->
-
+Status message component
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -129,7 +126,7 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: React.JSX.Element
+### Returns: JSX.Element
 <!-- /id:returns -->
 <!-- id:example -->
 ### Usage example

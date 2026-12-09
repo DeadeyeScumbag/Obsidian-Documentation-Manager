@@ -1,7 +1,5 @@
 ---
-fileName: "[TableHeaderCellEditor.tsx](vscode://file/storage/Projects/Obsidian%\
-  20Documentation%20Manager/src/views/components/forms/TableHeaderCellEditor.ts\
-  x)"
+fileName: "[TableHeaderCellEditor.tsx](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/components/forms/TableHeaderCellEditor.tsx)"
 componentType: reactComponent
 Status: alpha
 Platforms: Both
@@ -10,13 +8,12 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[PropsTableHeaderContent](src/views/components/forms/PropsTableHeaderConte\
-    nt.md)"
+  - "[PropsTableHeaderContent](src/views/components/forms/PropsTableHeaderContent.md)"
 ---
 # TableHeaderCellEditor
 ---
 <!-- id:functionDescription -->
-
+Edits one property table header cell and its style.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -219,7 +216,7 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: React.JSX.Element
+### Returns: JSX.Element
 <!-- /id:returns -->
 <!-- id:example -->
 ### Usage example

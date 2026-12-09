@@ -57,10 +57,7 @@ describe("remapDirectImportsSubtree", () => {
   });
 
   it("remaps external imports and marks the new target for refresh", () => {
-    directImportsByFile.set(
-      "src/consumer.ts",
-      new Set(["src/feature/old.ts"]),
-    );
+    directImportsByFile.set("src/consumer.ts", new Set(["src/feature/old.ts"]));
 
     const affected = remapDirectImportsSubtree(
       "src/feature/old.ts",
@@ -74,15 +71,9 @@ describe("remapDirectImportsSubtree", () => {
   });
 
   it("marks dependencies when a source file moves into a new subtree", () => {
-    directImportsByFile.set(
-      "src/feature/old.ts",
-      new Set(["src/shared.ts"]),
-    );
+    directImportsByFile.set("src/feature/old.ts", new Set(["src/shared.ts"]));
 
-    const affected = remapDirectImportsSubtree(
-      "src/feature",
-      "src/moved",
-    );
+    const affected = remapDirectImportsSubtree("src/feature", "src/moved");
 
     expect(directImportsByFile.get("src/moved/old.ts")).toEqual(
       new Set(["src/shared.ts"]),

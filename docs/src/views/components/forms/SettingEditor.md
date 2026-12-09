@@ -1,6 +1,5 @@
 ---
-fileName: "[SettingEditor.tsx](vscode://file/storage/Projects/Obsidian%20Docume\
-  ntation%20Manager/src/views/components/forms/SettingEditor.tsx)"
+fileName: "[SettingEditor.tsx](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/components/forms/SettingEditor.tsx)"
 componentType: reactComponent
 Status: alpha
 Platforms: Both
@@ -9,15 +8,13 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[setting-editor-interaction.test](tests/setting-editor-interaction.test.md)"
-  - "[setting-editor.test](tests/setting-editor.test.md)"
   - "[documentationPanelApp](src/views/documentationPanelApp.md)"
   - "[SettingsPanel](src/views/components/SettingsPanel.md)"
 ---
 # SettingEditor
 ---
 <!-- id:functionDescription -->
-
+Selects and renders an editor for a dashboard setting.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -239,7 +236,7 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: React.JSX.Element
+### Returns: JSX.Element
 <!-- /id:returns -->
 <!-- id:example -->
 ### Usage example

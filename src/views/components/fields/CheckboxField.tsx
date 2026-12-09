@@ -7,6 +7,17 @@ interface CheckboxFieldProps {
   onChange(checked: boolean): void;
 }
 
+/**
+ * Renders a controlled checkbox with an optional visible label.
+ * @param param1 The checkbox properties.
+ * @param param1.checked The current checked state.
+ * @param param1.label The optional visible label.
+ * @param param1.ariaLabel The optional accessible label.
+ * @param param1.className The label's CSS class.
+ * @param param1.disabled Whether the checkbox is disabled.
+ * @param param1.onChange Receives the updated checked state.
+ * @returns The checkbox or labeled checkbox.
+ */
 export function CheckboxField({
   checked,
   label,

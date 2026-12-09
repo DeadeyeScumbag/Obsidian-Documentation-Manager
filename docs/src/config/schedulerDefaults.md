@@ -1,6 +1,5 @@
 ---
-fileName: "[schedulerDefaults.ts](vscode://file/storage/Projects/Obsidian%20Doc\
-  umentation%20Manager/src/config/schedulerDefaults.ts)"
+fileName: "[schedulerDefaults.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/config/schedulerDefaults.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -10,17 +9,13 @@ Author:
   - deadman
 whereUsed:
   - "[extension](extension.md)"
-  - "[doc-props-config.test](tests/doc-props-config.test.md)"
-  - "[root-completion-refresh.test](tests/root-completion-refresh.test.md)"
-  - "[scheduler-defaults.test](tests/scheduler-defaults.test.md)"
-  - "[startup-sync-lifecycle.test](tests/startup-sync-lifecycle.test.md)"
   - "[config](src/config/config.md)"
   - "[dashboardSettings](src/views/dashboardSettings.md)"
 ---
 # initializeSchedulerDefaults
 ---
 <!-- id:functionDescription -->
-
+Loads stored scheduler defaults or measures them if none are valid.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -63,7 +58,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.storage.default -->
 <!-- id:propsTable.storage.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The storage containing measured defaults.</td>
 <!-- /id:propsTable.storage.desciption -->
 </tr>
 <!-- /id:propsTable.storage -->
@@ -82,7 +77,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.root.default -->
 <!-- id:propsTable.root.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The workspace root to benchmark when necessary.</td>
 <!-- /id:propsTable.root.desciption -->
 </tr>
 <!-- /id:propsTable.root -->
@@ -104,7 +99,7 @@ initializeSchedulerDefaults(storage, root);
 # reanalyzeSchedulerDefaults
 ---
 <!-- id:functionDescription -->
-
+Benchmarks the workspace and stores new scheduler defaults.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -147,7 +142,7 @@ initializeSchedulerDefaults(storage, root);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.storage.default -->
 <!-- id:propsTable.storage.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The storage for the measured defaults.</td>
 <!-- /id:propsTable.storage.desciption -->
 </tr>
 <!-- /id:propsTable.storage -->
@@ -166,7 +161,7 @@ initializeSchedulerDefaults(storage, root);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.root.default -->
 <!-- id:propsTable.root.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The workspace root to benchmark.</td>
 <!-- /id:propsTable.root.desciption -->
 </tr>
 <!-- /id:propsTable.root -->
@@ -188,7 +183,7 @@ reanalyzeSchedulerDefaults(storage, root);
 # applyAnalyzedSchedulerOverrides
 ---
 <!-- id:functionDescription -->
-
+Replaces explicitly configured scheduler values with analyzed defaults.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -231,7 +226,7 @@ reanalyzeSchedulerDefaults(storage, root);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.settings.default -->
 <!-- id:propsTable.settings.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The scheduler configuration to update.</td>
 <!-- /id:propsTable.settings.desciption -->
 </tr>
 <!-- /id:propsTable.settings -->
@@ -250,7 +245,7 @@ reanalyzeSchedulerDefaults(storage, root);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.target.default -->
 <!-- id:propsTable.target.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The configuration scope to update.</td>
 <!-- /id:propsTable.target.desciption -->
 </tr>
 <!-- /id:propsTable.target -->
@@ -405,7 +400,7 @@ applyAnalyzedSchedulerOverrides(settings, target, defaults);
 # getSchedulerSetting
 ---
 <!-- id:functionDescription -->
-
+Resolves a scheduler setting using explicit configuration or measured defaults.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -448,7 +443,7 @@ applyAnalyzedSchedulerOverrides(settings, target, defaults);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.settings.default -->
 <!-- id:propsTable.settings.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The configuration to inspect.</td>
 <!-- /id:propsTable.settings.desciption -->
 </tr>
 <!-- /id:propsTable.settings -->
@@ -467,7 +462,7 @@ applyAnalyzedSchedulerOverrides(settings, target, defaults);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.key.default -->
 <!-- id:propsTable.key.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The scheduler setting name.</td>
 <!-- /id:propsTable.key.desciption -->
 </tr>
 <!-- /id:propsTable.key -->
@@ -486,7 +481,7 @@ applyAnalyzedSchedulerOverrides(settings, target, defaults);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.fallback.default -->
 <!-- id:propsTable.fallback.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The value to use if no setting is available.</td>
 <!-- /id:propsTable.fallback.desciption -->
 </tr>
 <!-- /id:propsTable.fallback -->

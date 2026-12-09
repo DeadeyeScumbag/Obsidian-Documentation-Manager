@@ -6,12 +6,20 @@
   ],
   "settings": {
     "debug.javascript.enableNetworkView": false,
-    "source-doc-watcher.sourceRoots": [
-      "src"
+    "source-doc-watcher.sourceRoots": ["src"],
+    "source-doc-watcher.sourceFileExtensions": [".ts", ".tsx"],
+    "source-doc-watcher.ignoreFileExtensions": [
+      ".spec.ts",
+      ".test.tsx",
+      ".d.ts",
+      ".config.ts",
+      ".setup.ts",
     ],
-    "source-doc-watcher.sourceFileExtensions": [
-      ".ts",
-      ".tsx"
+    "source-doc-watcher.ignoredFiles": [
+      "types.ts",
+      "legacy.tsx",
+      "redirect.ts",
+      "index.ts",
     ],
   },
 }

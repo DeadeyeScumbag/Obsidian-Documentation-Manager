@@ -2,7 +2,9 @@
 import { act, fireEvent, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
-vi.mock("../src/views/components/layout/OverlayScrollbar", () => ({ OverlayScrollbar: () => null }));
+vi.mock("../src/views/components/layout/OverlayScrollbar", () => ({
+  OverlayScrollbar: () => null,
+}));
 
 afterEach(() => {
   vi.useRealTimers();
@@ -12,51 +14,115 @@ afterEach(() => {
 
 it("defers autosaves while text or multiline properties are focused", async () => {
   vi.useFakeTimers();
-  const postMessage = vi.fn();
+  const saveRevisions: number[] = [];
+  const postMessage = vi.fn((message: { type: string; revision?: number }) => {
+    if (message.type === "saveProperties" && message.revision !== undefined)
+      saveRevisions.push(message.revision);
+  });
   vi.stubGlobal("acquireVsCodeApi", () => ({ postMessage }));
   vi.stubGlobal("matchMedia", () => ({ matches: true }));
   document.body.innerHTML = '<div id="root"></div>';
-  await act(async () => { await import("../src/views/documentationPanelApp"); });
+  await act(async () => {
+    await import("../src/views/documentationPanelApp");
+  });
   const state = {
-    watcher: { status: "stopped" }, documentationWatcher: { status: "stopped" }, pendingFiles: [], settingGroups: [], componentKinds: [],
+    watcher: { status: "stopped" },
+    documentationWatcher: { status: "stopped" },
+    pendingFiles: [],
+    settingGroups: [],
+    componentKinds: [],
     propertiesFile: "/docs/file.md",
     hasSyncedMarkdown: true,
     properties: [
       { key: "sizes", type: "list", value: [2], options: [] },
       { key: "note", type: "text", value: "old", options: [] },
       { key: "enabled", type: "checkbox", value: false, options: [] },
-      { key: "broken", type: "text", value: "fallback", options: [], invalidValue: true },
+      {
+        key: "broken",
+        type: "text",
+        value: "fallback",
+        options: [],
+        invalidValue: true,
+      },
       { key: "nested", value: "value: true", options: [], readOnly: true },
     ],
   };
   act(() => {
-    window.dispatchEvent(new MessageEvent("message", { data: {
-      type: "state", state,
-    } }));
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        data: {
+          type: "state",
+          state,
+        },
+      }),
+    );
   });
-  expect(screen.getByText('Existing value for "broken" is invalid. Edit the field to replace it.')).toBeTruthy();
-  expect(screen.getByRole("textbox", { name: /nested/ })).toHaveProperty("readOnly", true);
+  expect(
+    screen.getByText(
+      'Existing value for "broken" is invalid. Edit the field to replace it.',
+    ),
+  ).toBeTruthy();
+  expect(screen.getByRole("textbox", { name: /nested/ })).toHaveProperty(
+    "readOnly",
+    true,
+  );
   postMessage.mockClear();
-  fireEvent.change(screen.getByRole("textbox", { name: "New property name" }), { target: { value: "priority" } });
-  fireEvent.change(screen.getByRole("combobox", { name: "New property type" }), { target: { value: "number" } });
+  fireEvent.click(screen.getByRole("button", { name: "Add custom property" }));
+  fireEvent.change(screen.getByLabelText("Name"), {
+    target: { value: "priority" },
+  });
+  fireEvent.change(screen.getByLabelText("Type"), {
+    target: { value: "number" },
+  });
   fireEvent.click(screen.getByRole("button", { name: "Add property" }));
   expect(postMessage).toHaveBeenCalledWith({
-    type: "addProperty", filePath: "/docs/file.md", requestId: 1, name: "priority", value: 0,
+    type: "addProperty",
+    filePath: "/docs/file.md",
+    requestId: 1,
+    name: "priority",
+    field: { type: "number", default: 0, validValues: [] },
   });
-  expect(screen.getByRole("button", { name: "Add property" })).toHaveProperty("disabled", true);
-  act(() => window.dispatchEvent(new MessageEvent("message", { data: {
-    type: "addPropertyResult", filePath: "/docs/file.md", requestId: 0, success: true,
-  } })));
-  expect(screen.getByRole("button", { name: "Add property" })).toHaveProperty("disabled", true);
-  act(() => window.dispatchEvent(new MessageEvent("message", { data: {
-    type: "addPropertyResult", filePath: "/docs/file.md", requestId: 1, success: false, error: "Name already in use.",
-  } })));
+  expect(screen.getByRole("button", { name: "Add property" })).toHaveProperty(
+    "disabled",
+    true,
+  );
+  act(() =>
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        data: {
+          type: "addPropertyResult",
+          filePath: "/docs/file.md",
+          requestId: 0,
+          success: true,
+        },
+      }),
+    ),
+  );
+  expect(screen.getByRole("button", { name: "Add property" })).toHaveProperty(
+    "disabled",
+    true,
+  );
+  act(() =>
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        data: {
+          type: "addPropertyResult",
+          filePath: "/docs/file.md",
+          requestId: 1,
+          success: false,
+          error: "Name already in use.",
+        },
+      }),
+    ),
+  );
   expect(screen.getByText("Name already in use.")).toBeTruthy();
   postMessage.mockClear();
   const input = screen.getByRole("textbox", { name: "sizes" });
   fireEvent.click(screen.getByRole("checkbox", { name: "enabled" }));
   act(() => input.focus());
-  fireEvent.click(screen.getByRole("button", { name: "Remove sizes value 2 (1)" }));
+  fireEvent.click(
+    screen.getByRole("button", { name: "Remove sizes value 2 (1)" }),
+  );
   fireEvent.change(input, { target: { value: "3" } });
   fireEvent.keyDown(input, { key: "Enter" });
   act(() => vi.advanceTimersByTime(1000));
@@ -65,29 +131,49 @@ it("defers autosaves while text or multiline properties are focused", async () =
   act(() => note.focus());
   fireEvent.change(note, { target: { value: "new" } });
   act(() => {
-    window.dispatchEvent(new MessageEvent("message", { data: {
-      type: "state",
-      state: { ...state, properties: [...state.properties, { key: "priority", type: "number", value: 7, options: [] }] },
-    } }));
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        data: {
+          type: "state",
+          state: {
+            ...state,
+            properties: [
+              ...state.properties,
+              { key: "priority", type: "number", value: 7, options: [] },
+            ],
+          },
+        },
+      }),
+    );
   });
-  expect((screen.getByRole("spinbutton", { name: "priority" }) as HTMLInputElement).value).toBe("7");
+  expect(
+    (screen.getByRole("spinbutton", { name: "priority" }) as HTMLInputElement)
+      .value,
+  ).toBe("7");
   act(() => vi.advanceTimersByTime(1000));
   expect(postMessage).not.toHaveBeenCalled();
   expect(document.activeElement).toBe(note);
   act(() => note.blur());
   act(() => vi.advanceTimersByTime(401));
-  expect(postMessage).toHaveBeenCalledWith(expect.objectContaining({
-    type: "saveProperties", filePath: "/docs/file.md", values: { sizes: [3], note: "new", enabled: true, priority: 7 },
-  }));
+  expect(postMessage).toHaveBeenCalledWith(
+    expect.objectContaining({
+      type: "saveProperties",
+      filePath: "/docs/file.md",
+      values: { sizes: [3], note: "new", enabled: true, priority: 7 },
+    }),
+  );
   postMessage.mockClear();
   const broken = screen.getByRole("textbox", { name: "broken" });
   act(() => broken.focus());
   fireEvent.change(broken, { target: { value: "repaired" } });
   act(() => broken.blur());
   act(() => vi.advanceTimersByTime(401));
-  expect(postMessage).toHaveBeenCalledWith(expect.objectContaining({
-    type: "saveProperties", values: expect.objectContaining({ broken: "repaired" }),
-  }));
+  expect(postMessage).toHaveBeenCalledWith(
+    expect.objectContaining({
+      type: "saveProperties",
+      values: expect.objectContaining({ broken: "repaired" }),
+    }),
+  );
   postMessage.mockClear();
   act(() => input.focus());
   fireEvent.change(input, { target: { value: "1e999" } });
@@ -101,16 +187,112 @@ it("defers autosaves while text or multiline properties are focused", async () =
   fireEvent.keyDown(input, { key: "Enter" });
   act(() => input.blur());
   act(() => vi.advanceTimersByTime(401));
-  expect(postMessage).toHaveBeenCalledWith(expect.objectContaining({
-    type: "saveProperties", values: expect.objectContaining({ sizes: [3, 4], enabled: false }),
-  }));
+  expect(postMessage).toHaveBeenCalledWith(
+    expect.objectContaining({
+      type: "saveProperties",
+      values: expect.objectContaining({ sizes: [3, 4], enabled: false }),
+    }),
+  );
   act(() => input.focus());
   fireEvent.change(input, { target: { value: "unfinished" } });
   act(() => {
-    window.dispatchEvent(new MessageEvent("message", { data: {
-      type: "state",
-      state: { ...state, propertiesFile: "/docs/other.md" },
-    } }));
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        data: {
+          type: "state",
+          state: { ...state, propertiesFile: "/docs/other.md" },
+        },
+      }),
+    );
   });
-  expect((screen.getByRole("textbox", { name: "sizes" }) as HTMLInputElement).value).toBe("");
+  expect(
+    (screen.getByRole("textbox", { name: "sizes" }) as HTMLInputElement).value,
+  ).toBe("");
+  act(() => {
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        data: {
+          type: "state",
+          state: {
+            ...state,
+            propertiesFile: "/docs/third.md",
+            properties: [
+              { key: "note", type: "text", value: "old", options: [] },
+              {
+                key: "priority",
+                type: "number",
+                value: 3,
+                options: [],
+                documentOnly: true,
+              },
+            ],
+          },
+        },
+      }),
+    );
+  });
+  expect(screen.queryByRole("button", { name: "Remove note" })).toBeNull();
+  expect(
+    screen.getByRole("button", { name: "Remove priority" }),
+  ).toHaveProperty("disabled", true);
+  act(() => {
+    for (const revision of saveRevisions) {
+      window.dispatchEvent(
+        new MessageEvent("message", {
+          data: { type: "saveResult", revision, success: true },
+        }),
+      );
+    }
+  });
+  postMessage.mockClear();
+  fireEvent.click(screen.getByRole("button", { name: "Remove priority" }));
+  expect(postMessage).toHaveBeenCalledWith({
+    type: "removeProperty",
+    filePath: "/docs/third.md",
+    requestId: 1,
+    name: "priority",
+  });
+  expect(document.querySelector("form")?.hasAttribute("inert")).toBe(true);
+  act(() =>
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        data: {
+          type: "removePropertyResult",
+          filePath: "/docs/third.md",
+          requestId: 0,
+          success: true,
+        },
+      }),
+    ),
+  );
+  expect(document.querySelector("form")?.hasAttribute("inert")).toBe(true);
+  act(() =>
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        data: {
+          type: "removePropertyResult",
+          filePath: "/docs/third.md",
+          requestId: 1,
+          success: false,
+          error: "Cannot remove.",
+        },
+      }),
+    ),
+  );
+  expect(screen.getByText("Cannot remove.")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Remove priority" }));
+  act(() =>
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        data: {
+          type: "removePropertyResult",
+          filePath: "/docs/third.md",
+          requestId: 2,
+          success: true,
+        },
+      }),
+    ),
+  );
+  expect(screen.queryByRole("button", { name: "Remove priority" })).toBeNull();
+  expect(screen.getByRole("textbox", { name: "note" })).toBeTruthy();
 });

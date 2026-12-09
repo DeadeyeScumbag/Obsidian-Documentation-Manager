@@ -2,7 +2,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { TextDocument } from "vscode";
 
 const mocks = vi.hoisted(() => ({
-  files: Array.from({ length: 130 }, (_, index) => `/workspace/src/${index}.ts`),
+  files: Array.from(
+    { length: 130 },
+    (_, index) => `/workspace/src/${index}.ts`,
+  ),
   queueFileEvent: vi.fn(),
   hashes: new Map<string, string>(),
   directImports: new Map<string, Set<string>>(),
@@ -13,6 +16,21 @@ const mocks = vi.hoisted(() => ({
   getSourceFile: vi.fn(),
   getDirectDependencies: vi.fn(),
   setDeferredFiles: vi.fn(),
+  completeJsDoc: vi.fn(),
+  openTextDocument: vi.fn(),
+  removeIgnoredDocumentation: vi.fn(),
+}));
+
+vi.mock("vscode", () => ({
+  Uri: { file: (fsPath: string) => ({ fsPath }) },
+  workspace: { openTextDocument: mocks.openTextDocument },
+}));
+
+vi.mock("../src/commands/jsDocEdits", () => ({
+  completeSourceJsDoc: mocks.completeJsDoc,
+}));
+vi.mock("../src/commands/ignoredDocumentation", () => ({
+  removeIgnoredDocumentation: mocks.removeIgnoredDocumentation,
 }));
 
 vi.mock("../src/config", () => ({
@@ -59,13 +77,17 @@ vi.mock("../src/fileSync/errorHandling", () => ({
 
 vi.mock("../src/fileSync/scheduling", () => ({
   initialize: async () => undefined,
+  queueFilesystemCheckpoint: async (task: () => Promise<void>) => task(),
   queueFileEvent: mocks.queueFileEvent,
   setDeferredFileEvents: mocks.setDeferredFiles,
 }));
 
 vi.mock("../src/fileSync/markdown", () => ({
-  extractDocProps: (markdown: string) => ({ componentType: /^componentType: (.+)$/m.exec(markdown)?.[1] }),
-  resolveComponentKind: (value: unknown) => typeof value === "string" ? value : undefined,
+  extractDocProps: (markdown: string) => ({
+    componentType: /^componentType: (.+)$/m.exec(markdown)?.[1],
+  }),
+  resolveComponentKind: (value: unknown) =>
+    typeof value === "string" ? value : undefined,
   getDefaultComponentType: () => "generic",
   refreshDocumentationRootIndexes: async () => undefined,
 }));
@@ -87,7 +109,11 @@ import { templateConflictSession } from "../src/fileSync/markdown/templateConfli
 
 describe("syncAllDocumentation backpressure", () => {
   beforeEach(() => {
-    mocks.files = Array.from({ length: 130 }, (_, index) => `/workspace/src/${index}.ts`);
+    mocks.removeIgnoredDocumentation.mockReset().mockResolvedValue(undefined);
+    mocks.files = Array.from(
+      { length: 130 },
+      (_, index) => `/workspace/src/${index}.ts`,
+    );
     mocks.queueFileEvent.mockReset();
     mocks.queueFileEvent.mockResolvedValue(undefined);
     mocks.fsStat.mockReset().mockResolvedValue({
@@ -103,6 +129,14 @@ describe("syncAllDocumentation backpressure", () => {
     mocks.setKnownFile.mockReset();
     mocks.hashes.clear();
     mocks.directImports.clear();
+    mocks.completeJsDoc.mockReset().mockResolvedValue(undefined);
+    mocks.openTextDocument.mockReset().mockResolvedValue({ isDirty: false });
+  });
+
+  it("reports ignored-document cleanup failures before queueing sources", async () => {
+    mocks.removeIgnoredDocumentation.mockRejectedValue(new Error("Unsaved documentation"));
+    await expect(syncAllDocumentation()).rejects.toThrow("Unsaved documentation");
+    expect(mocks.queueFileEvent).not.toHaveBeenCalled();
   });
 
   it("shares conflict decisions within a full sync and resets them for the next sync", async () => {
@@ -123,7 +157,11 @@ describe("syncAllDocumentation backpressure", () => {
   });
 
   it("collects pending property syncs without scheduling them", async () => {
-    mocks.files = ["/workspace/src/a.ts", "/workspace/src/b.ts", "/workspace/src/a.ts"];
+    mocks.files = [
+      "/workspace/src/a.ts",
+      "/workspace/src/b.ts",
+      "/workspace/src/a.ts",
+    ];
     await expect(deferDocumentPropertiesSync()).resolves.toBe(2);
     expect(mocks.setDeferredFiles).toHaveBeenCalledWith(
       new Set(["/workspace/src/a.ts", "/workspace/src/b.ts"]),
@@ -132,37 +170,83 @@ describe("syncAllDocumentation backpressure", () => {
   });
 
   it("uses document properties for template sync, even without or with a stale marker", async () => {
-    mocks.files = ["/workspace/src/legacy.ts", "/workspace/src/stale.ts", "/workspace/src/default.ts"];
+    mocks.files = [
+      "/workspace/src/legacy.ts",
+      "/workspace/src/stale.ts",
+      "/workspace/src/default.ts",
+    ];
     mocks.readFile.mockImplementation(async (file: string) => {
       if (file.includes("legacy")) return "---\ncomponentType: generic\n---";
-      if (file.includes("stale")) return "---\ncomponentType: view\n---\n<!-- component-type:generic -->";
+      if (file.includes("stale"))
+        return "---\ncomponentType: view\n---\n<!-- component-type:generic -->";
       return "---\n---";
     });
     await expect(syncDocumentationForComponentType("generic")).resolves.toBe(2);
     expect(mocks.queueFileEvent.mock.calls.map(([file]) => file)).toEqual([
-      mocks.files[0], mocks.files[2],
+      mocks.files[0],
+      mocks.files[2],
     ]);
   });
 
   it("clears the current source hash to force a document sync", async () => {
     const file = "/workspace/src/a.ts";
-    const document = { uri: { scheme: "file", fsPath: file }, save: vi.fn().mockResolvedValue(true) } as unknown as TextDocument;
+    const document = {
+      uri: { scheme: "file", fsPath: file },
+      save: vi.fn().mockResolvedValue(true),
+    } as unknown as TextDocument;
     mocks.hashes.set(file, "unchanged");
     await expect(syncFileDocumentation(document)).resolves.toBe(file);
     expect(document.save).toHaveBeenCalledOnce();
+    expect(mocks.completeJsDoc).toHaveBeenCalledWith(document);
+    expect(mocks.completeJsDoc.mock.invocationCallOrder[0]).toBeLessThan(
+      vi.mocked(document.save).mock.invocationCallOrder[0],
+    );
     expect(mocks.hashes.has(file)).toBe(false);
-    expect(mocks.queueFileEvent).toHaveBeenCalledWith(file, expect.objectContaining({ dev: 1, ino: 2 }), false, 0, true);
+    expect(mocks.queueFileEvent).toHaveBeenCalledWith(
+      file,
+      expect.objectContaining({ dev: 1, ino: 2 }),
+      false,
+      0,
+      true,
+    );
+  });
+
+  it("completes JSDoc before queueing manually requested full syncs", async () => {
+    mocks.files = ["/workspace/src/a.ts"];
+    await syncAllDocumentation(true);
+    expect(mocks.openTextDocument).toHaveBeenCalledWith({ fsPath: mocks.files[0] });
+    expect(mocks.completeJsDoc).toHaveBeenCalledOnce();
+    expect(mocks.completeJsDoc.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.queueFileEvent.mock.invocationCallOrder[0],
+    );
+    expect(mocks.fsStat).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not save unsaved source changes or queue them during a full sync", async () => {
+    mocks.files = ["/workspace/src/a.ts"];
+    mocks.openTextDocument.mockResolvedValue({ isDirty: true });
+    await expect(syncAllDocumentation(true)).rejects.toThrow("Save the source file");
+    expect(mocks.completeJsDoc).not.toHaveBeenCalled();
+    expect(mocks.queueFileEvent).not.toHaveBeenCalled();
+  });
+
+  it("does not modify source JSDoc during background full syncs", async () => {
+    mocks.files = ["/workspace/src/a.ts"];
+    await syncAllDocumentation();
+    expect(mocks.completeJsDoc).not.toHaveBeenCalled();
   });
 
   it("does not queue files when the previous session is unchanged", async () => {
     mocks.files = ["/workspace/src/a.ts", "/workspace/src/b.ts"];
     mocks.readStableHash.mockResolvedValue("saved hash");
 
-    await expect(syncChangedDocumentation({
-      fingerprint: "same",
-      hashes: mocks.files.map((file) => [file, "saved hash"]),
-      dependencies: mocks.files.map((file) => [file, []]),
-    })).resolves.toBe(0);
+    await expect(
+      syncChangedDocumentation({
+        fingerprint: "same",
+        hashes: mocks.files.map((file) => [file, "saved hash"]),
+        dependencies: mocks.files.map((file) => [file, []]),
+      }),
+    ).resolves.toBe(0);
 
     expect(mocks.queueFileEvent).not.toHaveBeenCalled();
     expect([...mocks.hashes.keys()]).toEqual(mocks.files);
@@ -207,14 +291,16 @@ describe("syncAllDocumentation backpressure", () => {
     );
     expect(mocks.hashes.get(mocks.files[0])).toBe("saved hash");
     expect(mocks.setKnownFile).toHaveBeenCalledWith(mocks.files[0], "1:2");
-    expect(mocks.directImports.get(mocks.files[1]))
-      .toEqual(new Set(["src/previous-dependency.ts"]));
+    expect(mocks.directImports.get(mocks.files[1])).toEqual(
+      new Set(["src/previous-dependency.ts"]),
+    );
     expect(mocks.getSourceFile).toHaveBeenCalledWith(mocks.files[0]);
   });
 
   it("queues transitive dependents of changed files but skips unrelated files", async () => {
-    mocks.files = ["dep", "barrel", "consumer", "unrelated"]
-      .map((name) => `/workspace/src/${name}.ts`);
+    mocks.files = ["dep", "barrel", "consumer", "unrelated"].map(
+      (name) => `/workspace/src/${name}.ts`,
+    );
     const [dep, barrel, consumer] = mocks.files;
     mocks.readStableHash.mockImplementation(async (file: string) =>
       file === dep ? "changed" : "saved",
@@ -225,18 +311,23 @@ describe("syncAllDocumentation backpressure", () => {
       [consumer, [barrel]],
       [mocks.files[3], []],
     ]);
-    mocks.getDirectDependencies.mockImplementation((file: string) =>
-      new Set(dependencies.get(file)),
+    mocks.getDirectDependencies.mockImplementation(
+      (file: string) => new Set(dependencies.get(file)),
     );
 
-    await expect(syncChangedDocumentation({
-      fingerprint: "same",
-      hashes: mocks.files.map((file) => [file, "saved"]),
-      dependencies: [...dependencies],
-    })).resolves.toBe(3);
+    await expect(
+      syncChangedDocumentation({
+        fingerprint: "same",
+        hashes: mocks.files.map((file) => [file, "saved"]),
+        dependencies: [...dependencies],
+      }),
+    ).resolves.toBe(3);
 
-    expect(mocks.queueFileEvent.mock.calls.map(([path]) => path))
-      .toEqual([dep, barrel, consumer]);
+    expect(mocks.queueFileEvent.mock.calls.map(([path]) => path)).toEqual([
+      dep,
+      barrel,
+      consumer,
+    ]);
     expect(mocks.hashes.get(mocks.files[3])).toBe("saved");
   });
 
@@ -254,14 +345,18 @@ describe("syncAllDocumentation backpressure", () => {
       [unrelated, []],
     ];
 
-    await expect(syncChangedDocumentation({
-      fingerprint: "same",
-      hashes: [...mocks.files, deleted].map((file) => [file, "saved"]),
-      dependencies: previousDependencies,
-    })).resolves.toBe(2);
+    await expect(
+      syncChangedDocumentation({
+        fingerprint: "same",
+        hashes: [...mocks.files, deleted].map((file) => [file, "saved"]),
+        dependencies: previousDependencies,
+      }),
+    ).resolves.toBe(2);
 
-    expect(mocks.queueFileEvent.mock.calls.map(([path]) => path))
-      .toEqual([target, dependent]);
+    expect(mocks.queueFileEvent.mock.calls.map(([path]) => path)).toEqual([
+      target,
+      dependent,
+    ]);
     expect(mocks.directImports.has(deleted)).toBe(false);
   });
 
@@ -270,11 +365,13 @@ describe("syncAllDocumentation backpressure", () => {
     mocks.readStableHash.mockResolvedValue("saved hash");
     mocks.getSourceFile.mockReturnValue(undefined);
 
-    await expect(syncChangedDocumentation({
-      fingerprint: "same",
-      hashes: [[mocks.files[0], "saved hash"]],
-      dependencies: [],
-    })).resolves.toBe(1);
+    await expect(
+      syncChangedDocumentation({
+        fingerprint: "same",
+        hashes: [[mocks.files[0], "saved hash"]],
+        dependencies: [],
+      }),
+    ).resolves.toBe(1);
     expect(mocks.queueFileEvent).toHaveBeenCalledOnce();
     expect(mocks.hashes.has(mocks.files[0])).toBe(false);
   });

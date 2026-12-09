@@ -1,6 +1,5 @@
 ---
-fileName: "[CompletionTaskList.tsx](vscode://file/storage/Projects/Obsidian%20D\
-  ocumentation%20Manager/src/views/components/display/CompletionTaskList.tsx)"
+fileName: "[CompletionTaskList.tsx](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/components/display/CompletionTaskList.tsx)"
 componentType: reactComponent
 Status: alpha
 Platforms: Both
@@ -9,13 +8,12 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[completion-summary.test](tests/completion-summary.test.md)"
   - "[ActivityPanel](src/views/components/ActivityPanel.md)"
 ---
 # CompletionTaskList
 ---
 <!-- id:functionDescription -->
-
+Displays document tasks grouped by heading with controls to toggle or clear them.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -104,7 +102,7 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: React.JSX.Element
+### Returns: JSX.Element
 <!-- /id:returns -->
 <!-- id:example -->
 ### Usage example

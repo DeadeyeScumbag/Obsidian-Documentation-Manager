@@ -1,6 +1,5 @@
 ---
-fileName: "[NumberSettingEditor.tsx](vscode://file/storage/Projects/Obsidian%20\
-  Documentation%20Manager/src/views/components/forms/NumberSettingEditor.tsx)"
+fileName: "[NumberSettingEditor.tsx](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/components/forms/NumberSettingEditor.tsx)"
 componentType: reactComponent
 Status: alpha
 Platforms: Both
@@ -14,7 +13,7 @@ whereUsed:
 # NumberSettingEditor
 ---
 <!-- id:functionDescription -->
-
+Renders a numeric setting editor with a slider or increment controls.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -160,7 +159,7 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: React.JSX.Element
+### Returns: JSX.Element
 <!-- /id:returns -->
 <!-- id:example -->
 ### Usage example

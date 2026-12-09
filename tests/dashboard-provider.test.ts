@@ -10,7 +10,9 @@ const mocks = vi.hoisted(() => ({
 vi.mock("vscode", () => ({
   Uri: { joinPath: () => "resource" },
   workspace: {
-    get workspaceFolders() { return mocks.folders; },
+    get workspaceFolders() {
+      return mocks.folders;
+    },
     onDidChangeWorkspaceFolders: (listener: () => void) => {
       mocks.workspaceListeners.add(listener);
       return { dispose: () => mocks.workspaceListeners.delete(listener) };
@@ -19,7 +21,11 @@ vi.mock("vscode", () => ({
 }));
 
 import { createDeferredDashboardProvider } from "../src/views/dashboardProvider";
-import { loadingCompletion, loadingFooter, loadingProperties } from "../src/views/dashboardLoading";
+import {
+  loadingCompletion,
+  loadingFooter,
+  loadingProperties,
+} from "../src/views/dashboardLoading";
 
 function createView() {
   const listeners = new Set<(message: { type: string }) => void>();
@@ -36,11 +42,14 @@ function createView() {
         return { dispose: () => listeners.delete(listener) };
       },
     },
-    onDidDispose: (listener: () => void) => { dispose = listener; },
+    onDidDispose: (listener: () => void) => {
+      dispose = listener;
+    },
   };
   return {
     view,
-    sendReady: () => listeners.forEach((listener) => listener({ type: "ready" })),
+    sendReady: () =>
+      listeners.forEach((listener) => listener({ type: "ready" })),
     dispose: () => dispose(),
     listeners,
   };
@@ -56,14 +65,21 @@ describe("deferred dashboard provider", () => {
     for (const readyBeforeAttachment of [true, false]) {
       const { view, sendReady, listeners, dispose } = createView();
       let release!: (provider: DocumentationPanelProvider) => void;
-      const load = vi.fn(() => new Promise<DocumentationPanelProvider>((resolve) => {
-        release = resolve;
-      }));
+      const load = vi.fn(
+        () =>
+          new Promise<DocumentationPanelProvider>((resolve) => {
+            release = resolve;
+          }),
+      );
       const readyAfterAttachment = vi.fn();
       const attach = vi.fn(() => {
         view.webview.onDidReceiveMessage(readyAfterAttachment);
       });
-      const provider = createDeferredDashboardProvider({} as vscode.Uri, load, () => undefined);
+      const provider = createDeferredDashboardProvider(
+        {} as vscode.Uri,
+        load,
+        () => undefined,
+      );
       provider.resolveWebviewView(
         view as unknown as vscode.WebviewView,
         {} as vscode.WebviewViewResolveContext,
@@ -71,14 +87,22 @@ describe("deferred dashboard provider", () => {
       );
       expect(view.webview.html).toContain("Loading properties…");
       expect(view.webview.html).toContain(loadingCompletion);
+      expect(view.webview.html).toContain(
+        `<div class="completion-loading" aria-busy="true">${loadingCompletion}</div>`,
+      );
       expect(view.webview.html).toContain(loadingProperties);
       expect(view.webview.html).toContain(loadingFooter);
-      expect(view.webview.html.indexOf('class="panel-footer"'))
-        .toBeLessThan(view.webview.html.indexOf('class="panel-tabs"'));
+      expect(view.webview.html.indexOf('class="panel-footer"')).toBeLessThan(
+        view.webview.html.indexOf('class="panel-tabs"'),
+      );
       expect(load).toHaveBeenCalledOnce();
       if (readyBeforeAttachment) sendReady();
-      release({ attachWebviewView: attach } as unknown as DocumentationPanelProvider);
-      await vi.waitFor(() => expect(attach).toHaveBeenCalledWith(view, readyBeforeAttachment));
+      release({
+        attachWebviewView: attach,
+      } as unknown as DocumentationPanelProvider);
+      await vi.waitFor(() =>
+        expect(attach).toHaveBeenCalledWith(view, readyBeforeAttachment),
+      );
       expect(listeners.size).toBe(1);
       if (!readyBeforeAttachment) {
         sendReady();
@@ -92,9 +116,22 @@ describe("deferred dashboard provider", () => {
     mocks.folders = [];
     const { view, sendReady, dispose } = createView();
     const attach = vi.fn();
-    const load = vi.fn(async () => ({ attachWebviewView: attach } as unknown as DocumentationPanelProvider));
-    const provider = createDeferredDashboardProvider({} as vscode.Uri, load, () => undefined);
-    provider.resolveWebviewView(view as unknown as vscode.WebviewView, {} as vscode.WebviewViewResolveContext, {} as vscode.CancellationToken);
+    const load = vi.fn(
+      async () =>
+        ({
+          attachWebviewView: attach,
+        }) as unknown as DocumentationPanelProvider,
+    );
+    const provider = createDeferredDashboardProvider(
+      {} as vscode.Uri,
+      load,
+      () => undefined,
+    );
+    provider.resolveWebviewView(
+      view as unknown as vscode.WebviewView,
+      {} as vscode.WebviewViewResolveContext,
+      {} as vscode.CancellationToken,
+    );
     sendReady();
     expect(view.webview.postMessage).toHaveBeenCalledWith({
       type: "initializationError",
@@ -103,7 +140,9 @@ describe("deferred dashboard provider", () => {
     expect(load).not.toHaveBeenCalled();
     mocks.folders = [{ uri: {} }];
     mocks.workspaceListeners.forEach((listener) => listener());
-    expect(view.webview.postMessage).toHaveBeenCalledWith({ type: "initializing" });
+    expect(view.webview.postMessage).toHaveBeenCalledWith({
+      type: "initializing",
+    });
     await vi.waitFor(() => expect(attach).toHaveBeenCalledWith(view, true));
     dispose();
   });
@@ -113,10 +152,16 @@ describe("deferred dashboard provider", () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const provider = createDeferredDashboardProvider(
       {} as vscode.Uri,
-      async () => { throw new Error("Runtime failed"); },
+      async () => {
+        throw new Error("Runtime failed");
+      },
       () => undefined,
     );
-    provider.resolveWebviewView(view as unknown as vscode.WebviewView, {} as vscode.WebviewViewResolveContext, {} as vscode.CancellationToken);
+    provider.resolveWebviewView(
+      view as unknown as vscode.WebviewView,
+      {} as vscode.WebviewViewResolveContext,
+      {} as vscode.CancellationToken,
+    );
     await vi.waitFor(() => expect(log).toHaveBeenCalled());
     sendReady();
     expect(view.webview.postMessage).toHaveBeenCalledWith({
@@ -130,12 +175,25 @@ describe("deferred dashboard provider", () => {
   it("does not attach a provider after the view is disposed", async () => {
     const { view, dispose, listeners } = createView();
     let release!: (provider: DocumentationPanelProvider) => void;
-    const load = () => new Promise<DocumentationPanelProvider>((resolve) => { release = resolve; });
+    const load = () =>
+      new Promise<DocumentationPanelProvider>((resolve) => {
+        release = resolve;
+      });
     const attach = vi.fn();
-    const provider = createDeferredDashboardProvider({} as vscode.Uri, load, () => undefined);
-    provider.resolveWebviewView(view as unknown as vscode.WebviewView, {} as vscode.WebviewViewResolveContext, {} as vscode.CancellationToken);
+    const provider = createDeferredDashboardProvider(
+      {} as vscode.Uri,
+      load,
+      () => undefined,
+    );
+    provider.resolveWebviewView(
+      view as unknown as vscode.WebviewView,
+      {} as vscode.WebviewViewResolveContext,
+      {} as vscode.CancellationToken,
+    );
     dispose();
-    release({ attachWebviewView: attach } as unknown as DocumentationPanelProvider);
+    release({
+      attachWebviewView: attach,
+    } as unknown as DocumentationPanelProvider);
     await Promise.resolve();
     expect(attach).not.toHaveBeenCalled();
     expect(listeners.size).toBe(0);

@@ -6,6 +6,16 @@ interface ChoiceChipsProps {
   onChange(value: string): void;
 }
 
+/**
+ * Renders a radio group as selectable chips.
+ * @param param1 The choice properties.
+ * @param param1.label The group label.
+ * @param param1.name The radio group name.
+ * @param param1.options The available choices.
+ * @param param1.value The current value.
+ * @param param1.onChange Receives the selected option.
+ * @returns The choice fieldset.
+ */
 export function ChoiceChips({
   label,
   name,

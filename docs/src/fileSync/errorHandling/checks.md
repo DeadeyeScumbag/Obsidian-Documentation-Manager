@@ -1,6 +1,5 @@
 ---
-fileName: "[checks.ts](vscode://file/storage/Projects/Obsidian%20Documentation%\
-  20Manager/src/fileSync/errorHandling/checks.ts)"
+fileName: "[checks.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/errorHandling/checks.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -9,21 +8,13 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[docSync](src/commands/docSync.md)"
-  - "[helpers](src/editorFeatures/helpers.md)"
-  - "[handlers](src/fileSync/errorHandling/handlers.md)"
-  - "[backups](src/fileSync/fileSystem/backups.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[resolution](src/fileSync/fileSystem/resolution.md)"
-  - "[validation](src/fileSync/fileSystem/validation.md)"
   - "[documentGuard](src/fileSync/markdown/documentGuard.md)"
   - "[obsidianLinkUpdates](src/fileSync/markdown/obsidianLinkUpdates.md)"
-  - "[queue](src/fileSync/scheduling/queue.md)"
 ---
 # isMissingFileError
 ---
 <!-- id:functionDescription -->
-
+Checks whether an error indicates a missing file or path component.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -66,7 +57,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.error.default -->
 <!-- id:propsTable.error.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The error to inspect.</td>
 <!-- /id:propsTable.error.desciption -->
 </tr>
 <!-- /id:propsTable.error -->
@@ -88,7 +79,7 @@ isMissingFileError(error);
 # errorCode
 ---
 <!-- id:functionDescription -->
-
+Gets the error code from a Node.js error.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -131,7 +122,7 @@ isMissingFileError(error);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.error.default -->
 <!-- id:propsTable.error.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The error to inspect.</td>
 <!-- /id:propsTable.error.desciption -->
 </tr>
 <!-- /id:propsTable.error -->
@@ -153,7 +144,7 @@ errorCode(error);
 # isMissingPathError
 ---
 <!-- id:functionDescription -->
-
+Checks whether an error code indicates a missing path.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -196,7 +187,7 @@ errorCode(error);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.error.default -->
 <!-- id:propsTable.error.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The error to inspect.</td>
 <!-- /id:propsTable.error.desciption -->
 </tr>
 <!-- /id:propsTable.error -->

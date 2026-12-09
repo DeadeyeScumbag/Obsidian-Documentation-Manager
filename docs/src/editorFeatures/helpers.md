@@ -1,6 +1,5 @@
 ---
-fileName: "[helpers.ts](vscode://file/storage/Projects/Obsidian%20Documentation\
-  %20Manager/src/editorFeatures/helpers.ts)"
+fileName: "[helpers.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/editorFeatures/helpers.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -9,12 +8,8 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[root-completion.test](tests/root-completion.test.md)"
-  - "[providers](src/editorFeatures/providers.md)"
-  - "[documentActions](src/views/documentActions.md)"
   - "[documentationPanel](src/views/documentationPanel.md)"
   - "[taskChanges](src/views/taskChanges.md)"
-  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
   - "[ActivityPanel](src/views/components/ActivityPanel.md)"
   - "[CompletionSummary](src/views/components/display/CompletionSummary.md)"
   - "[CompletionTaskList](src/views/components/display/CompletionTaskList.md)"
@@ -22,7 +17,7 @@ whereUsed:
 # getPairedMarkdownPath
 ---
 <!-- id:functionDescription -->
-
+Maps a file-backed source document to its paired Markdown path.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -65,7 +60,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.document.default -->
 <!-- id:propsTable.document.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The source document.</td>
 <!-- /id:propsTable.document.desciption -->
 </tr>
 <!-- /id:propsTable.document -->
@@ -87,7 +82,7 @@ getPairedMarkdownPath(document);
 # readCompletionStats
 ---
 <!-- id:functionDescription -->
-
+Reads task completion statistics from a Markdown file.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -130,7 +125,7 @@ getPairedMarkdownPath(document);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.markdownPath.default -->
 <!-- id:propsTable.markdownPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The Markdown file path.</td>
 <!-- /id:propsTable.markdownPath.desciption -->
 </tr>
 <!-- /id:propsTable.markdownPath -->
@@ -152,7 +147,7 @@ readCompletionStats(markdownPath);
 # countCompletionStats
 ---
 <!-- id:functionDescription -->
-
+Counts checked and total task checkboxes in Markdown.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -195,7 +190,7 @@ readCompletionStats(markdownPath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.markdown.default -->
 <!-- id:propsTable.markdown.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The Markdown content to inspect.</td>
 <!-- /id:propsTable.markdown.desciption -->
 </tr>
 <!-- /id:propsTable.markdown -->
@@ -217,7 +212,7 @@ countCompletionStats(markdown);
 # getCompletionTasks
 ---
 <!-- id:functionDescription -->
-
+Extracts task checkboxes and their surrounding heading hierarchy.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -260,7 +255,7 @@ countCompletionStats(markdown);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.markdown.default -->
 <!-- id:propsTable.markdown.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The Markdown content to inspect.</td>
 <!-- /id:propsTable.markdown.desciption -->
 </tr>
 <!-- /id:propsTable.markdown -->
@@ -282,7 +277,7 @@ getCompletionTasks(markdown);
 # getDocumentationRootForSourceFile
 ---
 <!-- id:functionDescription -->
-
+Finds the documentation root corresponding to a source file.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -325,7 +320,7 @@ getCompletionTasks(markdown);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.sourcePath.default -->
 <!-- id:propsTable.sourcePath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The source file path.</td>
 <!-- /id:propsTable.sourcePath.desciption -->
 </tr>
 <!-- /id:propsTable.sourcePath -->
@@ -347,7 +342,7 @@ getDocumentationRootForSourceFile(sourcePath);
 # readRootCompletionStats
 ---
 <!-- id:functionDescription -->
-
+Reads aggregate task completion statistics for a documentation root.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -390,7 +385,7 @@ getDocumentationRootForSourceFile(sourcePath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.root.default -->
 <!-- id:propsTable.root.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The documentation root to scan.</td>
 <!-- /id:propsTable.root.desciption -->
 </tr>
 <!-- /id:propsTable.root -->
@@ -412,7 +407,7 @@ readRootCompletionStats(root);
 # refreshHeaderCodeLenses
 ---
 <!-- id:functionDescription -->
-
+Notifies listeners that header CodeLenses should be refreshed.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -438,7 +433,7 @@ refreshHeaderCodeLenses();
 # RootCompletionCache.load
 ---
 <!-- id:functionDescription -->
-
+Scans the root and replaces cached completion statistics.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -464,7 +459,7 @@ instance.load();
 # RootCompletionCache.refresh
 ---
 <!-- id:functionDescription -->
-
+Refreshes cached statistics after a file or directory changes.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -507,7 +502,7 @@ instance.load();
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.target.default -->
 <!-- id:propsTable.target.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The changed path.</td>
 <!-- /id:propsTable.target.desciption -->
 </tr>
 <!-- /id:propsTable.target -->

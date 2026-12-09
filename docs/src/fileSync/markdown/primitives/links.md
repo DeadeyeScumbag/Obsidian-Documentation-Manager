@@ -1,6 +1,5 @@
 ---
-fileName: "[links.ts](vscode://file/storage/Projects/Obsidian%20Documentation%2\
-  0Manager/src/fileSync/markdown/primitives/links.ts)"
+fileName: "[links.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/markdown/primitives/links.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,27 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[markdown-links.test](tests/markdown-links.test.md)"
-  - "[watcher-controls.test](tests/watcher-controls.test.md)"
-  - "[watcher-live-timing.test](tests/watcher-live-timing.test.md)"
-  - "[docSync](src/commands/docSync.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
-  - "[tags](src/fileSync/fileParsing/tags.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
-  - "[crud](src/fileSync/markdown/crud.md)"
-  - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
-  - "[header](src/fileSync/markdown/blocks/header.md)"
-  - "[propTables](src/fileSync/markdown/blocks/propTables.md)"
-  - "[sections](src/fileSync/markdown/blocks/sections.md)"
-  - "[tables](src/fileSync/markdown/blocks/tables.md)"
-  - "[bug](src/fileSync/markdown/primitives/bug.md)"
+whereUsed: []
 ---
 # mdLink
 ---
 <!-- id:functionDescription -->
-
+Formats a Markdown link.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -71,7 +55,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.content.default -->
 <!-- id:propsTable.content.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The link text.</td>
 <!-- /id:propsTable.content.desciption -->
 </tr>
 <!-- /id:propsTable.content -->
@@ -90,7 +74,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The link destination.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -112,7 +96,7 @@ mdLink(content, targetPath);
 # mdSrcLink
 ---
 <!-- id:functionDescription -->
-
+Formats a VS Code link to a supported source file.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -155,7 +139,7 @@ mdLink(content, targetPath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.filePath.default -->
 <!-- id:propsTable.filePath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The source file path.</td>
 <!-- /id:propsTable.filePath.desciption -->
 </tr>
 <!-- /id:propsTable.filePath -->
@@ -177,7 +161,7 @@ mdSrcLink(filePath);
 # mdHtmlLink
 ---
 <!-- id:functionDescription -->
-
+Formats an HTML anchor.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -220,7 +204,7 @@ mdSrcLink(filePath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.content.default -->
 <!-- id:propsTable.content.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The anchor content.</td>
 <!-- /id:propsTable.content.desciption -->
 </tr>
 <!-- /id:propsTable.content -->
@@ -239,7 +223,7 @@ mdSrcLink(filePath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.href.default -->
 <!-- id:propsTable.href.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The link destination.</td>
 <!-- /id:propsTable.href.desciption -->
 </tr>
 <!-- /id:propsTable.href -->

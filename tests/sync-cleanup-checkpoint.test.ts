@@ -46,7 +46,10 @@ describe("cleanup before checkpointing", () => {
   it("waits for dependent documentation to refresh", async () => {
     let release!: () => void;
     mocks.refresh.mockImplementationOnce(
-      () => new Promise<void>((resolve) => { release = resolve; }),
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve;
+        }),
     );
     const timer = setTimeout(() => undefined, 60_000);
     mocks.timers.set("src/file.ts", timer);
@@ -71,8 +74,9 @@ describe("cleanup before checkpointing", () => {
     mocks.timers.set("src/file.ts", timer);
 
     try {
-      await expect(executeCleanup("src/file.ts", "file", timer))
-        .rejects.toThrow("refresh failed");
+      await expect(
+        executeCleanup("src/file.ts", "file", timer),
+      ).rejects.toThrow("refresh failed");
       expect(mocks.deleteKnownHash).not.toHaveBeenCalled();
       expect(mocks.timers.size).toBe(0);
     } finally {

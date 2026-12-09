@@ -1,6 +1,5 @@
 ---
-fileName: "[bug.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20M\
-  anager/src/fileSync/markdown/primitives/bug.ts)"
+fileName: "[bug.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/markdown/primitives/bug.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,25 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[watcher-controls.test](tests/watcher-controls.test.md)"
-  - "[watcher-live-timing.test](tests/watcher-live-timing.test.md)"
-  - "[docSync](src/commands/docSync.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
-  - "[tags](src/fileSync/fileParsing/tags.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
-  - "[crud](src/fileSync/markdown/crud.md)"
-  - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
-  - "[header](src/fileSync/markdown/blocks/header.md)"
-  - "[propTables](src/fileSync/markdown/blocks/propTables.md)"
-  - "[sections](src/fileSync/markdown/blocks/sections.md)"
-  - "[tables](src/fileSync/markdown/blocks/tables.md)"
+whereUsed: []
 ---
 # mdBug
 ---
 <!-- id:functionDescription -->
-
+Formats a bug as a marked checkbox with a linked title.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -69,7 +55,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.bug.default -->
 <!-- id:propsTable.bug.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The bug to render.</td>
 <!-- /id:propsTable.bug.desciption -->
 </tr>
 <!-- /id:propsTable.bug -->

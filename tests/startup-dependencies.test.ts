@@ -44,7 +44,11 @@ vi.mock("../src/fileSync/indexing", () => ({
 }));
 vi.mock("../src/fileSync/scheduling", () => ({
   initialize: async () => undefined,
+  queueFilesystemCheckpoint: async (task: () => Promise<void>) => task(),
   queueFileEvent: mocks.queue,
+}));
+vi.mock("../src/commands/ignoredDocumentation", () => ({
+  removeIgnoredDocumentation: async () => undefined,
 }));
 vi.mock("../src/fileSync/markdown", () => ({
   readComponentTypeMarker: vi.fn(),
@@ -54,10 +58,12 @@ vi.mock("../src/fileSync/errorHandling", () => ({
   isMissingFileError: (error: NodeJS.ErrnoException) => error.code === "ENOENT",
 }));
 vi.mock("../src/fileSync/tsParsing", () => ({
-  getSourceFile: (file: string) => mocks.project?.getSourceFile(`/workspace/${file}`),
+  getSourceFile: (file: string) =>
+    mocks.project?.getSourceFile(`/workspace/${file}`),
 }));
 vi.mock("../src/fileSync/fileParsing", async () => {
-  const { getDirectDependencies } = await import("../src/fileSync/fileParsing/dependencies");
+  const { getDirectDependencies } =
+    await import("../src/fileSync/fileParsing/dependencies");
   return { getDirectDependencies };
 });
 vi.mock("../src/fileSync/fileWatchers", () => ({
@@ -79,24 +85,40 @@ describe("startup dependency resolution", () => {
     mocks.imports.clear();
     mocks.queue.mockReset().mockResolvedValue(undefined);
     mocks.project = new Project({ useInMemoryFileSystem: true });
-    mocks.project.createSourceFile("/workspace/src/dep.ts", "export type Value = string;");
-    mocks.project.createSourceFile("/workspace/src/barrel.ts", "export type { Value } from './dep';");
-    mocks.project.createSourceFile("/workspace/src/consumer.ts", "import type { Value } from './barrel'; export type Result = Value;");
-    mocks.project.createSourceFile("/workspace/src/unrelated.ts", "export const unrelated = true;");
+    mocks.project.createSourceFile(
+      "/workspace/src/dep.ts",
+      "export type Value = string;",
+    );
+    mocks.project.createSourceFile(
+      "/workspace/src/barrel.ts",
+      "export type { Value } from './dep';",
+    );
+    mocks.project.createSourceFile(
+      "/workspace/src/consumer.ts",
+      "import type { Value } from './barrel'; export type Result = Value;",
+    );
+    mocks.project.createSourceFile(
+      "/workspace/src/unrelated.ts",
+      "export const unrelated = true;",
+    );
   });
 
   it("uses resolved TypeScript imports and re-exports to find affected files", async () => {
-    await expect(syncChangedDocumentation({
-      fingerprint: "same",
-      hashes: ["dep", "barrel", "consumer", "unrelated"]
-        .map((name) => [`src/${name}.ts`, "saved"]),
-      dependencies: [
-        ["src/dep.ts", []],
-        ["src/barrel.ts", ["src/dep.ts"]],
-        ["src/consumer.ts", ["src/barrel.ts"]],
-        ["src/unrelated.ts", []],
-      ],
-    })).resolves.toBe(3);
+    await expect(
+      syncChangedDocumentation({
+        fingerprint: "same",
+        hashes: ["dep", "barrel", "consumer", "unrelated"].map((name) => [
+          `src/${name}.ts`,
+          "saved",
+        ]),
+        dependencies: [
+          ["src/dep.ts", []],
+          ["src/barrel.ts", ["src/dep.ts"]],
+          ["src/consumer.ts", ["src/barrel.ts"]],
+          ["src/unrelated.ts", []],
+        ],
+      }),
+    ).resolves.toBe(3);
 
     expect(mocks.queue.mock.calls.map(([file]) => file)).toEqual([
       "src/dep.ts",

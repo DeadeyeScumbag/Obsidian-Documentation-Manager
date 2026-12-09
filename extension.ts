@@ -22,6 +22,11 @@ const LANGUAGE_SELECTORS = [
 
 let saveSyncState: (() => Promise<void>) | undefined;
 
+/**
+ * Creates editor links for Obsidian URIs found in source comments.
+ * @param document The source document to inspect.
+ * @returns The document links.
+ */
 function createDocumentLinks(
   document: vscode.TextDocument,
 ): vscode.DocumentLink[] {
@@ -51,6 +56,11 @@ function createDocumentLinks(
   return links;
 }
 
+/**
+ * Activates the extension and initializes necessary components.
+ * @param context The extension context provided by VS Code.
+ * @returns A promise that resolves when the extension has been fully activated.
+ */
 export async function activate(
   context: vscode.ExtensionContext,
 ): Promise<void> {
@@ -241,7 +251,7 @@ export async function activate(
           error,
         );
         void vscode.window.showErrorMessage(
-          "Failed to apply watcher settings or queue documentation sync.",
+          `Failed to apply watcher settings or queue documentation sync: ${getErrorMessage(error)}`,
         );
       });
   };
@@ -295,11 +305,13 @@ export async function activate(
             context.extensionUri,
             profile,
             context.workspaceState,
+            context.extension.packageJSON.version,
           );
           return dashboardProvider;
         },
         profile,
       ),
+      { webviewOptions: { retainContextWhenHidden: true } },
     ),
     vscode.commands.registerCommand(
       "obsidian-comment-links.open",
@@ -486,6 +498,84 @@ export async function activate(
         return commands.openPropsEditor(pairedPath, sourcePath);
       },
     ),
+    vscode.commands.registerCommand(
+      "source-doc-watcher.auditDocumentation",
+      async () => {
+        try {
+          await getRuntime();
+          const { auditDocumentation } =
+            await import("./src/commands/documentationHealth");
+          await auditDocumentation();
+        } catch (error) {
+          console.error("Failed to check documentation health:", error);
+          void vscode.window.showErrorMessage(
+            `Failed to check documentation health: ${getErrorMessage(error)}`,
+          );
+        }
+      },
+    ),
+    vscode.commands.registerCommand(
+      "source-doc-watcher.generateJsDocs",
+      async () => {
+        const editor = vscode.window.activeTextEditor;
+        if (!editor) {
+          void vscode.window.showErrorMessage(
+            "Open a source file to generate JSDoc comments.",
+          );
+          return;
+        }
+        if (
+          ![
+            "typescript",
+            "typescriptreact",
+            "javascript",
+            "javascriptreact",
+          ].includes(editor.document.languageId)
+        ) {
+          void vscode.window.showErrorMessage(
+            "JSDoc generation supports TypeScript and JavaScript files.",
+          );
+          return;
+        }
+
+        try {
+          const { getMissingJsDocInsertions } =
+            await import("./src/commands/jsDocGenerator");
+          const insertions = getMissingJsDocInsertions(
+            editor.document.getText(),
+            editor.document.fileName,
+          );
+          if (!insertions.length) {
+            void vscode.window.showInformationMessage(
+              "All functions in this file already have complete JSDoc parameter and return tags.",
+            );
+            return;
+          }
+          const applied = await editor.edit((editBuilder) => {
+            for (const insertion of insertions) {
+              editBuilder.insert(
+                editor.document.positionAt(insertion.position),
+                insertion.text,
+              );
+            }
+          });
+          if (!applied) {
+            void vscode.window.showErrorMessage(
+              "Could not apply generated JSDoc comments.",
+            );
+            return;
+          }
+          void vscode.window.showInformationMessage(
+            `Added or completed JSDoc for ${insertions.length} function(s).`,
+          );
+        } catch (error) {
+          console.error("Failed to generate JSDoc comments:", error);
+          void vscode.window.showErrorMessage(
+            `Failed to generate JSDoc comments: ${getErrorMessage(error)}`,
+          );
+        }
+      },
+    ),
     vscode.commands.registerCommand("source-doc-watcher.sync", async () => {
       const { commands } = await getRuntime();
       const document = vscode.window.activeTextEditor?.document;
@@ -569,6 +659,31 @@ export async function activate(
         }
       },
     ),
+    vscode.workspace.onWillSaveTextDocument((event) => {
+      if (
+        event.document.uri.scheme !== "file" ||
+        ![
+          "typescript",
+          "typescriptreact",
+          "javascript",
+          "javascriptreact",
+        ].includes(event.document.languageId)
+      )
+        return;
+      event.waitUntil(
+        import("./src/commands/jsDocEdits")
+          .then(({ getAutomaticJsDocTextEdits }) =>
+            getAutomaticJsDocTextEdits(event.document),
+          )
+          .catch((error: unknown) => {
+            console.error("Failed to generate JSDoc on save:", error);
+            void vscode.window.showErrorMessage(
+              `Failed to generate JSDoc on save: ${getErrorMessage(error)}`,
+            );
+            throw error;
+          }),
+      );
+    }),
     vscode.workspace.onDidChangeConfiguration(handleConfigurationChange),
   );
   profile("dashboard provider registered");
@@ -610,6 +725,10 @@ export async function activate(
   context.subscriptions.push(workspaceListener);
 }
 
+/**
+ * Loads the extension runtime modules and exposes workspace reload operations.
+ * @returns The loaded runtime.
+ */
 async function loadRuntime() {
   const [
     config,
@@ -645,24 +764,39 @@ async function loadRuntime() {
   };
 }
 
+/**
+ * Queues a full documentation sync for the active workspace.
+ * @param getRuntime Loads the extension runtime.
+ * @returns A promise that resolves after the sync is queued or an error is reported.
+ */
 async function runFullSync(
   getRuntime: () => ReturnType<typeof loadRuntime>,
 ): Promise<void> {
   if (!vscode.workspace.workspaceFolders?.length) return;
   try {
     const { commands } = await getRuntime();
-    const count = await commands.syncAllDocumentation();
+    const count = await commands.syncAllDocumentation(true);
     void vscode.window.showInformationMessage(
       `Queued ${count} source files for documentation sync.`,
     );
   } catch (error) {
     console.error("Failed to queue full documentation sync:", error);
     void vscode.window.showErrorMessage(
-      "Failed to queue full documentation sync.",
+      `Failed to queue full documentation sync: ${getErrorMessage(error)}`,
     );
   }
 }
 
+/**
+ * Initializes runtime providers, watchers, and workspace synchronization.
+ * @param context The extension context.
+ * @param runtime The loaded extension runtime.
+ * @param initializeTemplates Initializes workspace templates.
+ * @param flushDocumentPropertiesSync Flushes pending property synchronization.
+ * @param isDocumentPropertiesSyncPending Checks for deferred property synchronization.
+ * @param waitForDashboardSaves Waits for pending dashboard saves.
+ * @returns A promise that resolves after runtime initialization.
+ */
 async function initializeRuntime(
   context: vscode.ExtensionContext,
   runtime: Awaited<ReturnType<typeof loadRuntime>>,
@@ -768,6 +902,9 @@ async function initializeRuntime(
       vscode.window.activeTextEditor?.document.uri,
     );
     runtime.reloadWorkspaceState(vscode.window.activeTextEditor?.document.uri);
+    const { registerJsDocDiagnostics } =
+      await import("./src/editorFeatures/jsDocDiagnostics");
+    context.subscriptions.push(registerJsDocDiagnostics());
     await runtime.watchers.startSourceWatcher(context);
     runtime.watchers.startDocumentationWatcher(context);
     if (snapshotAvailable && root === runtime.config.projectRoot) {
@@ -798,7 +935,7 @@ async function initializeRuntime(
         checkpointUnsafe = true;
         console.error("Failed to queue initial documentation sync:", error);
         void vscode.window.showErrorMessage(
-          "Failed to queue initial documentation sync.",
+          `Failed to queue initial documentation sync: ${getErrorMessage(error)}`,
         );
       });
     const linkMigration = initialSync
@@ -890,6 +1027,10 @@ async function initializeRuntime(
   );
 }
 
+/**
+ * Deactivates the extension and performs necessary cleanup.
+ * @returns A promise that resolves when the extension has been fully deactivated.
+ */
 export async function deactivate(): Promise<void> {
   if (!saveSyncState) return;
   try {
@@ -901,6 +1042,12 @@ export async function deactivate(): Promise<void> {
   }
 }
 
+/**
+ * Updates configured source roots and documentation paths after directory renames.
+ * @param files The renamed paths.
+ * @param runtime The loaded extension runtime.
+ * @returns A promise that resolves after affected roots are updated.
+ */
 async function handleSourceRootRenames(
   files: readonly { oldUri: vscode.Uri; newUri: vscode.Uri }[],
   runtime: Awaited<ReturnType<typeof loadRuntime>>,
@@ -961,11 +1108,20 @@ async function handleSourceRootRenames(
     for (let index = 0; index < config.srcRoots.length; index++) {
       const oldRoot = config.srcRoots[index];
       const newRoot = nextRoots[index];
-      if (oldRoot === newRoot || !Object.hasOwn(config.rootFrameworks, oldRoot)) continue;
-      if (Object.hasOwn(updatedFrameworks, newRoot) && updatedFrameworks[newRoot] !== config.rootFrameworks[oldRoot]) {
-        throw new Error(`Conflicting framework overrides for source root "${newRoot}".`);
+      if (oldRoot === newRoot || !Object.hasOwn(config.rootFrameworks, oldRoot))
+        continue;
+      if (
+        Object.hasOwn(updatedFrameworks, newRoot) &&
+        updatedFrameworks[newRoot] !== config.rootFrameworks[oldRoot]
+      ) {
+        throw new Error(
+          `Conflicting framework overrides for source root "${newRoot}".`,
+        );
       }
-      updatedFrameworks = { ...updatedFrameworks, [newRoot]: config.rootFrameworks[oldRoot] };
+      updatedFrameworks = {
+        ...updatedFrameworks,
+        [newRoot]: config.rootFrameworks[oldRoot],
+      };
       frameworksChanged = true;
     }
 
@@ -994,14 +1150,19 @@ async function handleSourceRootRenames(
     }
     if (frameworksChanged) {
       const folder = runtime.config.getActiveWorkspaceFolder(newUri);
-      if (!folder) throw new Error("Open a workspace folder to update framework overrides.");
-      await vscode.workspace.getConfiguration("source-doc-watcher", folder.uri).update(
-        "rootFrameworks",
-        updatedFrameworks,
-        (vscode.workspace.workspaceFolders?.length ?? 0) > 1
-          ? vscode.ConfigurationTarget.WorkspaceFolder
-          : vscode.ConfigurationTarget.Workspace,
-      );
+      if (!folder)
+        throw new Error(
+          "Open a workspace folder to update framework overrides.",
+        );
+      await vscode.workspace
+        .getConfiguration("source-doc-watcher", folder.uri)
+        .update(
+          "rootFrameworks",
+          updatedFrameworks,
+          (vscode.workspace.workspaceFolders?.length ?? 0) > 1
+            ? vscode.ConfigurationTarget.WorkspaceFolder
+            : vscode.ConfigurationTarget.Workspace,
+        );
     }
     await runtime.config.updateSourceRoots(nextRoots, newUri);
   }

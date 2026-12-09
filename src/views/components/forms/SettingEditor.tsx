@@ -34,6 +34,21 @@ interface SettingEditorProps {
   onClean?(key: string): void;
 }
 
+/**
+ * Selects and renders an editor for a dashboard setting.
+ * @param param1 The setting editor properties.
+ * @param param1.setting The setting metadata and current value.
+ * @param param1.componentKinds The available component kinds.
+ * @param param1.frameworks The available framework names.
+ * @param param1.sourceRoots The configured source roots.
+ * @param param1.busy Whether a setting operation is in progress.
+ * @param param1.status The current save status.
+ * @param param1.onSave Saves a setting value.
+ * @param param1.onBrowse Opens a directory picker.
+ * @param param1.onDirty Reports unsaved edits.
+ * @param param1.onClean Reports cancelled edits.
+ * @returns The setting editor.
+ */
 export function SettingEditor({
   setting,
   componentKinds,
@@ -58,10 +73,16 @@ export function SettingEditor({
   const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
-  const pendingDocProps = useRef<Record<string, DocPropertyDefinition> | undefined>(undefined);
-  const submittedDocProps = useRef<Record<string, DocPropertyDefinition> | undefined>(undefined);
+  const pendingDocProps = useRef<
+    Record<string, DocPropertyDefinition> | undefined
+  >(undefined);
+  const submittedDocProps = useRef<
+    Record<string, DocPropertyDefinition> | undefined
+  >(undefined);
   const pendingHeader = useRef<Record<string, unknown> | undefined>(undefined);
-  const submittedHeader = useRef<Record<string, unknown> | undefined>(undefined);
+  const submittedHeader = useRef<Record<string, unknown> | undefined>(
+    undefined,
+  );
   const draftChanged = useRef(false);
   const entryRef = useRef<HTMLElement>(null);
   const busyRef = useRef(busy);
@@ -70,7 +91,8 @@ export function SettingEditor({
   saveErrorRef.current = Boolean(status?.error);
 
   useEffect(() => {
-    if (!pendingDocProps.current && !pendingHeader.current) setValue(setting.value);
+    if (!pendingDocProps.current && !pendingHeader.current)
+      setValue(setting.value);
     draftChanged.current = false;
     setObjectDraft({});
     setNewObject(undefined);
@@ -80,10 +102,17 @@ export function SettingEditor({
 
   useEffect(() => {
     if (!status?.error) return;
-    if (setting.key === "docProps" && (pendingDocProps.current || submittedDocProps.current)) {
-      pendingDocProps.current = pendingDocProps.current || submittedDocProps.current;
+    if (
+      setting.key === "docProps" &&
+      (pendingDocProps.current || submittedDocProps.current)
+    ) {
+      pendingDocProps.current =
+        pendingDocProps.current || submittedDocProps.current;
       setValue(pendingDocProps.current);
-    } else if (setting.key === "propsTableHeader" && (pendingHeader.current || submittedHeader.current)) {
+    } else if (
+      setting.key === "propsTableHeader" &&
+      (pendingHeader.current || submittedHeader.current)
+    ) {
       pendingHeader.current = pendingHeader.current || submittedHeader.current;
       setValue(pendingHeader.current);
     } else {
@@ -99,7 +128,11 @@ export function SettingEditor({
   );
 
   const integer = setting.type === "integer" || setting.type === "number";
-  const isCellStyle = ["cellStyleLeft", "cellStyleCenter", "cellStyleRight"].includes(setting.key);
+  const isCellStyle = [
+    "cellStyleLeft",
+    "cellStyleCenter",
+    "cellStyleRight",
+  ].includes(setting.key);
   const cssError = isCellStyle ? lintCssDeclarations(String(value ?? "")) : "";
   const isStringList =
     setting.type === "array" && setting.itemType === "string";
@@ -122,10 +155,13 @@ export function SettingEditor({
     if (!draftChanged.current) return;
     if (integer) {
       const number = Number(next);
-      if (next === "" || !Number.isFinite(number) ||
+      if (
+        next === "" ||
+        !Number.isFinite(number) ||
         (setting.type === "integer" && !Number.isInteger(number)) ||
         (setting.minimum !== undefined && number < setting.minimum) ||
-        (setting.maximum !== undefined && number > setting.maximum)) {
+        (setting.maximum !== undefined && number > setting.maximum)
+      ) {
         setLocalError("Enter a valid number.");
         return;
       }
@@ -139,9 +175,16 @@ export function SettingEditor({
     }
     commit(next);
   };
-  const flushPending = <T,>(pending: RefObject<T | undefined>, submitted: RefObject<T | undefined>) => {
+  const flushPending = <T,>(
+    pending: RefObject<T | undefined>,
+    submitted: RefObject<T | undefined>,
+  ) => {
     if (busyRef.current || saveErrorRef.current || !pending.current) return;
-    if (entryRef.current?.contains(document.activeElement) && isTextInput(document.activeElement)) return;
+    if (
+      entryRef.current?.contains(document.activeElement) &&
+      isTextInput(document.activeElement)
+    )
+      return;
     const next = pending.current;
     pending.current = undefined;
     submitted.current = next;
@@ -176,13 +219,17 @@ export function SettingEditor({
     value && typeof value === "object" && !Array.isArray(value)
       ? (value as Record<string, unknown>)
       : {};
-  const isPropsTableHeader = setting.key === "propsTableHeader" && setting.type === "object";
-  const objectEntries = Object.entries(objectValue).filter(([name]) =>
-    !isPropsTableHeader || (name !== "header" && name !== "content"));
+  const isPropsTableHeader =
+    setting.key === "propsTableHeader" && setting.type === "object";
+  const objectEntries = Object.entries(objectValue).filter(
+    ([name]) =>
+      !isPropsTableHeader || (name !== "header" && name !== "content"),
+  );
   const disabled = busy;
-  const formatObjectValue = (item: unknown) => setting.valueType === "string"
-    ? String(item ?? "")
-    : JSON.stringify(item) ?? "";
+  const formatObjectValue = (item: unknown) =>
+    setting.valueType === "string"
+      ? String(item ?? "")
+      : (JSON.stringify(item) ?? "");
   const saveObject = () => {
     const entries: [string, unknown][] = [];
     const names = new Set<string>();
@@ -192,7 +239,9 @@ export function SettingEditor({
         return false;
       }
       if (isPropsTableHeader && (name === "header" || name === "content")) {
-        setLocalError(`Property "${name}" is managed by the table header editor.`);
+        setLocalError(
+          `Property "${name}" is managed by the table header editor.`,
+        );
         return false;
       }
       if (names.has(name)) {
@@ -203,9 +252,12 @@ export function SettingEditor({
       let nextValue: unknown = rawValue;
       if (setting.valueType !== "string") {
         try {
-          nextValue = !rawValue && (isNew || setting.valueType === "array")
-            ? setting.valueType === "array" ? [] : {}
-            : JSON.parse(rawValue);
+          nextValue =
+            !rawValue && (isNew || setting.valueType === "array")
+              ? setting.valueType === "array"
+                ? []
+                : {}
+              : JSON.parse(rawValue);
         } catch {
           setLocalError("Enter a valid JSON value for each property.");
           return false;
@@ -217,27 +269,46 @@ export function SettingEditor({
     for (const [index, [name, itemValue]] of objectEntries.entries()) {
       const draftKey = `${index}:${name}`;
       const nextName = (objectDraft[`${draftKey}:name`] ?? name).trim();
-      const rawValue = objectDraft[`${draftKey}:value`] ?? formatObjectValue(itemValue);
+      const rawValue =
+        objectDraft[`${draftKey}:value`] ?? formatObjectValue(itemValue);
       if (!addEntry(nextName, rawValue)) return;
     }
-    if (newObject && !addEntry(newObject.name.trim(), newObject.value, true)) return;
+    if (newObject && !addEntry(newObject.name.trim(), newObject.value, true))
+      return;
     setNewObject(undefined);
     setObjectDraft({});
     setEditingProperty(undefined);
     const next = isPropsTableHeader
-      ? { ...Object.fromEntries(entries), content: objectValue.content, header: true }
+      ? {
+          ...Object.fromEntries(entries),
+          content: objectValue.content,
+          header: true,
+        }
       : Object.fromEntries(entries);
     setValue(next);
     if (isPropsTableHeader) queueHeader(next);
     else commit(next);
   };
   const saveObjectOnBlur = (event: FocusEvent<HTMLDivElement>) => {
-    if (event.relatedTarget instanceof HTMLInputElement && event.currentTarget.contains(event.relatedTarget)) return;
-    if (event.relatedTarget instanceof HTMLElement && event.relatedTarget.dataset.cancelProperty !== undefined) return;
+    if (
+      event.relatedTarget instanceof HTMLInputElement &&
+      event.currentTarget.contains(event.relatedTarget)
+    )
+      return;
+    if (
+      event.relatedTarget instanceof HTMLElement &&
+      event.relatedTarget.dataset.cancelProperty !== undefined
+    )
+      return;
     saveObject();
   };
   const saveObjectOnEnter = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (!(event.target instanceof HTMLInputElement) || event.key !== "Enter" || event.nativeEvent.isComposing) return;
+    if (
+      !(event.target instanceof HTMLInputElement) ||
+      event.key !== "Enter" ||
+      event.nativeEvent.isComposing
+    )
+      return;
     event.preventDefault();
     saveObject();
   };
@@ -271,12 +342,22 @@ export function SettingEditor({
     );
   } else if (integer) {
     control = (
-      <NumberSettingEditor setting={setting} value={value} disabled={disabled}
-        onChange={updateDraft} onSaveDraft={saveDraft} onCommit={commit} />
+      <NumberSettingEditor
+        setting={setting}
+        value={value}
+        disabled={disabled}
+        onChange={updateDraft}
+        onSaveDraft={saveDraft}
+        onCommit={commit}
+      />
     );
   } else if (isStringList && !isDirectoryList) {
     control = (
-      <TextListEditor key={signature} label={setting.label} items={items} disabled={disabled}
+      <TextListEditor
+        key={signature}
+        label={setting.label}
+        items={items}
+        disabled={disabled}
         onChange={(next) => {
           const values = next.map(String);
           setValue(values);
@@ -284,18 +365,30 @@ export function SettingEditor({
           return undefined;
         }}
         onDirty={() => onDirty(setting.key)}
-        onCancel={() => onClean?.(setting.key)} />
+        onCancel={() => onClean?.(setting.key)}
+      />
     );
   } else if (isDirectoryList) {
     control = (
-      <DirectorySettingEditor setting={setting} value={value} items={items}
-        disabled={disabled} onBrowse={onBrowse} onCommit={commit} />
+      <DirectorySettingEditor
+        setting={setting}
+        value={value}
+        items={items}
+        disabled={disabled}
+        onBrowse={onBrowse}
+        onCommit={commit}
+      />
     );
   } else if (setting.key === "docProps" && setting.type === "object") {
-    const fields = value && typeof value === "object" && !Array.isArray(value) &&
-      Object.entries(value).every(([name, field]) => !validateDocPropertyDefinition(name, field))
-      ? value as Record<string, DocPropertyDefinition>
-      : undefined;
+    const fields =
+      value &&
+      typeof value === "object" &&
+      !Array.isArray(value) &&
+      Object.entries(value).every(
+        ([name, field]) => !validateDocPropertyDefinition(name, field),
+      )
+        ? (value as Record<string, DocPropertyDefinition>)
+        : undefined;
     control = fields ? (
       <DocPropsEditor
         fields={fields}
@@ -317,11 +410,18 @@ export function SettingEditor({
         onDirty={() => onDirty(setting.key)}
         onClean={() => onClean?.(setting.key)}
       />
-    ) : <StatusMessage message="Invalid document property definitions." error />;
+    ) : (
+      <StatusMessage message="Invalid document property definitions." error />
+    );
   } else if (setting.key === "rootFrameworks" && setting.type === "object") {
     control = (
-      <RootFrameworksEditor sourceRoots={sourceRoots} frameworks={frameworks}
-        value={objectValue} disabled={disabled} onChange={commit} />
+      <RootFrameworksEditor
+        sourceRoots={sourceRoots}
+        frameworks={frameworks}
+        value={objectValue}
+        disabled={disabled}
+        onChange={commit}
+      />
     );
   } else if (setting.type === "object") {
     control = (
@@ -330,14 +430,17 @@ export function SettingEditor({
           const valueText = formatObjectValue(itemValue);
           const draftKey = `${index}:${name}`;
           const draftName = objectDraft[`${draftKey}:name`] ?? name;
-          const draftValueText =
-            objectDraft[`${draftKey}:value`] ?? valueText;
+          const draftValueText = objectDraft[`${draftKey}:value`] ?? valueText;
           return (
             <div
               className="setting-list-item object-list-item"
               key={draftKey}
-              onBlur={editingProperty === draftKey ? saveObjectOnBlur : undefined}
-              onKeyDown={editingProperty === draftKey ? saveObjectOnEnter : undefined}
+              onBlur={
+                editingProperty === draftKey ? saveObjectOnBlur : undefined
+              }
+              onKeyDown={
+                editingProperty === draftKey ? saveObjectOnEnter : undefined
+              }
             >
               {editingProperty === draftKey ? (
                 <>
@@ -380,12 +483,18 @@ export function SettingEditor({
                 </>
               ) : (
                 <>
-                  <span className="setting-property-value" title={name}>{name}</span>
-                  <span className="setting-property-value" title={valueText}>{valueText}</span>
+                  <span className="setting-property-value" title={name}>
+                    {name}
+                  </span>
+                  <span className="setting-property-value" title={valueText}>
+                    {valueText}
+                  </span>
                   <button
                     className="setting-action-button"
                     type="button"
-                    disabled={disabled || Boolean(editingProperty) || Boolean(newObject)}
+                    disabled={
+                      disabled || Boolean(editingProperty) || Boolean(newObject)
+                    }
                     aria-label={`Edit ${name}`}
                     title="Edit property"
                     onClick={() => setEditingProperty(draftKey)}
@@ -397,7 +506,9 @@ export function SettingEditor({
               <button
                 className="setting-action-button setting-remove-button"
                 type="button"
-                disabled={disabled || Boolean(editingProperty) || Boolean(newObject)}
+                disabled={
+                  disabled || Boolean(editingProperty) || Boolean(newObject)
+                }
                 aria-label={`Remove ${name}`}
                 title={`Remove ${name}`}
                 onClick={() => {
@@ -407,31 +518,39 @@ export function SettingEditor({
                   else commit(next);
                 }}
               >
-                <span className="setting-action-symbol" aria-hidden="true">×</span>
+                <span className="setting-action-symbol" aria-hidden="true">
+                  ×
+                </span>
               </button>
             </div>
           );
         })}
-        {!isPropsTableHeader && <button
-          type="button"
-          className="setting-action-button"
-          disabled={disabled || Boolean(editingProperty) || Boolean(newObject)}
-          aria-label="Add property"
-          title="Add property"
-          onClick={() => {
-            setNewObject({
-              name: "",
-              value:
-                setting.valueType === "string"
-                  ? ""
-                  : setting.valueType === "array"
-                    ? "[]"
-                    : "{}",
-            });
-          }}
-        >
-          <span className="setting-action-symbol" aria-hidden="true">+</span>
-        </button>}
+        {!isPropsTableHeader && (
+          <button
+            type="button"
+            className="setting-action-button"
+            disabled={
+              disabled || Boolean(editingProperty) || Boolean(newObject)
+            }
+            aria-label="Add property"
+            title="Add property"
+            onClick={() => {
+              setNewObject({
+                name: "",
+                value:
+                  setting.valueType === "string"
+                    ? ""
+                    : setting.valueType === "array"
+                      ? "[]"
+                      : "{}",
+              });
+            }}
+          >
+            <span className="setting-action-symbol" aria-hidden="true">
+              +
+            </span>
+          </button>
+        )}
         {newObject && (
           <div
             className="setting-list-item object-list-item"
@@ -477,12 +596,17 @@ export function SettingEditor({
             </button>
           </div>
         )}
-        {isPropsTableHeader && <>
-          <span>Content</span>
-          <PropsTableHeaderContent value={objectValue.content} busy={disabled}
-            onChange={(content) => queueHeader({ ...objectValue, content })}
-            onDirty={() => onDirty(setting.key)} />
-        </>}
+        {isPropsTableHeader && (
+          <>
+            <span>Content</span>
+            <PropsTableHeaderContent
+              value={objectValue.content}
+              busy={disabled}
+              onChange={(content) => queueHeader({ ...objectValue, content })}
+              onDirty={() => onDirty(setting.key)}
+            />
+          </>
+        )}
       </div>
     );
   } else if (isCellStyle && setting.type === "string") {
@@ -519,8 +643,14 @@ export function SettingEditor({
     );
   } else if (setting.isDirectory && setting.type === "string") {
     control = (
-      <DirectorySettingEditor setting={setting} value={value} items={items}
-        disabled={disabled} onBrowse={onBrowse} onCommit={commit} />
+      <DirectorySettingEditor
+        setting={setting}
+        value={value}
+        items={items}
+        disabled={disabled}
+        onBrowse={onBrowse}
+        onCommit={commit}
+      />
     );
   } else {
     control = (
@@ -536,19 +666,34 @@ export function SettingEditor({
   }
 
   return (
-    <article className="setting-entry" ref={entryRef} onBlur={(event) => {
-      if (!["docProps", "propsTableHeader"].includes(setting.key) || !isTextInput(event.target)) return;
-      if (saveTimer.current) clearTimeout(saveTimer.current);
-      saveTimer.current = setTimeout(() => {
-        flushDocPropsRef.current();
-        flushHeaderRef.current();
-      }, 0);
-    }}>
+    <article
+      className="setting-entry"
+      ref={entryRef}
+      onBlur={(event) => {
+        if (
+          !["docProps", "propsTableHeader"].includes(setting.key) ||
+          !isTextInput(event.target)
+        )
+          return;
+        if (saveTimer.current) clearTimeout(saveTimer.current);
+        saveTimer.current = setTimeout(() => {
+          flushDocPropsRef.current();
+          flushHeaderRef.current();
+        }, 0);
+      }}
+    >
       <div className="setting-heading">
-        {setting.type === "boolean" ? control : <strong>{setting.label}</strong>}
+        {setting.type === "boolean" ? (
+          control
+        ) : (
+          <strong>{setting.label}</strong>
+        )}
         <p className="muted">{setting.description}</p>
       </div>
-      {(setting.type !== "boolean" || localError || cssError || status?.text) && (
+      {(setting.type !== "boolean" ||
+        localError ||
+        cssError ||
+        status?.text) && (
         <div className="setting-control">
           {setting.type !== "boolean" && control}
           {(localError || cssError || status?.text) && (
@@ -559,24 +704,41 @@ export function SettingEditor({
               error={Boolean(localError || cssError || status?.error)}
             />
           )}
-          {setting.key === "docProps" && status?.error && (pendingDocProps.current || submittedDocProps.current) && (
-            <button type="button" disabled={disabled} onClick={() => {
-              const next = pendingDocProps.current || submittedDocProps.current;
-              if (!next) return;
-              pendingDocProps.current = undefined;
-              submittedDocProps.current = next;
-              commit(next);
-            }}>Retry</button>
-          )}
-          {isPropsTableHeader && status?.error && (pendingHeader.current || submittedHeader.current) && (
-            <button type="button" disabled={disabled} onClick={() => {
-              const next = pendingHeader.current || submittedHeader.current;
-              if (!next) return;
-              pendingHeader.current = undefined;
-              submittedHeader.current = next;
-              commit(next);
-            }}>Retry</button>
-          )}
+          {setting.key === "docProps" &&
+            status?.error &&
+            (pendingDocProps.current || submittedDocProps.current) && (
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={() => {
+                  const next =
+                    pendingDocProps.current || submittedDocProps.current;
+                  if (!next) return;
+                  pendingDocProps.current = undefined;
+                  submittedDocProps.current = next;
+                  commit(next);
+                }}
+              >
+                Retry
+              </button>
+            )}
+          {isPropsTableHeader &&
+            status?.error &&
+            (pendingHeader.current || submittedHeader.current) && (
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={() => {
+                  const next = pendingHeader.current || submittedHeader.current;
+                  if (!next) return;
+                  pendingHeader.current = undefined;
+                  submittedHeader.current = next;
+                  commit(next);
+                }}
+              >
+                Retry
+              </button>
+            )}
         </div>
       )}
     </article>

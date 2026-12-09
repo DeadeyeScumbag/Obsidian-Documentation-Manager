@@ -1,6 +1,5 @@
 ---
-fileName: "[validation.ts](vscode://file/storage/Projects/Obsidian%20Documentat\
-  ion%20Manager/src/fileSync/fileSystem/validation.ts)"
+fileName: "[validation.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/fileSystem/validation.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,35 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[docSync](src/commands/docSync.md)"
-  - "[obsidianLinkRepair](src/commands/obsidianLinkRepair.md)"
-  - "[propsEditor](src/commands/propsEditor.md)"
-  - "[startupSync](src/commands/startupSync.md)"
-  - "[constants](src/config/constants.md)"
-  - "[helpers](src/editorFeatures/helpers.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
-  - "[handlers](src/fileSync/errorHandling/handlers.md)"
-  - "[tags](src/fileSync/fileParsing/tags.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[resolution](src/fileSync/fileSystem/resolution.md)"
-  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
-  - "[fileTracking](src/fileSync/fileWatchers/fileTracking.md)"
-  - "[srcWatcher](src/fileSync/fileWatchers/srcWatcher.md)"
-  - "[writeStability](src/fileSync/fileWatchers/writeStability.md)"
-  - "[composedTemplate](src/fileSync/markdown/composedTemplate.md)"
-  - "[crud](src/fileSync/markdown/crud.md)"
-  - "[obsidianLinkUpdates](src/fileSync/markdown/obsidianLinkUpdates.md)"
-  - "[rootIndex](src/fileSync/markdown/rootIndex.md)"
-  - "[resolution](src/fileSync/paths/resolution.md)"
-  - "[validation](src/fileSync/paths/validation.md)"
-  - "[cleanup](src/fileSync/scheduling/cleanup.md)"
-  - "[queue](src/fileSync/scheduling/queue.md)"
+whereUsed: []
 ---
 # safeLstat
 ---
 <!-- id:functionDescription -->
-
+Reads file information without following symbolic links.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -79,7 +55,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The path to inspect.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -101,7 +77,7 @@ safeLstat(targetPath);
 # isSymLink
 ---
 <!-- id:functionDescription -->
-
+Checks whether a path is a symbolic link.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -144,7 +120,7 @@ safeLstat(targetPath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.path.default -->
 <!-- id:propsTable.path.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The path to inspect.</td>
 <!-- /id:propsTable.path.desciption -->
 </tr>
 <!-- /id:propsTable.path -->
@@ -166,7 +142,7 @@ isSymLink(path);
 # containsMatchingFile
 ---
 <!-- id:functionDescription -->
-
+Searches a directory tree for a file with a supported source extension.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -209,7 +185,7 @@ isSymLink(path);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.dirPath.default -->
 <!-- id:propsTable.dirPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The directory to search.</td>
 <!-- /id:propsTable.dirPath.desciption -->
 </tr>
 <!-- /id:propsTable.dirPath -->
@@ -231,7 +207,7 @@ containsMatchingFile(dirPath);
 # targType
 ---
 <!-- id:functionDescription -->
-
+Determines whether a path refers to a file or directory.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -274,7 +250,7 @@ containsMatchingFile(dirPath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The path to inspect.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -296,7 +272,7 @@ targType(targetPath);
 # isUnderRecentlyRenamedDir
 ---
 <!-- id:functionDescription -->
-
+Checks whether a path lies within a recently renamed directory.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -339,7 +315,7 @@ targType(targetPath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.filePath.default -->
 <!-- id:propsTable.filePath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The path to check.</td>
 <!-- /id:propsTable.filePath.desciption -->
 </tr>
 <!-- /id:propsTable.filePath -->

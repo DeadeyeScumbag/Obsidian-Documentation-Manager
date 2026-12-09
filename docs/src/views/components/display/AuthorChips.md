@@ -1,6 +1,5 @@
 ---
-fileName: "[AuthorChips.tsx](vscode://file/storage/Projects/Obsidian%20Document\
-  ation%20Manager/src/views/components/display/AuthorChips.tsx)"
+fileName: "[AuthorChips.tsx](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/components/display/AuthorChips.tsx)"
 componentType: reactComponent
 Status: alpha
 Platforms: Both
@@ -14,7 +13,7 @@ whereUsed:
 # AuthorChips
 ---
 <!-- id:functionDescription -->
-
+Displays unique, nonempty authors as chips.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -65,7 +64,7 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: React.JSX.Element
+### Returns: JSX.Element
 <!-- /id:returns -->
 <!-- id:example -->
 ### Usage example

@@ -1,6 +1,5 @@
 ---
-fileName: "[frameworks.ts](vscode://file/storage/Projects/Obsidian%20Documentat\
-  ion%20Manager/src/config/frameworks.ts)"
+fileName: "[frameworks.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/config/frameworks.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -9,10 +8,10 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[framework-detection.test](tests/framework-detection.test.md)"
   - "[startupSync](src/commands/startupSync.md)"
   - "[config](src/config/config.md)"
   - "[dashboardSettings](src/views/dashboardSettings.md)"
+  - "[documentationPanel](src/views/documentationPanel.md)"
   - "[srcWatcher](src/fileSync/fileWatchers/srcWatcher.md)"
   - "[crud](src/fileSync/markdown/crud.md)"
   - "[componentInference](src/fileSync/tsParsing/componentInference.md)"
@@ -20,7 +19,7 @@ whereUsed:
 # getFrameworkDefinitions
 ---
 <!-- id:functionDescription -->
-
+Validates custom framework definitions and combines them with built-in definitions.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -63,7 +62,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.value.default -->
 <!-- id:propsTable.value.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The configured framework definitions.</td>
 <!-- /id:propsTable.value.desciption -->
 </tr>
 <!-- /id:propsTable.value -->
@@ -85,7 +84,7 @@ getFrameworkDefinitions(value);
 # getRootFrameworks
 ---
 <!-- id:functionDescription -->
-
+Validates framework overrides for source roots.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -128,7 +127,7 @@ getFrameworkDefinitions(value);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.value.default -->
 <!-- id:propsTable.value.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The configured root overrides.</td>
 <!-- /id:propsTable.value.desciption -->
 </tr>
 <!-- /id:propsTable.value -->
@@ -147,7 +146,7 @@ getFrameworkDefinitions(value);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.definitions.default -->
 <!-- id:propsTable.definitions.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The available framework definitions.</td>
 <!-- /id:propsTable.definitions.desciption -->
 </tr>
 <!-- /id:propsTable.definitions -->
@@ -169,7 +168,7 @@ getRootFrameworks(value, definitions);
 # getFrameworkManifestPaths
 ---
 <!-- id:functionDescription -->
-
+Collects package manifest paths between each source root and the project root.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -212,7 +211,7 @@ getRootFrameworks(value, definitions);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.projectRoot.default -->
 <!-- id:propsTable.projectRoot.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The project root directory.</td>
 <!-- /id:propsTable.projectRoot.desciption -->
 </tr>
 <!-- /id:propsTable.projectRoot -->
@@ -231,7 +230,7 @@ getRootFrameworks(value, definitions);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.sourceRoots.default -->
 <!-- id:propsTable.sourceRoots.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The configured source root paths.</td>
 <!-- /id:propsTable.sourceRoots.desciption -->
 </tr>
 <!-- /id:propsTable.sourceRoots -->
@@ -250,10 +249,75 @@ getFrameworkManifestPaths(projectRoot, sourceRoots);
 <!-- /id:example -->
 
 
+# invalidateFrameworkManifest
+---
+<!-- id:functionDescription -->
+Invalidates a cached package manifest after it changes.
+<!-- /id:functionDescription -->
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.filePath -->
+<tr>
+<!-- id:propsTable.filePath.name -->
+<td style="vertical-align: middle;"><code>filePath</code></td>
+<!-- /id:propsTable.filePath.name -->
+<!-- id:propsTable.filePath.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string</code></td>
+<!-- /id:propsTable.filePath.type -->
+<!-- id:propsTable.filePath.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.filePath.req -->
+<!-- id:propsTable.filePath.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.filePath.default -->
+<!-- id:propsTable.filePath.desciption -->
+<td style="vertical-align: middle;">The manifest path.</td>
+<!-- /id:propsTable.filePath.desciption -->
+</tr>
+<!-- /id:propsTable.filePath -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: void
+<!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+invalidateFrameworkManifest(filePath);
+```
+<!-- /id:example -->
+
+
 # detectFileFrameworks
 ---
 <!-- id:functionDescription -->
-
+Detects frameworks for a source file from imports, overrides, and package dependencies.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -296,7 +360,7 @@ getFrameworkManifestPaths(projectRoot, sourceRoots);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The source file path.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -315,7 +379,7 @@ getFrameworkManifestPaths(projectRoot, sourceRoots);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.projectRoot.default -->
 <!-- id:propsTable.projectRoot.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The project root directory.</td>
 <!-- /id:propsTable.projectRoot.desciption -->
 </tr>
 <!-- /id:propsTable.projectRoot -->
@@ -334,7 +398,7 @@ getFrameworkManifestPaths(projectRoot, sourceRoots);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.sourceRoots.default -->
 <!-- id:propsTable.sourceRoots.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The configured source roots.</td>
 <!-- /id:propsTable.sourceRoots.desciption -->
 </tr>
 <!-- /id:propsTable.sourceRoots -->
@@ -353,7 +417,7 @@ getFrameworkManifestPaths(projectRoot, sourceRoots);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.overrides.default -->
 <!-- id:propsTable.overrides.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">Framework overrides keyed by source root.</td>
 <!-- /id:propsTable.overrides.desciption -->
 </tr>
 <!-- /id:propsTable.overrides -->
@@ -372,7 +436,7 @@ getFrameworkManifestPaths(projectRoot, sourceRoots);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.definitions.default -->
 <!-- id:propsTable.definitions.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The available framework definitions.</td>
 <!-- /id:propsTable.definitions.desciption -->
 </tr>
 <!-- /id:propsTable.definitions -->
@@ -391,7 +455,7 @@ getFrameworkManifestPaths(projectRoot, sourceRoots);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.templateFramework.default -->
 <!-- id:propsTable.templateFramework.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">An optional framework required by the active template.</td>
 <!-- /id:propsTable.templateFramework.desciption -->
 </tr>
 <!-- /id:propsTable.templateFramework -->
@@ -413,7 +477,7 @@ detectFileFrameworks(targetPath, projectRoot, sourceRoots, overrides, definition
 # detectRootFrameworks
 ---
 <!-- id:functionDescription -->
-
+Detects frameworks for a source root from its override or package dependencies.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -456,7 +520,7 @@ detectFileFrameworks(targetPath, projectRoot, sourceRoots, overrides, definition
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">A source path used to select the root.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -475,7 +539,7 @@ detectFileFrameworks(targetPath, projectRoot, sourceRoots, overrides, definition
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.projectRoot.default -->
 <!-- id:propsTable.projectRoot.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The project root directory.</td>
 <!-- /id:propsTable.projectRoot.desciption -->
 </tr>
 <!-- /id:propsTable.projectRoot -->
@@ -494,7 +558,7 @@ detectFileFrameworks(targetPath, projectRoot, sourceRoots, overrides, definition
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.sourceRoots.default -->
 <!-- id:propsTable.sourceRoots.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The configured source roots.</td>
 <!-- /id:propsTable.sourceRoots.desciption -->
 </tr>
 <!-- /id:propsTable.sourceRoots -->
@@ -513,7 +577,7 @@ detectFileFrameworks(targetPath, projectRoot, sourceRoots, overrides, definition
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.overrides.default -->
 <!-- id:propsTable.overrides.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">Framework overrides keyed by source root.</td>
 <!-- /id:propsTable.overrides.desciption -->
 </tr>
 <!-- /id:propsTable.overrides -->
@@ -532,7 +596,7 @@ detectFileFrameworks(targetPath, projectRoot, sourceRoots, overrides, definition
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.definitions.default -->
 <!-- id:propsTable.definitions.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The available framework definitions.</td>
 <!-- /id:propsTable.definitions.desciption -->
 </tr>
 <!-- /id:propsTable.definitions -->

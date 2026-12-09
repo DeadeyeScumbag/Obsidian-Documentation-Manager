@@ -31,11 +31,13 @@ import {
 
 class Memory implements vscode.Memento {
   private values = new Map<string, unknown>();
-  keys(): readonly string[] { return [...this.values.keys()]; }
+  keys(): readonly string[] {
+    return [...this.values.keys()];
+  }
   get<T>(key: string): T | undefined;
   get<T>(key: string, defaultValue: T): T;
   get<T>(key: string, defaultValue?: T): T | undefined {
-    return this.values.has(key) ? this.values.get(key) as T : defaultValue;
+    return this.values.has(key) ? (this.values.get(key) as T) : defaultValue;
   }
   async update(key: string, value: unknown): Promise<void> {
     this.values.set(key, value);
@@ -48,7 +50,9 @@ describe("machine scheduler defaults", () => {
     mocks.fs.open.mockResolvedValue(mocks.file);
     mocks.fs.readFile.mockResolvedValue(Buffer.alloc(0));
     mocks.fs.unlink.mockResolvedValue(undefined);
-    mocks.file.write.mockImplementation(async (_buffer, _offset, length) => ({ bytesWritten: length }));
+    mocks.file.write.mockImplementation(async (_buffer, _offset, length) => ({
+      bytesWritten: length,
+    }));
     mocks.file.sync.mockResolvedValue(undefined);
     mocks.file.close.mockResolvedValue(undefined);
     mocks.totalmem.mockReturnValue(8 * 1024 ** 3);
@@ -74,17 +78,39 @@ describe("machine scheduler defaults", () => {
     await initializeSchedulerDefaults(storage, "/another-workspace");
     expect(mocks.fs.open).toHaveBeenCalledTimes(1);
 
-    const settings = { get: vi.fn().mockReturnValue(100), inspect: vi.fn().mockReturnValue({}), has: vi.fn(), update: vi.fn() } as vscode.WorkspaceConfiguration;
+    const settings = {
+      get: vi.fn().mockReturnValue(100),
+      inspect: vi.fn().mockReturnValue({}),
+      has: vi.fn(),
+      update: vi.fn(),
+    } as vscode.WorkspaceConfiguration;
     expect(getSchedulerSetting(settings, "retryDelayMs", 100)).toBe(300);
     expect(getSchedulerSetting(settings, "writeStabilityMs", 500)).toBe(750);
-    expect(getSchedulerSetting(settings, "hashStreamChunkSize", 65536)).toBe(16384);
+    expect(getSchedulerSetting(settings, "hashStreamChunkSize", 65536)).toBe(
+      16384,
+    );
   });
 
   it("preserves explicit user, workspace and language overrides", async () => {
     await initializeSchedulerDefaults(new Memory(), "/workspace");
-    const settings = { get: vi.fn().mockReturnValue(0), inspect: vi.fn(), has: vi.fn(), update: vi.fn() } as vscode.WorkspaceConfiguration;
-    for (const key of ["globalValue", "workspaceValue", "workspaceFolderValue", "globalLanguageValue", "workspaceLanguageValue", "workspaceFolderLanguageValue"]) {
-      vi.mocked(settings.inspect).mockReturnValue({ key: "retryDelayMs", [key]: 0 });
+    const settings = {
+      get: vi.fn().mockReturnValue(0),
+      inspect: vi.fn(),
+      has: vi.fn(),
+      update: vi.fn(),
+    } as vscode.WorkspaceConfiguration;
+    for (const key of [
+      "globalValue",
+      "workspaceValue",
+      "workspaceFolderValue",
+      "globalLanguageValue",
+      "workspaceLanguageValue",
+      "workspaceFolderLanguageValue",
+    ]) {
+      vi.mocked(settings.inspect).mockReturnValue({
+        key: "retryDelayMs",
+        [key]: 0,
+      });
       expect(getSchedulerSetting(settings, "retryDelayMs", 100)).toBe(0);
     }
     expect(getSchedulerSetting(settings, "maxRetries", 3)).toBe(0);
@@ -93,19 +119,30 @@ describe("machine scheduler defaults", () => {
   it("uses available memory to limit the measured hash chunk size", async () => {
     let time = 0;
     vi.mocked(performance.now).mockImplementation(() => time++);
-    const settings = { get: vi.fn().mockReturnValue(65536), inspect: vi.fn().mockReturnValue({}), has: vi.fn(), update: vi.fn() } as vscode.WorkspaceConfiguration;
+    const settings = {
+      get: vi.fn().mockReturnValue(65536),
+      inspect: vi.fn().mockReturnValue({}),
+      has: vi.fn(),
+      update: vi.fn(),
+    } as vscode.WorkspaceConfiguration;
     mocks.totalmem.mockReturnValue(2 * 1024 ** 3);
     await initializeSchedulerDefaults(new Memory(), "/workspace");
-    expect(getSchedulerSetting(settings, "hashStreamChunkSize", 65536)).toBe(65536);
+    expect(getSchedulerSetting(settings, "hashStreamChunkSize", 65536)).toBe(
+      65536,
+    );
     mocks.totalmem.mockReturnValue(8 * 1024 ** 3);
     await initializeSchedulerDefaults(new Memory(), "/workspace");
-    expect(getSchedulerSetting(settings, "hashStreamChunkSize", 65536)).toBe(262144);
+    expect(getSchedulerSetting(settings, "hashStreamChunkSize", 65536)).toBe(
+      262144,
+    );
   });
 
   it("cleans up and reports benchmark failures without storing defaults", async () => {
     const storage = new Memory();
     mocks.file.sync.mockRejectedValue(new Error("storage failed"));
-    await expect(initializeSchedulerDefaults(storage, "/workspace")).rejects.toThrow("storage failed");
+    await expect(
+      initializeSchedulerDefaults(storage, "/workspace"),
+    ).rejects.toThrow("storage failed");
     expect(mocks.file.close).toHaveBeenCalledOnce();
     expect(mocks.fs.unlink).toHaveBeenCalledOnce();
     expect(storage.keys()).toEqual([]);
@@ -113,15 +150,26 @@ describe("machine scheduler defaults", () => {
 
   it("reruns the benchmark and preserves previous defaults if it fails", async () => {
     const storage = new Memory();
-    const settings = { get: vi.fn().mockReturnValue(100), inspect: vi.fn().mockReturnValue({}), has: vi.fn(), update: vi.fn() } as vscode.WorkspaceConfiguration;
+    const settings = {
+      get: vi.fn().mockReturnValue(100),
+      inspect: vi.fn().mockReturnValue({}),
+      has: vi.fn(),
+      update: vi.fn(),
+    } as vscode.WorkspaceConfiguration;
     await initializeSchedulerDefaults(storage, "/workspace");
     let time = 0;
-    vi.mocked(performance.now).mockImplementation(() => { const result = time; time += 400; return result; });
+    vi.mocked(performance.now).mockImplementation(() => {
+      const result = time;
+      time += 400;
+      return result;
+    });
     await reanalyzeSchedulerDefaults(storage, "/workspace");
     expect(mocks.fs.open).toHaveBeenCalledTimes(2);
     expect(getSchedulerSetting(settings, "retryDelayMs", 100)).toBe(800);
     mocks.file.sync.mockRejectedValueOnce(new Error("storage failed"));
-    await expect(reanalyzeSchedulerDefaults(storage, "/workspace")).rejects.toThrow("storage failed");
+    await expect(
+      reanalyzeSchedulerDefaults(storage, "/workspace"),
+    ).rejects.toThrow("storage failed");
     expect(getSchedulerSetting(settings, "retryDelayMs", 100)).toBe(800);
     await initializeSchedulerDefaults(storage, "/workspace");
     expect(mocks.fs.open).toHaveBeenCalledTimes(3);
@@ -131,22 +179,40 @@ describe("machine scheduler defaults", () => {
   it("replaces explicit values in the active workspace without changing user settings", async () => {
     const storage = new Memory();
     const globalValues: Record<string, number> = { retryDelayMs: 42 };
-    const workspaceValues: Record<string, number> = { writeStabilityMs: 1200, maxRetries: 9 };
+    const workspaceValues: Record<string, number> = {
+      writeStabilityMs: 1200,
+      maxRetries: 9,
+    };
     const settings = {
-      get: vi.fn().mockImplementation((key: string, fallback: number) => workspaceValues[key] ?? globalValues[key] ?? fallback),
+      get: vi
+        .fn()
+        .mockImplementation(
+          (key: string, fallback: number) =>
+            workspaceValues[key] ?? globalValues[key] ?? fallback,
+        ),
       inspect: vi.fn().mockImplementation((key: string) => ({
         globalValue: globalValues[key],
         workspaceValue: workspaceValues[key],
       })),
-      update: vi.fn(async (key: string, value: number, target: vscode.ConfigurationTarget) => {
-        expect(target).toBe(2);
-        workspaceValues[key] = value;
-      }),
+      update: vi.fn(
+        async (
+          key: string,
+          value: number,
+          target: vscode.ConfigurationTarget,
+        ) => {
+          expect(target).toBe(2);
+          workspaceValues[key] = value;
+        },
+      ),
       has: vi.fn(),
     } as vscode.WorkspaceConfiguration;
     await initializeSchedulerDefaults(storage, "/workspace");
     let time = 0;
-    vi.mocked(performance.now).mockImplementation(() => { const result = time; time += 400; return result; });
+    vi.mocked(performance.now).mockImplementation(() => {
+      const result = time;
+      time += 400;
+      return result;
+    });
     const defaults = await reanalyzeSchedulerDefaults(storage, "/workspace");
     await applyAnalyzedSchedulerOverrides(settings, 2, defaults);
 
@@ -167,7 +233,8 @@ describe("machine scheduler defaults", () => {
       get: vi.fn(),
       has: vi.fn(),
     } as vscode.WorkspaceConfiguration;
-    await expect(applyAnalyzedSchedulerOverrides(settings, 2, defaults))
-      .rejects.toThrow("Cannot update settings");
+    await expect(
+      applyAnalyzedSchedulerOverrides(settings, 2, defaults),
+    ).rejects.toThrow("Cannot update settings");
   });
 });

@@ -12,11 +12,7 @@ interface SettingsPanelProps {
   pendingBrowses: Set<string>;
   settingStatuses: Record<string, SettingStatus>;
   onSaveSetting(key: string, value: unknown): void;
-  onBrowseDirectory(
-    key: string,
-    index?: number,
-    expectedRoot?: string,
-  ): void;
+  onBrowseDirectory(key: string, index?: number, expectedRoot?: string): void;
   onSettingDirty(key: string): void;
   onSettingClean?(key: string): void;
   analyzingScheduler?: boolean;
@@ -24,6 +20,24 @@ interface SettingsPanelProps {
   onAnalyzeScheduler?(): void;
 }
 
+/**
+ * Renders grouped dashboard settings and scheduler analysis controls.
+ * @param param1 The settings panel properties.
+ * @param param1.state The dashboard state containing settings.
+ * @param param1.hidden Whether the panel is hidden.
+ * @param param1.loading Whether settings are loading.
+ * @param param1.pendingSettings The keys of settings being saved.
+ * @param param1.pendingBrowses The keys with directory dialogs in progress.
+ * @param param1.settingStatuses Status messages keyed by setting.
+ * @param param1.onSaveSetting Saves a setting value.
+ * @param param1.onBrowseDirectory Opens a directory picker for a setting.
+ * @param param1.onSettingDirty Marks a setting as edited.
+ * @param param1.onSettingClean Marks a setting as clean.
+ * @param param1.analyzingScheduler Whether scheduler analysis is in progress.
+ * @param param1.schedulerAnalysisError An error from scheduler analysis.
+ * @param param1.onAnalyzeScheduler Starts scheduler analysis.
+ * @returns The settings tab panel.
+ */
 export function SettingsPanel({
   state,
   hidden,
@@ -40,13 +54,25 @@ export function SettingsPanel({
   onAnalyzeScheduler,
 }: SettingsPanelProps) {
   const settings = state.settingGroups.flatMap((group) => group.settings);
-  const roots = settings.find((setting) => setting.key === "sourceRoots")?.value;
-  const sourceRoots = Array.isArray(roots) ? roots.filter((root): root is string => typeof root === "string") : [];
-  const definitions = settings.find((setting) => setting.key === "frameworkDefinitions")?.value;
-  const frameworks = [...new Set([
-    ...Object.keys(BUILT_IN_FRAMEWORKS),
-    ...(definitions && typeof definitions === "object" && !Array.isArray(definitions) ? Object.keys(definitions) : []),
-  ])];
+  const roots = settings.find(
+    (setting) => setting.key === "sourceRoots",
+  )?.value;
+  const sourceRoots = Array.isArray(roots)
+    ? roots.filter((root): root is string => typeof root === "string")
+    : [];
+  const definitions = settings.find(
+    (setting) => setting.key === "frameworkDefinitions",
+  )?.value;
+  const frameworks = [
+    ...new Set([
+      ...Object.keys(BUILT_IN_FRAMEWORKS),
+      ...(definitions &&
+      typeof definitions === "object" &&
+      !Array.isArray(definitions)
+        ? Object.keys(definitions)
+        : []),
+    ]),
+  ];
   return (
     <PanelTabPanel
       id="settings-panel"
@@ -61,50 +87,57 @@ export function SettingsPanel({
           Configure watched folders, document defaults, and sync behavior.
         </p>
       </header>
-      {loading ? <p className="muted">Loading settings…</p> : state.settingGroups.map((group) => (
-        <details className="settings-group" key={group.title}>
-          <summary>
-            <span>{group.title}</span>
-            {group.title === "Scheduler Settings" && (
-              <button
-                type="button"
-                className="quiet-button scheduler-analysis-button"
-                disabled={analyzingScheduler}
-                onClick={(event) => {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  onAnalyzeScheduler?.();
-                }}
-              >
-                {analyzingScheduler ? "Analyzing…" : "Re-analyze"}
-              </button>
-            )}
-          </summary>
-          <div className="settings-list">
-            {group.title === "Scheduler Settings" && schedulerAnalysisError && (
-              <p className="error" role="alert">{schedulerAnalysisError}</p>
-            )}
-            {group.settings.map((setting) => (
-              <SettingEditor
-                key={setting.key}
-                setting={setting}
-                componentKinds={state.componentKinds}
-                frameworks={frameworks}
-                sourceRoots={sourceRoots}
-                busy={
-                  pendingSettings.has(setting.key) ||
-                  pendingBrowses.has(setting.key)
-                }
-                status={settingStatuses[setting.key]}
-                onSave={onSaveSetting}
-                onBrowse={onBrowseDirectory}
-                onDirty={onSettingDirty}
-                onClean={onSettingClean}
-              />
-            ))}
-          </div>
-        </details>
-      ))}
+      {loading ? (
+        <p className="muted">Loading settings…</p>
+      ) : (
+        state.settingGroups.map((group) => (
+          <details className="settings-group" key={group.title}>
+            <summary>
+              <span>{group.title}</span>
+              {group.title === "Scheduler Settings" && (
+                <button
+                  type="button"
+                  className="quiet-button scheduler-analysis-button"
+                  disabled={analyzingScheduler}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    onAnalyzeScheduler?.();
+                  }}
+                >
+                  {analyzingScheduler ? "Analyzing…" : "Re-analyze"}
+                </button>
+              )}
+            </summary>
+            <div className="settings-list">
+              {group.title === "Scheduler Settings" &&
+                schedulerAnalysisError && (
+                  <p className="error" role="alert">
+                    {schedulerAnalysisError}
+                  </p>
+                )}
+              {group.settings.map((setting) => (
+                <SettingEditor
+                  key={setting.key}
+                  setting={setting}
+                  componentKinds={state.componentKinds}
+                  frameworks={frameworks}
+                  sourceRoots={sourceRoots}
+                  busy={
+                    pendingSettings.has(setting.key) ||
+                    pendingBrowses.has(setting.key)
+                  }
+                  status={settingStatuses[setting.key]}
+                  onSave={onSaveSetting}
+                  onBrowse={onBrowseDirectory}
+                  onDirty={onSettingDirty}
+                  onClean={onSettingClean}
+                />
+              ))}
+            </div>
+          </details>
+        ))
+      )}
     </PanelTabPanel>
   );
 }

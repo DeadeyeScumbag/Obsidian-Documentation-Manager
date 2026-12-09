@@ -1,6 +1,5 @@
 ---
-fileName: "[PanelTabs.tsx](vscode://file/storage/Projects/Obsidian%20Documentat\
-  ion%20Manager/src/views/components/layout/PanelTabs.tsx)"
+fileName: "[PanelTabs.tsx](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/components/layout/PanelTabs.tsx)"
 componentType: reactComponent
 Status: alpha
 Platforms: Both
@@ -9,13 +8,12 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[completion-summary.test](tests/completion-summary.test.md)"
   - "[documentationPanelApp](src/views/documentationPanelApp.md)"
 ---
 # PanelTabs
 ---
 <!-- id:functionDescription -->
-
+Renders dashboard tabs and the current save status.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -123,7 +121,7 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: React.JSX.Element
+### Returns: JSX.Element
 <!-- /id:returns -->
 <!-- id:example -->
 ### Usage example

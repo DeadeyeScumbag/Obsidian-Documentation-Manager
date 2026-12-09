@@ -1,6 +1,5 @@
 ---
-fileName: "[config.ts](vscode://file/storage/Projects/Obsidian%20Documentation%\
-  20Manager/src/config/config.ts)"
+fileName: "[config.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/config/config.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -9,57 +8,14 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[doc-props-config.test](tests/doc-props-config.test.md)"
-  - "[markdown-table-style.test](tests/markdown-table-style.test.md)"
-  - "[source-extension-detection.test](tests/source-extension-detection.test.md)"
-  - "[source-extension-watcher.test](tests/source-extension-watcher.test.md)"
-  - "[startup-sync-lifecycle.test](tests/startup-sync-lifecycle.test.md)"
-  - "[typed-doc-properties.test](tests/typed-doc-properties.test.md)"
-  - "[workspace-folder.test](tests/workspace-folder.test.md)"
-  - "[docSync](src/commands/docSync.md)"
-  - "[obsidianLinkRepair](src/commands/obsidianLinkRepair.md)"
-  - "[propsEditor](src/commands/propsEditor.md)"
-  - "[startupSync](src/commands/startupSync.md)"
-  - "[constants](src/config/constants.md)"
-  - "[helpers](src/editorFeatures/helpers.md)"
-  - "[providers](src/editorFeatures/providers.md)"
-  - "[dashboardSettings](src/views/dashboardSettings.md)"
-  - "[documentActions](src/views/documentActions.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
-  - "[checks](src/fileSync/errorHandling/checks.md)"
-  - "[handlers](src/fileSync/errorHandling/handlers.md)"
-  - "[dependencies](src/fileSync/fileParsing/dependencies.md)"
+  - "[jsDocEdits](src/commands/jsDocEdits.md)"
+  - "[jsDocDiagnostics](src/editorFeatures/jsDocDiagnostics.md)"
   - "[tags](src/fileSync/fileParsing/tags.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[resolution](src/fileSync/fileSystem/resolution.md)"
-  - "[validation](src/fileSync/fileSystem/validation.md)"
-  - "[changeTracking](src/fileSync/fileWatchers/changeTracking.md)"
-  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
-  - "[fileTracking](src/fileSync/fileWatchers/fileTracking.md)"
-  - "[srcWatcher](src/fileSync/fileWatchers/srcWatcher.md)"
-  - "[validation](src/fileSync/fileWatchers/validation.md)"
-  - "[crud](src/fileSync/markdown/crud.md)"
-  - "[obsidianLinkUpdates](src/fileSync/markdown/obsidianLinkUpdates.md)"
-  - "[rootIndex](src/fileSync/markdown/rootIndex.md)"
-  - "[validation](src/fileSync/markdown/validation.md)"
-  - "[mutations](src/fileSync/paths/mutations.md)"
-  - "[validation](src/fileSync/paths/validation.md)"
-  - "[cleanup](src/fileSync/scheduling/cleanup.md)"
-  - "[locking](src/fileSync/scheduling/locking.md)"
-  - "[queue](src/fileSync/scheduling/queue.md)"
-  - "[validation](src/fileSync/scheduling/validation.md)"
-  - "[componentInference](src/fileSync/tsParsing/componentInference.md)"
-  - "[files](src/fileSync/tsParsing/files.md)"
-  - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
-  - "[propTables](src/fileSync/markdown/blocks/propTables.md)"
-  - "[tables](src/fileSync/markdown/blocks/tables.md)"
-  - "[checkbox](src/fileSync/markdown/primitives/checkbox.md)"
-  - "[links](src/fileSync/markdown/primitives/links.md)"
 ---
 # getActiveWorkspaceFolder
 ---
 <!-- id:functionDescription -->
-
+Retrieves the active workspace folder for the given resource, or the first workspace folder if no resource is provided.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -102,7 +58,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.resource.default -->
 <!-- id:propsTable.resource.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The resource URI for which to retrieve the active workspace folder.</td>
 <!-- /id:propsTable.resource.desciption -->
 </tr>
 <!-- /id:propsTable.resource -->
@@ -124,7 +80,7 @@ getActiveWorkspaceFolder(resource);
 # requireActiveWorkspaceFolder
 ---
 <!-- id:functionDescription -->
-
+Requires an active workspace folder for the given resource, throwing an error if none is found.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -167,7 +123,7 @@ getActiveWorkspaceFolder(resource);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.errorMessage.default -->
 <!-- id:propsTable.errorMessage.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The error message to throw if no active workspace folder is found.</td>
 <!-- /id:propsTable.errorMessage.desciption -->
 </tr>
 <!-- /id:propsTable.errorMessage -->
@@ -186,7 +142,7 @@ getActiveWorkspaceFolder(resource);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.resource.default -->
 <!-- id:propsTable.resource.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The resource URI for which to require an active workspace folder.</td>
 <!-- /id:propsTable.resource.desciption -->
 </tr>
 <!-- /id:propsTable.resource -->
@@ -208,7 +164,7 @@ requireActiveWorkspaceFolder(errorMessage, resource);
 # getWorkspaceConfigurationTarget
 ---
 <!-- id:functionDescription -->
-
+Retrieves the appropriate workspace configuration target based on the number of workspace folders.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -234,7 +190,7 @@ getWorkspaceConfigurationTarget();
 # getSignedInAccountName
 ---
 <!-- id:functionDescription -->
-
+Retrieves the name of the signed-in account, or falls back to the OS username if no account is signed in.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -260,7 +216,7 @@ getSignedInAccountName();
 # getWatcherConfig
 ---
 <!-- id:functionDescription -->
-
+Retrieves the watcher configuration for the given resource.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -303,7 +259,7 @@ getSignedInAccountName();
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.resource.default -->
 <!-- id:propsTable.resource.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The resource URI for which to retrieve the watcher configuration.</td>
 <!-- /id:propsTable.resource.desciption -->
 </tr>
 <!-- /id:propsTable.resource -->
@@ -322,10 +278,151 @@ getWatcherConfig(resource);
 <!-- /id:example -->
 
 
+# sourceFileFilter
+---
+<!-- id:functionDescription -->
+Determines whether a given source file should be included based on the watcher configuration.
+<!-- /id:functionDescription -->
+## Props
+---
+<!-- id:extends -->
+
+<!-- /id:extends -->
+<!-- id:propsTable -->
+<table>
+<!-- id:propsTable.header -->
+<tr>
+<!-- id:propsTable.header.name -->
+<th style="vertical-align: middle;">Name</th>
+<!-- /id:propsTable.header.name -->
+<!-- id:propsTable.header.type -->
+<th style="vertical-align: middle; text-align: center;">Type</th>
+<!-- /id:propsTable.header.type -->
+<!-- id:propsTable.header.required -->
+<th style="vertical-align: middle; text-align: center;">Required</th>
+<!-- /id:propsTable.header.required -->
+<!-- id:propsTable.header.default -->
+<th style="vertical-align: middle; text-align: center;">Default</th>
+<!-- /id:propsTable.header.default -->
+<!-- id:propsTable.header.description -->
+<th style="vertical-align: middle;">Description</th>
+<!-- /id:propsTable.header.description -->
+</tr>
+<!-- /id:propsTable.header -->
+<!-- id:propsTable.projectRoot -->
+<tr>
+<!-- id:propsTable.projectRoot.name -->
+<td style="vertical-align: middle;"><code>projectRoot</code></td>
+<!-- /id:propsTable.projectRoot.name -->
+<!-- id:propsTable.projectRoot.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string</code></td>
+<!-- /id:propsTable.projectRoot.type -->
+<!-- id:propsTable.projectRoot.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.projectRoot.req -->
+<!-- id:propsTable.projectRoot.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.projectRoot.default -->
+<!-- id:propsTable.projectRoot.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.projectRoot.desciption -->
+</tr>
+<!-- /id:propsTable.projectRoot -->
+<!-- id:propsTable.ignoredDirectories -->
+<tr>
+<!-- id:propsTable.ignoredDirectories.name -->
+<td style="vertical-align: middle;"><code>ignoredDirectories</code></td>
+<!-- /id:propsTable.ignoredDirectories.name -->
+<!-- id:propsTable.ignoredDirectories.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string[]</code></td>
+<!-- /id:propsTable.ignoredDirectories.type -->
+<!-- id:propsTable.ignoredDirectories.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.ignoredDirectories.req -->
+<!-- id:propsTable.ignoredDirectories.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.ignoredDirectories.default -->
+<!-- id:propsTable.ignoredDirectories.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.ignoredDirectories.desciption -->
+</tr>
+<!-- /id:propsTable.ignoredDirectories -->
+<!-- id:propsTable.ignoredFiles -->
+<tr>
+<!-- id:propsTable.ignoredFiles.name -->
+<td style="vertical-align: middle;"><code>ignoredFiles</code></td>
+<!-- /id:propsTable.ignoredFiles.name -->
+<!-- id:propsTable.ignoredFiles.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string[]</code></td>
+<!-- /id:propsTable.ignoredFiles.type -->
+<!-- id:propsTable.ignoredFiles.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.ignoredFiles.req -->
+<!-- id:propsTable.ignoredFiles.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.ignoredFiles.default -->
+<!-- id:propsTable.ignoredFiles.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.ignoredFiles.desciption -->
+</tr>
+<!-- /id:propsTable.ignoredFiles -->
+<!-- id:propsTable.ignoreFileExtensions -->
+<tr>
+<!-- id:propsTable.ignoreFileExtensions.name -->
+<td style="vertical-align: middle;"><code>ignoreFileExtensions</code></td>
+<!-- /id:propsTable.ignoreFileExtensions.name -->
+<!-- id:propsTable.ignoreFileExtensions.type -->
+<td style="vertical-align: middle; text-align: center;"><code>string[]</code></td>
+<!-- /id:propsTable.ignoreFileExtensions.type -->
+<!-- id:propsTable.ignoreFileExtensions.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.ignoreFileExtensions.req -->
+<!-- id:propsTable.ignoreFileExtensions.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.ignoreFileExtensions.default -->
+<!-- id:propsTable.ignoreFileExtensions.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.ignoreFileExtensions.desciption -->
+</tr>
+<!-- /id:propsTable.ignoreFileExtensions -->
+<!-- id:propsTable.ignoreFileExtensionsConfigured -->
+<tr>
+<!-- id:propsTable.ignoreFileExtensionsConfigured.name -->
+<td style="vertical-align: middle;"><code>ignoreFileExtensionsConfigured</code></td>
+<!-- /id:propsTable.ignoreFileExtensionsConfigured.name -->
+<!-- id:propsTable.ignoreFileExtensionsConfigured.type -->
+<td style="vertical-align: middle; text-align: center;"><code>boolean</code></td>
+<!-- /id:propsTable.ignoreFileExtensionsConfigured.type -->
+<!-- id:propsTable.ignoreFileExtensionsConfigured.req -->
+<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
+<!-- /id:propsTable.ignoreFileExtensionsConfigured.req -->
+<!-- id:propsTable.ignoreFileExtensionsConfigured.default -->
+<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
+<!-- /id:propsTable.ignoreFileExtensionsConfigured.default -->
+<!-- id:propsTable.ignoreFileExtensionsConfigured.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.ignoreFileExtensionsConfigured.desciption -->
+</tr>
+<!-- /id:propsTable.ignoreFileExtensionsConfigured -->
+</table>
+<!-- /id:propsTable -->
+
+<!-- id:returns -->
+### Returns: (filePath: string) =&gt; boolean
+<!-- /id:returns -->
+<!-- id:example -->
+### Usage example
+
+```ts
+sourceFileFilter(config);
+```
+<!-- /id:example -->
+
+
 # detectSourceConfiguration
 ---
 <!-- id:functionDescription -->
-
+Detects the source configuration for the given resource.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -368,7 +465,7 @@ getWatcherConfig(resource);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.resource.default -->
 <!-- id:propsTable.resource.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The resource URI for which to detect the source configuration.</td>
 <!-- /id:propsTable.resource.desciption -->
 </tr>
 <!-- /id:propsTable.resource -->
@@ -390,7 +487,7 @@ detectSourceConfiguration(resource);
 # persistDetectedSourceExtensions
 ---
 <!-- id:functionDescription -->
-
+Persists the detected source file extensions to the workspace configuration.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -433,7 +530,7 @@ detectSourceConfiguration(resource);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.extensions.default -->
 <!-- id:propsTable.extensions.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The array of detected source file extensions to persist.</td>
 <!-- /id:propsTable.extensions.desciption -->
 </tr>
 <!-- /id:propsTable.extensions -->
@@ -452,7 +549,7 @@ detectSourceConfiguration(resource);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.resource.default -->
 <!-- id:propsTable.resource.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The resource URI for which to persist the detected source extensions.</td>
 <!-- /id:propsTable.resource.desciption -->
 </tr>
 <!-- /id:propsTable.resource -->
@@ -474,7 +571,7 @@ persistDetectedSourceExtensions(extensions, resource);
 # detectSourceRoots
 ---
 <!-- id:functionDescription -->
-
+Detects the source roots for the given resource.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -517,7 +614,7 @@ persistDetectedSourceExtensions(extensions, resource);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.resource.default -->
 <!-- id:propsTable.resource.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The resource URI for which to detect the source roots.</td>
 <!-- /id:propsTable.resource.desciption -->
 </tr>
 <!-- /id:propsTable.resource -->
@@ -539,7 +636,7 @@ detectSourceRoots(resource);
 # initializeSourceRoots
 ---
 <!-- id:functionDescription -->
-
+Initializes the source roots for the given resource.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -582,7 +679,7 @@ detectSourceRoots(resource);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.resource.default -->
 <!-- id:propsTable.resource.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The resource URI for which to initialize the source roots.</td>
 <!-- /id:propsTable.resource.desciption -->
 </tr>
 <!-- /id:propsTable.resource -->
@@ -604,7 +701,7 @@ initializeSourceRoots(resource);
 # rescanSourceRoots
 ---
 <!-- id:functionDescription -->
-
+Rescans and updates the source roots for the given resource.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -647,7 +744,7 @@ initializeSourceRoots(resource);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.resource.default -->
 <!-- id:propsTable.resource.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The resource URI for which to rescan the source roots.</td>
 <!-- /id:propsTable.resource.desciption -->
 </tr>
 <!-- /id:propsTable.resource -->
@@ -669,7 +766,7 @@ rescanSourceRoots(resource);
 # updateSourceRoots
 ---
 <!-- id:functionDescription -->
-
+Updates the source roots for the given resource.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -712,7 +809,7 @@ rescanSourceRoots(resource);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.roots.default -->
 <!-- id:propsTable.roots.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The array of source root directories to set.</td>
 <!-- /id:propsTable.roots.desciption -->
 </tr>
 <!-- /id:propsTable.roots -->
@@ -731,7 +828,7 @@ rescanSourceRoots(resource);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.resource.default -->
 <!-- id:propsTable.resource.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The resource URI for which to update the source roots.</td>
 <!-- /id:propsTable.resource.desciption -->
 </tr>
 <!-- /id:propsTable.resource -->

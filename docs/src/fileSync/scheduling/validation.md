@@ -1,6 +1,5 @@
 ---
-fileName: "[validation.ts](vscode://file/storage/Projects/Obsidian%20Documentat\
-  ion%20Manager/src/fileSync/scheduling/validation.ts)"
+fileName: "[validation.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/scheduling/validation.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,27 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[docSync](src/commands/docSync.md)"
-  - "[obsidianLinkRepair](src/commands/obsidianLinkRepair.md)"
-  - "[propsEditor](src/commands/propsEditor.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
-  - "[handlers](src/fileSync/errorHandling/handlers.md)"
-  - "[tags](src/fileSync/fileParsing/tags.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
-  - "[srcWatcher](src/fileSync/fileWatchers/srcWatcher.md)"
-  - "[mutation](src/fileSync/indexing/mutation.md)"
-  - "[crud](src/fileSync/markdown/crud.md)"
-  - "[obsidianLinkUpdates](src/fileSync/markdown/obsidianLinkUpdates.md)"
-  - "[cleanup](src/fileSync/scheduling/cleanup.md)"
-  - "[locking](src/fileSync/scheduling/locking.md)"
-  - "[queue](src/fileSync/scheduling/queue.md)"
+whereUsed: []
 ---
 # isSuppressedWrite
 ---
 <!-- id:functionDescription -->
-
+Consumes an unexpired internal-write suppression for a path.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -71,7 +55,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.absoluteOrRelativePath.default -->
 <!-- id:propsTable.absoluteOrRelativePath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The absolute or project-relative path.</td>
 <!-- /id:propsTable.absoluteOrRelativePath.desciption -->
 </tr>
 <!-- /id:propsTable.absoluteOrRelativePath -->

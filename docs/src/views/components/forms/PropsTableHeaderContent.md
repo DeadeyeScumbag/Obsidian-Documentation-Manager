@@ -1,7 +1,5 @@
 ---
-fileName: "[PropsTableHeaderContent.tsx](vscode://file/storage/Projects/Obsidia\
-  n%20Documentation%20Manager/src/views/components/forms/PropsTableHeaderConten\
-  t.tsx)"
+fileName: "[PropsTableHeaderContent.tsx](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/components/forms/PropsTableHeaderContent.tsx)"
 componentType: reactComponent
 Status: alpha
 Platforms: Both
@@ -15,7 +13,7 @@ whereUsed:
 # PropsTableHeaderContent
 ---
 <!-- id:functionDescription -->
-
+Renders an editor for a valid property table header configuration.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -123,7 +121,7 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: React.JSX.Element
+### Returns: JSX.Element
 <!-- /id:returns -->
 <!-- id:example -->
 ### Usage example

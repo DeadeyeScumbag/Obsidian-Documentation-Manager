@@ -1,6 +1,5 @@
 ---
-fileName: "[queue.ts](vscode://file/storage/Projects/Obsidian%20Documentation%2\
-  0Manager/src/fileSync/scheduling/queue.ts)"
+fileName: "[queue.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/scheduling/queue.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,28 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[file-event-queue.test](tests/file-event-queue.test.md)"
-  - "[docSync](src/commands/docSync.md)"
-  - "[obsidianLinkRepair](src/commands/obsidianLinkRepair.md)"
-  - "[propsEditor](src/commands/propsEditor.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
-  - "[handlers](src/fileSync/errorHandling/handlers.md)"
-  - "[tags](src/fileSync/fileParsing/tags.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
-  - "[srcWatcher](src/fileSync/fileWatchers/srcWatcher.md)"
-  - "[mutation](src/fileSync/indexing/mutation.md)"
-  - "[crud](src/fileSync/markdown/crud.md)"
-  - "[obsidianLinkUpdates](src/fileSync/markdown/obsidianLinkUpdates.md)"
-  - "[cleanup](src/fileSync/scheduling/cleanup.md)"
-  - "[locking](src/fileSync/scheduling/locking.md)"
-  - "[validation](src/fileSync/scheduling/validation.md)"
+whereUsed: []
 ---
 # initialize
 ---
 <!-- id:functionDescription -->
-
+Ensures the current documentation root exists before processing events.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -55,7 +38,7 @@ initialize();
 # eventRouter
 ---
 <!-- id:functionDescription -->
-
+Routes a source event to rename handling, directory creation, or file synchronization.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -98,7 +81,7 @@ initialize();
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The project-relative source path.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -117,7 +100,7 @@ initialize();
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.stats.default -->
 <!-- id:propsTable.stats.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The source file or directory statistics.</td>
 <!-- /id:propsTable.stats.desciption -->
 </tr>
 <!-- /id:propsTable.stats -->
@@ -136,7 +119,7 @@ initialize();
 <td style="vertical-align: middle; text-align: center;"><code>true</code></td>
 <!-- /id:propsTable.detectCopies.default -->
 <!-- id:propsTable.detectCopies.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">Whether to check for copied files.</td>
 <!-- /id:propsTable.detectCopies.desciption -->
 </tr>
 <!-- /id:propsTable.detectCopies -->
@@ -158,7 +141,7 @@ eventRouter(targetPath, stats, detectCopies);
 # queueWatchedFile
 ---
 <!-- id:functionDescription -->
-
+Queues an eligible watched file unless its event was suppressed.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -201,7 +184,7 @@ eventRouter(targetPath, stats, detectCopies);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.filePath.default -->
 <!-- id:propsTable.filePath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The watched file path.</td>
 <!-- /id:propsTable.filePath.desciption -->
 </tr>
 <!-- /id:propsTable.filePath -->
@@ -220,7 +203,7 @@ eventRouter(targetPath, stats, detectCopies);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.stats.default -->
 <!-- id:propsTable.stats.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The file statistics, if available.</td>
 <!-- /id:propsTable.stats.desciption -->
 </tr>
 <!-- /id:propsTable.stats -->
@@ -239,7 +222,7 @@ eventRouter(targetPath, stats, detectCopies);
 <td style="vertical-align: middle; text-align: center;"><code>false</code></td>
 <!-- /id:propsTable.isInitialScanEvent.default -->
 <!-- id:propsTable.isInitialScanEvent.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">Whether the event came from the initial scan.</td>
 <!-- /id:propsTable.isInitialScanEvent.desciption -->
 </tr>
 <!-- /id:propsTable.isInitialScanEvent -->
@@ -261,7 +244,7 @@ queueWatchedFile(filePath, stats, isInitialScanEvent);
 # queueFileEvent
 ---
 <!-- id:functionDescription -->
-
+Queues or coalesces a source file event for serialized processing.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -304,7 +287,7 @@ queueWatchedFile(filePath, stats, isInitialScanEvent);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The project-relative source path.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -323,7 +306,7 @@ queueWatchedFile(filePath, stats, isInitialScanEvent);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.stats.default -->
 <!-- id:propsTable.stats.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The latest file statistics.</td>
 <!-- /id:propsTable.stats.desciption -->
 </tr>
 <!-- /id:propsTable.stats -->
@@ -342,7 +325,7 @@ queueWatchedFile(filePath, stats, isInitialScanEvent);
 <td style="vertical-align: middle; text-align: center;"><code>true</code></td>
 <!-- /id:propsTable.detectCopies.default -->
 <!-- id:propsTable.detectCopies.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">Whether to check for copied files.</td>
 <!-- /id:propsTable.detectCopies.desciption -->
 </tr>
 <!-- /id:propsTable.detectCopies -->
@@ -361,7 +344,7 @@ queueWatchedFile(filePath, stats, isInitialScanEvent);
 <td style="vertical-align: middle; text-align: center;"><code>0</code></td>
 <!-- /id:propsTable.attempt.default -->
 <!-- id:propsTable.attempt.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The current retry attempt.</td>
 <!-- /id:propsTable.attempt.desciption -->
 </tr>
 <!-- /id:propsTable.attempt -->
@@ -380,7 +363,7 @@ queueWatchedFile(filePath, stats, isInitialScanEvent);
 <td style="vertical-align: middle; text-align: center;"><code>false</code></td>
 <!-- /id:propsTable.force.default -->
 <!-- id:propsTable.force.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">Whether to clear the known hash before processing.</td>
 <!-- /id:propsTable.force.desciption -->
 </tr>
 <!-- /id:propsTable.force -->
@@ -402,7 +385,7 @@ queueFileEvent(targetPath, stats, detectCopies, attempt, force);
 # getPendingFileEvents
 ---
 <!-- id:functionDescription -->
-
+Lists queued and deferred source file events.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -428,7 +411,7 @@ getPendingFileEvents();
 # setDeferredFileEvents
 ---
 <!-- id:functionDescription -->
-
+Replaces the list of deferred file events.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -471,7 +454,7 @@ getPendingFileEvents();
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.files.default -->
 <!-- id:propsTable.files.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The file paths awaiting deferred synchronization.</td>
 <!-- /id:propsTable.files.desciption -->
 </tr>
 <!-- /id:propsTable.files -->
@@ -493,7 +476,7 @@ setDeferredFileEvents(files);
 # getCurrentFileEvent
 ---
 <!-- id:functionDescription -->
-
+Gets the file currently being processed by the scheduler.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -519,7 +502,7 @@ getCurrentFileEvent();
 # onDidChangeFileEvents
 ---
 <!-- id:functionDescription -->
-
+Subscribes to changes in pending and current file events.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -562,7 +545,7 @@ getCurrentFileEvent();
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.listener.default -->
 <!-- id:propsTable.listener.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The callback invoked when event state changes.</td>
 <!-- /id:propsTable.listener.desciption -->
 </tr>
 <!-- /id:propsTable.listener -->
@@ -584,7 +567,7 @@ onDidChangeFileEvents(listener);
 # setBeforeFilesystemTask
 ---
 <!-- id:functionDescription -->
-
+Sets a callback to run before scheduled filesystem tasks.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -627,7 +610,7 @@ onDidChangeFileEvents(listener);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.callback.default -->
 <!-- id:propsTable.callback.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The callback, or undefined to remove it.</td>
 <!-- /id:propsTable.callback.desciption -->
 </tr>
 <!-- /id:propsTable.callback -->
@@ -649,7 +632,7 @@ setBeforeFilesystemTask(callback);
 # onDidFinishFilesystemTask
 ---
 <!-- id:functionDescription -->
-
+Subscribes to filesystem task completion events.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -692,7 +675,7 @@ setBeforeFilesystemTask(callback);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.listener.default -->
 <!-- id:propsTable.listener.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The callback receiving whether each task succeeded.</td>
 <!-- /id:propsTable.listener.desciption -->
 </tr>
 <!-- /id:propsTable.listener -->
@@ -714,7 +697,7 @@ onDidFinishFilesystemTask(listener);
 # serializeFilesystemTask
 ---
 <!-- id:functionDescription -->
-
+Queues a filesystem task after previously scheduled work.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -757,7 +740,7 @@ onDidFinishFilesystemTask(listener);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.task.default -->
 <!-- id:propsTable.task.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The asynchronous task to run.</td>
 <!-- /id:propsTable.task.desciption -->
 </tr>
 <!-- /id:propsTable.task -->
@@ -779,7 +762,7 @@ serializeFilesystemTask(task);
 # queueFilesystemCheckpoint
 ---
 <!-- id:functionDescription -->
-
+Queues a filesystem checkpoint after previously scheduled work.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -822,7 +805,7 @@ serializeFilesystemTask(task);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.task.default -->
 <!-- id:propsTable.task.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The asynchronous checkpoint to run.</td>
 <!-- /id:propsTable.task.desciption -->
 </tr>
 <!-- /id:propsTable.task -->
@@ -844,7 +827,7 @@ queueFilesystemCheckpoint(task);
 # shutdownScheduling
 ---
 <!-- id:functionDescription -->
-
+Stops accepting events, clears deletion timers, and waits for queued work.
 <!-- /id:functionDescription -->
 ## Props
 ---

@@ -1,6 +1,5 @@
 ---
-fileName: "[templateConflictSession.ts](vscode://file/storage/Projects/Obsidian\
-  %20Documentation%20Manager/src/fileSync/markdown/templateConflictSession.ts)"
+fileName: "[templateConflictSession.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/markdown/templateConflictSession.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -9,9 +8,6 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[file-event-queue.test](tests/file-event-queue.test.md)"
-  - "[sync-backpressure.test](tests/sync-backpressure.test.md)"
-  - "[template-conflict-prompt.test](tests/template-conflict-prompt.test.md)"
   - "[docSync](src/commands/docSync.md)"
   - "[templateConflictPrompt](src/fileSync/markdown/templateConflictPrompt.md)"
 ---

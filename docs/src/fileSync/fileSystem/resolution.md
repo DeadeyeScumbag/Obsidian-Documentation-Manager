@@ -1,6 +1,5 @@
 ---
-fileName: "[resolution.ts](vscode://file/storage/Projects/Obsidian%20Documentat\
-  ion%20Manager/src/fileSync/fileSystem/resolution.ts)"
+fileName: "[resolution.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/fileSystem/resolution.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,34 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[docSync](src/commands/docSync.md)"
-  - "[obsidianLinkRepair](src/commands/obsidianLinkRepair.md)"
-  - "[propsEditor](src/commands/propsEditor.md)"
-  - "[startupSync](src/commands/startupSync.md)"
-  - "[constants](src/config/constants.md)"
-  - "[helpers](src/editorFeatures/helpers.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
-  - "[handlers](src/fileSync/errorHandling/handlers.md)"
-  - "[tags](src/fileSync/fileParsing/tags.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
-  - "[fileTracking](src/fileSync/fileWatchers/fileTracking.md)"
-  - "[srcWatcher](src/fileSync/fileWatchers/srcWatcher.md)"
-  - "[writeStability](src/fileSync/fileWatchers/writeStability.md)"
-  - "[composedTemplate](src/fileSync/markdown/composedTemplate.md)"
-  - "[crud](src/fileSync/markdown/crud.md)"
-  - "[obsidianLinkUpdates](src/fileSync/markdown/obsidianLinkUpdates.md)"
-  - "[rootIndex](src/fileSync/markdown/rootIndex.md)"
-  - "[resolution](src/fileSync/paths/resolution.md)"
-  - "[validation](src/fileSync/paths/validation.md)"
-  - "[cleanup](src/fileSync/scheduling/cleanup.md)"
-  - "[queue](src/fileSync/scheduling/queue.md)"
+whereUsed: []
 ---
 # getRealPath
 ---
 <!-- id:functionDescription -->
-
+Resolves a path to its filesystem real path.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -78,7 +55,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.path.default -->
 <!-- id:propsTable.path.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The path to resolve.</td>
 <!-- /id:propsTable.path.desciption -->
 </tr>
 <!-- /id:propsTable.path -->
@@ -100,7 +77,7 @@ getRealPath(path);
 # resolveTsConfigPath
 ---
 <!-- id:functionDescription -->
-
+Finds a TypeScript configuration in a source root or the project root.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -143,7 +120,7 @@ getRealPath(path);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.root.default -->
 <!-- id:propsTable.root.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The source root to check first.</td>
 <!-- /id:propsTable.root.desciption -->
 </tr>
 <!-- /id:propsTable.root -->
@@ -165,7 +142,7 @@ resolveTsConfigPath(root);
 # refreshComponentKinds
 ---
 <!-- id:functionDescription -->
-
+Rescans templates and refreshes the available component kinds.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -191,7 +168,7 @@ refreshComponentKinds();
 # resolveComponentTemplatePath
 ---
 <!-- id:functionDescription -->
-
+Resolves a component kind to its cached template path.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -234,7 +211,7 @@ refreshComponentKinds();
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.componentType.default -->
 <!-- id:propsTable.componentType.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The component kind to look up.</td>
 <!-- /id:propsTable.componentType.desciption -->
 </tr>
 <!-- /id:propsTable.componentType -->
@@ -253,7 +230,7 @@ refreshComponentKinds();
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.root.default -->
 <!-- id:propsTable.root.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The expected template root.</td>
 <!-- /id:propsTable.root.desciption -->
 </tr>
 <!-- /id:propsTable.root -->
@@ -275,7 +252,7 @@ resolveComponentTemplatePath(componentType, root);
 # findRenameSource
 ---
 <!-- id:functionDescription -->
-
+Finds a previous path for a file using its inode and pending deletions.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -318,7 +295,7 @@ resolveComponentTemplatePath(componentType, root);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The file's new path.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -337,7 +314,7 @@ resolveComponentTemplatePath(componentType, root);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.inodeId.default -->
 <!-- id:propsTable.inodeId.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The file's inode identifier.</td>
 <!-- /id:propsTable.inodeId.desciption -->
 </tr>
 <!-- /id:propsTable.inodeId -->

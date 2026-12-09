@@ -1,6 +1,5 @@
 ---
-fileName: "[ListDefaultEditor.tsx](vscode://file/storage/Projects/Obsidian%20Do\
-  cumentation%20Manager/src/views/components/forms/ListDefaultEditor.tsx)"
+fileName: "[ListDefaultEditor.tsx](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/views/components/forms/ListDefaultEditor.tsx)"
 componentType: reactComponent
 Status: alpha
 Platforms: Both
@@ -15,7 +14,7 @@ whereUsed:
 # ListDefaultEditor
 ---
 <!-- id:functionDescription -->
-
+Edits a list or tags value with optional allowed-value suggestions.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -218,7 +217,7 @@ whereUsed:
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: React.JSX.Element
+### Returns: JSX.Element
 <!-- /id:returns -->
 <!-- id:example -->
 ### Usage example

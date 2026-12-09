@@ -1,6 +1,5 @@
 ---
-fileName: "[docRelative.ts](vscode://file/storage/Projects/Obsidian%20Documenta\
-  tion%20Manager/src/fileSync/paths/docRelative.ts)"
+fileName: "[docRelative.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/paths/docRelative.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -9,45 +8,12 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[source-root-path-mapping.test](tests/source-root-path-mapping.test.md)"
-  - "[docSync](src/commands/docSync.md)"
-  - "[propsEditor](src/commands/propsEditor.md)"
-  - "[config](src/config/config.md)"
-  - "[constants](src/config/constants.md)"
-  - "[helpers](src/editorFeatures/helpers.md)"
-  - "[providers](src/editorFeatures/providers.md)"
-  - "[dashboardSettings](src/views/dashboardSettings.md)"
-  - "[documentActions](src/views/documentActions.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
-  - "[dependencies](src/fileSync/fileParsing/dependencies.md)"
-  - "[meta](src/fileSync/fileParsing/meta.md)"
-  - "[tags](src/fileSync/fileParsing/tags.md)"
-  - "[backups](src/fileSync/fileSystem/backups.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[resolution](src/fileSync/fileSystem/resolution.md)"
-  - "[validation](src/fileSync/fileSystem/validation.md)"
-  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
-  - "[fileTracking](src/fileSync/fileWatchers/fileTracking.md)"
-  - "[srcWatcher](src/fileSync/fileWatchers/srcWatcher.md)"
-  - "[validation](src/fileSync/fileWatchers/validation.md)"
-  - "[validation](src/fileSync/indexing/validation.md)"
-  - "[crud](src/fileSync/markdown/crud.md)"
-  - "[rootIndex](src/fileSync/markdown/rootIndex.md)"
-  - "[validation](src/fileSync/markdown/validation.md)"
   - "[mutations](src/fileSync/paths/mutations.md)"
-  - "[resolution](src/fileSync/paths/resolution.md)"
-  - "[cleanup](src/fileSync/scheduling/cleanup.md)"
-  - "[locking](src/fileSync/scheduling/locking.md)"
-  - "[queue](src/fileSync/scheduling/queue.md)"
-  - "[validation](src/fileSync/scheduling/validation.md)"
-  - "[files](src/fileSync/tsParsing/files.md)"
-  - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
-  - "[links](src/fileSync/markdown/primitives/links.md)"
 ---
 # mapSourcePathToDocumentationPath
 ---
 <!-- id:functionDescription -->
-
+Maps a source path to its documentation path using the most specific source root.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -90,7 +56,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.sourcePath.default -->
 <!-- id:propsTable.sourcePath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The source path to map.</td>
 <!-- /id:propsTable.sourcePath.desciption -->
 </tr>
 <!-- /id:propsTable.sourcePath -->
@@ -109,7 +75,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.projectRoot.default -->
 <!-- id:propsTable.projectRoot.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The project root used to resolve relative paths.</td>
 <!-- /id:propsTable.projectRoot.desciption -->
 </tr>
 <!-- /id:propsTable.projectRoot -->
@@ -128,7 +94,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.sourceRoots.default -->
 <!-- id:propsTable.sourceRoots.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The absolute source roots to consider.</td>
 <!-- /id:propsTable.sourceRoots.desciption -->
 </tr>
 <!-- /id:propsTable.sourceRoots -->
@@ -150,7 +116,7 @@ mapSourcePathToDocumentationPath(sourcePath, projectRoot, sourceRoots);
 # remapSourceRootsForDirectoryRename
 ---
 <!-- id:functionDescription -->
-
+Updates source roots contained in a renamed directory.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -193,7 +159,7 @@ mapSourcePathToDocumentationPath(sourcePath, projectRoot, sourceRoots);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.sourceRoots.default -->
 <!-- id:propsTable.sourceRoots.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The configured source roots.</td>
 <!-- /id:propsTable.sourceRoots.desciption -->
 </tr>
 <!-- /id:propsTable.sourceRoots -->
@@ -212,7 +178,7 @@ mapSourcePathToDocumentationPath(sourcePath, projectRoot, sourceRoots);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.projectRoot.default -->
 <!-- id:propsTable.projectRoot.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The project root used to resolve source roots.</td>
 <!-- /id:propsTable.projectRoot.desciption -->
 </tr>
 <!-- /id:propsTable.projectRoot -->
@@ -231,7 +197,7 @@ mapSourcePathToDocumentationPath(sourcePath, projectRoot, sourceRoots);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.oldDirectory.default -->
 <!-- id:propsTable.oldDirectory.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The directory's previous path.</td>
 <!-- /id:propsTable.oldDirectory.desciption -->
 </tr>
 <!-- /id:propsTable.oldDirectory -->
@@ -250,7 +216,7 @@ mapSourcePathToDocumentationPath(sourcePath, projectRoot, sourceRoots);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.newDirectory.default -->
 <!-- id:propsTable.newDirectory.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The directory's new path.</td>
 <!-- /id:propsTable.newDirectory.desciption -->
 </tr>
 <!-- /id:propsTable.newDirectory -->

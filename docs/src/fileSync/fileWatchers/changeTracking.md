@@ -1,6 +1,5 @@
 ---
-fileName: "[changeTracking.ts](vscode://file/storage/Projects/Obsidian%20Docume\
-  ntation%20Manager/src/fileSync/fileWatchers/changeTracking.ts)"
+fileName: "[changeTracking.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/fileWatchers/changeTracking.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -8,18 +7,12 @@ lastReviewed: 2026-12-08
 reviewedBy: ""
 Author:
   - deadman
-whereUsed:
-  - "[file-hash.test](tests/file-hash.test.md)"
-  - "[docSync](src/commands/docSync.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[srcWatcher](src/fileSync/fileWatchers/srcWatcher.md)"
-  - "[queue](src/fileSync/scheduling/queue.md)"
+whereUsed: []
 ---
 # computeHash
 ---
 <!-- id:functionDescription -->
-
+Hashes a buffer using the configured algorithm.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -62,7 +55,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.content.default -->
 <!-- id:propsTable.content.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The bytes to hash.</td>
 <!-- /id:propsTable.content.desciption -->
 </tr>
 <!-- /id:propsTable.content -->
@@ -84,7 +77,7 @@ computeHash(content);
 # computeFileHash
 ---
 <!-- id:functionDescription -->
-
+Streams and hashes a file using the configured algorithm.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -127,7 +120,7 @@ computeHash(content);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.filePath.default -->
 <!-- id:propsTable.filePath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The file to hash.</td>
 <!-- /id:propsTable.filePath.desciption -->
 </tr>
 <!-- /id:propsTable.filePath -->
@@ -146,7 +139,7 @@ computeHash(content);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.chunkSize.default -->
 <!-- id:propsTable.chunkSize.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The stream's read buffer size in bytes.</td>
 <!-- /id:propsTable.chunkSize.desciption -->
 </tr>
 <!-- /id:propsTable.chunkSize -->
@@ -168,7 +161,7 @@ computeFileHash(filePath, chunkSize);
 # hasSameSnapshot
 ---
 <!-- id:functionDescription -->
-
+Compares file identity, size, and modification time between snapshots.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -211,7 +204,7 @@ computeFileHash(filePath, chunkSize);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.before.default -->
 <!-- id:propsTable.before.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The earlier file statistics.</td>
 <!-- /id:propsTable.before.desciption -->
 </tr>
 <!-- /id:propsTable.before -->
@@ -230,7 +223,7 @@ computeFileHash(filePath, chunkSize);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.after.default -->
 <!-- id:propsTable.after.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The later file statistics.</td>
 <!-- /id:propsTable.after.desciption -->
 </tr>
 <!-- /id:propsTable.after -->

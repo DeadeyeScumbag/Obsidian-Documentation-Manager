@@ -1,6 +1,5 @@
 ---
-fileName: "[docProps.ts](vscode://file/storage/Projects/Obsidian%20Documentatio\
-  n%20Manager/src/fileSync/markdown/blocks/docProps.ts)"
+fileName: "[docProps.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/markdown/blocks/docProps.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -9,26 +8,12 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[typed-doc-properties.test](tests/typed-doc-properties.test.md)"
-  - "[watcher-controls.test](tests/watcher-controls.test.md)"
-  - "[watcher-live-timing.test](tests/watcher-live-timing.test.md)"
-  - "[docSync](src/commands/docSync.md)"
   - "[propsEditor](src/commands/propsEditor.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
-  - "[tags](src/fileSync/fileParsing/tags.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
-  - "[crud](src/fileSync/markdown/crud.md)"
-  - "[header](src/fileSync/markdown/blocks/header.md)"
-  - "[propTables](src/fileSync/markdown/blocks/propTables.md)"
-  - "[sections](src/fileSync/markdown/blocks/sections.md)"
-  - "[tables](src/fileSync/markdown/blocks/tables.md)"
-  - "[bug](src/fileSync/markdown/primitives/bug.md)"
 ---
 # getDefaultComponentType
 ---
 <!-- id:functionDescription -->
-
+Resolves the default component kind for a source path.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -71,7 +56,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The source path used to select root defaults.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -93,7 +78,7 @@ getDefaultComponentType(targetPath);
 # getCustomDocDefaults
 ---
 <!-- id:functionDescription -->
-
+Resolves custom property defaults for a source path.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -136,7 +121,7 @@ getDefaultComponentType(targetPath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The source path used to select root defaults.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -158,7 +143,7 @@ getCustomDocDefaults(targetPath);
 # buildSourceYamlProps
 ---
 <!-- id:functionDescription -->
-
+Builds source-derived YAML properties for a document.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -201,7 +186,7 @@ getCustomDocDefaults(targetPath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The source file path.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -223,7 +208,7 @@ buildSourceYamlProps(targetPath);
 # buildInitialDocProps
 ---
 <!-- id:functionDescription -->
-
+Builds and validates initial document properties for a source file.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -266,7 +251,7 @@ buildSourceYamlProps(targetPath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The source file path.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -288,7 +273,7 @@ buildInitialDocProps(targetPath);
 # mdYAMLHeader
 ---
 <!-- id:functionDescription -->
-
+Renders document properties as a YAML frontmatter block.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -331,7 +316,7 @@ buildInitialDocProps(targetPath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.props.default -->
 <!-- id:propsTable.props.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The document properties to render.</td>
 <!-- /id:propsTable.props.desciption -->
 </tr>
 <!-- /id:propsTable.props -->
@@ -350,7 +335,7 @@ buildInitialDocProps(targetPath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.existingYaml.default -->
 <!-- id:propsTable.existingYaml.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The existing YAML document to update, if any.</td>
 <!-- /id:propsTable.existingYaml.desciption -->
 </tr>
 <!-- /id:propsTable.existingYaml -->
@@ -369,7 +354,7 @@ buildInitialDocProps(targetPath);
 <td style="vertical-align: middle; text-align: center;"><code>"\n"</code></td>
 <!-- /id:propsTable.lineEnding.default -->
 <!-- id:propsTable.lineEnding.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The line ending to use when updating existing YAML.</td>
 <!-- /id:propsTable.lineEnding.desciption -->
 </tr>
 <!-- /id:propsTable.lineEnding -->
@@ -391,7 +376,7 @@ mdYAMLHeader(props, existingYaml, lineEnding);
 # extractDocProps
 ---
 <!-- id:functionDescription -->
-
+Extracts property values from Markdown frontmatter or a parsed YAML document.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -434,7 +419,7 @@ mdYAMLHeader(props, existingYaml, lineEnding);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.markdown.default -->
 <!-- id:propsTable.markdown.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The Markdown content or parsed YAML document.</td>
 <!-- /id:propsTable.markdown.desciption -->
 </tr>
 <!-- /id:propsTable.markdown -->
@@ -456,7 +441,7 @@ extractDocProps(markdown);
 # resolveComponentKind
 ---
 <!-- id:functionDescription -->
-
+Matches a value against available component kinds without regard to case.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -499,7 +484,7 @@ extractDocProps(markdown);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.value.default -->
 <!-- id:propsTable.value.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The value to match.</td>
 <!-- /id:propsTable.value.desciption -->
 </tr>
 <!-- /id:propsTable.value -->
@@ -521,7 +506,7 @@ resolveComponentKind(value);
 # normalizePlatform
 ---
 <!-- id:functionDescription -->
-
+Matches a value against configured platforms without regard to case.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -564,7 +549,7 @@ resolveComponentKind(value);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.value.default -->
 <!-- id:propsTable.value.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The platform value to match.</td>
 <!-- /id:propsTable.value.desciption -->
 </tr>
 <!-- /id:propsTable.value -->
@@ -586,7 +571,7 @@ normalizePlatform(value);
 # normalizeDocStatus
 ---
 <!-- id:functionDescription -->
-
+Matches a value against configured document statuses without regard to case.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -629,7 +614,7 @@ normalizePlatform(value);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.value.default -->
 <!-- id:propsTable.value.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The status value to match.</td>
 <!-- /id:propsTable.value.desciption -->
 </tr>
 <!-- /id:propsTable.value -->

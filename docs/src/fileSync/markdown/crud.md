@@ -1,6 +1,5 @@
 ---
-fileName: "[crud.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20\
-  Manager/src/fileSync/markdown/crud.ts)"
+fileName: "[crud.ts](vscode://file/storage/Projects/Obsidian%20Documentation%20Manager/src/fileSync/markdown/crud.ts)"
 componentType: generic
 Status: alpha
 Platforms: Both
@@ -9,28 +8,12 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[function-selection-sync.test](tests/function-selection-sync.test.md)"
-  - "[markdown-component-fallback.test](tests/markdown-component-fallback.test.\
-    md)"
-  - "[watcher-controls.test](tests/watcher-controls.test.md)"
-  - "[watcher-live-timing.test](tests/watcher-live-timing.test.md)"
-  - "[docSync](src/commands/docSync.md)"
   - "[propsEditor](src/commands/propsEditor.md)"
-  - "[documentationPanel](src/views/documentationPanel.md)"
-  - "[tags](src/fileSync/fileParsing/tags.md)"
-  - "[crud](src/fileSync/fileSystem/crud.md)"
-  - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
-  - "[docProps](src/fileSync/markdown/blocks/docProps.md)"
-  - "[header](src/fileSync/markdown/blocks/header.md)"
-  - "[propTables](src/fileSync/markdown/blocks/propTables.md)"
-  - "[sections](src/fileSync/markdown/blocks/sections.md)"
-  - "[tables](src/fileSync/markdown/blocks/tables.md)"
-  - "[bug](src/fileSync/markdown/primitives/bug.md)"
 ---
 # updateComponentTemplate
 ---
 <!-- id:functionDescription -->
-
+Prompts to regenerate a document from a different component template.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -73,7 +56,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.componentType.default -->
 <!-- id:propsTable.componentType.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The component kind to generate.</td>
 <!-- /id:propsTable.componentType.desciption -->
 </tr>
 <!-- /id:propsTable.componentType -->
@@ -92,7 +75,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.markdownPath.default -->
 <!-- id:propsTable.markdownPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The destination document path.</td>
 <!-- /id:propsTable.markdownPath.desciption -->
 </tr>
 <!-- /id:propsTable.markdownPath -->
@@ -111,7 +94,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The corresponding source file path.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -130,7 +113,7 @@ whereUsed:
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.propTables.default -->
 <!-- id:propsTable.propTables.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">Optional precomputed function tables.</td>
 <!-- /id:propsTable.propTables.desciption -->
 </tr>
 <!-- /id:propsTable.propTables -->
@@ -144,7 +127,7 @@ whereUsed:
 ### Usage example
 
 ```ts
-updateComponentTemplate(markdown, componentType, markdownPath, targetPath);
+updateComponentTemplate(componentType, markdownPath, targetPath, propTables);
 ```
 <!-- /id:example -->
 
@@ -152,7 +135,7 @@ updateComponentTemplate(markdown, componentType, markdownPath, targetPath);
 # scaffoldNewDocumentation
 ---
 <!-- id:functionDescription -->
-
+Creates a new document from source metadata and the selected component template.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -195,7 +178,7 @@ updateComponentTemplate(markdown, componentType, markdownPath, targetPath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The source file path.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -214,7 +197,7 @@ updateComponentTemplate(markdown, componentType, markdownPath, targetPath);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.propTables.default -->
 <!-- id:propsTable.propTables.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The generated function tables.</td>
 <!-- /id:propsTable.propTables.desciption -->
 </tr>
 <!-- /id:propsTable.propTables -->
@@ -236,7 +219,7 @@ scaffoldNewDocumentation(targetPath, propTables);
 # updateDocumentation
 ---
 <!-- id:functionDescription -->
-
+Creates or synchronizes a source file's documentation, preserving supported edits.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -279,7 +262,7 @@ scaffoldNewDocumentation(targetPath, propTables);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.targetPath.default -->
 <!-- id:propsTable.targetPath.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The source file path.</td>
 <!-- /id:propsTable.targetPath.desciption -->
 </tr>
 <!-- /id:propsTable.targetPath -->
@@ -298,7 +281,7 @@ scaffoldNewDocumentation(targetPath, propTables);
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
 <!-- /id:propsTable.propTables.default -->
 <!-- id:propsTable.propTables.desciption -->
-<td style="vertical-align: middle;"></td>
+<td style="vertical-align: middle;">The generated function tables.</td>
 <!-- /id:propsTable.propTables.desciption -->
 </tr>
 <!-- /id:propsTable.propTables -->

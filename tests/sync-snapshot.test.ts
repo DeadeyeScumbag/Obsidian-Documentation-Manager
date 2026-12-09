@@ -50,7 +50,7 @@ class MemoryMemento implements vscode.Memento {
   get<T>(key: string): T | undefined;
   get<T>(key: string, defaultValue: T): T;
   get<T>(key: string, defaultValue?: T): T | undefined {
-    return this.values.has(key) ? this.values.get(key) as T : defaultValue;
+    return this.values.has(key) ? (this.values.get(key) as T) : defaultValue;
   }
 
   async update(key: string, value: unknown): Promise<void> {
@@ -65,10 +65,16 @@ describe("source sync snapshots", () => {
     mocks.imports.clear();
     mocks.templateHash = "template-v1";
     mocks.config = { docRoot: "docs" };
-    mocks.readdir.mockReset().mockResolvedValue([{ name: "generic.md", isFile: () => true, isDirectory: () => false }]);
-    mocks.readHash.mockReset().mockImplementation(async (file: string) =>
-      file.endsWith("generic.md") ? mocks.templateHash : "tsconfig-v1",
-    );
+    mocks.readdir
+      .mockReset()
+      .mockResolvedValue([
+        { name: "generic.md", isFile: () => true, isDirectory: () => false },
+      ]);
+    mocks.readHash
+      .mockReset()
+      .mockImplementation(async (file: string) =>
+        file.endsWith("generic.md") ? mocks.templateHash : "tsconfig-v1",
+      );
   });
 
   it("persists synced hashes and dependencies and consumes the snapshot", async () => {
@@ -83,7 +89,9 @@ describe("source sync snapshots", () => {
       hashes: [["src/file.ts", "source-hash"]],
       dependencies: [["src/file.ts", ["src/dependency.ts"]]],
     });
-    await expect(takeSyncSnapshot(storage, "/workspace")).resolves.toBeUndefined();
+    await expect(
+      takeSyncSnapshot(storage, "/workspace"),
+    ).resolves.toBeUndefined();
   });
 
   it("invalidates the fingerprint when templates or settings change", async () => {
@@ -98,13 +106,24 @@ describe("source sync snapshots", () => {
   });
 
   it("includes nested templates in the fingerprint", async () => {
-    mocks.readdir.mockImplementation(async (directory: string) => directory === "/workspace/templates"
-      ? [{ name: "react", isDirectory: () => true, isFile: () => false }]
-      : [{ name: "component.md", isDirectory: () => false, isFile: () => true }]);
+    mocks.readdir.mockImplementation(async (directory: string) =>
+      directory === "/workspace/templates"
+        ? [{ name: "react", isDirectory: () => true, isFile: () => false }]
+        : [
+            {
+              name: "component.md",
+              isDirectory: () => false,
+              isFile: () => true,
+            },
+          ],
+    );
     mocks.readHash.mockImplementation(async (file: string) =>
-      file.endsWith("component.md") ? mocks.templateHash : "tsconfig-v1");
+      file.endsWith("component.md") ? mocks.templateHash : "tsconfig-v1",
+    );
     const initial = await getSyncFingerprint("1.0.0");
-    expect(mocks.readHash).toHaveBeenCalledWith("/workspace/templates/react/component.md");
+    expect(mocks.readHash).toHaveBeenCalledWith(
+      "/workspace/templates/react/component.md",
+    );
     mocks.templateHash = "changed";
     expect(await getSyncFingerprint("1.0.0")).not.toBe(initial);
   });
@@ -113,7 +132,8 @@ describe("source sync snapshots", () => {
     let manifest = "missing";
     mocks.readHash.mockImplementation(async (file: string) => {
       if (file === "/workspace/src/package.json") {
-        if (manifest === "missing") throw Object.assign(new Error("Missing"), { code: "ENOENT" });
+        if (manifest === "missing")
+          throw Object.assign(new Error("Missing"), { code: "ENOENT" });
         return manifest;
       }
       return "other";
@@ -127,11 +147,20 @@ describe("source sync snapshots", () => {
   });
 
   it("includes shared fragments in the fingerprint", async () => {
-    mocks.readdir.mockImplementation(async (directory: string) => directory === "/workspace/templates"
-      ? [{ name: "_fragments", isDirectory: () => true, isFile: () => false }]
-      : [{ name: "universal.md", isDirectory: () => false, isFile: () => true }]);
+    mocks.readdir.mockImplementation(async (directory: string) =>
+      directory === "/workspace/templates"
+        ? [{ name: "_fragments", isDirectory: () => true, isFile: () => false }]
+        : [
+            {
+              name: "universal.md",
+              isDirectory: () => false,
+              isFile: () => true,
+            },
+          ],
+    );
     mocks.readHash.mockImplementation(async (file: string) =>
-      file.endsWith("universal.md") ? mocks.templateHash : "tsconfig-v1");
+      file.endsWith("universal.md") ? mocks.templateHash : "tsconfig-v1",
+    );
     const initial = await getSyncFingerprint("1.0.0");
     mocks.templateHash = "changed";
     expect(await getSyncFingerprint("1.0.0")).not.toBe(initial);
@@ -139,9 +168,12 @@ describe("source sync snapshots", () => {
 
   it("hashes files concurrently while preserving fingerprint order", async () => {
     const pending = new Map<string, (hash: string) => void>();
-    mocks.readHash.mockImplementation((file: string) => new Promise<string>((resolve) => {
-      pending.set(file, resolve);
-    }));
+    mocks.readHash.mockImplementation(
+      (file: string) =>
+        new Promise<string>((resolve) => {
+          pending.set(file, resolve);
+        }),
+    );
 
     const fingerprint = getSyncFingerprint("1.0.0");
     await vi.waitFor(() => expect(pending.size).toBe(4));
@@ -150,17 +182,21 @@ describe("source sync snapshots", () => {
     pending.get("/workspace/tsconfig.json")?.("tsconfig-v1");
     pending.get("/workspace/templates/generic.md")?.("template-v1");
 
-    const expected = createHash("sha256").update(JSON.stringify({
-      version: "1.0.0",
-      syncBehaviorRevision: 2,
-      config: mocks.config,
-      hashes: [
-        ["/workspace/package.json", "manifest-v1"],
-        ["/workspace/src/package.json", "manifest-v1"],
-        ["/workspace/templates/generic.md", "template-v1"],
-        ["/workspace/tsconfig.json", "tsconfig-v1"],
-      ],
-    })).digest("hex");
+    const expected = createHash("sha256")
+      .update(
+        JSON.stringify({
+          version: "1.0.0",
+          syncBehaviorRevision: 4,
+          config: mocks.config,
+          hashes: [
+            ["/workspace/package.json", "manifest-v1"],
+            ["/workspace/src/package.json", "manifest-v1"],
+            ["/workspace/templates/generic.md", "template-v1"],
+            ["/workspace/tsconfig.json", "tsconfig-v1"],
+          ],
+        }),
+      )
+      .digest("hex");
     await expect(fingerprint).resolves.toBe(expected);
   });
 
@@ -178,9 +214,12 @@ describe("source sync snapshots", () => {
       })),
     );
     const pending: (() => void)[] = [];
-    mocks.readHash.mockImplementation(() => new Promise<string>((resolve) => {
-      pending.push(() => resolve("hash"));
-    }));
+    mocks.readHash.mockImplementation(
+      () =>
+        new Promise<string>((resolve) => {
+          pending.push(() => resolve("hash"));
+        }),
+    );
 
     const fingerprint = getSyncFingerprint("1.0.0");
     await vi.waitFor(() => expect(mocks.readHash).toHaveBeenCalledTimes(8));
@@ -192,14 +231,18 @@ describe("source sync snapshots", () => {
   });
 
   it("invalidates snapshots created before the existing-document migration", async () => {
-    const legacy = createHash("sha256").update(JSON.stringify({
-      version: "1.0.0",
-      config: mocks.config,
-      hashes: [
-        ["/workspace/templates/generic.md", "template-v1"],
-        ["/workspace/tsconfig.json", "tsconfig-v1"],
-      ],
-    })).digest("hex");
+    const legacy = createHash("sha256")
+      .update(
+        JSON.stringify({
+          version: "1.0.0",
+          config: mocks.config,
+          hashes: [
+            ["/workspace/templates/generic.md", "template-v1"],
+            ["/workspace/tsconfig.json", "tsconfig-v1"],
+          ],
+        }),
+      )
+      .digest("hex");
     expect(await getSyncFingerprint("1.0.0")).not.toBe(legacy);
   });
 
@@ -209,7 +252,9 @@ describe("source sync snapshots", () => {
     await storage.update("syncSnapshot:/workspace", { hashes: "invalid" });
 
     try {
-      await expect(takeSyncSnapshot(storage, "/workspace")).resolves.toBeUndefined();
+      await expect(
+        takeSyncSnapshot(storage, "/workspace"),
+      ).resolves.toBeUndefined();
       expect(warn).toHaveBeenCalledOnce();
       expect(storage.keys()).toEqual([]);
     } finally {
