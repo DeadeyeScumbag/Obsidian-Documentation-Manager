@@ -200,7 +200,7 @@ createDefaultTemplates(source, destination, replaceExisting);
 # initializeDefaultTemplates
 ---
 <!-- id:functionDescription -->
-Initializes the default templates in the workspace if they haven't been initialized already.
+Restores missing default templates and organizes existing workspace templates.
 <!-- /id:functionDescription -->
 ## Props
 ---
@@ -228,44 +228,6 @@ Initializes the default templates in the workspace if they haven't been initiali
 <!-- /id:propsTable.header.description -->
 </tr>
 <!-- /id:propsTable.header -->
-<!-- id:propsTable.storage -->
-<tr>
-<!-- id:propsTable.storage.name -->
-<td style="vertical-align: middle;"><code>storage</code></td>
-<!-- /id:propsTable.storage.name -->
-<!-- id:propsTable.storage.type -->
-<td style="vertical-align: middle; text-align: center;"><code>Memento</code></td>
-<!-- /id:propsTable.storage.type -->
-<!-- id:propsTable.storage.req -->
-<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
-<!-- /id:propsTable.storage.req -->
-<!-- id:propsTable.storage.default -->
-<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
-<!-- /id:propsTable.storage.default -->
-<!-- id:propsTable.storage.desciption -->
-<td style="vertical-align: middle;">The VS Code Memento storage to track initialization state.</td>
-<!-- /id:propsTable.storage.desciption -->
-</tr>
-<!-- /id:propsTable.storage -->
-<!-- id:propsTable.root -->
-<tr>
-<!-- id:propsTable.root.name -->
-<td style="vertical-align: middle;"><code>root</code></td>
-<!-- /id:propsTable.root.name -->
-<!-- id:propsTable.root.type -->
-<td style="vertical-align: middle; text-align: center;"><code>string</code></td>
-<!-- /id:propsTable.root.type -->
-<!-- id:propsTable.root.req -->
-<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
-<!-- /id:propsTable.root.req -->
-<!-- id:propsTable.root.default -->
-<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
-<!-- /id:propsTable.root.default -->
-<!-- id:propsTable.root.desciption -->
-<td style="vertical-align: middle;">The root directory of the workspace.</td>
-<!-- /id:propsTable.root.desciption -->
-</tr>
-<!-- /id:propsTable.root -->
 <!-- id:propsTable.source -->
 <tr>
 <!-- id:propsTable.source.name -->

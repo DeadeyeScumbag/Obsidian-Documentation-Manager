@@ -57,6 +57,7 @@ vi.mock("../src/config", async () => {
     INCLUDE_AUTHOR: false,
     INCLUDE_WHERE_USED: false,
     projectRoot: "/project",
+    templateRoot: "/project/docs/templates",
   };
 });
 vi.mock("../src/fileSync/fileParsing", () => ({
@@ -138,10 +139,10 @@ describe("typed document properties", () => {
     expect(extractDocProps(yaml).whereUsed).toEqual([link]);
   });
 
-  it("rejects a generated component without an available template", async () => {
+  it("explains how to restore missing component templates", async () => {
     mocks.componentKinds.clear();
     await expect(buildInitialDocProps("file.ts")).rejects.toThrow(
-      'document property "componentType"',
+      'No component templates found in "/project/docs/templates". Run ODM: Re-create Default Templates',
     );
   });
 

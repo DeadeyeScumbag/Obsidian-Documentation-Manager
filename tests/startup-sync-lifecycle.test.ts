@@ -682,8 +682,6 @@ describe("startup sync lifecycle", () => {
     await activate(context);
     await vi.waitFor(() => expect(mocks.syncChanged).toHaveBeenCalledOnce());
     expect(mocks.initializeTemplates).toHaveBeenCalledWith(
-      storage,
-      "/workspace",
       "/extension/templates",
       "/workspace/templates",
     );

@@ -1,5 +1,4 @@
 import { constants } from "node:fs";
-import type { Memento } from "vscode";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -71,19 +70,7 @@ import {
 } from "../src/commands/defaultTemplates";
 
 describe("default templates", () => {
-  const values = new Map<string, unknown>();
-  const storage: Memento = {
-    keys: () => [...values.keys()],
-    get<T>(key: string, defaultValue?: T): T | undefined {
-      return values.has(key) ? (values.get(key) as T) : defaultValue;
-    },
-    update: async (key: string, value: unknown) => {
-      values.set(key, value);
-    },
-  };
-
   beforeEach(() => {
-    values.clear();
     mocks.files.clear();
     mocks.directories.clear();
     mocks.directories.add("/extension/templates");
@@ -92,12 +79,10 @@ describe("default templates", () => {
     mocks.failCopy = false;
   });
 
-  it("initializes once per workspace root without replacing existing templates", async () => {
+  it("restores missing templates on subsequent startups without replacing existing templates", async () => {
     mocks.directories.add("/workspace/templates");
     mocks.files.set("/workspace/templates/generic.md", "custom");
     await initializeDefaultTemplates(
-      storage,
-      "/workspace",
       "/extension/templates",
       "/workspace/templates",
     );
@@ -108,20 +93,44 @@ describe("default templates", () => {
 
     mocks.files.delete("/workspace/templates/button.md");
     await initializeDefaultTemplates(
-      storage,
-      "/workspace",
       "/extension/templates",
       "/workspace/templates",
     );
-    expect(mocks.files.has("/workspace/templates/button.md")).toBe(false);
+    expect(mocks.files.get("/workspace/templates/button.md")).toBe(
+      "default button",
+    );
+    expect(mocks.files.get("/workspace/templates/generic.md")).toBe("custom");
     await initializeDefaultTemplates(
-      storage,
-      "/other",
       "/extension/templates",
       "/other/templates",
     );
     expect(mocks.files.get("/other/templates/button.md")).toBe(
       "default button",
+    );
+  });
+
+  it("recreates a removed template directory and missing shared fragments", async () => {
+    mocks.directories.add("/extension/templates/_fragments");
+    mocks.files.set("/extension/templates/_fragments/shared.md", "shared");
+    await initializeDefaultTemplates(
+      "/extension/templates",
+      "/workspace/templates",
+    );
+    mocks.files.delete("/workspace/templates/generic.md");
+    mocks.files.delete("/workspace/templates/button.md");
+    mocks.files.delete("/workspace/templates/_fragments/shared.md");
+    mocks.directories.delete("/workspace/templates/_fragments");
+    mocks.directories.delete("/workspace/templates");
+
+    await initializeDefaultTemplates(
+      "/extension/templates",
+      "/workspace/templates",
+    );
+    expect(mocks.files.get("/workspace/templates/generic.md")).toBe(
+      "default generic",
+    );
+    expect(mocks.files.get("/workspace/templates/_fragments/shared.md")).toBe(
+      "shared",
     );
   });
 
@@ -153,25 +162,16 @@ describe("default templates", () => {
     );
   });
 
-  it("does not automatically retry after an initial copy fails", async () => {
+  it("retries missing templates after an initial copy fails", async () => {
     mocks.failCopy = true;
     await expect(
       initializeDefaultTemplates(
-        storage,
-        "/workspace",
         "/extension/templates",
         "/workspace/templates",
       ),
     ).rejects.toThrow("Copy failed");
     mocks.failCopy = false;
     await initializeDefaultTemplates(
-      storage,
-      "/workspace",
-      "/extension/templates",
-      "/workspace/templates",
-    );
-    expect(mocks.files.has("/workspace/templates/generic.md")).toBe(false);
-    await createDefaultTemplates(
       "/extension/templates",
       "/workspace/templates",
     );
@@ -202,11 +202,7 @@ describe("default templates", () => {
     );
     mocks.directories.add("/workspace/templates");
     mocks.files.set("/workspace/templates/button.md", "custom button");
-    values.set("defaultTemplatesInitialized:/workspace", true);
-
     await initializeDefaultTemplates(
-      storage,
-      "/workspace",
       "/extension/templates",
       "/workspace/templates",
     );
@@ -214,14 +210,6 @@ describe("default templates", () => {
       "custom button",
     );
     expect(mocks.files.has("/workspace/templates/button.md")).toBe(false);
-    expect(mocks.files.has("/workspace/templates/generic.md")).toBe(false);
-    await createDefaultTemplates(
-      "/extension/templates",
-      "/workspace/templates",
-    );
-    expect(mocks.files.get("/workspace/templates/react-native/button.md")).toBe(
-      "custom button",
-    );
     expect(mocks.files.get("/workspace/templates/generic.md")).toBe(
       "default generic",
     );
@@ -237,8 +225,6 @@ describe("default templates", () => {
     mocks.directories.add("/workspace/templates");
     mocks.files.set("/workspace/templates/button.md", "custom button");
     await initializeDefaultTemplates(
-      storage,
-      "/workspace",
       "/extension/templates",
       "/workspace/templates",
     );

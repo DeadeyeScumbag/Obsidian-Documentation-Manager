@@ -1,7 +1,6 @@
 import { constants } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { Memento } from "vscode";
 import { scanTemplateFilesAsync } from "../fileSync/templateFiles";
 
 /**
@@ -96,25 +95,16 @@ export async function createDefaultTemplates(
 }
 
 /**
- * Initializes the default templates in the workspace if they haven't been initialized already.
- * @param storage The VS Code Memento storage to track initialization state.
- * @param root The root directory of the workspace.
+ * Restores missing default templates and organizes existing workspace templates.
  * @param source The source directory containing the default templates.
  * @param destination The destination directory in the workspace.
  * @returns A promise that resolves when the initialization is complete.
  */
 export async function initializeDefaultTemplates(
-  storage: Memento,
-  root: string,
   source: string,
   destination: string,
 ): Promise<void> {
-  const key = `defaultTemplatesInitialized:${root}`;
-  if (!storage.get<boolean>(key)) {
-    // Record the attempt first so reopening never restores deleted templates.
-    await storage.update(key, true);
-    await createDefaultTemplates(source, destination);
-  }
+  await createDefaultTemplates(source, destination);
   const defaults = await getDefaultTemplates(source);
   const existing = await getWorkspaceTemplates(destination);
   for (const [name, sourceFile] of defaults) {

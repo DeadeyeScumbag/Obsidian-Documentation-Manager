@@ -81,8 +81,9 @@ vi.mock("../src/fileSync/fileSystem", async () => {
         throw error;
       }
     },
-    readFile: (target: string, encoding: BufferEncoding) =>
+    readFile: vi.fn((target: string, encoding: BufferEncoding) =>
       fs.readFile(target, encoding),
+    ),
     createMDFile: async (root: string, relative: string, content: string) => {
       const target = pathModule.join(root, repExt(relative, ".md"));
       await fs.mkdir(pathModule.dirname(target), { recursive: true });
@@ -115,7 +116,13 @@ vi.mock("../src/fileSync/fileSystem", async () => {
   };
 });
 
+vi.mock("../src/fileSync/errorHandling", () => ({
+  isMissingFileError: (error: NodeJS.ErrnoException) =>
+    error.code === "ENOENT" || error.code === "ENOTDIR",
+}));
+
 import { refreshDocumentationRootIndexes } from "../src/fileSync/markdown/rootIndex";
+import { readFile as readManagedFile } from "../src/fileSync/fileSystem";
 
 let workspace: string;
 
@@ -127,6 +134,7 @@ beforeEach(async () => {
   const sourceRoot = path.join(workspace, "src");
   state.sourceRoots = [sourceRoot];
   state.documentationPaths = new Map([[sourceRoot, "src"]]);
+  vi.mocked(readManagedFile).mockClear();
   await mkdir(path.join(state.docRoot, "src", "nested"), { recursive: true });
 });
 
@@ -135,6 +143,53 @@ afterEach(async () => {
 });
 
 describe("documentation root indexes", () => {
+  it("serializes concurrent refreshes while migrating a legacy index", async () => {
+    const legacy = path.join(state.docRoot, "mobile-src.md");
+    await writeFile(legacy, [
+      "<!-- ODM root index:start:mobile-src -->",
+      "# mobile-src",
+      "<!-- ODM root index:end:mobile-src -->",
+      "",
+    ].join("\n"));
+    let release!: () => void;
+    let started!: () => void;
+    const blocked = new Promise<void>((resolve) => { release = resolve; });
+    const reading = new Promise<void>((resolve) => { started = resolve; });
+    vi.mocked(readManagedFile).mockImplementationOnce(async (file) => {
+      const content = await readFile(file, "utf8");
+      started();
+      await blocked;
+      return content;
+    });
+
+    const first = refreshDocumentationRootIndexes();
+    await reading;
+    const second = refreshDocumentationRootIndexes();
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    const readsBeforeRelease = vi.mocked(readManagedFile).mock.calls.length;
+    release();
+    await expect(Promise.all([first, second])).resolves.toEqual([undefined, undefined]);
+    expect(readsBeforeRelease).toBe(1);
+    await expect(readFile(legacy, "utf8")).rejects.toMatchObject({ code: "ENOENT" });
+    await expect(readFile(path.join(state.docRoot, "projectIndex.md"), "utf8"))
+      .resolves.toContain("ODM root index:start:.");
+  });
+
+  it("skips a file removed during the index scan but reports other read errors", async () => {
+    const file = path.join(state.docRoot, "mobile-src.md");
+    await writeFile(file, "A note");
+    vi.mocked(readManagedFile).mockImplementationOnce(async () => {
+      await rm(file);
+      throw Object.assign(new Error("File removed"), { code: "ENOENT" });
+    });
+    await expect(refreshDocumentationRootIndexes()).resolves.toBeUndefined();
+
+    const error = Object.assign(new Error("Permission denied"), { code: "EACCES" });
+    vi.mocked(readManagedFile).mockRejectedValueOnce(error);
+    await expect(refreshDocumentationRootIndexes()).rejects.toBe(error);
+    await expect(refreshDocumentationRootIndexes()).resolves.toBeUndefined();
+  });
+
   it("migrates legacy generated indexes while retaining user notes and includes root entries", async () => {
     const entry = path.join(workspace, "extension.ts");
     await writeFile(entry, "export function activate() {}");

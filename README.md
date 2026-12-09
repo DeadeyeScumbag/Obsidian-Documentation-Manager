@@ -138,9 +138,9 @@ Module names also match subpaths, such as `custom-framework/client`. Framework n
 
 For checks shared by related component types, place directives such as `<!-- odm:include:react-native-list -->` at the very start of a component template, one per line. ODM inserts the corresponding `_fragments/react-native-list.md` after the component content and before the framework checklist; directives do not appear in generated documents. Fragment names use letters, numbers, hyphens, or underscores. Nested and duplicate includes are not supported.
 
-On the first load of each workspace folder, ODM copies its default templates into the configured template directory without replacing existing files. Defaults are organized under `shared`, `react`, `react-native`, and `nextjs`, with `generic` at the root. Existing flat templates matching a default are moved into its folder on startup without changing their contents or component type; other custom templates remain in place. Duplicate names are reported rather than overwritten.
+On startup, ODM restores missing default templates and shared checklists in the configured template directory without replacing existing files. Defaults are organized under `shared`, `react`, `react-native`, and `nextjs`, with `generic` at the root. Existing flat templates matching a default are moved into its folder on startup without changing their contents or component type; other custom templates remain in place. Duplicate names are reported rather than overwritten.
 
-ODM does not restore deleted templates on subsequent opens. Run **ODM: Re-create Default Templates** to restore them or add newly available defaults and shared checklists; if defaults already exist, choose whether to replace them or create only the missing files. Missing shared checklists prevent generation and must be restored. If initial setup fails, use the same command to retry.
+Run **ODM: Re-create Default Templates** to restore missing templates immediately or replace existing defaults; if defaults already exist, choose whether to replace them or create only the missing files. Missing shared checklists prevent generation and must be restored. If startup setup fails, use the same command to retry.
 
 Default templates cover:
 
@@ -153,7 +153,7 @@ ODM can infer Next.js App and Pages Router conventions, a single exported React 
 
 Existing component selections are never changed automatically. When an existing document uses `generic`, `general`, or its configured default, the Activity tab can suggest a different inferred type. Accept to apply its template or reject to keep the current type; a rejection is remembered for that source file and suggestion. Suggestions also let you override a configured default without changing the setting. Save pending property edits before responding.
 
-Adding a template makes it available but does not add an inference rule. For other existing workspaces, choose **Create Missing Only** when re-creating defaults to add new types without replacing custom templates, or **Replace Existing** to also update their checklists. Template changes can prompt for conflict resolution when syncing documents with manual edits.
+Adding a template makes it available but does not add an inference rule. Choose **Create Missing Only** when re-creating defaults to add missing types without replacing custom templates, or **Replace Existing** to also update their checklists. Template changes can prompt for conflict resolution when syncing documents with manual edits.
 
 ### Codebase File Tree Mirroring
 

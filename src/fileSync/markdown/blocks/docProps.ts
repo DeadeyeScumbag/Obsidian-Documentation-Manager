@@ -13,6 +13,7 @@ import {
   projectRoot,
   sourceRootNames,
   srcRoots,
+  templateRoot,
 } from "../../../config";
 import {
   getDocPropertyOptions,
@@ -136,6 +137,11 @@ export async function buildSourceYamlProps(
 export async function buildInitialDocProps(
   targetPath: string,
 ): Promise<DocProps> {
+  if (!COMPONENT_KINDS.size) {
+    throw new Error(
+      `No component templates found in "${templateRoot}". Run ODM: Re-create Default Templates to restore them.`,
+    );
+  }
   const sourceProps = await buildSourceYamlProps(targetPath);
   const rootDefaults = getRootDefaults(targetPath);
   const lastReviewed =

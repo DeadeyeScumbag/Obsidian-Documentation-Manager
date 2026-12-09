@@ -95,8 +95,6 @@ export async function activate(
   ) => {
     try {
       await initializeDefaultTemplates(
-        context.workspaceState,
-        runtime.config.projectRoot,
         defaultTemplatePath,
         runtime.config.templateRoot,
       );

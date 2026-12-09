@@ -18,8 +18,10 @@ import {
   resInRoot,
   toPosixPath,
 } from "../paths";
+import { isMissingFileError } from "../errorHandling";
 
 const ROOT_INDEX_MARKER = "ODM root index";
+let pendingIndexRefresh: Promise<void> = Promise.resolve();
 /**
  * Creates the opening marker for a managed root index.
  * @param rootId The encoded root identifier.
@@ -57,6 +59,12 @@ interface MarkdownEntry {
  * @returns A promise that resolves after the index is updated.
  */
 export async function refreshDocumentationRootIndexes(): Promise<void> {
+  const refresh = pendingIndexRefresh.then(refreshDocumentationRootIndexesNow);
+  pendingIndexRefresh = refresh.catch(() => undefined);
+  return refresh;
+}
+
+async function refreshDocumentationRootIndexesNow(): Promise<void> {
   const root = docRoot;
   const workspace = projectRoot;
   const sourceRoots = [...srcRoots];
@@ -142,7 +150,13 @@ async function readManagedIndexes(
       continue;
     const relativePath = entry.name;
     const filePath = await resInRoot(root, relativePath);
-    const content = await readFile(filePath, "utf8");
+    let content: string;
+    try {
+      content = await readFile(filePath, "utf8");
+    } catch (error) {
+      if (isMissingFileError(error)) continue;
+      throw error;
+    }
     const region = findIndexRegion(content);
     if (region) result.push({ relativePath, content, region });
   }
