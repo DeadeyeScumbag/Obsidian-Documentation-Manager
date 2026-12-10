@@ -124,17 +124,32 @@ export type FunctionMetaData = {
   return: string;
   description?: string;
   example?: string;
+  exampleMarkdown?: string;
   notes?: string[];
+  details?: FunctionDetails;
+};
+
+export type FunctionDetails = {
+  returnDetails: string;
+  sideEffects: string;
+  failureBehavior: string;
+  environment: string;
 };
 
 export type PropsTable = {
   name: string;
   table: Table;
+  hasArguments?: boolean;
+  argumentsHeading?: "Properties" | "Arguments";
   extends?: string | undefined;
   returns: string;
   description?: string;
+  descriptionBaseline?: string;
   example?: string;
+  exampleBaseline?: string;
   notes?: string[];
+  details?: FunctionDetails;
+  detailsBaseline?: FunctionDetails;
 };
 
 type ReversePathIndex = Map<string, Set<string>>;

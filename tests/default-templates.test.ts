@@ -57,9 +57,6 @@ vi.mock("node:fs/promises", () => ({
       if (content === undefined) throw new Error("Source missing");
       mocks.files.set(destination, content);
     },
-    unlink: async (file: string) => {
-      mocks.files.delete(file);
-    },
   },
 }));
 
@@ -193,7 +190,7 @@ describe("default templates", () => {
     );
   });
 
-  it("copies nested templates and migrates existing flat defaults without changing content", async () => {
+  it("leaves existing templates at their current paths without changing content", async () => {
     mocks.files.delete("/extension/templates/button.md");
     mocks.directories.add("/extension/templates/react-native");
     mocks.files.set(
@@ -206,16 +203,16 @@ describe("default templates", () => {
       "/extension/templates",
       "/workspace/templates",
     );
-    expect(mocks.files.get("/workspace/templates/react-native/button.md")).toBe(
+    expect(mocks.files.get("/workspace/templates/button.md")).toBe(
       "custom button",
     );
-    expect(mocks.files.has("/workspace/templates/button.md")).toBe(false);
+    expect(mocks.files.has("/workspace/templates/react-native/button.md")).toBe(false);
     expect(mocks.files.get("/workspace/templates/generic.md")).toBe(
       "default generic",
     );
   });
 
-  it("organizes pre-existing flat templates during first initialization", async () => {
+  it("installs missing nested templates at their bundled paths", async () => {
     mocks.files.delete("/extension/templates/button.md");
     mocks.directories.add("/extension/templates/react-native");
     mocks.files.set(
@@ -223,13 +220,12 @@ describe("default templates", () => {
       "default button",
     );
     mocks.directories.add("/workspace/templates");
-    mocks.files.set("/workspace/templates/button.md", "custom button");
     await initializeDefaultTemplates(
       "/extension/templates",
       "/workspace/templates",
     );
     expect(mocks.files.get("/workspace/templates/react-native/button.md")).toBe(
-      "custom button",
+      "default button",
     );
     expect(mocks.files.has("/workspace/templates/button.md")).toBe(false);
   });

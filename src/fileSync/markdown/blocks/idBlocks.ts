@@ -3,6 +3,7 @@
  * @param markdown The Markdown to search.
  * @param id The marker identifier.
  * @returns The enclosed content, or undefined if the block is absent.
+ * @environment
  */
 export function extractIdBlock(
   markdown: string,

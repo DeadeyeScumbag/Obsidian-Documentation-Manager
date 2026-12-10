@@ -8,6 +8,7 @@ import { MDSrcLink } from "../../../types";
  * @param content The link text.
  * @param targetPath The link destination.
  * @returns The Markdown link.
+ * @environment
  */
 export function mdLink(content: string, targetPath: string): string {
   return `[${content}](${targetPath})`;
@@ -17,6 +18,7 @@ export function mdLink(content: string, targetPath: string): string {
  * Formats a VS Code link to a supported source file.
  * @param filePath The source file path.
  * @returns The Markdown link to the source file.
+ * @environment Needs review. Observed imports: `../../paths`, `../../../config`, `vscode`.
  */
 export function mdSrcLink(filePath: string): MDSrcLink {
   const fileName = getBaseName(filePath);
@@ -38,6 +40,7 @@ export function mdSrcLink(filePath: string): MDSrcLink {
  * @param content The anchor content.
  * @param href The link destination.
  * @returns The HTML anchor.
+ * @environment
  */
 export function mdHtmlLink(content: string, href: string): string {
   return `<a href="${href}">${content}</a>`;

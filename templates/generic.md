@@ -1,19 +1,3 @@
-## Behavior contract
-
----
-
-- **Purpose:** [Responsibility and intended callers]
-- **Inputs and outputs:** [Accepted values, defaults, and return values]
-- **Side effects:** [State changes, I/O, or none]
-- **Failure behavior:** [Errors, recovery, and caller responsibilities]
-- **Environment:** [Supported runtime and required setup]
-
-## Example
-
----
-
-[Add a representative usage example.]
-
 # To Do
 
 ---

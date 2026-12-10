@@ -11,6 +11,7 @@ import { createSiblingTempPath } from "../paths";
  * @param stagedPath The staged source path, if the source was moved.
  * @param backupPath The backup destination path, if one was created.
  * @returns A promise that always rejects with the original error or an aggregate rollback error.
+ * @environment Needs review. Observed imports: `fs/promises`.
  */
 export async function rollbackStagedRename(
   originalError: unknown,
@@ -48,6 +49,7 @@ export async function rollbackStagedRename(
  * Removes a backup after replacement, logging any cleanup failure.
  * @param backupPath The backup file path.
  * @returns A promise that resolves after cleanup is attempted.
+ * @environment Needs review. Observed imports: `fs/promises`.
  */
 export async function cleanupBackupFile(backupPath: string): Promise<void> {
   try {
@@ -65,6 +67,7 @@ export async function cleanupBackupFile(backupPath: string): Promise<void> {
  * @param fromPath The source file to move.
  * @param toPath The destination file to replace.
  * @returns A promise that resolves after replacement and backup cleanup.
+ * @environment Needs review. Observed imports: `../paths`, `fs/promises`, `../errorHandling`.
  */
 export async function replaceFileWithStagedRename(
   fromPath: string,

@@ -13,6 +13,7 @@ export const HIDDEN_DOC_PROPERTIES = new Set(["fileName", "whereUsed"]);
  * Checks whether a document property name is reserved.
  * @param name The property name to check.
  * @returns Whether the trimmed name matches a reserved name, ignoring case.
+ * @environment
  */
 export function isReservedDocPropertyName(name: string): boolean {
   const normalized = name.trim().toLowerCase();
@@ -25,6 +26,7 @@ export function isReservedDocPropertyName(name: string): boolean {
  * Selects the generic or general component kind when available.
  * @param componentKinds The available component kinds.
  * @returns The selected kind, or generic if neither is available.
+ * @environment
  */
 export function resolveDefaultComponentType(
   componentKinds: Iterable<string>,
@@ -45,6 +47,7 @@ export function resolveDefaultComponentType(
  * @param definitions The configured property definitions.
  * @param componentKinds The available component kinds.
  * @returns The allowed values, filtered to available kinds for componentType.
+ * @environment
  */
 export function getDocPropertyOptions(
   name: string,
@@ -75,6 +78,7 @@ export type DocPropertyValue = DocPropertyScalar | (string | number)[];
  * Checks whether a value has a supported document property shape.
  * @param value The value to check.
  * @returns Whether the value is a supported scalar or list.
+ * @environment
  */
 export function isUntypedDocPropertyValue(
   value: unknown,
@@ -105,6 +109,7 @@ export interface DocPropertyDefinition {
  * @param oldRoots The original source roots.
  * @param newRoots The corresponding renamed source roots.
  * @returns Updated definitions, or undefined if no defaults changed.
+ * @environment
  */
 export function copyRenamedRootDefaults(
   fields: Record<string, DocPropertyDefinition>,
@@ -178,7 +183,7 @@ export const DEFAULT_DOC_PROPERTY_DEFINITIONS: Record<
   Status: {
     type: "text",
     default: "alpha",
-    validValues: ["alpha", "beta", "in-review", "active", "deprecated"],
+    validValues: ["alpha", "beta", "in-review", "production", "deprecated"],
   },
   Platforms: {
     type: "text",
@@ -209,6 +214,7 @@ function isDate(value: string): boolean {
  * @param value The value to validate.
  * @param validValues The allowed scalar values, or an empty list for unrestricted values.
  * @returns Whether the value is valid for the property.
+ * @environment
  */
 export function isDocPropertyValue(
   type: DocPropertyType,
@@ -264,6 +270,7 @@ export function isDocPropertyValue(
  * @param name The property name.
  * @param value The definition to validate.
  * @returns A validation error message, or undefined when valid.
+ * @environment
  */
 export function validateDocPropertyDefinition(
   name: string,
@@ -336,10 +343,11 @@ export function validateDocPropertyDefinition(
  * @param fields The property definitions to validate.
  * @param context The context used to select validation messages.
  * @returns A validation error message, or undefined when valid.
+ * @environment
  */
 export function validateDocProperties(
   fields: Record<string, unknown>,
-  context: "config" | "dashboard" | "migration" = "config",
+  context: "config" | "dashboard" = "config",
 ): string | undefined {
   for (const name of BUILT_IN_DOC_PROPERTIES) {
     if (
@@ -347,9 +355,7 @@ export function validateDocProperties(
     ) {
       if (context === "dashboard")
         return "Built-in document properties cannot be removed.";
-      return context === "migration"
-        ? `Cannot migrate docProps: missing "${name}".`
-        : `Missing built-in document property "${name}".`;
+      return `Missing built-in document property "${name}".`;
     }
   }
 
@@ -363,19 +369,13 @@ export function validateDocProperties(
       isReservedDocPropertyName(name) &&
       !BUILT_IN_DOC_PROPERTIES.some((property) => property === name);
     if (invalidName || reservedName) {
-      if (context === "migration") {
-        return `Cannot migrate docProps: "${name}" is a reserved or duplicate property name.`;
-      }
       return reservedName
         ? `Document property "${name}" uses a reserved name.`
         : `Invalid or duplicate document property name "${name}".`;
     }
 
     const error = validateDocPropertyDefinition(name, field);
-    if (error)
-      return context === "migration"
-        ? `Cannot migrate docProps: ${error}`
-        : error;
+    if (error) return error;
   }
   return undefined;
 }

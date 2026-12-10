@@ -13,6 +13,7 @@ import { formatResolvedType, normalizeTypeText } from ".";
  * Extracts and normalizes JSDoc descriptions from a property signature.
  * @param signature The property signature, if available.
  * @returns The combined description, or an empty string.
+ * @environment
  */
 export function extractJsDocDescription(signature?: PropertySignature): string {
   return (
@@ -28,6 +29,7 @@ export function extractJsDocDescription(signature?: PropertySignature): string {
  * Extracts the documentation associated with a parameter symbol.
  * @param param The parameter declaration.
  * @returns The normalized description, or an empty string.
+ * @environment Needs review. Observed imports: `ts-morph`.
  */
 export function extractParamJsDoc(param: ParameterDeclaration): string {
   const symbol = param.getSymbol();
@@ -48,6 +50,7 @@ export function extractParamJsDoc(param: ParameterDeclaration): string {
  * @param property The property symbol to inspect.
  * @param fallbackNode The context to use when the symbol has no value declaration.
  * @returns The property definition with its type, requiredness, and description.
+ * @environment Needs review. Observed imports: `ts-morph`, `.`.
  */
 export function extractPropDefinition(
   property: TsSymbol,

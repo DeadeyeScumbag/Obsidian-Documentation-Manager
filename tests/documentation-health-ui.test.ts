@@ -2,9 +2,9 @@
 import { createElement } from "react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { DocumentationHealthReport } from "../src/fileSync/markdown/documentationHealth";
+import type { DocumentationFindingTarget, DocumentationHealthReport } from "../src/fileSync/markdown/documentationHealth";
 import {
   HealthSummary,
   ProjectHealthSummary,
@@ -15,7 +15,220 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+const targets: Record<DocumentationHealthReport["findings"][number]["category"], DocumentationFindingTarget> = {
+  document: { kind: "document", markdownPath: "/workspace/docs/file.md" },
+  link: { kind: "link", format: "markdown", occurrence: 0 },
+  jsdoc: { kind: "jsdoc", functionName: "run", sourceOffset: 0, field: "description" },
+  description: { kind: "markdown", functionName: "run", sourceOffset: 0, field: "description" },
+  contract: { kind: "markdown", functionName: "run", sourceOffset: 0, field: "sideEffects" },
+  example: { kind: "markdown", functionName: "run", sourceOffset: 0, field: "example" },
+};
+
 describe("document health summary", () => {
+  it("keeps health heading parentheticals together when wrapping", () => {
+    const style = document.createElement("style");
+    style.textContent = readFileSync(
+      join(__dirname, "../src/views/documentationPanel.css"),
+      "utf8",
+    );
+    document.head.append(style);
+    try {
+      render(createElement(HealthSummary, { onOpenFinding: vi.fn() }));
+      render(createElement(ProjectHealthSummary, { onOpenFile: vi.fn() }));
+      for (const detail of screen.getAllByText("(documentation checks):")) {
+        expect(getComputedStyle(detail).whiteSpace).toBe("nowrap");
+      }
+    } finally {
+      style.remove();
+    }
+  });
+
+  it.each([
+    [0, "error"],
+    [49, "error"],
+    [50, "error"],
+    [51, "warning"],
+    [75, "warning"],
+    [76, "info"],
+    [99, "info"],
+    [100, "success"],
+  ])("colors %i%% completion in document and project reports", (score, tone) => {
+    render(createElement(HealthSummary, {
+      report: {
+        score,
+        pairedDocument: true,
+        checks: [{ key: "jsdoc", label: "JSDoc", passed: score, total: 100, weight: 20 }],
+        findings: [],
+      },
+      onOpenFinding: vi.fn(),
+    }));
+    render(createElement(ProjectHealthSummary, {
+      report: { score, sourceCount: 1, files: [] },
+      onOpenFile: vi.fn(),
+    }));
+    for (const percentage of screen.getAllByText(`${score}%`)) {
+      expect(percentage.getAttribute("data-health-tone")).toBe(tone);
+    }
+    expect(screen.getByText("JSDoc").closest("li")?.getAttribute("data-health-tone"))
+      .toBe(tone);
+  });
+
+  it("does not color checks without applicable items as complete", () => {
+    render(createElement(HealthSummary, {
+      report: {
+        score: 100,
+        pairedDocument: true,
+        checks: [{ key: "example", label: "Usage examples", passed: 0, total: 0, weight: 10 }],
+        findings: [],
+      },
+      onOpenFinding: vi.fn(),
+    }));
+    expect(screen.getByText("N/A").closest("li")?.hasAttribute("data-health-tone"))
+      .toBe(false);
+  });
+
+  it("applies distinct text colors to the rendered completion bands", () => {
+    const style = document.createElement("style");
+    style.textContent = readFileSync(
+      join(__dirname, "../src/views/documentationPanel.css"),
+      "utf8",
+    );
+    document.head.append(style);
+    try {
+      render(createElement(HealthSummary, {
+        report: {
+          score: 100,
+          pairedDocument: true,
+          checks: (["jsdoc", "description", "example", "link"] as const).map((key, index) => ({
+            key,
+            passed: [50, 75, 99, 100][index],
+            label: `Check ${[50, 75, 99, 100][index]}`,
+            total: 100,
+            weight: 10,
+          })),
+          findings: [],
+        },
+        onOpenFinding: vi.fn(),
+      }));
+      const colors = [50, 75, 99, 100].map((score) =>
+        getComputedStyle(screen.getByText(`Check ${score}`).closest("li")!).color,
+      );
+      expect(colors).toEqual([
+        "rgb(241, 76, 76)",
+        "rgb(209, 134, 22)",
+        "rgb(204, 167, 0)",
+        "rgb(56, 138, 52)",
+      ]);
+    } finally {
+      style.remove();
+    }
+  });
+
+  it("colors issue links by severity without changing their navigation", () => {
+    const categories = ["document", "link", "jsdoc", "description", "contract", "example"] as const;
+    const tones = ["error", "error", "warning", "warning", "warning", "info"];
+    const onOpenFinding = vi.fn();
+    render(createElement(HealthSummary, {
+      report: {
+        score: 50,
+        pairedDocument: true,
+        checks: [],
+        findings: categories.map((category) => ({
+          category,
+          filePath: "/workspace/src/file.ts",
+          line: 0,
+          destination: "",
+          target: targets[category],
+          message: `${category} issue`,
+        })),
+      },
+      onOpenFinding,
+    }));
+    fireEvent.click(screen.getByText("View audit"));
+    categories.forEach((category, index) => {
+      const link = screen.getByRole("button", { name: new RegExp(`${category} issue`) });
+      expect(link.getAttribute("data-health-tone")).toBe(tones[index]);
+      fireEvent.click(link);
+      expect(onOpenFinding).toHaveBeenLastCalledWith(index);
+    });
+  });
+
+  it("uses the highest file severity and individual popup issue severities", () => {
+    vi.useFakeTimers();
+    render(createElement(ProjectHealthSummary, {
+      report: {
+        score: 50,
+        sourceCount: 1,
+        files: [{
+          filePath: "/workspace/src/file.ts",
+          label: "src/file.ts",
+          line: 0,
+          issueCount: 3,
+          findings: (["example", "jsdoc", "link"] as const).map((category) => ({
+            category,
+            filePath: "/workspace/src/file.ts",
+            line: 0,
+            destination: "",
+            target: targets[category],
+            message: `${category} issue`,
+          })),
+        }],
+      },
+      onOpenFile: vi.fn(),
+    }));
+    fireEvent.click(screen.getByText("View affected files"));
+    const file = screen.getByRole("button", { name: /src\/file.ts/ });
+    expect(file.getAttribute("data-health-tone")).toBe("error");
+    fireEvent.mouseEnter(file);
+    act(() => vi.advanceTimersByTime(1000));
+    for (const [category, tone] of [["example", "info"], ["jsdoc", "warning"], ["link", "error"]]) {
+      expect(screen.getByText(`${category} issue`).getAttribute("data-health-tone"))
+        .toBe(tone);
+    }
+  });
+
+  it("limits the audit to the affected-files height and keeps findings accessible", () => {
+    const style = document.createElement("style");
+    style.textContent = readFileSync(
+      join(__dirname, "../src/views/documentationPanel.css"),
+      "utf8",
+    );
+    document.head.append(style);
+    const onOpenFinding = vi.fn();
+    try {
+      render(createElement(HealthSummary, {
+        report: {
+          score: 50,
+          pairedDocument: true,
+          checks: [{ key: "link", label: "Internal links", passed: 0, total: 12, weight: 10 }],
+          findings: Array.from({ length: 12 }, (_, line) => ({
+            category: "link" as const,
+            filePath: "/workspace/docs/guide.md",
+            line,
+            destination: "./missing.md",
+            target: targets.link,
+            message: `Broken link ${line + 1}`,
+          })),
+        },
+        onOpenFinding,
+      }));
+      fireEvent.click(screen.getByText("View audit"));
+      const lastFinding = screen.getByRole("button", { name: /Broken link 12/ });
+      const audit = lastFinding.closest(".health-audit-content");
+      expect(audit).not.toBeNull();
+      const checks = screen.getByText("Internal links").closest(".health-checks");
+      expect(checks).not.toBeNull();
+      expect(audit?.contains(checks)).toBe(false);
+      expect(checks?.nextElementSibling).toBe(audit);
+      expect(getComputedStyle(audit!).maxHeight).toBe("160px");
+      expect(getComputedStyle(audit!).overflowY).toBe("auto");
+      fireEvent.click(lastFinding);
+      expect(onOpenFinding).toHaveBeenCalledWith(11);
+    } finally {
+      style.remove();
+    }
+  });
+
   it("shows audit errors instead of prompting for a source file", () => {
     render(
       createElement(HealthSummary, {
@@ -69,6 +282,109 @@ describe("document health summary", () => {
       }
     });
 
+    it("allows path wrapping only at slash separators", () => {
+      const style = document.createElement("style");
+      style.textContent = readFileSync(
+        join(__dirname, "../src/views/documentationPanel.css"),
+        "utf8",
+      );
+      document.head.append(style);
+      try {
+        render(createElement(ProjectHealthSummary, {
+          report: {
+            score: 60,
+            sourceCount: 1,
+            files: [{
+              filePath: "/workspace/src/long-name/file.ts",
+              label: "src/long-name/file.ts",
+              line: 0,
+              issueCount: 1,
+              findings: [],
+            }],
+          },
+          onOpenFile: vi.fn(),
+        }));
+        fireEvent.click(screen.getByText("View affected files"));
+        const path = screen.getByRole("button", { name: /src\/long-name\/file.ts/ })
+          .querySelector(".health-file-path")!;
+        expect(path.textContent).toBe("src/long-name/file.ts");
+        expect(path.querySelectorAll("wbr")).toHaveLength(2);
+        expect(getComputedStyle(path).whiteSpace).toBe("nowrap");
+        expect(getComputedStyle(path).overflowWrap).toBe("normal");
+      } finally {
+        style.remove();
+      }
+    });
+
+    it("right-aligns issue counts and separates affected files without increasing spacing", () => {
+      const style = document.createElement("style");
+      style.textContent = readFileSync(
+        join(__dirname, "../src/views/documentationPanel.css"),
+        "utf8",
+      );
+      document.head.append(style);
+      try {
+        render(createElement(ProjectHealthSummary, {
+          report: {
+            score: 60,
+            sourceCount: 2,
+            files: ["first", "second"].map((name) => ({
+              filePath: `/workspace/src/${name}.ts`,
+              label: `src/${name}.ts`,
+              line: 0,
+              issueCount: 1,
+              findings: [],
+            })),
+          },
+          onOpenFile: vi.fn(),
+        }));
+        fireEvent.click(screen.getByText("View affected files"));
+        const list = screen.getByRole("button", { name: /src\/first.ts/ }).closest("ul")!;
+        const items = list.querySelectorAll("li");
+        expect(getComputedStyle(list).gap).toBe("4px");
+        expect(getComputedStyle(items[0]).borderTopWidth).toBe("0px");
+        expect(getComputedStyle(items[1]).borderTopWidth).toBe("1px");
+        expect(getComputedStyle(within(items[0]).getByText("1 issue")).textAlign).toBe("right");
+      } finally {
+        style.remove();
+      }
+    });
+
+    it("does not intercept pointer events in the popup", () => {
+      vi.useFakeTimers();
+      const style = document.createElement("style");
+      style.textContent = readFileSync(
+        join(__dirname, "../src/views/documentationPanel.css"),
+        "utf8",
+      );
+      document.head.append(style);
+      try {
+        render(createElement(ProjectHealthSummary, {
+          report: {
+            score: 60,
+            sourceCount: 1,
+            files: [{
+              filePath: "/workspace/src/file.ts",
+              label: "src/file.ts",
+              line: 0,
+              issueCount: 1,
+              findings: [{ category: "jsdoc", filePath: "/workspace/src/file.ts", line: 0, destination: "", target: targets.jsdoc, message: "Missing JSDoc" }],
+            }],
+          },
+          onOpenFile: vi.fn(),
+        }));
+        fireEvent.click(screen.getByText("View affected files"));
+        const file = screen.getByRole("button", { name: /src\/file.ts/ });
+        fireEvent.mouseEnter(file);
+        act(() => vi.advanceTimersByTime(1000));
+        expect(getComputedStyle(screen.getByRole("tooltip")).pointerEvents).toBe("none");
+        fireEvent.scroll(file.closest(".health-affected-files")!);
+        expect(screen.queryByRole("tooltip")).toBeNull();
+      } finally {
+        style.remove();
+      }
+    });
+
     it("shows one link per affected file and opens the chosen file", () => {
       vi.useFakeTimers();
       const onOpenFile = vi.fn();
@@ -84,8 +400,8 @@ describe("document health summary", () => {
                 line: 0,
                 issueCount: 2,
                 findings: [
-                  { category: "jsdoc", filePath: "/workspace/src/missing.ts", line: 2, destination: "", message: "Missing JSDoc for run." },
-                  { category: "description", filePath: "/workspace/src/missing.ts", line: 5, destination: "", message: "Missing parameter description." },
+                  { category: "jsdoc", filePath: "/workspace/src/missing.ts", line: 2, destination: "", target: targets.jsdoc, message: "Missing JSDoc for run." },
+                  { category: "description", filePath: "/workspace/src/missing.ts", line: 5, destination: "", target: targets.description, message: "Missing parameter description." },
                 ],
               },
               {
@@ -119,8 +435,6 @@ describe("document health summary", () => {
       expect(screen.getByRole("tooltip").textContent).toContain("Missing parameter description.");
       expect(screen.getByRole("tooltip").textContent).toContain("line 3");
       fireEvent.mouseLeave(sourceFile, { relatedTarget: screen.getByRole("tooltip") });
-      expect(screen.getByRole("tooltip")).toBeTruthy();
-      fireEvent.mouseLeave(screen.getByRole("tooltip"));
       expect(screen.queryByRole("tooltip")).toBeNull();
       fireEvent.focus(sourceFile);
       act(() => vi.advanceTimersByTime(999));
@@ -144,7 +458,7 @@ describe("document health summary", () => {
             label: "src/file.ts",
             line: 0,
             issueCount: 1,
-            findings: [{ category: "jsdoc", filePath: "/workspace/src/file.ts", line: 0, destination: "", message: "Missing JSDoc" }],
+            findings: [{ category: "jsdoc", filePath: "/workspace/src/file.ts", line: 0, destination: "", target: targets.jsdoc, message: "Missing JSDoc" }],
           }],
         },
         onOpenFile: vi.fn(),
@@ -178,14 +492,14 @@ describe("document health summary", () => {
             label: "src/first.ts",
             line: 0,
             issueCount: 1,
-            findings: [{ category: "jsdoc" as const, filePath: "/workspace/src/first.ts", line: 0, destination: "", message: "Missing JSDoc" }],
+            findings: [{ category: "jsdoc" as const, filePath: "/workspace/src/first.ts", line: 0, destination: "", target: targets.jsdoc, message: "Missing JSDoc" }],
           },
           {
             filePath: "/workspace/src/second.ts",
             label: "src/second.ts",
             line: 0,
             issueCount: 1,
-            findings: [{ category: "jsdoc" as const, filePath: "/workspace/src/second.ts", line: 0, destination: "", message: "Missing JSDoc" }],
+            findings: [{ category: "jsdoc" as const, filePath: "/workspace/src/second.ts", line: 0, destination: "", target: targets.jsdoc, message: "Missing JSDoc" }],
           },
         ],
       };
@@ -231,7 +545,7 @@ describe("document health summary", () => {
           label: "src/file.ts",
           line: 0,
           issueCount: 1,
-          findings: [{ category: "jsdoc" as const, filePath: "/workspace/src/file.ts", line: 0, destination: "", message: "Missing JSDoc" }],
+          findings: [{ category: "jsdoc" as const, filePath: "/workspace/src/file.ts", line: 0, destination: "", target: targets.jsdoc, message: "Missing JSDoc" }],
         }],
       };
       const onOpenFile = vi.fn();
@@ -278,6 +592,7 @@ describe("document health summary", () => {
           filePath: "/workspace/docs/guide.md",
           line: 4,
           destination: "./missing.md",
+          target: targets.link,
           message: "Broken internal link: ./missing.md",
         },
       ],
@@ -303,5 +618,60 @@ describe("document health summary", () => {
     expect(
       screen.getByRole("button").textContent?.replace(/\s/g, ""),
     ).toContain("docs/guide.md:5");
+  });
+
+  it("shows contract checks and opens missing details", () => {
+    const report: DocumentationHealthReport = {
+      score: 92,
+      pairedDocument: true,
+      checks: [
+        { key: "contract", label: "Function contract details", passed: 3, total: 4, weight: 10 },
+      ],
+      findings: [
+        {
+          category: "contract",
+          filePath: "/workspace/docs/file.md",
+          line: 12,
+          destination: "",
+          target: targets.contract,
+          message: "Missing or unreviewed side effects for run",
+        },
+      ],
+    };
+    const onOpenFinding = vi.fn();
+    render(createElement(HealthSummary, { report, onOpenFinding }));
+    fireEvent.click(screen.getByText("View audit"));
+    expect(screen.getByText("Function contract details")).toBeTruthy();
+    expect(screen.getByText("3/4")).toBeTruthy();
+    const finding = screen.getByRole("button", { name: /side effects/ });
+    expect(within(finding).getByText("Missing or unreviewed side effects")).toBeTruthy();
+    const location = finding.querySelector(".health-finding-location");
+    expect(location?.textContent).toContain("docs/file.md:13");
+    expect(within(location as HTMLElement).getByText("run")).toBeTruthy();
+    fireEvent.click(finding);
+    expect(onOpenFinding).toHaveBeenCalledWith(0);
+  });
+
+  it("shows parameter names in the issue and function names beside the path", () => {
+    render(createElement(HealthSummary, {
+      report: {
+        score: 50,
+        pairedDocument: true,
+        checks: [],
+        findings: [{
+          category: "jsdoc",
+          filePath: "/workspace/src/file.ts",
+          line: 3,
+          destination: "",
+          target: { kind: "jsdoc", functionName: "run", sourceOffset: 0, field: "parameter", parameterName: "value" },
+          message: "Missing JSDoc description for parameter value in run",
+        }],
+      },
+      onOpenFinding: vi.fn(),
+    }));
+    fireEvent.click(screen.getByText("View audit"));
+    expect(screen.getByText("Missing JSDoc description for parameter value")).toBeTruthy();
+    const location = screen.getByText("src/file.ts:4").parentElement;
+    expect(within(location as HTMLElement).getByText("run")).toBeTruthy();
   });
 });

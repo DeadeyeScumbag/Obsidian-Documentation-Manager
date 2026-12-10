@@ -71,6 +71,19 @@ describe("JSDoc source edits", () => {
     expect(document.save).toHaveBeenCalledOnce();
   });
 
+  it("reuses a completed analysis until the document changes", async () => {
+    const document = createDocument("/** Runs.\n * @environment\n */\nexport function run() {}");
+    const getText = vi.spyOn(document, "getText");
+    await completeSourceJsDoc(document);
+    expect(getText).toHaveBeenCalledOnce();
+    await completeSourceJsDoc(document);
+    expect(getText).toHaveBeenCalledOnce();
+
+    Object.defineProperty(document, "version", { value: 2, configurable: true });
+    await completeSourceJsDoc(document);
+    expect(getText).toHaveBeenCalledTimes(2);
+  });
+
   it("reports rejected edits and does not save", async () => {
     const document = createDocument("export function run() {}");
     mocks.applyEdit.mockResolvedValue(false);
@@ -103,6 +116,12 @@ describe("automatic JSDoc on save", () => {
     expect(edits[0].newText).toContain("@param input");
     expect(document.save).not.toHaveBeenCalled();
     expect(mocks.applyEdit).not.toHaveBeenCalled();
+  });
+
+  it("adds reviewable environment hints through automatic save edits", () => {
+    const document = createDocument('import * as vscode from "vscode";\nexport function run() { vscode.window.showInformationMessage("ready"); }');
+    const edits = getAutomaticJsDocTextEdits(document);
+    expect(edits[0].newText).toContain("@environment Needs review. Observed imports: `vscode`.");
   });
 
   it("does not change sources outside tracked roots or excluded by the source filter", () => {

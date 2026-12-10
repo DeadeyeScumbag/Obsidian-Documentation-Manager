@@ -17,10 +17,51 @@ import type {
 import { useActivityPanelAnimation } from "./useActivityPanelAnimation";
 
 /**
- * Renders the synchronization action icon.
- * @returns The sync icon.
+ * Renders a synchronization action button.
+ * @param param1 The button properties.
+ * @param param1.label The accessible action label.
+ * @param param1.disabled Whether the action is disabled.
+ * @param param1.onClick Starts synchronization.
+ * @returns The sync action.
  */
-function SyncIcon() {
+function SyncButton({
+  label,
+  disabled,
+  onClick,
+}: {
+  label: string;
+  disabled: boolean;
+  onClick(): void;
+}) {
+  return (
+    <button
+      type="button"
+      className="quiet-button"
+      aria-label={label}
+      title={label}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M20 7v5h-5M4 17v-5h5" />
+        <path d="M5.5 9A7 7 0 0 1 18 6l2 1M4 17l2 1a7 7 0 0 0 12.5-3" />
+      </svg>
+    </button>
+  );
+}
+
+function RestoreIcon() {
   return (
     <svg
       width="16"
@@ -34,8 +75,8 @@ function SyncIcon() {
       aria-hidden="true"
       focusable="false"
     >
-      <path d="M20 7v5h-5M4 17v-5h5" />
-      <path d="M5.5 9A7 7 0 0 1 18 6l2 1M4 17l2 1a7 7 0 0 0 12.5-3" />
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+      <path d="M3 3v5h5M12 7v5l3 2" />
     </svg>
   );
 }
@@ -76,6 +117,8 @@ interface ActivityPanelProps {
   removingProperty?: boolean;
   removePropertyDisabled?: boolean;
   syncBusy: boolean;
+  restoreBusy?: boolean;
+  restoreDisabled?: boolean;
   syncAllBusy: boolean;
   syncAllStatus: string;
   syncAllError: boolean;
@@ -89,6 +132,7 @@ interface ActivityPanelProps {
   onPropertyTextBlur(nextTextInput: boolean): void;
   onOpenInObsidian(): void;
   onSyncDocument(): void;
+  onRestoreDocument?(): void;
   onSyncAll(): void;
   onOpenHealthFinding?(index: number): void;
   onOpenProjectHealthFile?(index: number): void;
@@ -110,6 +154,8 @@ interface ActivityPanelProps {
  * @param param1.removingProperty Whether a property is being removed.
  * @param param1.removePropertyDisabled Whether property removal is disabled.
  * @param param1.syncBusy Whether document synchronization is in progress.
+ * @param param1.restoreBusy Whether document restoration is in progress.
+ * @param param1.restoreDisabled Whether restoration is unavailable.
  * @param param1.syncAllBusy Whether project synchronization is in progress.
  * @param param1.syncAllStatus The project synchronization status.
  * @param param1.syncAllError Whether the project synchronization status is an error.
@@ -123,12 +169,14 @@ interface ActivityPanelProps {
  * @param param1.onPropertyTextBlur Reports focus leaving a property text field.
  * @param param1.onOpenInObsidian Opens the paired document in Obsidian.
  * @param param1.onSyncDocument Synchronizes the current document.
+ * @param param1.onRestoreDocument Restores the previous document.
  * @param param1.onSyncAll Synchronizes the project.
  * @param param1.onOpenHealthFinding Opens a document health finding.
  * @param param1.onOpenProjectHealthFile Opens a file with project health issues.
  * @param param1.onComponentSuggestion Accepts or dismisses a component suggestion.
  * @param param1.onSubmit Handles property form submission.
  * @returns The activity tab panel.
+ * @environment Needs review. Observed imports: `./useActivityPanelAnimation`, `./layout/PanelTabPanel`, `../dashboardLoading`, `./display/ExpandableCompletionCard`, `./display/StatusMessage`, `./display/CompletionSummary`, `./display/HealthSummary`, `./layout/PanelCard`, `./forms/PropertiesForm`, `./forms/AddPropertyForm`.
  */
 export function ActivityPanel({
   state,
@@ -142,6 +190,8 @@ export function ActivityPanel({
   removingProperty,
   removePropertyDisabled,
   syncBusy,
+  restoreBusy,
+  restoreDisabled,
   syncAllBusy,
   syncAllStatus,
   syncAllError,
@@ -155,6 +205,7 @@ export function ActivityPanel({
   onPropertyTextBlur,
   onOpenInObsidian,
   onSyncDocument,
+  onRestoreDocument,
   onSyncAll,
   onOpenHealthFinding,
   onOpenProjectHealthFile,
@@ -163,6 +214,9 @@ export function ActivityPanel({
 }: ActivityPanelProps) {
   const rootName = state.documentationRootName || "Root";
   const panel = useActivityPanelAnimation(state.propertiesFile, hidden);
+  const previewNotice =
+    state.readOnlyNotice ??
+    "Preview file cannot be verified. Showing the last document, if available; document actions are disabled.";
 
   return (
     <PanelTabPanel
@@ -187,17 +241,13 @@ export function ActivityPanel({
               <>
                 {state.rootCompletionError ? (
                   <StatusMessage message={state.rootCompletionError} error />
-                ) : state.documentationRoot ? (
+                ) : (
                   <CompletionSummary
                     completion={state.rootCompletionStats}
                     label={`${rootName[0].toUpperCase()}${rootName.slice(1)} completion:`}
                     loading={state.rootCompletionLoading}
                     compact={!expanded}
                   />
-                ) : (
-                  <p className="muted empty-message">
-                    Open a watched source file to view root completion.
-                  </p>
                 )}
                 <ProjectHealthSummary
                   report={state.projectHealth}
@@ -212,16 +262,11 @@ export function ActivityPanel({
               </>
             )}
             actions={
-              <button
-                type="button"
-                className="quiet-button"
-                aria-label="Sync all documentation"
-                title="Sync all documentation"
-                disabled={syncAllBusy}
+              <SyncButton
+                label="Sync all documentation"
+                disabled={syncAllBusy || !!restoreBusy}
                 onClick={onSyncAll}
-              >
-                <SyncIcon />
-              </button>
+              />
             }
           />
           <ExpandableCompletionCard
@@ -232,6 +277,7 @@ export function ActivityPanel({
                 <CompletionSummary
                   completion={state.completionStats}
                   compact={!expanded}
+                  readOnly={state.previewReadOnly || restoreBusy}
                   tasks={state.completionTasks}
                   error={taskError}
                   onToggleTask={onToggleTask}
@@ -245,8 +291,14 @@ export function ActivityPanel({
                   report={state.documentHealth}
                   error={state.documentHealthError}
                   compact={!expanded}
+                  readOnly={state.previewReadOnly || restoreBusy}
                   onOpenFinding={(index) => onOpenHealthFinding?.(index)}
                 />
+                {state.previewReadOnly && expanded && (
+                  <p className="muted" role="status">
+                    {previewNotice}
+                  </p>
+                )}
               </>
             )}
             actions={
@@ -255,19 +307,25 @@ export function ActivityPanel({
                   <button
                     type="button"
                     className="quiet-button"
-                    aria-label="Sync document"
-                    title="Sync document"
-                    disabled={syncBusy}
-                    onClick={onSyncDocument}
+                    aria-label="Restore previous document"
+                    title="Restore previous document"
+                    disabled={restoreDisabled || restoreBusy || syncBusy || !!state.previewReadOnly || !state.hasDocumentBackup}
+                    onClick={onRestoreDocument}
                   >
-                    <SyncIcon />
+                    <RestoreIcon />
                   </button>
+                  <SyncButton
+                    label="Sync document"
+                    disabled={syncBusy || !!restoreBusy || !!state.previewReadOnly}
+                    onClick={onSyncDocument}
+                  />
                   {state.hasSyncedMarkdown && (
                     <button
                       type="button"
                       className="quiet-button"
                       aria-label="Open in Obsidian"
                       title="Open in Obsidian"
+                      disabled={state.previewReadOnly || restoreBusy}
                       onClick={onOpenInObsidian}
                     >
                       <OpenInObsidianIcon />
@@ -292,45 +350,55 @@ export function ActivityPanel({
           <div className="section-heading properties-heading">
             <h2 id="properties-title">Current document properties</h2>
           </div>
-          {state.propertiesError ? (
-            <p className="error">{state.propertiesError}</p>
-          ) : state.properties?.length ? (
-            <PropertiesForm
-              properties={state.properties}
-              documentKey={state.propertiesFile}
-              currentUser={state.currentUser}
-              values={draftProperties}
-              formRef={propertiesForm}
-              componentSuggestion={state.componentSuggestion}
-              suggestionBusy={suggestionBusy}
-              removeBusy={removingProperty}
-              removeDisabled={removePropertyDisabled}
-              onRemoveProperty={onRemoveProperty}
-              onComponentSuggestion={onComponentSuggestion}
-              onChange={onPropertyChange}
-              onTextFocus={onPropertyTextFocus}
-              onTextBlur={onPropertyTextBlur}
-              onSubmit={onSubmit}
-            />
-          ) : (
-            <p className="muted empty-message">
-              {state.propertiesError || "No paired documentation is active."}
+          {state.previewReadOnly && (
+            <p className="muted" role="status">
+              {previewNotice}
             </p>
           )}
-          {state.propertiesFile &&
-            !state.propertiesError &&
-            state.hasSyncedMarkdown && (
-              <AddPropertyForm
-                key={state.propertiesFile}
-                busy={addingProperty || !!removingProperty}
-                error={addPropertyStatus}
-                existingNames={
-                  state.properties?.map((property) => property.key) ?? []
-                }
-                componentKinds={state.componentKinds}
-                onAdd={onAddProperty}
+          <fieldset
+            className="document-properties-fields"
+            disabled={state.previewReadOnly || restoreBusy}
+          >
+            {state.propertiesError ? (
+              <p className="error">{state.propertiesError}</p>
+            ) : state.properties?.length ? (
+              <PropertiesForm
+                properties={state.properties}
+                documentKey={state.propertiesFile}
+                currentUser={state.currentUser}
+                values={draftProperties}
+                formRef={propertiesForm}
+                componentSuggestion={state.componentSuggestion}
+                suggestionBusy={suggestionBusy}
+                removeBusy={removingProperty}
+                removeDisabled={removePropertyDisabled}
+                onRemoveProperty={onRemoveProperty}
+                onComponentSuggestion={onComponentSuggestion}
+                onChange={onPropertyChange}
+                onTextFocus={onPropertyTextFocus}
+                onTextBlur={onPropertyTextBlur}
+                onSubmit={onSubmit}
               />
+            ) : (
+              <p className="muted empty-message">
+                {state.propertiesError || "No paired documentation is active."}
+              </p>
             )}
+            {state.propertiesFile &&
+              !state.propertiesError &&
+              state.hasSyncedMarkdown && (
+                <AddPropertyForm
+                  key={state.propertiesFile}
+                  busy={addingProperty || !!removingProperty}
+                  error={addPropertyStatus}
+                  existingNames={
+                    state.properties?.map((property) => property.key) ?? []
+                  }
+                  componentKinds={state.componentKinds}
+                  onAdd={onAddProperty}
+                />
+              )}
+          </fieldset>
           {actionStatus && (
             <StatusMessage message={actionStatus} error={actionError} />
           )}

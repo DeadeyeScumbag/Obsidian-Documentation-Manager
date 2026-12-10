@@ -20,6 +20,7 @@ function hasDescription(comment: string | undefined): boolean {
  * Check descriptions for a function's parameters.
  * @param node The function to inspect.
  * @returns Parameter names, status, and any corresponding tag.
+ * @environment Needs review. Observed imports: `./functionDeclarations`, `ts-morph`.
  */
 export function getParameterDescriptionChecks(node: ExtractedFunctionNode) {
   const docs = getFunctionJsDocs(node);
@@ -42,7 +43,10 @@ export function getParameterDescriptionChecks(node: ExtractedFunctionNode) {
           .getFullText()
           .slice(tag.getNameNode().getEnd());
         const defaultValue = afterName.match(/^=([^\]\r\n]*)\]/)?.[1];
-        if (defaultValue !== undefined && comment?.startsWith(`${defaultValue}]`))
+        if (
+          defaultValue !== undefined &&
+          comment?.startsWith(`${defaultValue}]`)
+        )
           comment = comment.slice(defaultValue.length + 1);
         return hasDescription(comment);
       })
@@ -61,8 +65,11 @@ export function getParameterDescriptionChecks(node: ExtractedFunctionNode) {
  * Check whether a value-returning function has a return description.
  * @param node The function to inspect.
  * @returns Whether a description exists, or undefined if no value is returned.
+ * @environment Needs review. Observed imports: `./functionDeclarations`.
  */
-export function hasReturnDescription(node: ExtractedFunctionNode): boolean | undefined {
+export function hasReturnDescription(
+  node: ExtractedFunctionNode,
+): boolean | undefined {
   const returnType = node.getReturnType();
   const valueType = returnType.getAwaitedType() ?? returnType;
   const types = valueType.isUnion() ? valueType.getUnionTypes() : [valueType];
@@ -71,9 +78,12 @@ export function hasReturnDescription(node: ExtractedFunctionNode): boolean | und
   )
     return undefined;
   return getFunctionJsDocs(node).some((doc) =>
-    doc.getTags().some((tag) =>
-      ["return", "returns"].includes(tag.getTagName()) &&
-      hasDescription(tag.getCommentText()),
-    ),
+    doc
+      .getTags()
+      .some(
+        (tag) =>
+          ["return", "returns"].includes(tag.getTagName()) &&
+          hasDescription(tag.getCommentText()),
+      ),
   );
 }

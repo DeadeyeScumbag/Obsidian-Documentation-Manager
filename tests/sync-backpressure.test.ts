@@ -19,6 +19,7 @@ const mocks = vi.hoisted(() => ({
   completeJsDoc: vi.fn(),
   openTextDocument: vi.fn(),
   removeIgnoredDocumentation: vi.fn(),
+  walkWatchedFiles: vi.fn(),
 }));
 
 vi.mock("vscode", () => ({
@@ -94,6 +95,7 @@ vi.mock("../src/fileSync/markdown", () => ({
 
 vi.mock("../src/fileSync/fileWatchers", () => ({
   collectWatchedFiles: async () => mocks.files,
+  walkWatchedFiles: mocks.walkWatchedFiles,
   isWatchedFile: () => true,
   shouldIgnorePath: () => false,
 }));
@@ -131,6 +133,9 @@ describe("syncAllDocumentation backpressure", () => {
     mocks.directImports.clear();
     mocks.completeJsDoc.mockReset().mockResolvedValue(undefined);
     mocks.openTextDocument.mockReset().mockResolvedValue({ isDirty: false });
+    mocks.walkWatchedFiles.mockReset().mockImplementation(async function* () {
+      yield* mocks.files;
+    });
   });
 
   it("reports ignored-document cleanup failures before queueing sources", async () => {
@@ -236,6 +241,93 @@ describe("syncAllDocumentation backpressure", () => {
     expect(mocks.completeJsDoc).not.toHaveBeenCalled();
   });
 
+  it("queues discovered files before the source scan finishes", async () => {
+    let releaseScan!: () => void;
+    const scanBlocked = new Promise<void>((resolve) => { releaseScan = resolve; });
+    mocks.walkWatchedFiles.mockImplementation(async function* () {
+      yield "/workspace/src/first.ts";
+      await scanBlocked;
+      yield "/workspace/src/second.ts";
+    });
+    const sync = syncAllDocumentation();
+    await vi.waitFor(() => expect(mocks.queueFileEvent).toHaveBeenCalledTimes(1));
+    releaseScan();
+    await expect(sync).resolves.toBe(2);
+  });
+
+  it("prepares source documents concurrently within a bounded window", async () => {
+    mocks.files = Array.from({ length: 10 }, (_, index) => `/workspace/src/${index}.ts`);
+    const releases: Array<() => void> = [];
+    mocks.openTextDocument.mockImplementation(
+      () => new Promise((resolve) => releases.push(() => resolve({ isDirty: false }))),
+    );
+    const sync = syncAllDocumentation(true);
+    await vi.waitFor(() => expect(mocks.openTextDocument).toHaveBeenCalledTimes(8));
+    expect(mocks.queueFileEvent).not.toHaveBeenCalled();
+    releases.splice(0).forEach((release) => release());
+    await vi.waitFor(() => expect(mocks.openTextDocument).toHaveBeenCalledTimes(10));
+    releases.splice(0).forEach((release) => release());
+    await expect(sync).resolves.toBe(10);
+    expect(mocks.queueFileEvent.mock.calls.map(([file]) => file)).toEqual(mocks.files);
+  });
+
+  it("queues prepared files in discovery order even when preparation finishes out of order", async () => {
+    mocks.files = ["/workspace/src/first.ts", "/workspace/src/second.ts"];
+    let releaseFirst!: () => void;
+    mocks.openTextDocument.mockImplementation(({ fsPath }: { fsPath: string }) =>
+      fsPath.endsWith("first.ts")
+        ? new Promise((resolve) => { releaseFirst = () => resolve({ isDirty: false }); })
+        : Promise.resolve({ isDirty: false }),
+    );
+    const sync = syncAllDocumentation(true);
+    await vi.waitFor(() => expect(mocks.completeJsDoc).toHaveBeenCalledOnce());
+    expect(mocks.queueFileEvent).not.toHaveBeenCalled();
+    releaseFirst();
+    await expect(sync).resolves.toBe(2);
+    expect(mocks.queueFileEvent.mock.calls.map(([file]) => file)).toEqual(mocks.files);
+  });
+
+  it("does not prepare a repeated source path concurrently", async () => {
+    mocks.files = ["/workspace/src/first.ts", "/workspace/src/first.ts"];
+    let releaseFirst!: () => void;
+    mocks.openTextDocument.mockImplementationOnce(
+      () => new Promise((resolve) => { releaseFirst = () => resolve({ isDirty: false }); }),
+    );
+    const sync = syncAllDocumentation(true);
+    await vi.waitFor(() => expect(mocks.openTextDocument).toHaveBeenCalledOnce());
+    releaseFirst();
+    await expect(sync).resolves.toBe(2);
+    expect(mocks.openTextDocument).toHaveBeenCalledTimes(2);
+    expect(mocks.completeJsDoc.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.openTextDocument.mock.invocationCallOrder[1],
+    );
+  });
+
+  it("waits for in-flight preparations before reporting an error", async () => {
+    mocks.files = ["/workspace/src/first.ts", "/workspace/src/dirty.ts"];
+    let releasePreparation!: () => void;
+    let releaseDirty!: () => void;
+    mocks.completeJsDoc.mockImplementation(
+      () => new Promise<void>((resolve) => { releasePreparation = resolve; }),
+    );
+    mocks.openTextDocument.mockImplementation(({ fsPath }: { fsPath: string }) =>
+      fsPath.endsWith("dirty.ts")
+        ? new Promise((resolve) => { releaseDirty = () => resolve({ isDirty: true }); })
+        : Promise.resolve({ isDirty: false }),
+    );
+    const sync = syncAllDocumentation(true);
+    const result = expect(sync).rejects.toThrow("Save the source file");
+    let settled = false;
+    void sync.then(() => { settled = true; }, () => { settled = true; });
+    await vi.waitFor(() => expect(mocks.completeJsDoc).toHaveBeenCalledOnce());
+    releaseDirty();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(settled).toBe(false);
+    releasePreparation();
+    await result;
+    expect(mocks.queueFileEvent).not.toHaveBeenCalled();
+  });
+
   it("does not queue files when the previous session is unchanged", async () => {
     mocks.files = ["/workspace/src/a.ts", "/workspace/src/b.ts"];
     mocks.readStableHash.mockResolvedValue("saved hash");
@@ -251,6 +343,26 @@ describe("syncAllDocumentation backpressure", () => {
     expect(mocks.queueFileEvent).not.toHaveBeenCalled();
     expect([...mocks.hashes.keys()]).toEqual(mocks.files);
     expect(mocks.setKnownFile).toHaveBeenCalledTimes(2);
+  });
+
+  it("checks unchanged source hashes concurrently with bounded reads", async () => {
+    mocks.files = Array.from({ length: 10 }, (_, index) => `/workspace/src/${index}.ts`);
+    const releases: Array<() => void> = [];
+    mocks.readStableHash.mockImplementation(
+      () => new Promise<string>((resolve) => releases.push(() => resolve("saved hash"))),
+    );
+    const sync = syncChangedDocumentation({
+      fingerprint: "same",
+      hashes: mocks.files.map((file) => [file, "saved hash"]),
+      dependencies: mocks.files.map((file) => [file, []]),
+    });
+
+    await vi.waitFor(() => expect(mocks.readStableHash).toHaveBeenCalledTimes(8));
+    releases.splice(0).forEach((release) => release());
+    await vi.waitFor(() => expect(mocks.readStableHash).toHaveBeenCalledTimes(10));
+    releases.splice(0).forEach((release) => release());
+    await expect(sync).resolves.toBe(0);
+    expect(mocks.queueFileEvent).not.toHaveBeenCalled();
   });
 
   it("only queues changed, new, or undocumented files from a previous session", async () => {

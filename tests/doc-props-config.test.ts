@@ -27,6 +27,16 @@ import { DEFAULT_DOC_PROPERTY_DEFINITIONS } from "../src/config/docProperties";
 import { initializeSchedulerDefaults } from "../src/config/schedulerDefaults";
 
 describe("document property configuration", () => {
+  it("defaults to per-root indexes and reloads the project-wide option", () => {
+    mocks.values = {};
+    expect(getWatcherConfig().indexMode).toBe("per-root");
+    mocks.values = { indexMode: "project" };
+    constants.reloadConstants();
+    expect(constants.DOCUMENTATION_INDEX_MODE).toBe("project");
+    mocks.values = { indexMode: "invalid" };
+    expect(() => getWatcherConfig()).toThrow("Invalid documentation index mode");
+  });
+
   it("defaults to exported functions and reloads the function selection", () => {
     mocks.values = {};
     expect(getWatcherConfig().includeNonExportedFunctions).toBe(false);

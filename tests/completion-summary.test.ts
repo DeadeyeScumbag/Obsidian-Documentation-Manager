@@ -99,9 +99,7 @@ describe("completion summaries", () => {
     expect(html).toContain("Button completion:");
     expect(html).toContain("0 of 98 tasks completed");
     expect(html).toContain("Admin completion:");
-    expect(html).toContain(
-      '>Project</span><span class="muted completion-card-subtitle">: admin</span>',
-    );
+    expect(html).toContain('aria-label="Expand Project: admin details"');
     expect(html).not.toContain("Project Root:");
     expect(html).not.toContain("docs/admin");
     expect(html).toContain("3 of 10 tasks completed");
@@ -128,6 +126,46 @@ describe("completion summaries", () => {
     expect(html).not.toContain("<h2>Activity</h2>");
     expect(html).not.toContain("files documented");
     expect(html).not.toContain("Documentation coverage");
+  });
+
+  it("shows project completion when no tracked document is open", () => {
+    const html = renderToStaticMarkup(
+      createElement(ActivityPanel, {
+        state: {
+          watcher: { status: "watching" },
+          documentationWatcher: { status: "watching" },
+          pendingFiles: [],
+          settingGroups: [],
+          componentKinds: [],
+          documentationRoot: "docs",
+          documentationRootName: "docs",
+          rootCompletionStats: { checked: 4, total: 10, percent: 40 },
+          propertiesError: "Open a watched source file to view its properties.",
+        },
+        hidden: false,
+        draftProperties: {},
+        propertiesForm: createRef<HTMLFormElement>(),
+        actionStatus: "",
+        actionError: false,
+        addPropertyStatus: "",
+        addingProperty: false,
+        syncBusy: false,
+        syncAllBusy: false,
+        syncAllStatus: "",
+        syncAllError: false,
+        onPropertyChange: () => undefined,
+        onAddProperty: () => undefined,
+        onPropertyTextFocus: () => undefined,
+        onPropertyTextBlur: () => undefined,
+        onOpenInObsidian: () => undefined,
+        onSyncDocument: () => undefined,
+        onSyncAll: () => undefined,
+        onSubmit: () => undefined,
+      }),
+    );
+
+    expect(html).toContain('aria-label="Docs completion:"');
+    expect(html).toContain("4 of 10 tasks completed");
   });
 
   it("shows property save status in the Activity tab, including errors", () => {

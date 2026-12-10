@@ -21,5 +21,9 @@
       "redirect.ts",
       "index.ts",
     ],
+    "workbench.editorAssociations": {
+      "*.md": "vscode.markdown.preview.editor",
+    },
+    "source-doc-watcher.markdownCollisionRemediation": true,
   },
 }

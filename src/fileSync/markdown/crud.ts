@@ -39,15 +39,147 @@ import {
 import {
   addTemplateBaseline,
   createTemplateBaseline,
+  parseMarkedSections,
+  parseTemplateSections,
   readTemplateBaseline,
 } from "./templateSections";
-import { mergeTemplateBody } from "./templateMerge";
+import { mergeTemplateBody, normalizeConflictResolution } from "./templateMerge";
 import { chooseTemplateSections } from "./templateConflictPrompt";
 import { DocumentationChangedError, guardDocumentation } from "./documentGuard";
 import { prepareObsidianLinkUpdates } from "./obsidianLinkUpdates";
 import { parseYamlHeader, YAML_HEADER_OPTIONS } from "./blocks/yamlHeader";
 import { prepareFunctionSections } from "./blocks/propTables";
 import { readComposedTemplate } from "./composedTemplate";
+import { hasUsageExample } from "./usageExample";
+import {
+  addGeneratedBaseline,
+  mergeGeneratedSections,
+  readGeneratedBaseline,
+} from "./generatedCollisions";
+import { saveDocumentBackup } from "./documentBackups";
+
+const EXAMPLE_PLACEHOLDER = `## Example
+
+---
+
+[Add a representative usage example.]`;
+
+const TEXT_INPUT_EXAMPLE = `## Example
+
+---
+
+\`\`\`tsx
+<TextInput accessibilityLabel="Name" value={name} onChangeText={setName} />
+\`\`\``;
+
+function sharedSections(body: string, title: string) {
+  const sections = parseTemplateSections(body);
+  return sections.filter(
+    (section) =>
+      section.path.length === 1 &&
+      section.path[0].level === 2 &&
+      section.path[0].title === title,
+  );
+}
+
+function removeSharedContracts(body: string): string {
+  const sections = parseTemplateSections(body);
+  const ranges = sections.flatMap((section, index) => {
+    if (
+      section.path.length !== 1 ||
+      section.path[0].level !== 2 ||
+      section.path[0].title !== "Behavior contract"
+    )
+      return [];
+    const next = sections.slice(index + 1).find((item) => item.path.length === 1);
+    return [{ start: section.start, end: next?.start ?? body.length }];
+  });
+  if (!ranges.length) return body;
+
+  const preservedMarkers = parseMarkedSections(body).flatMap((section) => {
+    const openingRange = ranges.findIndex(
+      ({ start, end }) => section.start >= start && section.start < end,
+    );
+    const closingRange = ranges.findIndex(
+      ({ start, end }) => section.contentEnd >= start && section.contentEnd < end,
+    );
+    if (openingRange === closingRange) return [];
+    return [
+      ...(openingRange < 0
+        ? []
+        : [{ start: section.start, end: section.contentStart }]),
+      ...(closingRange < 0
+        ? []
+        : [{ start: section.contentEnd, end: section.end }]),
+    ];
+  });
+  let result = body;
+  const lineEnding = body.includes("\r\n") ? "\r\n" : "\n";
+  for (const range of ranges.reverse()) {
+    const markers = preservedMarkers
+      .filter((marker) => marker.start >= range.start && marker.start < range.end)
+      .sort((a, b) => a.start - b.start)
+      .map((marker) => body.slice(marker.start, marker.end))
+      .join(lineEnding);
+    result =
+      result.slice(0, range.start) +
+      (markers ? `${markers}${lineEnding}` : "") +
+      result.slice(range.end);
+  }
+  return result;
+}
+
+function prepareSharedTemplate(
+  template: string,
+  tables: PropsTable[],
+  existingBody?: string,
+  hidden = "",
+): { template: string; body: string | undefined } {
+  template = removeSharedContracts(template);
+  if (existingBody !== undefined) existingBody = removeSharedContracts(existingBody);
+  const exampleSections =
+    existingBody === undefined ? [] : sharedSections(existingBody, "Example");
+  const normalize = (content: string) => content.replace(/\r\n/g, "\n").trim();
+  const hasChildren = (body: string, start: number, title: string) =>
+    parseTemplateSections(body).some(
+      (section) =>
+        section.path.length > 1 &&
+        section.path[0].title === title &&
+        section.start > start,
+    );
+  const remove = (body: string, section: { start: number; end: number }) =>
+    body.slice(0, section.start) + body.slice(section.end);
+  const placeholders = [EXAMPLE_PLACEHOLDER, TEXT_INPUT_EXAMPLE];
+  let effectiveTemplate = template;
+  const candidates = sharedSections(template, "Example").sort(
+    (a, b) => b.start - a.start,
+  );
+  for (const section of candidates) {
+    if (
+      !section.ambiguous &&
+      placeholders.includes(normalize(section.content)) &&
+      !hasChildren(template, section.start, section.path[0].title)
+    )
+      effectiveTemplate = remove(effectiveTemplate, section);
+  }
+  const example = exampleSections[0];
+  const canRemoveExample =
+    !hidden &&
+    tables.length > 0 &&
+    tables.every((table) => hasUsageExample(table.example)) &&
+    existingBody !== undefined &&
+    exampleSections.length === 1 &&
+    !example.ambiguous &&
+    normalize(example.content) === EXAMPLE_PLACEHOLDER &&
+    !hasChildren(existingBody, example.start, "Example") &&
+    sharedSections(effectiveTemplate, "Example").length === 0;
+  let body = existingBody;
+  if (body !== undefined && canRemoveExample) body = remove(body, example);
+  return {
+    template: effectiveTemplate,
+    body,
+  };
+}
 
 /**
  * Reads a component template with applicable framework fragments.
@@ -88,6 +220,7 @@ async function readComponentTemplate(
  * @param targetPath The corresponding source file path.
  * @param propTables Optional precomputed function tables.
  * @returns The generated Markdown and template verification callback, or undefined if cancelled.
+ * @environment Needs review. Observed imports: `../../config`, `vscode`, `./documentGuard`, `../tsParsing`, `.`, `./templateSections`.
  */
 export async function updateComponentTemplate(
   componentType: string,
@@ -127,9 +260,13 @@ export async function updateComponentTemplate(
     componentType,
   };
   const tables = propTables.length === 1 ? propTables[0] : propTables;
+  const effectiveTemplate = prepareSharedTemplate(
+    template,
+    propTables,
+  ).template;
   const header = addTemplateBaseline(
-    addComponentTypeMarker(mdHeader(docProps, tables, ""), componentType),
-    createTemplateBaseline(componentType, template),
+    addGeneratedBaseline(addComponentTypeMarker(mdHeader(docProps, tables, ""), componentType)),
+    createTemplateBaseline(componentType, effectiveTemplate),
   );
   const verifyTemplate = async () => {
     if (
@@ -149,18 +286,24 @@ export async function updateComponentTemplate(
     }
   };
   await verifyTemplate();
-  return { markdown: `${header}${DOC_BODY_MARKER}${template}`, verifyTemplate };
+  return {
+    markdown: `${header}${DOC_BODY_MARKER}${effectiveTemplate}`,
+    verifyTemplate,
+  };
 }
 
 /**
  * Creates a new document from source metadata and the selected component template.
  * @param targetPath The source file path.
  * @param propTables The generated function tables.
+ * @param beforeCreate An optional check immediately before creating the file.
  * @returns Whether the document was created.
+ * @environment Needs review. Observed imports: `../../config`, `../paths`, `.`, `./templateSections`, `./documentGuard`, `../scheduling`, `../fileSystem`.
  */
 export async function scaffoldNewDocumentation(
   targetPath: string,
   propTables: PropsTable[],
+  beforeCreate?: () => Promise<void>,
 ): Promise<boolean> {
   const root = docRoot;
   const templatesRoot = templateRoot;
@@ -178,11 +321,15 @@ export async function scaffoldNewDocumentation(
     targetPath,
     templatesRoot,
   );
+  const effectiveTemplate = prepareSharedTemplate(
+    template,
+    propTables,
+  ).template;
 
   const markdownPath = await resInRoot(root, repExt(documentationPath, ".md"));
   const headerWithBaseline = addTemplateBaseline(
-    header,
-    createTemplateBaseline(docProps.componentType, template),
+    addGeneratedBaseline(header),
+    createTemplateBaseline(docProps.componentType, effectiveTemplate),
   );
   if (
     root !== docRoot ||
@@ -201,11 +348,16 @@ export async function scaffoldNewDocumentation(
       `The template or workspace changed during sync: ${markdownPath}`,
     );
   }
-  markInternalWrite(markdownPath);
   const created = await createMDFile(
     root,
     documentationPath,
-    `${headerWithBaseline}${DOC_BODY_MARKER}${template}`,
+    `${headerWithBaseline}${DOC_BODY_MARKER}${effectiveTemplate}`,
+    async () => {
+      await beforeCreate?.();
+      if (root !== docRoot || templatesRoot !== templateRoot || workspaceRoot !== projectRoot)
+        throw new DocumentationChangedError(`The workspace changed during sync: ${markdownPath}`);
+      markInternalWrite(markdownPath);
+    },
   );
   if (!created) {
     throw new DocumentationChangedError(
@@ -219,11 +371,14 @@ export async function scaffoldNewDocumentation(
  * Creates or synchronizes a source file's documentation, preserving supported edits.
  * @param targetPath The source file path.
  * @param propTables The generated function tables.
+ * @param verifySource Rechecks the source snapshot after an interactive collision.
  * @returns Whether synchronization completed, or false if an update was skipped.
+ * @environment Needs review. Observed imports: `../../config`, `../paths`, `node:fs/promises`, `./documentGuard`, `./templateSections`, `./blocks/yamlHeader`, `.`, `../scheduling`, `../fileSystem`, `./obsidianLinkUpdates`, `./blocks/propTables`, `./templateMerge`, `./templateConflictPrompt`.
  */
 export async function updateDocumentation(
   targetPath: string,
   propTables: PropsTable[],
+  verifySource?: () => Promise<void>,
 ): Promise<boolean> {
   const root = docRoot;
   const templatesRoot = templateRoot;
@@ -256,8 +411,10 @@ export async function updateDocumentation(
   }
 
   const originalHeader = existingContent.slice(0, markerIndex);
-  const { header: headerWithoutBaseline, baseline } =
+  const { header: headerWithoutTemplateBaseline, baseline } =
     readTemplateBaseline(originalHeader);
+  const { header: headerWithoutBaseline, baseline: generatedBaseline } =
+    readGeneratedBaseline(headerWithoutTemplateBaseline);
   const existingYamlText =
     FRONT_MATTER_REGEX.exec(headerWithoutBaseline)?.[1] ?? "";
   const yamlDocument = parseYamlHeader(existingYamlText);
@@ -331,6 +488,8 @@ export async function updateDocumentation(
       await linkUpdates.verify();
     };
     await verifyBeforeWrite();
+    if (existingContent !== linkUpdates.markdown)
+      await saveDocumentBackup(markdownPath, existingContent);
     markInternalWrite(markdownPath);
     await updateFile(
       root,
@@ -354,13 +513,7 @@ export async function updateDocumentation(
   const lineEnding = existingHeader.includes("\r\n") ? "\r\n" : "\n";
   const sourceYamlProps = await buildSourceYamlProps(targetPath);
 
-  const mergedPropTables = mergePropDescriptions(
-    propTables,
-    extractExistingPropDescriptions(sections),
-    sections,
-  );
-  const tables =
-    mergedPropTables.length === 1 ? mergedPropTables[0] : mergedPropTables;
+  const tables = propTables.length === 1 ? propTables[0] : propTables;
 
   const existingNotes = extractIdBlock(existingHeader, "notes") ?? "";
   let regeneratedHeader = mdHeader(
@@ -372,36 +525,90 @@ export async function updateDocumentation(
     lineEnding,
   );
 
-  const existingBugsIndex = existingHeader.indexOf("\n## Bugs\n---");
-  const bugsHeadingIndex = regeneratedHeader.indexOf("\n## Bugs\n---");
+  const bugsHeading = /(?:^|\r?\n)## Bugs\r?\n(?:[ \t]*\r?\n)*---(?=\r?\n|$)/;
+  const existingBugsIndex = existingHeader.search(bugsHeading);
+  const bugsHeadingIndex = regeneratedHeader.search(bugsHeading);
   if (existingBugsIndex !== -1 && bugsHeadingIndex !== -1) {
     const existingBugsSection = existingHeader
       .slice(existingBugsIndex)
-      .replace(/\n<!-- component-type:[^\s>]* -->\n?$/, "");
+      .replace(/(?:\r?\n<!-- component-type:[^\s>]* -->[ \t\r\n]*)+$/, "");
 
     regeneratedHeader =
       regeneratedHeader.slice(0, bugsHeadingIndex) + existingBugsSection;
   }
+
+  const collisionSetting = () => vscode.workspace.getConfiguration(
+    "source-doc-watcher",
+    vscode.Uri.file(path.resolve(workspaceRoot, targetPath)),
+  ).get<boolean>("markdownCollisionRemediation", true);
+  const promptForCollisions = collisionSetting();
+  let resolvedCollision = false;
+  const generated = await mergeGeneratedSections(
+    sections,
+    regeneratedHeader,
+    generatedBaseline,
+    promptForCollisions,
+    async (conflicts) => {
+      await verifySource?.();
+      const selected = await chooseTemplateSections(markdownPath, conflicts, [], true);
+      if (selected) resolvedCollision = true;
+      return selected;
+    },
+  );
+  if (!generated) return false;
+  regeneratedHeader = generated.header;
+  const mergedPropTables = mergePropDescriptions(
+    propTables,
+    extractExistingPropDescriptions(regeneratedHeader),
+    regeneratedHeader,
+  );
 
   const template = await readComponentTemplate(
     componentType,
     targetPath,
     templatesRoot,
   );
-  const merged = await mergeTemplateBody(
-    existingBody,
+  const effective = prepareSharedTemplate(
     template,
+    mergedPropTables,
+    existingBody,
+    hidden,
+  );
+  const merged = await mergeTemplateBody(
+    effective.body ?? existingBody,
+    effective.template,
     componentType,
     baseline,
-    (conflicts, additions) =>
-      chooseTemplateSections(markdownPath, conflicts, additions),
+    async (conflicts, additions) => {
+      const preservedTitles = ["Example"].filter(
+        (title) => sharedSections(effective.template, title).length === 0,
+      );
+      const retained = conflicts.filter(
+        (conflict) =>
+          conflict.reason === "removed" &&
+          conflict.path[0]?.level === 2 &&
+          preservedTitles.includes(conflict.path[0].title),
+      );
+      const remaining = conflicts.filter(
+        (conflict) => !retained.includes(conflict),
+      );
+      const selected = remaining.length
+        ? await chooseTemplateSections(markdownPath, remaining, additions)
+        : new Set<string>();
+      if (!selected) return undefined;
+      const resolution = normalizeConflictResolution(selected);
+      return {
+        ...resolution,
+        keepExisting: new Set([...resolution.keepExisting, ...retained.map(({ key }) => key)]),
+      };
+    },
   );
   if (!merged) return false;
   const generatedHeader = addComponentTypeMarker(
     regeneratedHeader + hidden,
     componentType,
   );
-  const header = addTemplateBaseline(generatedHeader, merged.baseline);
+  const header = addTemplateBaseline(addGeneratedBaseline(generatedHeader, generated.baseline), merged.baseline);
   const bodyToWrite = merged.body;
   const updatedContent = `${header}${DOC_BODY_MARKER}${bodyToWrite}`;
   const linkUpdates = await prepareObsidianLinkUpdates(
@@ -412,10 +619,12 @@ export async function updateDocumentation(
   if (!linkUpdates) return false;
 
   const verifyBeforeWrite = async () => {
+    if (resolvedCollision) await verifySource?.();
     if (
       root !== docRoot ||
       templatesRoot !== templateRoot ||
       workspaceRoot !== projectRoot ||
+      collisionSetting() !== promptForCollisions ||
       (await readComponentTemplate(
         componentType,
         targetPath,
@@ -440,6 +649,7 @@ export async function updateDocumentation(
   };
   await verifyBeforeWrite();
   if (existingContent === linkUpdates.markdown) return true;
+  await saveDocumentBackup(markdownPath, existingContent);
   markInternalWrite(markdownPath);
   await updateFile(
     root,

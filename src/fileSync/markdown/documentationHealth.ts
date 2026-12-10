@@ -7,7 +7,8 @@ import {
 } from "./obsidianLinks";
 import type { ObsidianTarget } from "./obsidianLinks";
 import { extractIdBlock } from "./blocks/idBlocks";
-import { maskMarkdownExamples } from "./templateSections";
+import { markdownEvents, maskMarkdownExamples } from "./templateSections";
+import { FUNCTION_DETAIL_KEYS, functionDetailId } from "./functionDetails";
 
 export interface MarkdownFileContent {
   path: string;
@@ -18,7 +19,39 @@ export interface DocumentationLinkIssue {
   filePath: string;
   line: number;
   destination: string;
+  target: LinkFindingTarget;
 }
+
+export interface LinkFindingTarget {
+  kind: "link";
+  format: "markdown" | "wiki";
+  /** Zero-based occurrence among auditable links of this format in this file. */
+  occurrence: number;
+}
+
+/** Target identities apply only to the source and Markdown content audited. */
+export type DocumentationFindingTarget =
+  | { kind: "document"; markdownPath: string }
+  | {
+      kind: "jsdoc";
+      functionName: string;
+      sourceOffset: number;
+      field: "description" | "return";
+    }
+  | {
+      kind: "jsdoc";
+      functionName: string;
+      sourceOffset: number;
+      field: "parameter";
+      parameterName: string;
+    }
+  | {
+      kind: "markdown";
+      functionName: string;
+      sourceOffset: number;
+      field: "description" | "example" | (typeof FUNCTION_DETAIL_KEYS)[number];
+    }
+  | LinkFindingTarget;
 
 export interface DocumentationLinkAudit {
   issues: DocumentationLinkIssue[];
@@ -26,15 +59,25 @@ export interface DocumentationLinkAudit {
 }
 
 export interface DocumentationHealthCheck {
-  key: "jsdoc" | "description" | "example" | "link";
+  key: "jsdoc" | "description" | "example" | "link" | "contract";
   label: string;
   passed: number;
   total: number;
   weight: number;
 }
 
-export interface DocumentationHealthFinding extends DocumentationLinkIssue {
-  category: "document" | "jsdoc" | "description" | "example" | "link";
+export interface DocumentationHealthFinding {
+  filePath: string;
+  line: number;
+  destination: string;
+  target: DocumentationFindingTarget;
+  category:
+    | "document"
+    | "jsdoc"
+    | "description"
+    | "example"
+    | "link"
+    | "contract";
   message: string;
 }
 
@@ -64,6 +107,7 @@ export interface ProjectHealthReport {
  * @param findings The findings to group.
  * @param projectRoot The root used for relative file labels.
  * @returns The project health summary.
+ * @environment Needs review. Observed imports: `node:path`.
  */
 export function summarizeProjectHealth(
   reports: DocumentationHealthReport[],
@@ -105,6 +149,11 @@ export interface FunctionSectionHealth {
   description?: string;
   descriptionLine?: number;
   example?: string;
+  details: {
+    key: (typeof FUNCTION_DETAIL_KEYS)[number];
+    value?: string;
+    line: number;
+  }[];
 }
 
 const markdown = new MarkdownIt();
@@ -114,8 +163,10 @@ interface ParsedDocumentationLink {
   destination: string;
   anchor?: string;
   rawTarget: string;
+  occurrence: number;
   line?: number;
   range?: [number, number] | null;
+  sourceRange?: { start: number; end: number };
 }
 
 interface CachedLinkFile {
@@ -130,6 +181,7 @@ export class DocumentationLinkCache {
 
   /**
    * Clears all cached link information.
+   * @environment
    */
   clear(): void {
     this.files.clear();
@@ -138,6 +190,7 @@ export class DocumentationLinkCache {
   /**
    * Removes cached entries not present in the supplied paths.
    * @param paths The file paths to retain.
+   * @environment
    */
   retain(paths: Iterable<string>): void {
     const current = new Set(paths);
@@ -151,6 +204,7 @@ export class DocumentationLinkCache {
    * @param filePath The file path used as the cache key.
    * @param content The current Markdown content.
    * @returns The cached or newly created entry.
+   * @environment
    */
   get(filePath: string, content: string): CachedLinkFile {
     const cached = this.files.get(filePath);
@@ -166,9 +220,12 @@ export class DocumentationLinkCache {
  * @param content The Markdown content.
  * @returns The parsed local links.
  */
-function parseDocumentationLinks(content: string): ParsedDocumentationLink[] {
+function parseMarkdownLinks(
+  content: string,
+  environment: Record<string, unknown> = {},
+): ParsedDocumentationLink[] {
   const links: ParsedDocumentationLink[] = [];
-  for (const token of markdown.parse(content, {})) {
+  for (const token of markdown.parse(content, environment)) {
     if (token.type !== "inline" || !token.children) continue;
     for (const child of token.children) {
       if (child.type !== "link_open") continue;
@@ -183,11 +240,18 @@ function parseDocumentationLinks(content: string): ParsedDocumentationLink[] {
         destination,
         anchor,
         rawTarget: href,
+        occurrence: links.length,
         range: token.map,
       });
     }
   }
+  return links;
+}
+
+function parseDocumentationLinks(content: string): ParsedDocumentationLink[] {
+  const links = parseMarkdownLinks(content);
   const visible = maskMarkdownExamples(stripFrontmatter(content));
+  let wikiOccurrence = 0;
   for (const match of visible.matchAll(/(?<!!)\[\[([^\]\r\n]+)\]\]/g)) {
     const rawTarget = match[1].split("|", 1)[0].replace(/\\\|/g, "|");
     const [destination = "", anchor] = rawTarget.split("#", 2);
@@ -197,17 +261,77 @@ function parseDocumentationLinks(content: string): ParsedDocumentationLink[] {
       destination,
       anchor,
       rawTarget,
+      occurrence: wikiOccurrence++,
       line: visible.slice(0, match.index).split(/\r?\n/).length - 1,
+      sourceRange: { start: match.index, end: match.index + match[0].length },
     });
   }
   return links;
 }
 
 /**
- * Finds a function section and its description and example blocks.
+ * Resolves a link finding to its exact source range in the audited Markdown.
+ * Throws when the Markdown parsers cannot unambiguously agree on the link.
+ * @param content
+ * @param target
+ * @param destination
+ * @returns
+ * @environment Needs review. Observed imports: `./templateSections`.
+ */
+export function resolveDocumentationLinkRange(
+  content: string,
+  target: LinkFindingTarget,
+  destination: string,
+): { start: number; end: number; requiresContext?: boolean } {
+  const links = parseDocumentationLinks(content).filter(
+    (link) => link.kind === target.format,
+  );
+  const selected = links[target.occurrence];
+  if (!selected || selected.rawTarget !== destination)
+    throw new Error("The link changed. Refresh the health report.");
+  if (selected.sourceRange) return selected.sourceRange;
+
+  const events = markdownEvents(content);
+  const environment: Record<string, unknown> = {};
+  markdown.parse(content, environment);
+  const candidates = events
+    .filter(([event, token]) => event === "enter" && token.type === "link")
+    .flatMap(([, token]) => {
+      const start = token.start.offset;
+      const end = token.end.offset;
+      const parsed = parseMarkdownLinks(content.slice(start, end), environment);
+      return parsed.length === 1
+        ? [{ start, end, destination: parsed[0].rawTarget }]
+        : [];
+    });
+  if (
+    candidates.length !== links.length ||
+    candidates.some(
+      (candidate, index) => candidate.destination !== links[index].rawTarget,
+    )
+  )
+    throw new Error(
+      "The link location is ambiguous. Open the file to edit it.",
+    );
+  const candidate = candidates[target.occurrence];
+  const standalone = parseMarkdownLinks(
+    content.slice(candidate.start, candidate.end),
+  );
+  return {
+    start: candidate.start,
+    end: candidate.end,
+    requiresContext: !standalone.some(
+      (link) => link.rawTarget === selected.rawTarget,
+    ),
+  };
+}
+
+/**
+ * Finds a function section and its description, example, and contract blocks.
  * @param content The Markdown document content.
  * @param functionName The heading identifying the function.
  * @returns The section details, or undefined if the heading is absent.
+ * @environment Needs review. Observed imports: `./functionDetails`, `./blocks/idBlocks`.
  */
 export function inspectFunctionSection(
   content: string,
@@ -217,8 +341,14 @@ export function inspectFunctionSection(
   let start = -1;
   let end = lines.length;
   let fence: { character: string; length: number } | undefined;
+  let detailBlock: string | undefined;
 
   for (let line = 0; line < lines.length; line++) {
+    if (detailBlock) {
+      if (lines[line].trim() === `<!-- /id:${detailBlock} -->`)
+        detailBlock = undefined;
+      continue;
+    }
     const fenceMarker = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(lines[line]);
     if (fenceMarker) {
       if (!fence) {
@@ -233,6 +363,19 @@ export function inspectFunctionSection(
       continue;
     }
     if (fence) continue;
+    if (start !== -1) {
+      const marker = FUNCTION_DETAIL_KEYS.map(functionDetailId).find(
+        (id) => lines[line].trim() === `<!-- id:${id} -->`,
+      );
+      if (
+        marker &&
+        lines
+          .slice(line + 1)
+          .some((candidate) => candidate.trim() === `<!-- /id:${marker} -->`)
+      )
+        detailBlock = marker;
+      if (detailBlock) continue;
+    }
 
     const heading = /^# ([^\r\n]+?)\s*#*\s*$/.exec(lines[line]);
     if (!heading) continue;
@@ -245,41 +388,68 @@ export function inspectFunctionSection(
 
   if (start === -1) return undefined;
   const section = lines.slice(start, end).join("\n");
+  const sectionLines = lines.slice(start, end);
   const description = extractIdBlock(section, "functionDescription");
   const example = extractIdBlock(section, "example");
   const markerLine = lines
     .slice(start, end)
     .findIndex((line) => line.trim() === "<!-- id:functionDescription -->");
+  const foundDetails = new Map<
+    (typeof FUNCTION_DETAIL_KEYS)[number],
+    { value?: string; line: number }
+  >();
+  let detailFence: { character: string; length: number } | undefined;
+  for (let index = 0; index < sectionLines.length; index++) {
+    const line = sectionLines[index];
+    const marker = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+    if (marker) {
+      if (!detailFence) {
+        detailFence = { character: marker[1][0], length: marker[1].length };
+      } else if (
+        marker[1][0] === detailFence.character &&
+        marker[1].length >= detailFence.length &&
+        !marker[2].trim()
+      ) {
+        detailFence = undefined;
+      }
+      continue;
+    }
+    if (detailFence) continue;
+    const key = FUNCTION_DETAIL_KEYS.find(
+      (candidate) =>
+        line.trim() === `<!-- id:${functionDetailId(candidate)} -->`,
+    );
+    if (!key) continue;
+    const close = sectionLines
+      .slice(index + 1)
+      .findIndex(
+        (candidate) =>
+          candidate.trim() === `<!-- /id:${functionDetailId(key)} -->`,
+      );
+    if (!foundDetails.has(key)) {
+      foundDetails.set(key, {
+        value:
+          close === -1
+            ? undefined
+            : sectionLines.slice(index + 1, index + close + 1).join("\n"),
+        line: start + index,
+      });
+    }
+    if (close !== -1) index += close + 1;
+  }
+  const details = FUNCTION_DETAIL_KEYS.map((key) => ({
+    key,
+    ...foundDetails.get(key),
+    line: foundDetails.get(key)?.line ?? start,
+  }));
 
   return {
     line: start,
     description,
     descriptionLine: markerLine === -1 ? start : start + markerLine,
     example,
+    details,
   };
-}
-
-/**
- * Finds broken local Markdown and Obsidian links.
- * @param files The Markdown files to inspect.
- * @param documentationRoot The root used to resolve documentation paths.
- * @param availableFiles The paths available as link destinations.
- * @param vaultRoot The vault root used to resolve vault-relative links.
- * @returns The broken link findings.
- */
-export function findBrokenDocumentationLinks(
-  files: MarkdownFileContent[],
-  documentationRoot: string,
-  availableFiles: string[] = files.map(({ path: filePath }) => filePath),
-  vaultRoot = documentationRoot,
-): DocumentationLinkIssue[] {
-  return inspectDocumentationLinks(
-    files,
-    documentationRoot,
-    availableFiles,
-    undefined,
-    vaultRoot,
-  ).issues;
 }
 
 /**
@@ -291,6 +461,7 @@ export function findBrokenDocumentationLinks(
  * @param vaultRoot The vault root used to resolve vault-relative links.
  * @param cache The cache for parsed links, aliases, and targets.
  * @returns The broken links and per-file check counts.
+ * @environment Needs review. Observed imports: `node:path`, `./obsidianLinks`.
  */
 export function inspectDocumentationLinks(
   files: MarkdownFileContent[],
@@ -429,6 +600,11 @@ export function inspectDocumentationLinks(
           link.range ?? null,
         )),
         destination: link.rawTarget,
+        target: {
+          kind: "link",
+          format: link.kind,
+          occurrence: link.occurrence,
+        },
       });
     }
   }
@@ -441,6 +617,7 @@ export function inspectDocumentationLinks(
  * @param pairedDocument Whether the source has a paired document.
  * @param checks The weighted health checks.
  * @returns The rounded score from zero to one hundred.
+ * @environment
  */
 export function calculateDocumentationHealthScore(
   pairedDocument: boolean,
@@ -513,12 +690,11 @@ function stripFrontmatter(content: string): string {
   const closingLine = lines.findIndex(
     (line, index) => index > 0 && /^(?:---|\.\.\.)\s*$/.test(line),
   );
-  return closingLine === -1
-    ? content
-    : [
-        ...lines
-          .slice(0, closingLine + 1)
-          .map((line) => line.replace(/[^\r\n]/g, " ")),
-        ...lines.slice(closingLine + 1),
-      ].join("\n");
+  if (closingLine === -1) return content;
+  let end = 0;
+  for (let line = 0; line <= closingLine; line++) {
+    const newline = content.indexOf("\n", end);
+    end = newline === -1 ? content.length : newline + 1;
+  }
+  return content.slice(0, end).replace(/[^\r\n]/g, " ") + content.slice(end);
 }

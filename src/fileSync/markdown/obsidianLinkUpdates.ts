@@ -45,6 +45,7 @@ export interface ObsidianLinkUpdate {
  * Searches upward from a document for an Obsidian vault.
  * @param documentPath The document path.
  * @returns The vault root, or undefined if none is found.
+ * @environment Needs review. Observed imports: `node:path`, `node:fs/promises`, `../errorHandling/checks`.
  */
 export async function findVaultRoot(
   documentPath: string,
@@ -68,6 +69,7 @@ export async function findVaultRoot(
  * @param root The documentation root to scan.
  * @param templates The template directory to exclude from the scan.
  * @returns The sorted Markdown file paths.
+ * @environment Needs review. Observed imports: `node:fs/promises`, `node:path`.
  */
 export async function markdownFiles(
   root: string,
@@ -110,6 +112,7 @@ function targetLabel(target: ObsidianTarget): string {
  * @param options Options controlling replacement prompts.
  * @param options.promptForReplacements Whether to prompt for replacement targets.
  * @returns The updated document and guarded link-write callbacks, or undefined if cancelled.
+ * @environment Needs review. Observed imports: `../../config`, `./obsidianLinks`, `node:fs/promises`, `vscode`, `./documentGuard`, `../scheduling`, `../fileSystem`, `node:path`, `../../errorMessage`.
  */
 export async function prepareObsidianLinkUpdates(
   documentPath: string,

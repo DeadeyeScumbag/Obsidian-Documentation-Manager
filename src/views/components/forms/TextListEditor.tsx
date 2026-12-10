@@ -27,6 +27,7 @@ interface TextListEditorProps {
  * @param param1.onCancel Cancels an edit.
  * @param param1.onEditingChange Reports whether an item is being edited.
  * @returns The editable list.
+ * @environment Needs review. Observed imports: `react`, `../display/EditIcon`.
  */
 export function TextListEditor({
   label,

@@ -23,6 +23,7 @@ describe("review date field", () => {
     expect(html).toContain('placeholder="YYYY-MM-DD"');
     expect(html).toContain('aria-label="Set date to today"');
     expect(html).toContain(">Today</button>");
+    expect(html).toContain('class="date-input-controls"');
     expect(html).not.toContain("<svg");
   });
 

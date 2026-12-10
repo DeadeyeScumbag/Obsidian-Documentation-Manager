@@ -31,6 +31,7 @@ interface PendingFileEvent {
 /**
  * Ensures the current documentation root exists before processing events.
  * @returns A promise that resolves after initialization.
+ * @environment Needs review. Observed imports: `../../config`, `../fileSystem`.
  */
 export function initialize(): Promise<void> {
   if (initializedRoot === docRoot) return Promise.resolve();
@@ -55,6 +56,7 @@ export function initialize(): Promise<void> {
  * @param stats The source file or directory statistics.
  * @param detectCopies Whether to check for copied files.
  * @returns A promise that resolves when the event is processed.
+ * @environment Needs review. Observed imports: `.`, `../fileSystem`, `../indexing`, `../../config`, `../paths`.
  */
 export async function eventRouter(
   targetPath: string,
@@ -81,6 +83,7 @@ export async function eventRouter(
  * @param filePath The watched file path.
  * @param stats The file statistics, if available.
  * @param isInitialScanEvent Whether the event came from the initial scan.
+ * @environment Needs review. Observed imports: `../fileWatchers`, `.`, `../paths`.
  */
 export function queueWatchedFile(
   filePath: string,
@@ -105,6 +108,7 @@ export function queueWatchedFile(
  * @param attempt The current retry attempt.
  * @param force Whether to clear the known hash before processing.
  * @returns A promise that resolves after the event has been processed or handled.
+ * @environment Needs review. Observed imports: `../indexing`, `../errorHandling`.
  */
 export function queueFileEvent(
   targetPath: string,
@@ -168,6 +172,7 @@ export function queueFileEvent(
 /**
  * Lists queued and deferred source file events.
  * @returns The pending file paths.
+ * @environment
  */
 export function getPendingFileEvents(): string[] {
   const queued = [...queuedFileEvents]
@@ -183,6 +188,7 @@ export function getPendingFileEvents(): string[] {
 /**
  * Replaces the list of deferred file events.
  * @param files The file paths awaiting deferred synchronization.
+ * @environment
  */
 export function setDeferredFileEvents(files: Iterable<string>): void {
   deferredFileEvents.clear();
@@ -193,15 +199,26 @@ export function setDeferredFileEvents(files: Iterable<string>): void {
 /**
  * Gets the file currently being processed by the scheduler.
  * @returns The current file path, or undefined if no file is active.
+ * @environment
  */
 export function getCurrentFileEvent(): string | undefined {
   return currentFileEvent;
 }
 
 /**
+ * Checks whether source events are queued or being processed.
+ * @returns Whether source synchronization is active.
+ * @environment
+ */
+export function hasActiveFileEvents(): boolean {
+  return queuedFileEvents.size > 0 || currentFileEvent !== undefined;
+}
+
+/**
  * Subscribes to changes in pending and current file events.
  * @param listener The callback invoked when event state changes.
  * @returns A function that removes the listener.
+ * @environment
  */
 export function onDidChangeFileEvents(listener: () => void): () => void {
   fileEvents.on("change", listener);
@@ -211,6 +228,7 @@ export function onDidChangeFileEvents(listener: () => void): () => void {
 /**
  * Sets a callback to run before scheduled filesystem tasks.
  * @param callback The callback, or undefined to remove it.
+ * @environment
  */
 export function setBeforeFilesystemTask(
   callback: (() => Promise<void>) | undefined,
@@ -222,6 +240,7 @@ export function setBeforeFilesystemTask(
  * Subscribes to filesystem task completion events.
  * @param listener The callback receiving whether each task succeeded.
  * @returns A function that removes the listener.
+ * @environment
  */
 export function onDidFinishFilesystemTask(
   listener: (success: boolean) => void,
@@ -234,6 +253,7 @@ export function onDidFinishFilesystemTask(
  * Queues a filesystem task after previously scheduled work.
  * @param task The asynchronous task to run.
  * @returns The task's result.
+ * @environment
  */
 export function serializeFilesystemTask<T>(task: () => Promise<T>): Promise<T> {
   if (!isAcceptingEvents) {
@@ -251,6 +271,7 @@ export function serializeFilesystemTask<T>(task: () => Promise<T>): Promise<T> {
  * Queues a filesystem checkpoint after previously scheduled work.
  * @param task The asynchronous checkpoint to run.
  * @returns A promise that settles with the checkpoint.
+ * @environment
  */
 export function queueFilesystemCheckpoint(
   task: () => Promise<void>,
@@ -286,6 +307,7 @@ function enqueueFilesystemTask<T>(task: () => Promise<T>): Promise<T> {
 /**
  * Stops accepting events, clears deletion timers, and waits for queued work.
  * @returns A promise that resolves when the queue drains.
+ * @environment Needs review. Observed imports: `../indexing`.
  */
 export async function shutdownScheduling(): Promise<void> {
   isAcceptingEvents = false;

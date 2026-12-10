@@ -5,7 +5,6 @@ export {
   normalizePath,
   toPosixPath,
   repExt,
-  extractExt,
   getBaseName,
   getRelPath,
   getDirName,

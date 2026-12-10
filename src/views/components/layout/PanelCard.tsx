@@ -9,6 +9,7 @@ interface PanelCardProps extends ComponentPropsWithoutRef<"section"> {
  * @param param1 The section properties.
  * @param param1.className The CSS class for the section.
  * @returns The panel card section.
+ * @environment
  */
 export function PanelCard({
   className = "content-card",

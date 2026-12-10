@@ -1,10 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
-import { FunctionDeclaration } from "ts-morph";
+import { FunctionDeclaration, Project } from "ts-morph";
 
 vi.mock("../src/config", () => ({}));
 vi.mock("../src/fileSync/paths", () => ({}));
 
 import { getMissingJsDocInsertions } from "../src/commands/jsDocGenerator";
+import { getFunctionDetails } from "../src/fileSync/tsParsing/functions";
+import { isFunctionDetailComplete } from "../src/fileSync/markdown/functionDetails";
 
 function applyInsertions(
   source: string,
@@ -55,10 +57,10 @@ describe("JSDoc generator", () => {
     const result = applyInsertions(source, getMissingJsDocInsertions(source));
 
     expect(result).toContain(
-      "/**\n *\n * @param left\n * @param right\n * @returns\n */\nexport function add",
+      "/**\n *\n * @param left\n * @param right\n * @returns\n * @environment\n */\nexport function add",
     );
     expect(result).toContain(
-      "class Calculator {\n  /**\n   *\n   * @param value\n   * @returns\n   */\n  multiply",
+      "class Calculator {\n  /**\n   *\n   * @param value\n   * @returns\n   * @environment\n   */\n  multiply",
     );
   });
 
@@ -74,10 +76,10 @@ describe("JSDoc generator", () => {
 
     expect(insertions).toHaveLength(2);
     expect(result).toContain(
-      "/**\n *\n * @param value\n * @returns\n */\nexport const undocumented",
+      "/**\n *\n * @param value\n * @returns\n * @environment\n */\nexport const undocumented",
     );
     expect(result.match(/Existing documentation/g)).toHaveLength(1);
-    expect(result).toContain("@param value\n */\nexport function documented");
+    expect(result).toContain("@param value\n * @environment\n */\nexport function documented");
     expect(getMissingJsDocInsertions(result)).toEqual([]);
   });
 
@@ -85,7 +87,7 @@ describe("JSDoc generator", () => {
     const source = "function run(): void {}\r\n";
     const result = applyInsertions(source, getMissingJsDocInsertions(source));
 
-    expect(result).toBe("/**\r\n *\r\n */\r\nfunction run(): void {}\r\n");
+    expect(result).toBe("/**\r\n *\r\n * @environment\r\n */\r\nfunction run(): void {}\r\n");
   });
 
   it("documents function variables declared together without changing their declarations", () => {
@@ -136,6 +138,7 @@ export function read({ user: { name }, enabled = true }: any = {}) { return name
  * Read options.
  * @param {object} options Options.
  * @param options.value Value.
+ * @environment Requires an initialized store.
  */
 export function read({ value }: { value: string }): void {}`;
     expect(getMissingJsDocInsertions(source)).toEqual([]);
@@ -174,6 +177,60 @@ export function read(value: number): number;
 export function read(value: string | number) { return value; }`;
     const result = applyInsertions(source, getMissingJsDocInsertions(source));
     expect(result.match(/@param value/g)).toHaveLength(3);
+    expect(getMissingJsDocInsertions(result)).toEqual([]);
+  });
+
+  it("adds reviewable hints only for imports and runtime references used by the function", () => {
+    const source = `import * as vscode from "vscode";
+import { readFile as read } from "node:fs";
+import type { Stats } from "node:fs";
+import unused from "unused";
+export function run() {
+  vscode.window.showInformationMessage("ready");
+  read("file", () => {});
+  return window.location.href;
+}
+export function local(window: { location: string }) {
+  return window.location;
+}`;
+    const result = applyInsertions(source, getMissingJsDocInsertions(source));
+    expect(result).toContain(
+      "@environment Needs review. Observed imports: `vscode`, `node:fs`. Observed runtime references: `window`.",
+    );
+    expect(result).not.toContain("`unused`");
+    expect(result).toContain("@environment\n */\nexport function local");
+    expect(getMissingJsDocInsertions(result)).toEqual([]);
+
+    const project = new Project({ useInMemoryFileSystem: true });
+    const fn = project.createSourceFile("example.ts", result).getFunctionOrThrow("run");
+    const environment = getFunctionDetails(fn).environment;
+    expect(environment).toContain("Observed imports:");
+    expect(isFunctionDetailComplete(environment)).toBe(false);
+  });
+
+  it("preserves existing environment tags, including empty tags", () => {
+    const source = `/** @environment Requires an initialized store. */
+export function first() { return window.location; }
+/** @environment */
+export function second() { return document.title; }`;
+    const result = applyInsertions(source, getMissingJsDocInsertions(source));
+    expect(result.match(/@environment/g)).toHaveLength(2);
+    expect(result).toContain("@environment Requires an initialized store.");
+    expect(result).not.toContain("Observed runtime references:");
+    expect(getMissingJsDocInsertions(result)).toEqual([]);
+  });
+
+  it("reports literal require and dynamic imports, but not shadowed require calls", () => {
+    const source = `export async function load() {
+  const fs = require("node:fs");
+  return import("react");
+}
+export function local(require: (name: string) => unknown) {
+  return require("not-a-module");
+}`;
+    const result = applyInsertions(source, getMissingJsDocInsertions(source));
+    expect(result).toContain("@environment Needs review. Observed imports: `node:fs`, `react`.");
+    expect(result).toContain("@environment\n */\nexport function local");
     expect(getMissingJsDocInsertions(result)).toEqual([]);
   });
 });

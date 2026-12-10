@@ -6,6 +6,8 @@ import {
   screen,
   within,
 } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { createElement, createRef } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { ActivityPanel } from "../src/views/components/ActivityPanel";
@@ -13,6 +15,37 @@ import { CompletionSummary } from "../src/views/components/display/CompletionSum
 import { ExpandableCompletionCard } from "../src/views/components/display/ExpandableCompletionCard";
 
 afterEach(cleanup);
+
+it("wraps only between the card title and its unbroken subtitle", () => {
+  const style = document.createElement("style");
+  style.textContent = readFileSync(
+    join(__dirname, "../src/views/documentationPanel.css"),
+    "utf8",
+  );
+  document.head.appendChild(style);
+  try {
+    const { container } = render(
+      createElement(ExpandableCompletionCard, {
+        title: "Document",
+        subtitle: "A long document name",
+        summary: () => null,
+      }),
+    );
+    const toggle = screen.getByRole("button", {
+      name: "Expand Document: A long document name details",
+    });
+    const title = container.querySelector(".completion-card-title")!;
+    const subtitle = container.querySelector(".completion-card-subtitle")!;
+
+    expect(toggle.title).toBe("Document: A long document name");
+    expect(title.firstElementChild?.textContent).toBe("Document:");
+    expect(getComputedStyle(title).flexWrap).toBe("wrap");
+    expect(getComputedStyle(subtitle).whiteSpace).toBe("nowrap");
+    expect(getComputedStyle(subtitle).textOverflow).toBe("ellipsis");
+  } finally {
+    style.remove();
+  }
+});
 
 it("keeps the completion bar and title actions visible when collapsed", () => {
   const { container } = render(
@@ -255,7 +288,7 @@ it("shows only completion bars when project and document cards are collapsed", (
       expect(healthBar.closest("[inert]")).toBeNull();
       expect(
         card
-          .getByText("Document health (documentation checks):")
+          .getByText("(documentation checks):")
           .closest(".completion-reveal")
           ?.getAttribute("data-expanded"),
       ).toBe("false");
@@ -268,12 +301,79 @@ it("shows only completion bars when project and document cards are collapsed", (
     if (title.startsWith("Document:")) {
       expect(
         card
-          .getByText("Document health (documentation checks):")
+          .getByText("(documentation checks):")
           .closest(".completion-reveal")
           ?.getAttribute("data-expanded"),
       ).toBe("true");
     }
   }
+});
+
+it.each([
+  [undefined, "Preview file cannot be verified"],
+  ["Document actions are disabled while the issue or collision editor is active.", "Document actions are disabled while the issue or collision editor is active."],
+])("keeps document data visible and disables document actions in read-only mode", (notice, expectedNotice) => {
+  const onToggleTask = vi.fn();
+  const onOpenFinding = vi.fn();
+  render(createElement(ActivityPanel, {
+    state: {
+      watcher: { status: "watching" },
+      documentationWatcher: { status: "watching" },
+      pendingFiles: [],
+      settingGroups: [],
+      componentKinds: [],
+      previewReadOnly: true,
+      readOnlyNotice: notice,
+      propertiesFile: "/docs/file.md",
+      hasSyncedMarkdown: true,
+      documentName: "file",
+      properties: [{ key: "title", value: "Guide", type: "text", options: [] }],
+      completionStats: { checked: 0, total: 1, percent: 0 },
+      completionTasks: [{ line: 1, source: "- [ ] Task", label: "Task", checked: false, headings: [] }],
+      documentHealth: {
+        score: 50,
+        pairedDocument: true,
+        checks: [],
+        findings: [{ category: "link", filePath: "/docs/file.md", line: 1, destination: "", target: { kind: "link", format: "markdown", occurrence: 0 }, message: "Broken link" }],
+      },
+    },
+    hidden: false,
+    draftProperties: {},
+    propertiesForm: createRef<HTMLFormElement>(),
+    actionStatus: "",
+    actionError: false,
+    addPropertyStatus: "",
+    addingProperty: false,
+    syncBusy: false,
+    syncAllBusy: false,
+    syncAllStatus: "",
+    syncAllError: false,
+    onPropertyChange: vi.fn(),
+    onAddProperty: vi.fn(),
+    onPropertyTextFocus: vi.fn(),
+    onPropertyTextBlur: vi.fn(),
+    onOpenInObsidian: vi.fn(),
+    onSyncDocument: vi.fn(),
+    onSyncAll: vi.fn(),
+    onOpenHealthFinding: onOpenFinding,
+    onToggleTask,
+    onSubmit: vi.fn(),
+  }));
+  expect(screen.getByRole("textbox", { name: "title" })).toHaveProperty("value", "Guide");
+  expect(screen.getByRole("textbox", { name: "title" }).matches(":disabled")).toBe(true);
+  expect(screen.getByRole("button", { name: "Sync document" })).toHaveProperty("disabled", true);
+  expect(screen.getByRole("button", { name: "Open in Obsidian" })).toHaveProperty("disabled", true);
+  expect(screen.getByRole("button", { name: "Sync all documentation" })).toHaveProperty("disabled", false);
+  fireEvent.click(screen.getByRole("button", { name: "Expand Document: file details" }));
+  expect(screen.getAllByText((text) => text.includes(expectedNotice))).toHaveLength(2);
+  fireEvent.click(screen.getByRole("button", { name: "0 of 1 tasks completed" }));
+  expect(screen.getByRole("checkbox", { name: "Task" })).toHaveProperty("disabled", true);
+  fireEvent.click(screen.getByText("View audit"));
+  const finding = screen.getByRole("button", { name: /Broken link/ });
+  expect(finding).toHaveProperty("disabled", true);
+  fireEvent.click(finding);
+  expect(onToggleTask).not.toHaveBeenCalled();
+  expect(onOpenFinding).not.toHaveBeenCalled();
 });
 
 it("keeps the task list inaccessible while it is collapsed", () => {

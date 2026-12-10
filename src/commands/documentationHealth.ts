@@ -16,9 +16,16 @@ import type {
   DocumentationHealthFinding,
   DocumentationLinkAudit,
   DocumentationHealthReport,
+  FunctionSectionHealth,
   MarkdownFileContent,
   ProjectHealthReport,
 } from "../fileSync/markdown/documentationHealth";
+import {
+  FUNCTION_DETAIL_KEYS,
+  FUNCTION_DETAIL_LABELS,
+  isFunctionDetailComplete,
+} from "../fileSync/markdown/functionDetails";
+import { hasUsageExample } from "../fileSync/markdown/usageExample";
 import {
   isInsideRoot,
   mapSourcePathToDocumentationPath,
@@ -43,6 +50,36 @@ interface HealthFinding {
 interface HealthQuickPickItem extends vscode.QuickPickItem {
   filePath: string;
   line: number;
+}
+
+/**
+ * Collects missing or unreviewed function contract details.
+ * @param name The function name.
+ * @param sourceOffset The function's start offset in the source.
+ * @param markdownPath The paired Markdown path.
+ * @param section The function section, if present.
+ * @returns The contract findings for the function.
+ */
+function getContractFindings(
+  name: string,
+  sourceOffset: number,
+  markdownPath: string,
+  section: FunctionSectionHealth | undefined,
+): DocumentationHealthFinding[] {
+  return FUNCTION_DETAIL_KEYS.flatMap((key) => {
+    const detail = section?.details.find((item) => item.key === key);
+    if (isFunctionDetailComplete(detail?.value)) return [];
+    return [
+      {
+        category: "contract" as const,
+        filePath: markdownPath,
+        line: detail?.line ?? section?.line ?? 0,
+        destination: "",
+        target: { kind: "markdown" as const, functionName: name, sourceOffset, field: key },
+        message: `Missing or unreviewed ${FUNCTION_DETAIL_LABELS[key].toLowerCase()} for ${name}`,
+      },
+    ];
+  });
 }
 
 /**
@@ -159,6 +196,7 @@ function getFindings(
     if (markdown === undefined) continue;
 
     const section = inspectFunctionSection(markdown, name);
+    findings.push(...getContractFindings(name, node.getStart(), markdownPath, section));
     if (!section) continue;
     if (sourceDescription && !section.description?.trim()) {
       findings.push({
@@ -167,10 +205,7 @@ function getFindings(
         message: `Empty generated description for ${name}`,
       });
     }
-    const example = section.example?.match(
-      /```[^\r\n]*\r?\n([\s\S]*?)\r?\n```/,
-    );
-    if (!example?.[1].trim()) {
+    if (!hasUsageExample(section.example)) {
       findings.push({
         filePath: markdownPath,
         line: section.line,
@@ -194,6 +229,7 @@ function getFindings(
  * @param projectLinkAudit Optional project link audit information.
  * @param linkCache Optional cache for documentation links.
  * @returns The health report for the current documentation of the source file.
+ * @environment Needs review. Observed imports: `../fileSync/tsParsing`, `../config`, `../fileSync/markdown/documentationHealth`, `../fileSync/tsParsing/jsDocHealth`, `../fileSync/markdown/functionDetails`, `../fileSync/markdown/usageExample`, `node:path`.
  */
 export function auditCurrentDocument(
   sourcePath: string,
@@ -223,7 +259,7 @@ export function auditCurrentDocument(
   const describedFunctions =
     markdown === undefined
       ? []
-      : documentedFunctions.filter(({ name }) => {
+      : documentedFunctions.filter(({ name, node }) => {
           const section = inspectFunctionSection(markdown, name);
           if (section?.description?.trim()) return true;
           findings.push({
@@ -231,6 +267,12 @@ export function auditCurrentDocument(
             filePath: markdownPath,
             line: section?.descriptionLine ?? section?.line ?? 0,
             destination: "",
+            target: {
+              kind: "markdown",
+              functionName: name,
+              sourceOffset: node.getStart(),
+              field: "description",
+            },
             message: section
               ? `Empty generated description for ${name}`
               : `Missing generated description for ${name}`,
@@ -240,6 +282,7 @@ export function auditCurrentDocument(
   let documentedJsDoc = 0;
   let jsDocTotal = functions.length;
   let exampleCount = 0;
+  let contractPassed = 0;
 
   for (const { name, node } of functions) {
     const sourceDescription = getFunctionDescription(node).trim();
@@ -251,6 +294,12 @@ export function auditCurrentDocument(
         filePath: sourcePath,
         line: Math.max(0, node.getStartLineNumber() - 1),
         destination: "",
+        target: {
+          kind: "jsdoc",
+          functionName: name,
+          sourceOffset: node.getStart(),
+          field: "description",
+        },
         message: `Missing JSDoc description for ${name}`,
       });
     }
@@ -265,6 +314,13 @@ export function auditCurrentDocument(
           filePath: sourcePath,
           line: Math.max(0, node.getStartLineNumber() - 1),
           destination: "",
+          target: {
+            kind: "jsdoc",
+            functionName: name,
+            sourceOffset: node.getStart(),
+            field: "parameter",
+            parameterName: parameter.name,
+          },
           message: `Missing JSDoc description for parameter ${parameter.name} in ${name}`,
         });
       }
@@ -279,6 +335,12 @@ export function auditCurrentDocument(
           filePath: sourcePath,
           line: Math.max(0, node.getStartLineNumber() - 1),
           destination: "",
+          target: {
+            kind: "jsdoc",
+            functionName: name,
+            sourceOffset: node.getStart(),
+            field: "return",
+          },
           message: `Missing JSDoc return description for ${name}`,
         });
       } else {
@@ -288,10 +350,10 @@ export function auditCurrentDocument(
 
     if (markdown === undefined) continue;
     const section = inspectFunctionSection(markdown, name);
-    const example = section?.example?.match(
-      /```[^\r\n]*\r?\n([\s\S]*?)\r?\n```/,
-    );
-    if (example?.[1].trim()) {
+    const contractFindings = getContractFindings(name, node.getStart(), markdownPath, section);
+    contractPassed += FUNCTION_DETAIL_KEYS.length - contractFindings.length;
+    findings.push(...contractFindings);
+    if (hasUsageExample(section?.example)) {
       exampleCount++;
     } else {
       findings.push({
@@ -299,6 +361,12 @@ export function auditCurrentDocument(
         filePath: markdownPath,
         line: section?.line ?? 0,
         destination: "",
+        target: {
+          kind: "markdown",
+          functionName: name,
+          sourceOffset: node.getStart(),
+          field: "example",
+        },
         message: `Missing or empty usage example for ${name}`,
       });
     }
@@ -310,6 +378,7 @@ export function auditCurrentDocument(
       filePath: sourcePath,
       line: 0,
       destination: "",
+      target: { kind: "document", markdownPath },
       message: `Missing paired documentation: ${path.basename(markdownPath)}`,
     });
   }
@@ -376,6 +445,16 @@ export function auditCurrentDocument(
       total: linkCount,
       weight: 10,
     },
+    {
+      key: "contract",
+      label: "Function contract details",
+      passed: contractPassed,
+      total:
+        markdown === undefined
+          ? 0
+          : functions.length * FUNCTION_DETAIL_KEYS.length,
+      weight: markdown !== undefined && functions.length ? 10 : 0,
+    },
   ];
 
   return {
@@ -427,7 +506,7 @@ interface ProjectHealthSnapshot {
   };
 }
 
-const PROJECT_HEALTH_CACHE_REVISION = 2;
+const PROJECT_HEALTH_CACHE_REVISION = 5;
 
 /**
  * Computes a SHA-256 hash for cached content.
@@ -448,13 +527,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * Validates a cached documentation link issue.
+ * Validates the shared location fields of a cached finding.
  * @param value The cached value to inspect.
  * @returns Whether the value is a valid link issue.
  */
-function isLinkIssue(
-  value: unknown,
-): value is DocumentationLinkAudit["issues"][number] {
+function isFindingLocation(value: unknown): value is Record<string, unknown> {
   return (
     isRecord(value) &&
     typeof value.filePath === "string" &&
@@ -463,6 +540,48 @@ function isLinkIssue(
     value.line >= 0 &&
     typeof value.destination === "string"
   );
+}
+
+function isLinkTarget(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    value.kind === "link" &&
+    (value.format === "markdown" || value.format === "wiki") &&
+    typeof value.occurrence === "number" &&
+    Number.isInteger(value.occurrence) &&
+    value.occurrence >= 0
+  );
+}
+
+function isLinkIssue(
+  value: unknown,
+): value is DocumentationLinkAudit["issues"][number] {
+  return isFindingLocation(value) && isLinkTarget(value.target);
+}
+
+function isFindingTarget(category: string, value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  if (category === "link") return isLinkTarget(value);
+  if (category === "document")
+    return value.kind === "document" && typeof value.markdownPath === "string";
+  if (
+    typeof value.functionName !== "string" ||
+    typeof value.sourceOffset !== "number" ||
+    !Number.isInteger(value.sourceOffset) ||
+    value.sourceOffset < 0
+  )
+    return false;
+  if (category === "jsdoc")
+    return value.kind === "jsdoc" &&
+      (value.field === "description" ||
+        value.field === "return" ||
+        (value.field === "parameter" && typeof value.parameterName === "string"));
+  if (value.kind !== "markdown") return false;
+  if (category === "description") return value.field === "description";
+  if (category === "example") return value.field === "example";
+  return category === "contract" &&
+    typeof value.field === "string" &&
+    FUNCTION_DETAIL_KEYS.some((key) => key === value.field);
 }
 
 /**
@@ -487,7 +606,9 @@ function isHealthReport(value: unknown): value is DocumentationHealthReport {
       (check: unknown) =>
         isRecord(check) &&
         typeof check.key === "string" &&
-        ["jsdoc", "description", "example", "link"].includes(check.key) &&
+        ["jsdoc", "description", "example", "link", "contract"].includes(
+          check.key,
+        ) &&
         typeof check.label === "string" &&
         typeof check.passed === "number" &&
         Number.isFinite(check.passed) &&
@@ -498,14 +619,20 @@ function isHealthReport(value: unknown): value is DocumentationHealthReport {
     ) &&
     value.findings.every(
       (finding: unknown) =>
-        isLinkIssue(finding) &&
+        isFindingLocation(finding) &&
         "category" in finding &&
         typeof finding.category === "string" &&
-        ["document", "jsdoc", "description", "example", "link"].includes(
-          finding.category,
-        ) &&
+        [
+          "document",
+          "jsdoc",
+          "description",
+          "example",
+          "link",
+          "contract",
+        ].includes(finding.category) &&
         "message" in finding &&
-        typeof finding.message === "string",
+        typeof finding.message === "string" &&
+        isFindingTarget(finding.category, finding.target),
     )
   );
 }
@@ -596,6 +723,7 @@ export class ProjectHealthCache {
 
   /**
    * Clears the project health cache, including all stored sources, markdown files, and the index.
+   * @environment
    */
   clear(): void {
     this.revision++;
@@ -611,6 +739,7 @@ export class ProjectHealthCache {
    * Invalidates the cached health information for a specific source file.
    * This will mark the source as needing to be re-audited.
    * @param target The path to the source file to invalidate.
+   * @environment Needs review. Observed imports: `../fileSync/paths`.
    */
   invalidateSource(target: string): void {
     this.revision++;
@@ -627,6 +756,7 @@ export class ProjectHealthCache {
    * Invalidates the cached documentation links for a specific target.
    * This will mark the relevant markdown files as needing to be re-checked.
    * @param target The path to the target whose links should be invalidated.
+   * @environment Needs review. Observed imports: `../fileSync/paths`.
    */
   invalidateLinks(target: string): void {
     this.revision++;
@@ -641,6 +771,7 @@ export class ProjectHealthCache {
    * This will check all source files and their paired markdown documentation for completeness and correctness.
    * @param signal Optional abort signal to cancel the audit.
    * @returns The aggregated health report for the entire project.
+   * @environment Needs review. Observed imports: `../config`, `node:path`, `vscode`, `../config/sourceEntries`, `../fileSync/markdown/obsidianLinkUpdates`, `node:fs/promises`, `../fileSync/markdown/documentationHealth`.
    */
   async audit(signal?: AbortSignal): Promise<ProjectHealthReport> {
     const config = getWatcherConfig();
@@ -921,20 +1052,10 @@ export class ProjectHealthCache {
 }
 
 /**
- * Audits the overall documentation health of the project, including source files and their paired markdown documentation.
- * @param signal Optional abort signal to cancel the audit.
- * @returns The aggregated health report for the entire project.
- */
-export function auditProjectHealth(
-  signal?: AbortSignal,
-): Promise<ProjectHealthReport> {
-  return new ProjectHealthCache().audit(signal);
-}
-
-/**
  * Audits the documentation for all source files and their paired markdown documentation.
  * This will check for missing or incomplete JSDoc comments and broken internal links.
  * @returns A promise that resolves when the audit is complete.
+ * @environment Needs review. Observed imports: `../config`, `vscode`, `node:path`, `../config/sourceEntries`, `../fileSync/markdown/obsidianLinkUpdates`, `node:fs/promises`, `../fileSync/markdown/documentationHealth`.
  */
 export async function auditDocumentation(): Promise<void> {
   const config = getWatcherConfig();

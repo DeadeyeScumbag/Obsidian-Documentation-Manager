@@ -26,6 +26,10 @@ interface SettingEditorProps {
   componentKinds: string[];
   frameworks?: string[];
   sourceRoots?: string[];
+  detectedRootFrameworks?: Record<
+    string,
+    { frameworks?: string[]; error?: string }
+  >;
   busy: boolean;
   status?: SettingStatus;
   onSave(key: string, value: unknown): void;
@@ -48,12 +52,15 @@ interface SettingEditorProps {
  * @param param1.onDirty Reports unsaved edits.
  * @param param1.onClean Reports cancelled edits.
  * @returns The setting editor.
+ * @environment Needs review. Observed imports: `react`, `./cssDeclarations`, `../fields/inputEvents`, `../fields/CheckboxField`, `./NumberSettingEditor`, `./TextListEditor`, `./DirectorySettingEditor`, `../../../config/docProperties`, `./DocPropsEditor`, `../display/StatusMessage`, `./RootFrameworksEditor`, `../display/EditIcon`, `./PropsTableHeaderContent`, `./CssStyleEditor`. Observed runtime references: `document`.
+ * @param param1.detectedRootFrameworks
  */
 export function SettingEditor({
   setting,
   componentKinds,
   frameworks = [],
   sourceRoots = [],
+  detectedRootFrameworks,
   busy,
   status,
   onSave,
@@ -128,6 +135,16 @@ export function SettingEditor({
   );
 
   const integer = setting.type === "integer" || setting.type === "number";
+  const isIndexModeSwitch =
+    setting.key === "indexMode" &&
+    (value === "per-root" || value === "project");
+  const isToggle = setting.type === "boolean" || isIndexModeSwitch;
+  const isInlineSetting = [
+    "docRoot",
+    "templateRoot",
+    "sourceLanguage",
+    "hashAlgorithm",
+  ].includes(setting.key);
   const isCellStyle = [
     "cellStyleLeft",
     "cellStyleCenter",
@@ -314,14 +331,29 @@ export function SettingEditor({
   };
 
   let control;
-  if (setting.type === "boolean") {
+  if (isIndexModeSwitch) {
+    control = (
+      <CheckboxField
+        checked={value === "project"}
+        label="Project-wide index"
+        className="setting-checkbox"
+        role="switch"
+        disabled={disabled}
+        onChange={(checked) => commit(checked ? "project" : "per-root")}
+      />
+    );
+  } else if (setting.type === "boolean") {
     control = (
       <CheckboxField
         checked={value === true}
         label={setting.label}
         className="setting-checkbox"
+        role={setting.key === "markdownCollisionRemediation" ? "switch" : undefined}
         disabled={disabled}
-        onChange={commit}
+        onChange={(checked) => {
+          if (setting.key === "markdownCollisionRemediation") setValue(checked);
+          commit(checked);
+        }}
       />
     );
   } else if (setting.enum?.length) {
@@ -329,6 +361,7 @@ export function SettingEditor({
     const currentAvailable = options.includes(String(value ?? ""));
     control = (
       <select
+        aria-label={isInlineSetting ? setting.label : undefined}
         value={currentAvailable ? String(value ?? "") : ""}
         disabled={disabled}
         onChange={(event) => commit(event.currentTarget.value)}
@@ -417,6 +450,7 @@ export function SettingEditor({
     control = (
       <RootFrameworksEditor
         sourceRoots={sourceRoots}
+        detectedRootFrameworks={detectedRootFrameworks}
         frameworks={frameworks}
         value={objectValue}
         disabled={disabled}
@@ -503,25 +537,27 @@ export function SettingEditor({
                   </button>
                 </>
               )}
-              <button
-                className="setting-action-button setting-remove-button"
-                type="button"
-                disabled={
-                  disabled || Boolean(editingProperty) || Boolean(newObject)
-                }
-                aria-label={`Remove ${name}`}
-                title={`Remove ${name}`}
-                onClick={() => {
-                  const next = { ...objectValue };
-                  delete next[name];
-                  if (isPropsTableHeader) queueHeader(next);
-                  else commit(next);
-                }}
-              >
-                <span className="setting-action-symbol" aria-hidden="true">
-                  ×
-                </span>
-              </button>
+              {(!isPropsTableHeader || name !== "id") && (
+                <button
+                  className="setting-action-button setting-remove-button"
+                  type="button"
+                  disabled={
+                    disabled || Boolean(editingProperty) || Boolean(newObject)
+                  }
+                  aria-label={`Remove ${name}`}
+                  title={`Remove ${name}`}
+                  onClick={() => {
+                    const next = { ...objectValue };
+                    delete next[name];
+                    if (isPropsTableHeader) queueHeader(next);
+                    else commit(next);
+                  }}
+                >
+                  <span className="setting-action-symbol" aria-hidden="true">
+                    ×
+                  </span>
+                </button>
+              )}
             </div>
           );
         })}
@@ -683,19 +719,30 @@ export function SettingEditor({
       }}
     >
       <div className="setting-heading">
-        {setting.type === "boolean" ? (
+        {isToggle ? (
           control
+        ) : isInlineSetting ? (
+          <div className="setting-inline-row">
+            <strong>{setting.label}</strong>
+            <div className="setting-inline-control">{control}</div>
+          </div>
         ) : (
           <strong>{setting.label}</strong>
         )}
-        <p className="muted">{setting.description}</p>
+        <p className="muted">
+          {setting.key === "markdownCollisionRemediation"
+            ? value === true
+              ? "On: Prompt for selection when manual edits collide with generated Markdown."
+              : "Off: Preserve manual edits in generated Markdown."
+            : setting.description}
+        </p>
       </div>
-      {(setting.type !== "boolean" ||
+      {((!isToggle && !isInlineSetting) ||
         localError ||
         cssError ||
         status?.text) && (
         <div className="setting-control">
-          {setting.type !== "boolean" && control}
+          {!isToggle && !isInlineSetting && control}
           {(localError || cssError || status?.text) && (
             <StatusMessage
               id={cssError ? errorId : undefined}

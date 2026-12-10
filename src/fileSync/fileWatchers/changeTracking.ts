@@ -8,6 +8,7 @@ import { HASH_ALGORITHM } from "../../config";
  * @param before The earlier file statistics.
  * @param after The later file statistics.
  * @returns Whether the snapshots match.
+ * @environment
  */
 export const hasSameSnapshot = (before: BigIntStats, after: BigIntStats) =>
   before.dev === after.dev &&
@@ -16,19 +17,11 @@ export const hasSameSnapshot = (before: BigIntStats, after: BigIntStats) =>
   before.mtimeNs === after.mtimeNs;
 
 /**
- * Hashes a buffer using the configured algorithm.
- * @param content The bytes to hash.
- * @returns The hexadecimal hash.
- */
-export function computeHash(content: Buffer): string {
-  return createHash(HASH_ALGORITHM).update(content).digest("hex");
-}
-
-/**
  * Streams and hashes a file using the configured algorithm.
  * @param filePath The file to hash.
  * @param chunkSize The stream's read buffer size in bytes.
  * @returns The hexadecimal hash.
+ * @environment Needs review. Observed imports: `node:crypto`, `../../config`, `node:fs`.
  */
 export async function computeFileHash(
   filePath: string,

@@ -31,6 +31,7 @@ it("queues the current document and saves pending edits before syncing", async (
     componentKinds: [],
     propertiesFile: "/docs/file.md",
     hasSyncedMarkdown: true,
+    hasDocumentBackup: true,
     componentSuggestion: "hook",
     properties: [
       {
@@ -97,9 +98,27 @@ it("queues the current document and saves pending edits before syncing", async (
   const button = screen.getByRole("button", {
     name: "Sync document",
   }) as HTMLButtonElement;
+  const restore = screen.getByRole("button", {
+    name: "Restore previous document",
+  }) as HTMLButtonElement;
+  expect(restore.nextElementSibling).toBe(button);
   expect(button.parentElement).toBe(
     screen.getByRole("button", { name: "Open in Obsidian" }).parentElement,
   );
+  send({ type: "state", state: { ...state, hasDocumentBackup: false } });
+  expect(restore.disabled).toBe(true);
+  send({ type: "state", state });
+  postMessage.mockClear();
+  fireEvent.click(restore);
+  expect(postMessage).toHaveBeenCalledWith({
+    type: "restoreDocument",
+    filePath: "/docs/file.md",
+  });
+  expect(restore.disabled).toBe(true);
+  expect(button.disabled).toBe(true);
+  send({ type: "restoreDocumentResult", filePath: "/docs/file.md", success: true });
+  expect(screen.getByText("Document restored.")).toBeTruthy();
+  expect(restore.disabled).toBe(false);
   postMessage.mockClear();
   fireEvent.click(button);
   expect(postMessage).toHaveBeenCalledWith({
@@ -176,6 +195,7 @@ it("queues the current document and saves pending edits before syncing", async (
   const note = screen.getByRole("textbox", { name: "note" });
   act(() => note.focus());
   fireEvent.change(note, { target: { value: "new" } });
+  expect(restore.disabled).toBe(true);
   postMessage.mockClear();
   fireEvent.click(button);
   const save = postMessage.mock.calls.find(

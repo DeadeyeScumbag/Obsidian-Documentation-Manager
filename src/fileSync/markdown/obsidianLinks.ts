@@ -39,6 +39,7 @@ export interface ObsidianLink {
  * Reads string aliases from Markdown frontmatter.
  * @param markdown The Markdown document content.
  * @returns The aliases declared in frontmatter.
+ * @environment Needs review. Observed imports: `yaml`.
  */
 export function obsidianAliases(markdown: string): string[] {
   const match = frontmatter(markdown);
@@ -69,6 +70,7 @@ function normalizedHeading(value: string): string {
  * Finds heading and block targets outside Markdown examples and frontmatter.
  * @param markdown The Markdown document content.
  * @returns The available Obsidian targets.
+ * @environment Needs review. Observed imports: `./templateSections`.
  */
 export function obsidianTargets(markdown: string): ObsidianTarget[] {
   const header = frontmatter(markdown)?.[0] ?? "";
@@ -93,6 +95,7 @@ export function obsidianTargets(markdown: string): ObsidianTarget[] {
  * @param anchor The heading path or block anchor.
  * @param targets The targets to search.
  * @returns The matching targets.
+ * @environment
  */
 export function matchingTargets(
   anchor: string,
@@ -123,6 +126,7 @@ export function matchingTargets(
  * Finds Markdown and wiki links containing anchors.
  * @param markdown The Markdown document content.
  * @returns The links and their anchor offsets, ordered by position.
+ * @environment Needs review. Observed imports: `./templateSections`.
  */
 export function obsidianLinks(markdown: string): ObsidianLink[] {
   const frontmatterEnd = frontmatter(markdown)?.[0].length ?? 0;
@@ -209,6 +213,7 @@ export function obsidianLinks(markdown: string): ObsidianLink[] {
  * @param vaultRoot The optional vault root for wiki paths.
  * @param aliases The destination document's aliases.
  * @returns Whether the target matches, does not match, or is ambiguous.
+ * @environment Needs review. Observed imports: `node:path`.
  */
 export function linkTargetsDocument(
   link: ObsidianLink,
@@ -264,6 +269,7 @@ export function linkTargetsDocument(
  * @param markdown The Markdown document content.
  * @param replacements The links and replacement targets.
  * @returns The Markdown with updated anchors.
+ * @environment
  */
 export function replaceObsidianLinks(
   markdown: string,

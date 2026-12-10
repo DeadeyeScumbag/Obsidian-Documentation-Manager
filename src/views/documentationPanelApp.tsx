@@ -5,6 +5,7 @@ import type { PanelState } from "./documentationPanel";
 import type { WatcherTarget } from "./documentationPanel";
 import { ActivityPanel } from "./components/ActivityPanel";
 import { SettingsPanel } from "./components/SettingsPanel";
+import { HealthIssueEditor } from "./components/HealthIssueEditor";
 import { PendingSyncs } from "./components/display/PendingSyncs";
 import { WatcherStatus } from "./components/display/WatcherStatus";
 import type { SettingStatus } from "./components/forms/SettingEditor";
@@ -76,6 +77,7 @@ function DocumentationPanelApp() {
   const [addingProperty, setAddingProperty] = useState(false);
   const [removingProperty, setRemovingProperty] = useState(false);
   const [syncBusy, setSyncBusy] = useState(false);
+  const [restoreBusy, setRestoreBusy] = useState(false);
   const [syncAllBusy, setSyncAllBusy] = useState(false);
   const [syncAllStatus, setSyncAllStatus] = useState("");
   const [syncAllError, setSyncAllError] = useState(false);
@@ -98,6 +100,7 @@ function DocumentationPanelApp() {
   const [propertiesDirty, setPropertiesDirty] = useState(false);
   const propertiesForm = useRef<HTMLFormElement>(null);
   const propertiesFile = useRef<string | undefined>(undefined);
+  const previewReadOnly = useRef(false);
   const propertiesSignature = useRef("");
   const revision = useRef(0);
   const submittedRevision = useRef(0);
@@ -112,6 +115,7 @@ function DocumentationPanelApp() {
   const repairedProperties = useRef(new Set<string>());
   const pendingPropertySaves = useRef(new Set<number>());
   const syncFile = useRef<string | undefined>(undefined);
+  const restoreFile = useRef<string | undefined>(undefined);
   const pendingAddProperty = useRef<{ filePath: string; requestId: number } | undefined>(undefined);
   const addPropertyRequestId = useRef(0);
   const pendingRemoveProperty = useRef<{ filePath: string; requestId: number; name: string } | undefined>(undefined);
@@ -119,6 +123,8 @@ function DocumentationPanelApp() {
   const syncAfterSave = useRef<{ filePath: string; revision: number } | undefined>(undefined);
   const syncAllAfterSave = useRef<{ filePath: string; revision: number } | undefined>(undefined);
   const syncAllQueued = useRef(false);
+  const healthRequestId = useRef(0);
+  const pendingHealthRequest = useRef<number | undefined>(undefined);
   draftPropertiesRef.current = draftProperties;
   stateRef.current = state;
 
@@ -145,6 +151,13 @@ function DocumentationPanelApp() {
           ...current,
           pendingFiles: syncState.pendingFiles,
           currentFile: syncState.currentFile,
+        });
+        return;
+      }
+      if (message.type === "documentationWatcherStatus") {
+        setState((current) => current && {
+          ...current,
+          documentationWatcher: message.watcher as PanelState["documentationWatcher"],
         });
         return;
       }
@@ -204,6 +217,18 @@ function DocumentationPanelApp() {
         setActionError(!message.success);
         return;
       }
+      if (message.type === "healthFindingOpenResult") {
+        if (message.requestId !== pendingHealthRequest.current) return;
+        pendingHealthRequest.current = undefined;
+        if (!message.success) {
+          setActionStatus(String(message.error));
+          setActionError(true);
+        } else if (message.completed) {
+          setActionStatus(message.created ? "Documentation generated." : "Documentation already exists.");
+          setActionError(false);
+        }
+        return;
+      }
       if (message.type === "addPropertyResult") {
         const pending = pendingAddProperty.current;
         if (!pending || message.filePath !== pending.filePath || message.requestId !== pending.requestId) return;
@@ -233,6 +258,16 @@ function DocumentationPanelApp() {
         setSyncBusy(false);
         setActionStatus(message.success ? "Document sync queued." : String(message.error));
         setActionError(!message.success);
+        return;
+      }
+      if (message.type === "restoreDocumentResult") {
+        if (message.filePath !== restoreFile.current) return;
+        restoreFile.current = undefined;
+        setRestoreBusy(false);
+        if (message.filePath === propertiesFile.current) {
+          setActionStatus(message.success ? (message.cancelled ? "Restore cancelled." : "Document restored.") : String(message.error));
+          setActionError(!message.success);
+        }
         return;
       }
       if (message.type === "syncAllResult") {
@@ -339,7 +374,16 @@ function DocumentationPanelApp() {
       state.currentUser,
     ]);
     const fileChanged = state.propertiesFile !== propertiesFile.current;
+    const wasPreviewReadOnly = previewReadOnly.current;
+    previewReadOnly.current = !!state.previewReadOnly;
     propertiesFile.current = state.propertiesFile;
+    if (state.previewReadOnly) {
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+      saveTimer.current = undefined;
+      propertyTextFocused.current = false;
+    } else if (wasPreviewReadOnly && propertiesDirty && !fileChanged) {
+      saveTimer.current = setTimeout(saveProperties, 400);
+    }
     if (fileChanged) {
       propertyTextFocused.current = false;
       if (saveTimer.current) clearTimeout(saveTimer.current);
@@ -391,6 +435,7 @@ function DocumentationPanelApp() {
     if (
       !form ||
       !filePath ||
+      stateRef.current?.previewReadOnly ||
       !(showValidation ? form.reportValidity() : form.checkValidity())
     ) return false;
 
@@ -512,6 +557,8 @@ function DocumentationPanelApp() {
             removingProperty={removingProperty}
             removePropertyDisabled={addingProperty || propertiesDirty || pendingPropertySaves.current.size > 0}
             syncBusy={syncBusy}
+            restoreBusy={restoreBusy}
+            restoreDisabled={propertiesDirty || pendingPropertySaves.current.size > 0 || taskPending.length > 0 || addingProperty || removingProperty || suggestionBusy || syncAllBusy}
             syncAllBusy={syncAllBusy}
             syncAllStatus={syncAllStatus}
             syncAllError={syncAllError}
@@ -587,6 +634,17 @@ function DocumentationPanelApp() {
               setActionError(false);
               setActionStatus("Queuing document sync…");
             }}
+            onRestoreDocument={() => {
+              const filePath = displayState.propertiesFile;
+              if (!filePath || restoreFile.current || !displayState.hasDocumentBackup ||
+                propertiesDirty || pendingPropertySaves.current.size || taskPendingRef.current.length ||
+                addingProperty || removingProperty || suggestionBusy || syncBusy || syncAllBusy) return;
+              restoreFile.current = filePath;
+              setRestoreBusy(true);
+              setActionError(false);
+              setActionStatus("Restoring document…");
+              vscode.postMessage({ type: "restoreDocument", filePath });
+            }}
             onSyncAll={() => {
               if (syncAllBusy || !prepareSync(displayState.propertiesFile, syncAllAfterSave)) return;
               if (!propertiesDirty) {
@@ -597,7 +655,12 @@ function DocumentationPanelApp() {
               setSyncAllStatus("Queuing documentation sync…");
             }}
             onOpenHealthFinding={(index) => {
-              vscode.postMessage({ type: "openHealthFinding", index });
+              if (pendingHealthRequest.current) return;
+              const requestId = ++healthRequestId.current;
+              pendingHealthRequest.current = requestId;
+              setActionStatus(displayState.documentHealth?.findings[index]?.target.kind === "document" ? "Generating documentation…" : "");
+              setActionError(false);
+              vscode.postMessage({ type: "openHealthFinding", index, requestId, revision: displayState.documentHealthRevision });
             }}
             onOpenProjectHealthFile={(index) => {
               vscode.postMessage({ type: "openProjectHealthFile", index, revision: displayState.projectHealthRevision });
@@ -679,6 +742,61 @@ function DocumentationPanelApp() {
     </main>
   );
 }
+function HealthEditorApp() {
+  const [edit, setEdit] = useState<{
+    title: string;
+    content: string;
+    unsupportedReason?: string;
+    busy: boolean;
+    error?: string;
+  }>();
+
+  useEffect(() => {
+    const onMessage = (event: MessageEvent<PanelMessage>) => {
+      const message = event.data;
+      if (!message || typeof message !== "object") return;
+      if (message.type === "healthEditorInit" &&
+        typeof message.title === "string" && typeof message.content === "string") {
+        setEdit({
+          title: message.title,
+          content: message.content,
+          unsupportedReason: typeof message.unsupportedReason === "string" ? message.unsupportedReason : undefined,
+          busy: false,
+        });
+      } else if (message.type === "healthEditorSaveError") {
+        setEdit((current) => current && { ...current, busy: false, error: String(message.error) });
+      }
+    };
+    window.addEventListener("message", onMessage);
+    vscode.postMessage({ type: "ready" });
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
+
+  if (!edit) return <p>Loading issue editor…</p>;
+  return (
+    <>
+      <OverlayScrollbar fullPage />
+      <HealthIssueEditor
+        title={edit.title}
+        content={edit.content}
+        busy={edit.busy}
+        error={edit.error}
+        unsupportedReason={edit.unsupportedReason}
+        onCancel={() => vscode.postMessage({ type: "cancel" })}
+        onSave={(content) => {
+          setEdit((current) => current && { ...current, busy: true, error: undefined });
+          vscode.postMessage({ type: "save", content });
+        }}
+      />
+    </>
+  );
+}
+
 const rootElement = document.getElementById("root");
 if (!rootElement) throw new Error("Missing documentation panel root element.");
-createRoot(rootElement).render(<DocumentationPanelApp />);
+if (rootElement.dataset.healthEditor === "true") {
+  document.documentElement.classList.add("health-editor-window");
+  createRoot(rootElement).render(<HealthEditorApp />);
+} else {
+  createRoot(rootElement).render(<DocumentationPanelApp />);
+}

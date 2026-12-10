@@ -19,6 +19,7 @@ interface ExpandableCompletionCardProps {
  * @param param1.summary Renders the summary for the current expansion state.
  * @param param1.children The expandable detail content.
  * @returns The expandable completion card.
+ * @environment Needs review. Observed imports: `react`, `../layout/PanelCard`.
  */
 export function ExpandableCompletionCard({
   title,
@@ -54,6 +55,7 @@ export function ExpandableCompletionCard({
             aria-label={`${expanded ? "Collapse" : "Expand"} ${cardTitle} details`}
             aria-expanded={expanded}
             aria-controls={detailsId}
+            title={cardTitle}
             onClick={() => setExpanded((current) => !current)}
           >
             <svg
@@ -68,12 +70,17 @@ export function ExpandableCompletionCard({
                 strokeWidth="1.5"
               />
             </svg>
-            <span>{title}</span>
-            {subtitle && (
-              <span className="muted completion-card-subtitle">
-                : {subtitle}
+            <span className="completion-card-title">
+              <span>
+                {title}
+                {subtitle && ":"}
               </span>
-            )}
+              {subtitle && (
+                <span className="muted completion-card-subtitle">
+                  {subtitle}
+                </span>
+              )}
+            </span>
           </button>
         </h2>
         {actions && <div className="completion-card-actions">{actions}</div>}

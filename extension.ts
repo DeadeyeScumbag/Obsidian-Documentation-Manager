@@ -12,6 +12,7 @@ import {
   initializeDefaultTemplates,
 } from "./src/commands/defaultTemplates";
 import { getErrorMessage } from "./src/errorMessage";
+import { initializeDocumentBackups } from "./src/fileSync/markdown/documentBackups";
 
 const COMMENT_PATTERN = /\/\/[^\r\n]*|\/\*[\s\S]*?\*\//g;
 const OBSIDIAN_URI_PATTERN = /obsidian:\/\/[^\s*]+/g;
@@ -60,10 +61,12 @@ function createDocumentLinks(
  * Activates the extension and initializes necessary components.
  * @param context The extension context provided by VS Code.
  * @returns A promise that resolves when the extension has been fully activated.
+ * @environment Needs review. Observed imports: `vscode`, `node:path`, `./src/commands/defaultTemplates`, `./src/errorMessage`, `./src/config/schedulerDefaults`, `./src/views/dashboardProvider`, `./src/commands/documentationHealth`, `./src/commands/jsDocGenerator`, `./src/commands/jsDocEdits`.
  */
 export async function activate(
   context: vscode.ExtensionContext,
 ): Promise<void> {
+  initializeDocumentBackups(context.workspaceState);
   const started = performance.now();
   const profile = (phase: string) => {
     if (context.extensionMode === vscode.ExtensionMode.Development) {
@@ -74,7 +77,6 @@ export async function activate(
   };
   let runtimePromise: ReturnType<typeof loadRuntime> | undefined;
   let workspaceReady: Promise<void> | undefined;
-  let migratingDocProps = false;
   let analyzingSchedulerDefaults = false;
   let applyingSchedulerDefaults = false;
   const deferredConfigurationChanges: vscode.ConfigurationChangeEvent[] = [];
@@ -128,12 +130,6 @@ export async function activate(
             "Could not benchmark workspace storage; standard scheduler defaults will be used.",
           );
         }
-        migratingDocProps = true;
-        try {
-          await runtime.config.migrateDocPropsSettings();
-        } finally {
-          migratingDocProps = false;
-        }
         runtime.config.initConstants(
           vscode.window.activeTextEditor?.document.uri,
         );
@@ -162,13 +158,6 @@ export async function activate(
       return;
     }
     if (!event.affectsConfiguration("source-doc-watcher")) return;
-    if (
-      migratingDocProps &&
-      (event.affectsConfiguration("source-doc-watcher.docProps") ||
-        event.affectsConfiguration("source-doc-watcher.defaultDocProps") ||
-        event.affectsConfiguration("source-doc-watcher.customDocProps"))
-    )
-      return;
     if (!vscode.workspace.workspaceFolders?.length) return;
     const documentPropertiesChanged = documentPropertyKeys.some((key) =>
       event.affectsConfiguration(key),
@@ -936,24 +925,7 @@ async function initializeRuntime(
           `Failed to queue initial documentation sync: ${getErrorMessage(error)}`,
         );
       });
-    const linkMigration = initialSync
-      .then(() =>
-        runtime.scheduling.queueFilesystemCheckpoint(async () => {
-          if (!checkpointUnsafe && root === runtime.config.projectRoot) {
-            await runtime.commands.migrateExistingObsidianLinks(
-              context.workspaceState,
-              root,
-            );
-          }
-        }),
-      )
-      .catch((error: unknown) => {
-        console.error("Failed to scan existing documentation links:", error);
-        void vscode.window.showWarningMessage(
-          `Failed to scan existing documentation links: ${getErrorMessage(error)}`,
-        );
-      });
-    void linkMigration.then(() => {
+    void initialSync.then(() => {
       checkpointEnabled = true;
       queueCheckpoint();
     });
@@ -962,7 +934,6 @@ async function initializeRuntime(
         await waitForDashboardSaves();
         await flushDocumentPropertiesSync();
         await initialSync;
-        await linkMigration;
       } finally {
         checkpointEnabled = false;
         await runtime.scheduling.shutdownScheduling();
@@ -1028,6 +999,7 @@ async function initializeRuntime(
 /**
  * Deactivates the extension and performs necessary cleanup.
  * @returns A promise that resolves when the extension has been fully deactivated.
+ * @environment
  */
 export async function deactivate(): Promise<void> {
   if (!saveSyncState) return;

@@ -15,6 +15,14 @@ import { readComposedTemplate } from "../src/fileSync/markdown/composedTemplate"
 import { scanTemplateFiles } from "../src/fileSync/templateFiles";
 
 describe("composed templates", () => {
+  it("does not include shared behavior contracts or examples in bundled templates", () => {
+    const root = path.resolve(__dirname, "../templates");
+    for (const file of scanTemplateFiles(root).values()) {
+      expect(readFileSync(file, "utf8")).not.toMatch(/^## Behavior contract\s*$/m);
+      expect(readFileSync(file, "utf8")).not.toMatch(/^## Example\s*$/m);
+    }
+  });
+
   beforeEach(() => {
     state.files.clear();
     state.files.set(

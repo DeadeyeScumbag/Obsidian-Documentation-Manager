@@ -1,8 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-  mergeTemplateSections,
-  updateComponentTemplate,
-} from "../src/fileSync/markdown/templateBody";
+import { mergeTemplateSections } from "../src/fileSync/markdown/templateBody";
 import {
   addTemplateBaseline,
   createTemplateBaseline,
@@ -15,6 +12,24 @@ import {
 } from "../src/fileSync/markdown/templateMerge";
 
 describe("baseline-aware template merge", () => {
+  it("keeps edits made to the selected template section instead of restoring marked content over them", async () => {
+    const previous = "# Notes\n<!-- section:notes -->\nDefault\n<!-- /section:notes -->\n";
+    const existing = previous.replace("Default", "Existing");
+    const template = previous.replace("Default", "Generated");
+    const result = await mergeTemplateBody(
+      existing,
+      template,
+      "view",
+      createTemplateBaseline("view", previous),
+      async (conflicts) => ({
+        keepExisting: new Set<string>(),
+        edits: new Map([[conflicts[0].key, "# Notes\n<!-- section:notes -->\nEdited selection\n<!-- /section:notes -->\n"]]),
+      }),
+    );
+    expect(result?.body).toContain("Edited selection");
+    expect(result?.body).not.toContain("Existing");
+  });
+
   it("preserves checked shared tasks and prompts when their shared section changes", async () => {
     const previous = "# To Do\n## Platform\n- [ ] Shared check\n";
     const existing = previous.replace("[ ]", "[x]");
@@ -147,10 +162,9 @@ describe("baseline-aware template merge", () => {
     ]);
   });
 
-  it("uses older heading identities when migrating comments and removed sections", async () => {
+  it("matches heading identities with comments and preserves edited removed sections", async () => {
     const previous = "# Notes %%hidden%%\nDefault\n";
     const baseline = createTemplateBaseline("view", previous);
-    baseline.sections[1].path[0].title = "Notes %%hidden%%";
     const template = previous.replace("Default", "Updated");
     const choose = vi.fn();
     const unchanged = await mergeTemplateBody(
@@ -177,12 +191,9 @@ describe("baseline-aware template merge", () => {
     expect(removed?.body).toBe(existing);
   });
 
-  it("treats colliding older heading identities as ambiguous", async () => {
+  it("treats duplicate headings with different comments as ambiguous", async () => {
     const previous = "# Notes %%first%%\nFirst\n# Notes %%second%%\nSecond\n";
     const baseline = createTemplateBaseline("view", previous);
-    baseline.sections[1].path[0].title = "Notes %%first%%";
-    baseline.sections[2].path[0].title = "Notes %%second%%";
-    baseline.sections[2].path[0].occurrence = 1;
     const existing = previous
       .replace("First", "User first")
       .replace("Second", "User second");
@@ -807,45 +818,4 @@ describe("mergeTemplateSections", () => {
     );
   });
 
-  it("updates the component marker and template while preserving shared sections", () => {
-    const bodyMarker = "\n<!-- DOC-BODY -->\n";
-    const markdown =
-      [
-        "---",
-        "componentType: view",
-        "---",
-        "<!-- component-type:view -->",
-      ].join("\n") +
-      bodyMarker +
-      [
-        "Old template",
-        "<!-- section:notes -->",
-        "User notes",
-        "<!-- /section:notes -->",
-      ].join("\n");
-    const template = [
-      "New template",
-      "<!-- section:notes -->",
-      "Default notes",
-      "<!-- /section:notes -->",
-    ].join("\n");
-
-    expect(
-      updateComponentTemplate(markdown, bodyMarker, "text", template),
-    ).toBe(
-      [
-        "---",
-        "componentType: view",
-        "---",
-        "<!-- component-type:text -->",
-      ].join("\n") +
-        bodyMarker +
-        [
-          "New template",
-          "<!-- section:notes -->",
-          "User notes",
-          "<!-- /section:notes -->",
-        ].join("\n"),
-    );
-  });
 });

@@ -1,11 +1,17 @@
 import { Node, SyntaxKind } from "ts-morph";
-import type { BindingName, JSDoc, JSDocParameterTag, SourceFile } from "ts-morph";
+import type {
+  BindingName,
+  JSDoc,
+  JSDocParameterTag,
+  SourceFile,
+} from "ts-morph";
 import type { ExtractedFunctionNode } from "../../types";
 
 /**
  * Get the JSDoc blocks attached to a function.
  * @param node The function to inspect.
  * @returns The attached JSDoc blocks.
+ * @environment Needs review. Observed imports: `ts-morph`.
  */
 export function getFunctionJsDocs(node: ExtractedFunctionNode) {
   if (Node.isFunctionDeclaration(node) || Node.isMethodDeclaration(node)) {
@@ -27,6 +33,7 @@ export function getFunctionJsDocs(node: ExtractedFunctionNode) {
  * Get a parameter tag's full name, including bracketed property paths.
  * @param tag The JSDoc parameter tag.
  * @returns The parameter name.
+ * @environment
  */
 export function getJsDocParameterName(tag: JSDocParameterTag): string {
   // TypeScript's JSDoc parser truncates bracketed property paths.
@@ -46,6 +53,7 @@ export function getJsDocParameterName(tag: JSDocParameterTag): string {
  * @param node The function to inspect.
  * @param docs Existing JSDoc blocks used to resolve destructured names.
  * @returns The expected parameter names.
+ * @environment Needs review. Observed imports: `ts-morph`.
  */
 export function getFunctionParameterNames(
   node: ExtractedFunctionNode,
@@ -116,6 +124,7 @@ export function getFunctionParameterNames(
  * @param sourceFile The source file to inspect.
  * @param includeNonExported Whether to include non-exported functions and members.
  * @returns The names and nodes of the selected functions.
+ * @environment Needs review. Observed imports: `ts-morph`.
  */
 export function getExportedFunctions(
   sourceFile: SourceFile,

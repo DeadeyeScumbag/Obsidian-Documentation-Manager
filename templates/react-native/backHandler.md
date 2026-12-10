@@ -6,17 +6,6 @@
 - **Return value:** {{returnValue}}
 - **Side effects:** {{sideEffects}}
 
-## Behavior contract
-
----
-
-- **Trigger:** [When the handler is invoked]
-- **Handled behavior:** [What happens when the event is handled]
-- **Unrecognized behavior:** [What happens when the event is not handled]
-- **Priority / registration:** [How handler ordering or registration is managed]
-- **Cleanup:** [How and when the handler is removed]
-- **State ownership:** [Internal, controlled by the caller, or both]
-
 ## Platform behavior
 
 ---

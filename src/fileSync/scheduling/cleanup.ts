@@ -20,6 +20,7 @@ import { getDocRelativePath } from "../paths";
  * Schedules debounced documentation cleanup for a deleted source.
  * @param targetPath The deleted source path.
  * @param kind The deleted target type.
+ * @environment Needs review. Observed imports: `.`, `../indexing`, `../../config`.
  */
 export function scheduleCleanup(targetPath: string, kind: TargetType): void {
   if (!isAcceptingEvents) return;
@@ -42,6 +43,7 @@ export function scheduleCleanup(targetPath: string, kind: TargetType): void {
  * @param kind The deleted target type.
  * @param timer The timer identifying the pending cleanup.
  * @returns A promise that resolves after cleanup completes or is skipped.
+ * @environment Needs review. Observed imports: `../indexing`, `../fileSystem`, `../../config`, `../paths`.
  */
 export async function executeCleanup(
   targetPath: string,
@@ -73,6 +75,7 @@ export async function executeCleanup(
  * @param targetPath The removed source path.
  * @param kind The removed target type.
  * @returns A promise that resolves after dependent entries are refreshed.
+ * @environment Needs review. Observed imports: `../indexing`, `../../config`, `../fileParsing`.
  */
 export async function clearKnownTarget(
   targetPath: string,
@@ -100,6 +103,7 @@ export async function clearKnownTarget(
 /**
  * Cancels a pending deletion for a path.
  * @param filePath The path whose deletion should be cancelled.
+ * @environment Needs review. Observed imports: `../indexing`.
  */
 export function clearPendingDelete(filePath: string): void {
   const timer = deleteTimers.get(filePath);
@@ -112,6 +116,7 @@ export function clearPendingDelete(filePath: string): void {
 /**
  * Clears a deletion timer for a path.
  * @param filePath The path whose timer should be cleared.
+ * @environment Needs review. Observed imports: `../indexing`.
  */
 export function clearDeleteTimer(filePath: string): void {
   const timer = deleteTimers.get(filePath);
@@ -124,6 +129,7 @@ export function clearDeleteTimer(filePath: string): void {
 /**
  * Clears deletion timers for paths within a directory subtree.
  * @param dir The subtree root.
+ * @environment Needs review. Observed imports: `../indexing`.
  */
 export function clearPendingTimersForSubtree(dir: string): void {
   for (const filePath of [...deleteTimers.keys()]) {

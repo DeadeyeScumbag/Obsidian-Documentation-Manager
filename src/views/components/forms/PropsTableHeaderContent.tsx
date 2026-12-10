@@ -167,6 +167,7 @@ function ContentEditor({
  * @param param1 The header editor properties.
  * @param param1.value The configured header cells.
  * @returns The header editor or an invalid-value message.
+ * @environment Needs review. Observed imports: `../display/StatusMessage`.
  */
 export function PropsTableHeaderContent({
   value,

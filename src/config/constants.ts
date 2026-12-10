@@ -51,7 +51,6 @@ export let WRITE_STABILITY_MS!: number;
 export let WRITE_POLL_INTERVAL_MS!: number;
 export let DOC_STATUSES!: Set<string>;
 export let PLATFORMS!: Set<string>;
-export let ROOT_PLATFORMS!: Map<string, string>;
 export let ROOT_FRAMEWORKS!: Record<string, string>;
 export let FRAMEWORK_DEFINITIONS!: Record<string, FrameworkDefinition>;
 
@@ -70,6 +69,7 @@ export const directImportsByFile = new Map<string, Set<string>>();
 export const FRONT_MATTER_REGEX = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---/;
 
 export let DOC_BODY_MARKER!: string;
+export let DOCUMENTATION_INDEX_MODE!: ReturnType<typeof getWatcherConfig>["indexMode"];
 export let MAX_RETRIES!: number;
 export let BASE_RETRY_DELAY_MS!: number;
 export let CLEANUP_DEBOUNCE_MS!: number;
@@ -80,6 +80,7 @@ let initialized = false;
 
 /**
  * Refreshes the set of available component kinds.
+ * @environment Needs review. Observed imports: `../fileSync/fileSystem`.
  */
 export function reloadComponentKinds(): void {
   COMPONENT_KINDS = refreshComponentKinds();
@@ -106,6 +107,7 @@ function setSchedulerConstants(
 /**
  * Reloads the scheduler constants by fetching the latest watcher configuration for the given resource.
  * @param resource The resource URI for which to reload the scheduler constants.
+ * @environment Needs review. Observed imports: `.`.
  */
 export function reloadSchedulerConstants(resource?: vscode.Uri): void {
   setSchedulerConstants(getWatcherConfig(resource));
@@ -128,7 +130,6 @@ function setDocumentPropertyConstants(
       (value): value is string => typeof value === "string",
     ),
   );
-  ROOT_PLATFORMS = new Map(Object.entries(config.rootPlatforms));
   DOC_PROPERTY_DEFINITIONS = config.docProps;
   DEFAULT_DOC_PROPS = Object.fromEntries(
     BUILT_IN_DOC_PROPERTIES.map((key) => [key, config.docProps[key].default]),
@@ -153,6 +154,7 @@ function setDocumentPropertyConstants(
 /**
  * Reloads the document property constants by fetching the latest watcher configuration for the given resource.
  * @param resource The resource URI for which to reload the document property constants.
+ * @environment Needs review. Observed imports: `.`.
  */
 export function reloadDocumentPropertyConstants(resource?: vscode.Uri): void {
   setDocumentPropertyConstants(getWatcherConfig(resource));
@@ -161,6 +163,7 @@ export function reloadDocumentPropertyConstants(resource?: vscode.Uri): void {
 /**
  * Reloads all relevant constants by fetching the latest watcher configuration for the given resource.
  * @param resource The resource URI for which to reload the constants.
+ * @environment Needs review. Observed imports: `.`, `../fileSync/paths`.
  */
 export function reloadConstants(resource?: vscode.Uri): void {
   const config = getWatcherConfig(resource);
@@ -193,11 +196,13 @@ export function reloadConstants(resource?: vscode.Uri): void {
   CELL_STYLE_CENTER = config.cellStyleCenter;
   PROPS_TABLE_HEADER = config.propsTableHeader;
   DOC_BODY_MARKER = config.docBodyMarker;
+  DOCUMENTATION_INDEX_MODE = config.indexMode;
 }
 
 /**
  * Updates the source file extensions and the pattern used to match watched files.
  * @param extensions The source file extensions to match.
+ * @environment
  */
 export function setSourceFileExtensions(extensions: string[]): void {
   SOURCE_FILE_EXTENSIONS = new Set(extensions);
@@ -212,6 +217,7 @@ export function setSourceFileExtensions(extensions: string[]): void {
  * @param languages The detected source languages.
  * @param sourceFileExtensions The detected source file extensions.
  * @param ignoreFileExtensions The detected ignore file extensions.
+ * @environment
  */
 export function setDetectedSourceConfiguration(
   languages: SourceLanguage[],
@@ -227,6 +233,7 @@ export function setDetectedSourceConfiguration(
 /**
  * Initializes the constants for the given resource if they have not been initialized yet.
  * @param resource The resource URI for which to initialize the constants.
+ * @environment
  */
 export function initConstants(resource?: vscode.Uri): void {
   if (initialized) return;
@@ -241,6 +248,7 @@ let cachedSourceProjects: Project[] | undefined;
 /**
  * Retrieves cached source projects or creates them for the current source roots.
  * @returns The project instances corresponding to the source roots, shared when roots use the same TypeScript configuration.
+ * @environment Needs review. Observed imports: `ts-morph`, `../fileSync/fileSystem`.
  */
 export function getSourceProjects(): Project[] {
   if (cachedSourceProjects) return cachedSourceProjects;
@@ -269,6 +277,7 @@ export function getSourceProjects(): Project[] {
 
 /**
  * Resets the cached source projects, forcing a re-evaluation on the next call to getSourceProjects.
+ * @environment
  */
 export function resetSourceProjects(): void {
   cachedSourceProjects = undefined;

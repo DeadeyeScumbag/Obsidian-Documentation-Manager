@@ -135,6 +135,7 @@ import {
 import {
   startDocumentationWatcher,
   getDocumentationWatcherStatus,
+  onDidChangeDocumentationWatcherStatus,
   setDocumentationWatcherPaused,
   reconfigureDocumentationWatcher,
 } from "../src/fileSync/fileWatchers/docWatcher";
@@ -169,6 +170,23 @@ describe("watcher controls", () => {
   afterEach(() => {
     for (const subscription of subscriptions.splice(0)) subscription.dispose();
     vi.restoreAllMocks();
+  });
+
+  it("reports documentation watcher status transitions immediately", () => {
+    const listener = vi.fn();
+    const unsubscribe = onDidChangeDocumentationWatcherStatus(listener);
+    try {
+      startDocumentationWatcher(context);
+      expect(listener).toHaveBeenLastCalledWith({ status: "starting", error: undefined });
+      mocks.watchers[0].emit("ready");
+      expect(listener).toHaveBeenLastCalledWith({ status: "watching", error: undefined });
+      mocks.watchers[0].emit("error", new Error("Watcher failed"));
+      expect(listener).toHaveBeenLastCalledWith({ status: "error", error: "Error: Watcher failed" });
+      subscriptions.pop()?.dispose();
+      expect(listener).toHaveBeenLastCalledWith({ status: "stopped", error: undefined });
+    } finally {
+      unsubscribe();
+    }
   });
 
   it("buffers changes and deletions while existing queued work can continue", async () => {

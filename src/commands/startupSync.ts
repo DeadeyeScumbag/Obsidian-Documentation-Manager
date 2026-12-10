@@ -24,6 +24,7 @@ export interface SyncSnapshot {
 /** Returns a unique fingerprint for the current sync state based on the provided version, watcher config, and relevant files.
  * @param version The version string to include in the fingerprint.
  * @returns A promise that resolves to a unique fingerprint string representing the current sync state.
+ * @environment Needs review. Observed imports: `../config`, `vscode`, `../fileSync/templateFiles`, `../fileSync/fileSystem`, `../config/frameworks`, `node:crypto`.
  */
 export async function getSyncFingerprint(
   /** The version string to include in the fingerprint. */
@@ -83,6 +84,7 @@ export async function getSyncFingerprint(
  * @param storage The VS Code Memento storage to use for retrieving the sync snapshot.
  * @param root The root directory for which to take the sync snapshot.
  * @returns A promise that resolves to the sync snapshot if it exists and is valid, or undefined otherwise.
+ * @environment
  */
 export async function takeSyncSnapshot(
   /** The VS Code Memento storage to use for saving the sync snapshot. */
@@ -108,6 +110,7 @@ export async function takeSyncSnapshot(
  * @param root The root directory for which to save the sync snapshot.
  * @param fingerprint The fingerprint representing the current sync state.
  * @returns A promise that resolves when the sync snapshot has been saved.
+ * @environment Needs review. Observed imports: `../fileSync/indexing`, `../config`.
  */
 export async function saveSyncSnapshot(
   storage: vscode.Memento,

@@ -40,7 +40,7 @@ export const loadingProperties = `
         <label class="property-field"><span>lastReviewed</span><input disabled tabindex="-1" placeholder="YYYY-MM-DD"></label>
       </div>
       <fieldset class="property-field"><legend>Status</legend><div class="chip-bar">
-        <span class="loading-chip">alpha</span><span class="loading-chip">beta</span><span class="loading-chip">in-review</span><span class="loading-chip">active</span><span class="loading-chip">deprecated</span>
+        <span class="loading-chip">alpha</span><span class="loading-chip">beta</span><span class="loading-chip">in-review</span><span class="loading-chip">production</span><span class="loading-chip">deprecated</span>
       </div></fieldset>
       <fieldset class="property-field"><legend>Platforms</legend><div class="chip-bar">
         <span class="loading-chip">iOS</span><span class="loading-chip">Android</span><span class="loading-chip">Both</span><span class="loading-chip">Web</span>

@@ -5,6 +5,17 @@ const state = vi.hoisted(() => ({
   reads: [] as string[],
   version: undefined as number | undefined,
 }));
+vi.mock("vscode", () => ({
+  workspace: {
+    getConfiguration: () => ({
+      get: (key: string, fallback: unknown) =>
+        key === "sourceRoots" ? ["src", "src/mobile"] : fallback,
+    }),
+  },
+}));
+vi.mock("../src/config", () => ({
+  getActiveWorkspaceFolder: () => ({ uri: { fsPath: "/workspace" } }),
+}));
 vi.mock("node:fs/promises", () => ({
   default: {
     readFile: async (file: string) => {
@@ -42,6 +53,7 @@ import {
   getFrameworkManifestPaths,
   invalidateFrameworkManifest,
 } from "../src/config/frameworks";
+import { getDetectedRootFrameworks } from "../src/views/dashboardSettings";
 
 describe("framework detection", () => {
   const definitions = getFrameworkDefinitions({
@@ -137,6 +149,21 @@ describe("framework detection", () => {
       'const native = require("react-native");',
     );
     expect(await detect("src/component.ts")).toEqual(["react-native"]);
+  });
+
+  it("reports all detected dependencies per root and surfaces manifest errors", async () => {
+    state.files.set(
+      "/workspace/src/mobile/package.json",
+      JSON.stringify({ dependencies: { "react-native": "1" } }),
+    );
+    expect(await getDetectedRootFrameworks()).toEqual({
+      src: { frameworks: ["react", "nextjs"] },
+      "src/mobile": { frameworks: ["react-native"] },
+    });
+    state.files.set("/workspace/src/mobile/package.json", "{");
+    const result = await getDetectedRootFrameworks();
+    expect(result.src).toEqual({ frameworks: ["react", "nextjs"] });
+    expect(result["src/mobile"].error).toBeTruthy();
   });
 
   it("reuses unchanged manifests and refreshes changed or newly created ones", async () => {

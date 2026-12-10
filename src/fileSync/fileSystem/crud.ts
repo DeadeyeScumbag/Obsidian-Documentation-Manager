@@ -55,6 +55,7 @@ import { metaToPropTable, updateDocumentation } from "../markdown";
  * @param root The managed root directory.
  * @param relDir The relative directory to create.
  * @returns The absolute directory path.
+ * @environment Needs review. Observed imports: `../paths`, `fs/promises`.
  */
 export async function createDir(
   root: string,
@@ -74,6 +75,7 @@ export async function createDir(
  * @param target The directory to read.
  * @param options The directory reading options.
  * @returns The directory entries.
+ * @environment Needs review. Observed imports: `fs/promises`, `../errorHandling`.
  */
 export async function readDir(
   target: string,
@@ -101,6 +103,7 @@ export async function readDir(
  * @param contents The new file contents.
  * @param beforeReplace An optional check to run before replacing the file.
  * @returns The absolute destination path.
+ * @environment Needs review. Observed imports: `../paths`, `fs/promises`, `.`, `../errorHandling`.
  */
 export async function updateFile(
   root: string,
@@ -146,18 +149,22 @@ export async function updateFile(
  * @param root The managed root directory.
  * @param relFile The relative source or Markdown file path.
  * @param contents The initial file contents.
+ * @param beforeCreate An optional check immediately before creating the file.
  * @returns The absolute path of the new file, or undefined if it already exists.
+ * @environment Needs review. Observed imports: `../paths`, `fs/promises`, `../errorHandling`.
  */
 export async function createMDFile(
   root: string,
   relFile: string,
   contents = "",
+  beforeCreate?: () => Promise<void>,
 ): Promise<string | undefined> {
   await createDir(root, ".");
   const fullPath = await resInRoot(root, repExt(relFile, ".md"));
 
   await createDir(root, getDirName(relFile));
 
+  await beforeCreate?.();
   try {
     await fs.writeFile(fullPath, contents, { flag: "wx" });
   } catch (error) {
@@ -174,6 +181,7 @@ export async function createMDFile(
  * @param relPath The relative target path.
  * @param kind The expected target type.
  * @returns Whether a matching target was removed.
+ * @environment Needs review. Observed imports: `../paths`, `.`, `fs/promises`.
  */
 export async function remove(
   root: string,
@@ -194,6 +202,7 @@ export async function remove(
  * @param toRelativePath The destination path relative to the root.
  * @param kind The target type.
  * @returns The destination path, or false if the source does not exist.
+ * @environment Needs review. Observed imports: `../paths`, `.`, `fs/promises`.
  */
 export async function rename(
   root: string,
@@ -233,6 +242,7 @@ export async function rename(
  * Hashes a file after verifying that its metadata did not change during the read.
  * @param filePath The file to hash.
  * @returns The hash of the stable file snapshot.
+ * @environment Needs review. Observed imports: `../../config`, `fs/promises`, `../fileWatchers`, `node:timers/promises`, `.`.
  */
 export async function readStableHash(filePath: string): Promise<string> {
   for (let attempt = 0; attempt < MAX_READ_ATTEMPTS; attempt++) {
@@ -252,6 +262,7 @@ export async function readStableHash(filePath: string): Promise<string> {
  * @param filePath The path to read.
  * @param options The encoding or file reading options.
  * @returns The file contents.
+ * @environment Needs review. Observed imports: `fs/promises`.
  */
 export async function readFile(
   filePath: string,
@@ -271,6 +282,7 @@ export async function readFile(
  * Reads file statistics, treating a missing path as unavailable.
  * @param target The path to inspect.
  * @returns The file statistics, or undefined if the path is missing.
+ * @environment Needs review. Observed imports: `fs/promises`, `../errorHandling`.
  */
 export async function fsStat(target: string): Promise<Stats | undefined> {
   try {
@@ -287,6 +299,7 @@ export async function fsStat(target: string): Promise<Stats | undefined> {
  * @param stats The new path's file statistics.
  * @param inodeId The identifier used to find the previous path.
  * @returns Whether an existing documentation entry was renamed.
+ * @environment Needs review. Observed imports: `.`, `../scheduling`, `../../config`, `../paths`, `../indexing`, `../fileParsing`.
  */
 export async function tryHandleRename(
   targetPath: string,
@@ -345,6 +358,7 @@ export async function tryHandleRename(
  * @param targetPath The source path relative to the project root.
  * @param detectCopies Whether to check for another file with the same hash.
  * @returns A promise that resolves after processing the file.
+ * @environment Needs review. Observed imports: `../paths`, `../../config`, `../indexing`, `.`, `../tsParsing`, `../fileParsing`, `../markdown`.
  */
 export async function handleFile(
   targetPath: string,
@@ -371,7 +385,10 @@ export async function handleFile(
 
   const propTables = metadata.map(metaToPropTable);
 
-  if (!(await updateDocumentation(targetPath, propTables))) {
+  if (!(await updateDocumentation(targetPath, propTables, async () => {
+    if ((await readStableHash(absolutePath)) !== contentHash)
+      throw new Error(`The source changed during sync: ${absolutePath}`);
+  }))) {
     deleteKnownHash(targetPath);
     return;
   }

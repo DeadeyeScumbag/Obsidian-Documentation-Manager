@@ -52,7 +52,6 @@ import {
   getDocumentationRootForSourceFile,
   getCompletionTasks,
   countCompletionStats,
-  readRootCompletionStats,
   RootCompletionCache,
 } from "../src/editorFeatures/helpers";
 
@@ -200,7 +199,7 @@ describe("documentation root completion", () => {
       throw new Error(`Unexpected file: ${file}`);
     });
 
-    await expect(readRootCompletionStats("/docs/admin")).resolves.toEqual({
+    await expect(new RootCompletionCache("/docs/admin").load()).resolves.toEqual({
       checked: 2,
       total: 3,
       percent: 67,
@@ -214,7 +213,7 @@ describe("documentation root completion", () => {
       new Error("Cannot read documentation root"),
     );
 
-    await expect(readRootCompletionStats("/docs/admin")).rejects.toThrow(
+    await expect(new RootCompletionCache("/docs/admin").load()).rejects.toThrow(
       "Cannot read documentation root",
     );
   });

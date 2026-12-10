@@ -55,16 +55,20 @@ function buildTaskEntries(tasks: CompletionTask[]): TaskEntry[] {
  * @param param1 The task list properties.
  * @param param1.id The list element identifier.
  * @param param1.tasks The tasks to display.
+ * @param param1.readOnly Whether task changes are disabled.
  * @param param1.onToggleTask Called when a task's checked state changes.
  * @returns The grouped task list.
+ * @environment
  */
 export function CompletionTaskList({
   id,
   tasks,
+  readOnly = false,
   onToggleTask,
 }: {
   id: string;
   tasks: CompletionTask[];
+  readOnly?: boolean;
   onToggleTask(task: CompletionTask, checked: boolean): void;
 }) {
   const renderEntries = (items: TaskEntry[]) =>
@@ -94,7 +98,7 @@ export function CompletionTaskList({
               type="button"
               className="completion-task-clear"
               aria-label={`Clear tasks in ${item.heading.label}`}
-              disabled={!item.checkedTasks.length}
+              disabled={readOnly || !item.checkedTasks.length}
               onClick={(event) => {
                 event.preventDefault();
                 event.stopPropagation();
@@ -117,6 +121,7 @@ export function CompletionTaskList({
           <input
             type="checkbox"
             checked={item.task.checked}
+            disabled={readOnly}
             onChange={(event) =>
               onToggleTask(item.task, event.currentTarget.checked)
             }

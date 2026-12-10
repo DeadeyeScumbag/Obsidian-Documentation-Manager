@@ -4,11 +4,9 @@ import {
   CUSTOM_DOC_PROPS,
   DOC_PROPERTY_DEFINITIONS,
   DEFAULT_DOC_PROPS,
-  DOC_STATUSES,
   FRONT_MATTER_REGEX,
   INCLUDE_AUTHOR,
   INCLUDE_WHERE_USED,
-  PLATFORMS,
   getSignedInAccountName,
   projectRoot,
   sourceRootNames,
@@ -62,6 +60,7 @@ function getRootDefaults(targetPath: string): Record<string, DocProps[string]> {
  * Resolves the default component kind for a source path.
  * @param targetPath The source path used to select root defaults.
  * @returns The configured or resolved default component kind.
+ * @environment Needs review. Observed imports: `../../../config`, `../../../config/docProperties`.
  */
 export function getDefaultComponentType(targetPath: string): string {
   const componentType =
@@ -76,6 +75,7 @@ export function getDefaultComponentType(targetPath: string): string {
  * Resolves custom property defaults for a source path.
  * @param targetPath The source path used to select root defaults.
  * @returns The custom defaults with applicable root overrides.
+ * @environment Needs review. Observed imports: `../../../config`.
  */
 export function getCustomDocDefaults(
   targetPath: string,
@@ -92,6 +92,7 @@ export function getCustomDocDefaults(
  * Builds source-derived YAML properties for a document.
  * @param targetPath The source file path.
  * @returns The source link and enabled author and where-used properties.
+ * @environment Needs review. Observed imports: `../../../config`, `..`, `../../paths`, `../../../config/docProperties`, `../../fileParsing`.
  */
 export async function buildSourceYamlProps(
   targetPath: string,
@@ -133,6 +134,7 @@ export async function buildSourceYamlProps(
  * Builds and validates initial document properties for a source file.
  * @param targetPath The source file path.
  * @returns The initial document properties.
+ * @environment Needs review. Observed imports: `../../../config`, `../../../types`, `../../../config/docProperties`, `../../tsParsing/componentInference`.
  */
 export async function buildInitialDocProps(
   targetPath: string,
@@ -201,6 +203,7 @@ export async function buildInitialDocProps(
  * @param existingYaml The existing YAML document to update, if any.
  * @param lineEnding The line ending to use when updating existing YAML.
  * @returns The fenced YAML frontmatter.
+ * @environment Needs review. Observed imports: `yaml`, `./yamlHeader`.
  */
 export function mdYAMLHeader(
   props: DocProps | SourceYamlProps,
@@ -218,6 +221,7 @@ export function mdYAMLHeader(
  * Extracts property values from Markdown frontmatter or a parsed YAML document.
  * @param markdown The Markdown content or parsed YAML document.
  * @returns The parsed property object, or an empty object.
+ * @environment Needs review. Observed imports: `yaml`, `../../../config`.
  */
 export function extractDocProps(
   markdown: string | ParsedYamlHeader,
@@ -236,6 +240,7 @@ export function extractDocProps(
  * Matches a value against available component kinds without regard to case.
  * @param value The value to match.
  * @returns The configured component kind, or undefined if unmatched.
+ * @environment Needs review. Observed imports: `../../../config`.
  */
 export function resolveComponentKind(
   value: unknown,
@@ -248,46 +253,6 @@ export function resolveComponentKind(
   for (const kind of COMPONENT_KINDS) {
     if (kind.toLowerCase() === normalized) {
       return kind;
-    }
-  }
-
-  return undefined;
-}
-
-/**
- * Matches a value against configured platforms without regard to case.
- * @param value The platform value to match.
- * @returns The configured platform, or undefined if unmatched.
- */
-export function normalizePlatform(
-  value: string | undefined,
-): DocProps["Platforms"] | undefined {
-  const normalized = value?.trim().toLowerCase();
-  if (!normalized) return undefined;
-
-  for (const platform of PLATFORMS) {
-    if (platform.toLowerCase() === normalized) {
-      return platform;
-    }
-  }
-
-  return undefined;
-}
-
-/**
- * Matches a value against configured document statuses without regard to case.
- * @param value The status value to match.
- * @returns The configured status, or undefined if unmatched.
- */
-export function normalizeDocStatus(
-  value: string | undefined,
-): DocProps["Status"] | undefined {
-  const normalized = value?.trim().toLowerCase();
-  if (!normalized) return undefined;
-
-  for (const status of DOC_STATUSES) {
-    if (status.toLowerCase() === normalized) {
-      return status;
     }
   }
 

@@ -61,7 +61,6 @@ vi.mock("../src/config", async () => {
   };
 });
 vi.mock("../src/fileSync/fileParsing", () => ({
-  getDefaultPlatformForPath: () => "Both",
   getWhereUsed: () => [],
 }));
 vi.mock("../src/fileSync/paths", () => ({

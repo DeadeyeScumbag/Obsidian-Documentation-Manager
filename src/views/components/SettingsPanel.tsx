@@ -37,6 +37,7 @@ interface SettingsPanelProps {
  * @param param1.schedulerAnalysisError An error from scheduler analysis.
  * @param param1.onAnalyzeScheduler Starts scheduler analysis.
  * @returns The settings tab panel.
+ * @environment Needs review. Observed imports: `../../config/frameworkRegistry`, `./layout/PanelTabPanel`, `./forms/SettingEditor`.
  */
 export function SettingsPanel({
   state,
@@ -123,6 +124,7 @@ export function SettingsPanel({
                   componentKinds={state.componentKinds}
                   frameworks={frameworks}
                   sourceRoots={sourceRoots}
+                  detectedRootFrameworks={state.detectedRootFrameworks}
                   busy={
                     pendingSettings.has(setting.key) ||
                     pendingBrowses.has(setting.key)

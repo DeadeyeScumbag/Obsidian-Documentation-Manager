@@ -11,6 +11,7 @@ import { mdYAMLHeader, renderPropsSection, mdBugs } from "..";
  * @param existingYaml The existing YAML document to update, if any.
  * @param lineEnding The line ending to use when updating YAML.
  * @returns The rendered Markdown header.
+ * @environment Needs review. Observed imports: `..`.
  */
 export function mdHeader(
   docProps: DocProps | SourceYamlProps,

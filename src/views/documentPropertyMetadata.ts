@@ -55,6 +55,7 @@ function findMarker(body: string): RegExpMatchArray[] {
  * Reads and validates custom property definitions embedded in Markdown.
  * @param body The Markdown body containing optional metadata.
  * @returns The custom definitions keyed by name.
+ * @environment Needs review. Observed imports: `../config/docProperties`. Observed runtime references: `Buffer`.
  */
 export function readDocumentPropertyDefinitions(
   body: string,
@@ -102,6 +103,7 @@ export function readDocumentPropertyDefinitions(
  * @param name The new property name.
  * @param definition The property definition to add.
  * @returns The body with updated metadata.
+ * @environment Needs review. Observed imports: `../config/docProperties`. Observed runtime references: `Buffer`.
  */
 export function writeDocumentPropertyDefinition(
   body: string,
@@ -144,6 +146,7 @@ export function writeDocumentPropertyDefinition(
  * @param body The Markdown body.
  * @param name The property name to remove.
  * @returns The body with updated metadata.
+ * @environment Needs review. Observed runtime references: `Buffer`.
  */
 export function removeDocumentPropertyDefinition(
   body: string,

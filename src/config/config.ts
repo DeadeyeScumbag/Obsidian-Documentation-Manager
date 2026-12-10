@@ -89,7 +89,7 @@ export interface WatcherConfig {
   baseRetryDelayMs: number;
   cleanupDebounceMs: number;
   docBodyMarker: string;
-  rootPlatforms: Record<string, string>;
+  indexMode: "per-root" | "project";
   rootFrameworks: Record<string, string>;
   frameworkDefinitions: Record<string, FrameworkDefinition>;
 }
@@ -105,6 +105,7 @@ export interface DetectedSourceConfiguration {
  * Retrieves the active workspace folder for the given resource, or the first workspace folder if no resource is provided.
  * @param resource The resource URI for which to retrieve the active workspace folder.
  * @returns The active workspace folder for the given resource, or the first workspace folder if no resource is provided, or undefined if no workspace folders are available.
+ * @environment Needs review. Observed imports: `vscode`.
  */
 export function getActiveWorkspaceFolder(
   resource?: vscode.Uri,
@@ -127,6 +128,7 @@ export function getActiveWorkspaceFolder(
  * @param resource The resource URI for which to require an active workspace folder.
  * @returns The active workspace folder for the given resource.
  * @throws An error with the provided message if no active workspace folder is found.
+ * @environment
  */
 export function requireActiveWorkspaceFolder(
   errorMessage: string,
@@ -140,6 +142,7 @@ export function requireActiveWorkspaceFolder(
 /**
  * Retrieves the appropriate workspace configuration target based on the number of workspace folders.
  * @returns The appropriate workspace configuration target based on the number of workspace folders.
+ * @environment Needs review. Observed imports: `vscode`.
  */
 export function getWorkspaceConfigurationTarget(): vscode.ConfigurationTarget {
   return (vscode.workspace.workspaceFolders?.length ?? 0) > 1
@@ -150,6 +153,7 @@ export function getWorkspaceConfigurationTarget(): vscode.ConfigurationTarget {
 /**
  * Retrieves the name of the signed-in account, or falls back to the OS username if no account is signed in.
  * @returns The name of the signed-in account, or the OS username if no account is signed in.
+ * @environment Needs review. Observed imports: `vscode`, `node:os`.
  */
 export async function getSignedInAccountName(): Promise<string> {
   const providers = [
@@ -178,6 +182,7 @@ export async function getSignedInAccountName(): Promise<string> {
  * Retrieves the watcher configuration for the given resource.
  * @param resource The resource URI for which to retrieve the watcher configuration.
  * @returns The watcher configuration for the given resource.
+ * @environment Needs review. Observed imports: `vscode`, `./docProperties`, `./frameworks`, `./sourceEntries`, `../fileSync/paths`, `node:path`, `./schedulerDefaults`.
  */
 export function getWatcherConfig(resource?: vscode.Uri): WatcherConfig {
   const folder = requireActiveWorkspaceFolder(
@@ -208,6 +213,12 @@ export function getWatcherConfig(resource?: vscode.Uri): WatcherConfig {
     "docBodyMarker",
     DEFAULT_DOC_BODY_MARKER,
   );
+  const indexMode = settings.get<unknown>("indexMode", "per-root");
+  if (indexMode !== "per-root" && indexMode !== "project") {
+    throw new Error(
+      'Invalid documentation index mode. Choose "per-root" or "project".',
+    );
+  }
   const frameworkDefinitions = getFrameworkDefinitions(
     settings.get<unknown>("frameworkDefinitions", {}),
   );
@@ -240,6 +251,7 @@ export function getWatcherConfig(resource?: vscode.Uri): WatcherConfig {
   return {
     projectRoot: folder.uri.fsPath,
     docRoot: settings.get<string>("docRoot", "docs"),
+    indexMode,
     srcRoots: [...configuredRoots, ...entryPoints],
     sourceRootsConfigured,
 
@@ -361,22 +373,6 @@ export function getWatcherConfig(resource?: vscode.Uri): WatcherConfig {
       : DEFAULT_DOC_BODY_MARKER,
     rootFrameworks,
     frameworkDefinitions,
-    rootPlatforms: Object.fromEntries(
-      Object.entries(
-        settings.get<Record<string, string>>("rootPlatforms", {
-          admin: "Web",
-          mobile: "Both",
-        }),
-      )
-        .map(([root, platform]) => [
-          root
-            .trim()
-            .replaceAll("\\", "/")
-            .replace(/^\/+|\/+$/g, ""),
-          platform.trim(),
-        ])
-        .filter(([root, platform]) => Boolean(root) && Boolean(platform)),
-    ),
   };
 }
 
@@ -384,6 +380,7 @@ export function getWatcherConfig(resource?: vscode.Uri): WatcherConfig {
  * Determines whether a given source file should be included based on the watcher configuration.
  * @param config The watcher configuration to use for filtering source files.
  * @returns A function that takes a file path and returns a boolean indicating whether the file should be included.
+ * @environment Needs review. Observed imports: `node:path`.
  */
 export function sourceFileFilter(
   config: Pick<
@@ -421,6 +418,7 @@ export function sourceFileFilter(
  * Detects the source configuration for the given resource.
  * @param resource The resource URI for which to detect the source configuration.
  * @returns A promise that resolves to the detected source configuration.
+ * @environment Needs review. Observed imports: `node:path`, `vscode`, `./sourceEntries`.
  */
 export async function detectSourceConfiguration(
   resource?: vscode.Uri,
@@ -501,6 +499,7 @@ export async function detectSourceConfiguration(
  * @param extensions The array of detected source file extensions to persist.
  * @param resource The resource URI for which to persist the detected source extensions.
  * @returns A promise that resolves to the merged array of source file extensions after persistence.
+ * @environment Needs review. Observed imports: `vscode`, `../fileSync/paths`.
  */
 export async function persistDetectedSourceExtensions(
   extensions: string[],
@@ -540,6 +539,7 @@ export async function persistDetectedSourceExtensions(
  * Detects the source roots for the given resource.
  * @param resource The resource URI for which to detect the source roots.
  * @returns A promise that resolves to an array of detected source root directories relative to the project root.
+ * @environment Needs review. Observed imports: `vscode`, `node:path`, `../fileSync/paths`.
  */
 export async function detectSourceRoots(
   resource?: vscode.Uri,
@@ -597,6 +597,7 @@ export async function detectSourceRoots(
  * Initializes the source roots for the given resource.
  * @param resource The resource URI for which to initialize the source roots.
  * @returns A promise that resolves to the array of initialized source root directories.
+ * @environment
  */
 export async function initializeSourceRoots(
   resource?: vscode.Uri,
@@ -615,6 +616,7 @@ export async function initializeSourceRoots(
  * Rescans and updates the source roots for the given resource.
  * @param resource The resource URI for which to rescan the source roots.
  * @returns A promise that resolves to the array of updated source root directories.
+ * @environment
  */
 export async function rescanSourceRoots(
   resource?: vscode.Uri,
@@ -631,6 +633,7 @@ export async function rescanSourceRoots(
  * @param roots The array of source root directories to set.
  * @param resource The resource URI for which to update the source roots.
  * @returns A promise that resolves when the source roots have been updated.
+ * @environment Needs review. Observed imports: `vscode`.
  */
 export async function updateSourceRoots(
   roots: string[],

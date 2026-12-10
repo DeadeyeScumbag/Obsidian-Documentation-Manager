@@ -29,6 +29,20 @@ node_modules/source-map-js/**
 node_modules/react/**
 node_modules/react-dom/**
 node_modules/scheduler/**
+node_modules/@tiptap/**
+node_modules/@floating-ui/**
+node_modules/@types/react/**
+node_modules/@types/react-dom/**
+node_modules/@types/use-sync-external-store/**
+node_modules/csstype/**
+node_modules/fast-equals/**
+node_modules/linkifyjs/**
+node_modules/marked/**
+node_modules/orderedmap/**
+node_modules/prosemirror-*/**
+node_modules/rope-sequence/**
+node_modules/use-sync-external-store/**
+node_modules/w3c-keyname/**
 node_modules/markdown-it/**
 node_modules/argparse/**
 node_modules/entities/**
@@ -53,3 +67,4 @@ node_modules/parse5/**
 # Preserve licenses for bundled dependencies.
 !node_modules/**/LICENSE*
 !node_modules/**/license*
+!node_modules/**/THIRD_PARTY_LICENSES*

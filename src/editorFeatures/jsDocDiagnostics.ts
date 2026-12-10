@@ -14,11 +14,17 @@ import {
   hasReturnDescription,
 } from "../fileSync/tsParsing/jsDocHealth";
 
-const LANGUAGES = ["typescript", "typescriptreact", "javascript", "javascriptreact"];
+const LANGUAGES = [
+  "typescript",
+  "typescriptreact",
+  "javascript",
+  "javascriptreact",
+];
 
 /**
  * Register live warnings for JSDoc descriptions in watched source files.
  * @returns A disposable that removes the warnings and listeners.
+ * @environment Needs review. Observed imports: `vscode`, `ts-morph`, `../config/config`, `node:path`, `../fileSync/paths`, `node:fs`, `../fileSync/tsParsing/functionDeclarations`, `../fileSync/tsParsing/functions`, `../fileSync/tsParsing/jsDocHealth`.
  */
 export function registerJsDocDiagnostics(): vscode.Disposable {
   const collection = vscode.languages.createDiagnosticCollection("ODM JSDoc");
@@ -44,7 +50,9 @@ export function registerJsDocDiagnostics(): vscode.Disposable {
         .find((entry) => isInsideRoot(entry, uri.fsPath));
       if (
         !root ||
-        !config.sourceFileExtensions.includes(path.extname(uri.fsPath).toLowerCase()) ||
+        !config.sourceFileExtensions.includes(
+          path.extname(uri.fsPath).toLowerCase(),
+        ) ||
         !sourceFileFilter(config)(uri.fsPath)
       ) {
         collection.delete(uri);
@@ -68,7 +76,9 @@ export function registerJsDocDiagnostics(): vscode.Disposable {
       }
 
       const text = document.getText();
-      const sourceFile = project.createSourceFile(uri.fsPath, text, { overwrite: true });
+      const sourceFile = project.createSourceFile(uri.fsPath, text, {
+        overwrite: true,
+      });
       try {
         const diagnostics: vscode.Diagnostic[] = [];
         const add = (start: number, message: string) => {
@@ -79,11 +89,18 @@ export function registerJsDocDiagnostics(): vscode.Disposable {
             document.positionAt(start),
             document.positionAt(start + Math.max(line.length, 1)),
           );
-          const diagnostic = new vscode.Diagnostic(range, message, vscode.DiagnosticSeverity.Warning);
+          const diagnostic = new vscode.Diagnostic(
+            range,
+            message,
+            vscode.DiagnosticSeverity.Warning,
+          );
           diagnostic.source = "ODM";
           diagnostics.push(diagnostic);
         };
-        for (const { name, node } of getExportedFunctions(sourceFile, config.includeNonExportedFunctions)) {
+        for (const { name, node } of getExportedFunctions(
+          sourceFile,
+          config.includeNonExportedFunctions,
+        )) {
           const docs = getFunctionJsDocs(node);
           if (!docs.length) continue;
           if (!getFunctionDescription(node).trim()) {
@@ -98,13 +115,23 @@ export function registerJsDocDiagnostics(): vscode.Disposable {
           }
           for (const parameter of getParameterDescriptionChecks(node)) {
             if (!parameter.passed && parameter.tag) {
-              add(parameter.tag.getStart(), `Missing JSDoc description for parameter ${parameter.name} in ${name}`);
+              add(
+                parameter.tag.getStart(),
+                `Missing JSDoc description for parameter ${parameter.name} in ${name}`,
+              );
             }
           }
           if (hasReturnDescription(node) === false) {
-            const tag = docs.flatMap((doc) => doc.getTags())
-              .find((entry) => ["return", "returns"].includes(entry.getTagName()));
-            if (tag) add(tag.getStart(), `Missing JSDoc return description for ${name}`);
+            const tag = docs
+              .flatMap((doc) => doc.getTags())
+              .find((entry) =>
+                ["return", "returns"].includes(entry.getTagName()),
+              );
+            if (tag)
+              add(
+                tag.getStart(),
+                `Missing JSDoc return description for ${name}`,
+              );
           }
         }
         collection.set(uri, diagnostics);
@@ -113,7 +140,10 @@ export function registerJsDocDiagnostics(): vscode.Disposable {
       }
     } catch (error) {
       collection.delete(uri);
-      console.error(`Failed to check JSDoc descriptions in ${uri.fsPath}:`, error);
+      console.error(
+        `Failed to check JSDoc descriptions in ${uri.fsPath}:`,
+        error,
+      );
     }
   };
 
@@ -125,10 +155,13 @@ export function registerJsDocDiagnostics(): vscode.Disposable {
   };
   const schedule = (document: vscode.TextDocument) => {
     cancel(document.uri);
-    timers.set(document.uri.toString(), setTimeout(() => {
-      timers.delete(document.uri.toString());
-      update(document);
-    }, 300));
+    timers.set(
+      document.uri.toString(),
+      setTimeout(() => {
+        timers.delete(document.uri.toString());
+        update(document);
+      }, 300),
+    );
   };
   const refresh = () => {
     projects.clear();
@@ -136,7 +169,9 @@ export function registerJsDocDiagnostics(): vscode.Disposable {
   };
   const listeners = [
     vscode.workspace.onDidOpenTextDocument(schedule),
-    vscode.workspace.onDidChangeTextDocument((event) => schedule(event.document)),
+    vscode.workspace.onDidChangeTextDocument((event) =>
+      schedule(event.document),
+    ),
     vscode.workspace.onDidCloseTextDocument((document) => {
       cancel(document.uri);
       collection.delete(document.uri);

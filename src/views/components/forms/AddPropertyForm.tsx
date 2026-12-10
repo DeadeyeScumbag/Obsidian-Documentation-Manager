@@ -13,6 +13,7 @@ import { DocPropertyCreationForm } from "./DocPropsEditor";
  * @param param1.componentKinds The available component kinds.
  * @param param1.onAdd Receives the new property name and definition.
  * @returns The add-property control and form.
+ * @environment Needs review. Observed imports: `react`, `../../../config/docProperties`, `./DocPropsEditor`, `../display/StatusMessage`.
  */
 export function AddPropertyForm({
   busy,

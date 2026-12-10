@@ -49,6 +49,7 @@ vi.mock("../src/fileSync/indexing", () => ({
 import {
   getCurrentFileEvent,
   getPendingFileEvents,
+  hasActiveFileEvents,
   onDidChangeFileEvents,
   onDidFinishFilesystemTask,
   queueFilesystemCheckpoint,
@@ -83,12 +84,15 @@ describe("file event queue", () => {
 
   it("shows deferred files without blocking normal watcher work", async () => {
     setDeferredFileEvents(["src/deferred.ts", "src/watched.ts"]);
+    expect(hasActiveFileEvents()).toBe(false);
     const event = queueFileEvent("src/watched.ts", makeStats(1, 2));
+    expect(hasActiveFileEvents()).toBe(true);
     expect(getPendingFileEvents()).toEqual([
       "src/watched.ts",
       "src/deferred.ts",
     ]);
     await event;
+    expect(hasActiveFileEvents()).toBe(false);
     expect(mocks.handleFile).toHaveBeenCalledWith("src/watched.ts", true);
     expect(getPendingFileEvents()).toEqual([
       "src/deferred.ts",

@@ -41,6 +41,107 @@ function renderSetting(
 }
 
 describe("checkbox settings", () => {
+  it("updates collision remediation help and saves the switch state", () => {
+    const manifest = require("../package.json") as {
+      contributes: { configuration: { properties: Record<string, { default?: unknown }> }[] };
+    };
+    const schema = manifest.contributes.configuration
+      .find((group) => group.properties["source-doc-watcher.markdownCollisionRemediation"])
+      ?.properties["source-doc-watcher.markdownCollisionRemediation"];
+    const { onSave, rerender, props } = renderSetting({
+      key: "markdownCollisionRemediation",
+      label: "Markdown Collision Remediation",
+      type: "boolean",
+      description: "Collision handling.",
+      value: schema?.default,
+    });
+    const toggle = screen.getByRole("switch", { name: "Markdown Collision Remediation" });
+    expect(screen.getByText("On: Prompt for selection when manual edits collide with generated Markdown.")).toBeTruthy();
+    fireEvent.click(toggle);
+    expect(onSave).toHaveBeenCalledWith("markdownCollisionRemediation", false);
+    expect(screen.getByText("Off: Preserve manual edits in generated Markdown.")).toBeTruthy();
+    rerender(createElement(SettingEditor, { ...props, status: { text: "Save failed.", error: true } }));
+    expect(screen.getByText("On: Prompt for selection when manual edits collide with generated Markdown.")).toBeTruthy();
+  });
+  it("saves the workspace Markdown preview control", () => {
+    const { onSave } = renderSetting({
+      key: "workspaceMarkdownPreview",
+      label: "Open Markdown as preview",
+      type: "boolean",
+      description: "Set Markdown Preview as the default editor for this workspace.",
+      value: false,
+    });
+    fireEvent.click(screen.getByRole("checkbox", {
+      name: "Open Markdown as preview",
+    }));
+    expect(onSave).toHaveBeenCalledWith("workspaceMarkdownPreview", true);
+  });
+
+  it("switches between per-root and project-wide indexes in Settings", () => {
+    const manifest = require("../package.json") as {
+      contributes: {
+        configuration: {
+          title: string;
+          properties: Record<string, {
+            type: string;
+            default: string;
+            description: string;
+            enum: string[];
+          }>;
+        }[];
+      };
+    };
+    const group = manifest.contributes.configuration.find(
+      (item) => item.title === "Markdown Generation",
+    );
+    const schema = group?.properties["source-doc-watcher.indexMode"];
+    if (!group || !schema) throw new Error("Index mode setting is missing");
+    const setting: PanelSettingField = {
+      key: "indexMode",
+      label: "Index mode",
+      type: schema.type,
+      description: schema.description,
+      enum: schema.enum,
+      value: schema.default,
+    };
+    const onSaveSetting = vi.fn();
+    const props = {
+      state: {
+        watcher: { status: "stopped" as const },
+        documentationWatcher: { status: "stopped" as const },
+        pendingFiles: [],
+        componentKinds: [],
+        settingGroups: [{ title: group.title, settings: [setting] }],
+      },
+      hidden: false,
+      pendingSettings: new Set<string>(),
+      pendingBrowses: new Set<string>(),
+      settingStatuses: {},
+      onSaveSetting,
+      onBrowseDirectory: vi.fn(),
+      onSettingDirty: vi.fn(),
+    };
+    const { rerender } = render(createElement(SettingsPanel, props));
+    fireEvent.click(screen.getByText("Markdown Generation"));
+    const toggle = screen.getByRole("switch", {
+      name: "Project-wide index",
+    }) as HTMLInputElement;
+    expect(toggle.checked).toBe(false);
+    fireEvent.click(toggle);
+    expect(onSaveSetting).toHaveBeenLastCalledWith("indexMode", "project");
+
+    setting.value = "project";
+    rerender(createElement(SettingsPanel, {
+      ...props,
+      pendingSettings: new Set(["indexMode"]),
+    }));
+    expect(toggle.checked).toBe(true);
+    expect(toggle.disabled).toBe(true);
+    rerender(createElement(SettingsPanel, props));
+    fireEvent.click(toggle);
+    expect(onSaveSetting).toHaveBeenLastCalledWith("indexMode", "per-root");
+  });
+
   it("places the labeled checkbox above its help text and saves changes", () => {
     const { onSave } = renderSetting({
       key: "includeAuthor",
@@ -153,6 +254,10 @@ describe("framework settings", () => {
           documentationWatcher: { status: "stopped" },
           pendingFiles: [],
           componentKinds: [],
+          detectedRootFrameworks: {
+            src: { frameworks: ["react", "nextjs"] },
+            "mobile/src": { frameworks: [] },
+          },
           settingGroups: [
             {
               title: "File Watcher",
@@ -198,6 +303,10 @@ describe("framework settings", () => {
     );
     const details = screen.getByText("File Watcher").closest("details");
     if (details) details.open = true;
+    const rootHeading = screen.getByText("Detected: react, nextjs").parentElement;
+    expect(rootHeading?.classList.contains("root-framework-heading")).toBe(true);
+    expect(within(rootHeading as HTMLElement).getByText("src")).toBeTruthy();
+    expect(screen.getByText("None detected")).toBeTruthy();
     fireEvent.change(
       screen.getByRole("combobox", { name: "Framework for mobile/src" }),
       { target: { value: "custom" } },
@@ -214,6 +323,39 @@ describe("framework settings", () => {
   });
 });
 
+describe("inline workspace settings", () => {
+  it.each([
+    { key: "docRoot", label: "Doc root", value: "docs", isDirectory: true },
+    { key: "templateRoot", label: "Template root", value: "templates", isDirectory: true },
+    { key: "sourceLanguage", label: "Source language", value: "typescript", enum: ["typescript", "javascript"] },
+    { key: "hashAlgorithm", label: "Hash algorithm", value: "sha256", enum: ["sha256", "sha512"] },
+  ])("places $label and its control above the help text", (setting) => {
+    const { container, onSave, props } = renderSetting({
+      ...setting,
+      type: "string",
+      description: "Help text",
+    });
+    const row = container.querySelector(".setting-inline-row");
+    const control = row?.querySelector(".setting-inline-control");
+    const help = screen.getByText("Help text");
+    expect(row?.textContent).toContain(setting.label);
+    expect(help.previousElementSibling).toBe(row);
+    if (setting.isDirectory) {
+      const browse = within(control as HTMLElement).getByRole("button", {
+        name: "Browse for directory",
+      });
+      fireEvent.click(browse);
+      expect(props.onBrowse).toHaveBeenCalledWith(setting.key);
+    } else {
+      const select = within(control as HTMLElement).getByRole("combobox", {
+        name: setting.label,
+      });
+      fireEvent.change(select, { target: { value: setting.enum?.[1] } });
+      expect(onSave).toHaveBeenCalledWith(setting.key, setting.enum?.[1]);
+    }
+  });
+});
+
 describe("text settings", () => {
   beforeEach(() => vi.useFakeTimers());
 
@@ -225,6 +367,7 @@ describe("text settings", () => {
       description: "",
       value: "old",
     });
+
     const input = screen.getByDisplayValue("old");
     act(() => input.focus());
     fireEvent.change(input, { target: { value: "new" } });
@@ -772,7 +915,10 @@ describe("property table header settings", () => {
 
   it("retains the existing row ID editor and preserves the cells", () => {
     const { onSave } = renderSetting(setting);
+    expect(screen.queryByRole("button", { name: "Remove id" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Remove extra" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Edit id" }));
+    expect(screen.queryByRole("button", { name: "Remove id" })).toBeNull();
     expect(
       (
         screen.getByRole("textbox", {
@@ -1716,6 +1862,33 @@ describe("inline setting editing", () => {
         rootDefaults: { src: null },
       },
     });
+  });
+
+  it("places scalar and list defaults alongside their scope controls", () => {
+    renderSetting(
+      {
+        key: "docProps",
+        label: "Doc props",
+        type: "object",
+        valueType: "string",
+        description: "",
+        value: {
+          owner: { type: "text", default: "Alice", validValues: [] },
+          tags: { type: "tags", default: ["one"], validValues: [] },
+        },
+      },
+      [],
+      ["src"],
+    );
+    for (const name of ["owner", "tags"]) {
+      const group = within(screen.getByRole("group", { name }));
+      const scope = group.getByRole("group", { name: "Defaults scope" });
+      const input = group.getByRole("textbox", { name: "Default value" });
+      expect(scope.parentElement?.classList.contains("property-row")).toBe(true);
+      expect(input.closest(".doc-property-default")?.parentElement).toBe(
+        scope.parentElement,
+      );
+    }
   });
 
   it("selects scopes independently for each property without discarding other drafts", () => {

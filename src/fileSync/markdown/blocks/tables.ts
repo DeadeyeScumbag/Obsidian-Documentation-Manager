@@ -7,6 +7,7 @@ import { mdIDMarker } from "..";
  * @param id The cell identifier.
  * @param value The cell content.
  * @returns The table cell.
+ * @environment Needs review. Observed imports: `../../../config`.
  */
 export function createLeftCell(id: string, value: string): TableCell {
   return { id, value, style: CELL_STYLE_LEFT };
@@ -17,6 +18,7 @@ export function createLeftCell(id: string, value: string): TableCell {
  * @param id The cell identifier.
  * @param value The cell content.
  * @returns The table cell.
+ * @environment Needs review. Observed imports: `../../../config`.
  */
 export function createCenteredCell(id: string, value: string): TableCell {
   return { id, value, style: CELL_STYLE_CENTER };
@@ -62,6 +64,7 @@ function mdTableRow(tableID: string, row: TableRow): string {
  * Renders a table as marked HTML rows and cells.
  * @param table The table to render.
  * @returns The marked HTML table.
+ * @environment Needs review. Observed imports: `..`.
  */
 export function mdTable(table: Table): string {
   return mdIDMarker(

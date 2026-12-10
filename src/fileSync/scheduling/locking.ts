@@ -10,6 +10,7 @@ import { renamedDirTimers } from "../indexing";
 /**
  * Marks a path so its next watcher event can be suppressed.
  * @param absoluteOrRelativePath The absolute or project-relative path.
+ * @environment Needs review. Observed imports: `../paths`, `../../config`, `.`.
  */
 export function markInternalWrite(absoluteOrRelativePath: string): void {
   const key = getAbsPath(projectRoot, absoluteOrRelativePath);
@@ -19,6 +20,7 @@ export function markInternalWrite(absoluteOrRelativePath: string): void {
 /**
  * Marks a renamed directory until its suppression timer expires.
  * @param dirPath The renamed directory path.
+ * @environment Needs review. Observed imports: `../../config`, `../indexing`.
  */
 export function markRenamedDir(dirPath: string): void {
   recentlyRenamedDirs.add(dirPath);

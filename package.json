@@ -1,7 +1,7 @@
 {
   "name": "obsidian-doc-manager",
   "displayName": "Obsidian Documentation Manager",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "publisher": "local",
   "repository": {
     "type": "git",
@@ -47,8 +47,13 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@tiptap/markdown": "^3.35.2",
+    "@tiptap/pm": "^3.35.2",
+    "@tiptap/react": "^3.35.2",
+    "@tiptap/starter-kit": "^3.35.2",
     "chokidar": "^6.0.0",
     "css-tree": "^3.2.1",
+    "diff": "^9.0.0",
     "markdown-it": "^14.1.0",
     "micromark": "^4.0.2",
     "micromark-extension-gfm-table": "^2.1.2",
@@ -261,7 +266,7 @@
                   "alpha",
                   "beta",
                   "in-review",
-                  "active",
+                  "production",
                   "deprecated"
                 ]
               },
@@ -290,85 +295,6 @@
               "type": "object"
             },
             "description": "Built-in and custom document property types, defaults, and allowed values."
-          },
-          "source-doc-watcher.defaultDocProps": {
-            "type": "object",
-            "default": {},
-            "additionalProperties": {
-              "type": "string"
-            },
-            "deprecationMessage": "Migrated automatically to source-doc-watcher.docProps."
-          },
-          "source-doc-watcher.customDocProps": {
-            "type": "object",
-            "default": {},
-            "additionalProperties": {
-              "type": "string"
-            },
-            "deprecationMessage": "Migrated automatically to source-doc-watcher.docProps."
-          },
-          "source-doc-watcher.customDocPropOptions": {
-            "type": "object",
-            "order": 4,
-            "default": {
-              "example": [
-                "opt1",
-                "opt2"
-              ]
-            },
-            "additionalProperties": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "deprecationMessage": "Migrated automatically to source-doc-watcher.docProps."
-          },
-          "source-doc-watcher.docStatuses": {
-            "type": "array",
-            "order": 5,
-            "default": [
-              "alpha",
-              "beta",
-              "in-review",
-              "active",
-              "deprecated"
-            ],
-            "items": {
-              "type": "string"
-            },
-            "deprecationMessage": "Migrated automatically to source-doc-watcher.docProps."
-          },
-          "source-doc-watcher.platforms": {
-            "type": "array",
-            "order": 6,
-            "default": [
-              "iOS",
-              "Android",
-              "Both",
-              "Web"
-            ],
-            "items": {
-              "type": "string"
-            },
-            "deprecationMessage": "Migrated automatically to source-doc-watcher.docProps."
-          },
-          "source-doc-watcher.defaultComponentType": {
-            "type": "string",
-            "default": "generic",
-            "deprecationMessage": "Migrated automatically to source-doc-watcher.docProps."
-          },
-          "source-doc-watcher.rootPlatforms": {
-            "type": "object",
-            "order": 8,
-            "default": {
-              "admin": "Web",
-              "mobile": "Both"
-            },
-            "additionalProperties": {
-              "type": "string"
-            },
-            "deprecationMessage": "No longer used. Configure platform defaults per source root in source-doc-watcher.docProps."
           }
         }
       },
@@ -381,6 +307,22 @@
             "order": 0,
             "default": false,
             "description": "Include non-exported file-level functions and non-public class methods in generated documentation. When disabled, only exported functions and public methods of exported classes are included."
+          },
+          "source-doc-watcher.markdownCollisionRemediation": {
+            "type": "boolean",
+            "order": 0,
+            "default": true,
+            "description": "Prompt to choose between manual edits and regenerated Markdown when generated sections collide. When disabled, preserve manual edits."
+          },
+          "source-doc-watcher.indexMode": {
+            "type": "string",
+            "order": 7,
+            "enum": [
+              "per-root",
+              "project"
+            ],
+            "default": "per-root",
+            "description": "Generate an index per source root, or one project-wide projectIndex.md. Per-root indexes use documentation paths with slashes replaced by hyphens; workspace-root entry files share projectIndex.md."
           },
           "source-doc-watcher.cellStyleLeft": {
             "type": "string",

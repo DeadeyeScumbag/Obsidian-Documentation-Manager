@@ -33,6 +33,7 @@ function FolderIcon() {
  * @param param1.onBrowse Opens the directory picker for the setting or list entry.
  * @param param1.onCommit Saves an updated directory list.
  * @returns The directory setting editor.
+ * @environment
  */
 export function DirectorySettingEditor({
   setting,

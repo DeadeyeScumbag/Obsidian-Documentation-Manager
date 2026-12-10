@@ -4,6 +4,7 @@
  * @param param1.files The queued file paths.
  * @param param1.currentFile The file currently being synchronized, if any.
  * @returns The pending sync status.
+ * @environment
  */
 export function PendingSyncs({
   files,

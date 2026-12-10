@@ -27,6 +27,7 @@ export interface ConfigurationGroup {
  * Extracts dashboard setting groups from contributed configuration metadata.
  * @param value The configuration contribution or list of contributions.
  * @returns The recognized setting groups.
+ * @environment
  */
 export function parseConfigurationGroups(value: unknown): ConfigurationGroup[] {
   const groups = Array.isArray(value) ? value : [value];
@@ -48,21 +49,11 @@ export function parseConfigurationGroups(value: unknown): ConfigurationGroup[] {
         }
 
         const key = qualifiedKey.slice(prefix.length);
-        if (
-          [
-            "defaultDocProps",
-            "customDocProps",
-            "customDocPropOptions",
-            "docStatuses",
-            "platforms",
-            "rootPlatforms",
-            "defaultComponentType",
-          ].includes(key)
-        )
-          return [];
-        const label = key
-          .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
-          .replace(/^./, (character) => character.toUpperCase());
+        const label = key === "markdownCollisionRemediation"
+          ? "Markdown Collision Remediation"
+          : key
+              .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+              .replace(/^./, (character) => character.toUpperCase());
         return [{ key, label, schema }];
       },
     );
@@ -75,6 +66,7 @@ export function parseConfigurationGroups(value: unknown): ConfigurationGroup[] {
  * Checks whether a value is a non-array object.
  * @param value The value to check.
  * @returns Whether the value is a record.
+ * @environment
  */
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === "object" && !Array.isArray(value);
@@ -84,6 +76,7 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
  * Checks whether a value has a supported nested setting schema shape.
  * @param value The schema candidate.
  * @returns Whether the value is a setting schema.
+ * @environment
  */
 export function isSettingSchema(value: unknown): value is SettingSchema {
   if (!isRecord(value) || typeof value.type !== "string") return false;
@@ -112,6 +105,7 @@ export function isSettingSchema(value: unknown): value is SettingSchema {
  * @param schema The setting schema.
  * @param value The value to validate.
  * @returns Whether the value satisfies the schema.
+ * @environment
  */
 export function isValidSettingValue(
   schema: SettingSchema,

@@ -11,6 +11,7 @@ vi.mock("../src/fileSync/markdown", () => ({
 
 import {
   extractExistingPropDescriptions,
+  getFunctionSections,
   mergePropDescriptions,
   metaToPropTable,
   prepareFunctionSections,
@@ -21,6 +22,19 @@ import {
 } from "../src/fileSync/tsParsing/functions";
 
 describe("parameter descriptions", () => {
+  it.each(["\n", "\r\n"])("recognizes spaced function and bugs headings with %j line endings", (ending) => {
+    const markdown = [
+      "# first", "", "---", "<!-- id:functionDescription -->", "Details.", "<!-- /id:functionDescription -->",
+      "# second", "", "---", "<!-- id:functionDescription -->", "Other.", "<!-- /id:functionDescription -->",
+      "## Bugs", "", "---", "Manual bug.",
+    ].join(ending);
+    const sections = getFunctionSections(markdown);
+    expect(sections.map(({ name }) => name)).toEqual(["first", "second"]);
+    expect(sections[0].content).toContain("Details.");
+    expect(sections[1].content).toContain("Other.");
+    expect(sections[1].content).not.toContain("Manual bug.");
+  });
+
   it("extracts inline descriptions for positional parameters", () => {
     const project = new Project({ useInMemoryFileSystem: true });
     project.createSourceFile(

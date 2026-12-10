@@ -241,6 +241,128 @@ input[type="checkbox"]:checked::after {
   transform: rotate(45deg);
 }
 
+input[type="checkbox"][role="switch"] {
+  display: flex;
+  align-items: center;
+  width: 2.25rem;
+  padding: 2px;
+  border-radius: 999px;
+}
+
+input[type="checkbox"][role="switch"]::after {
+  content: "";
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 0;
+  border-radius: 50%;
+  background: currentColor;
+  transform: none;
+}
+
+input[type="checkbox"][role="switch"]:checked {
+  justify-content: flex-end;
+}
+
+input[type="checkbox"][role="switch"]:checked::after {
+  background: var(--vscode-editor-background, #fff);
+}
+
+.health-editor-window {
+  background: var(--vscode-editor-background);
+}
+
+.health-editor-panel {
+  max-width: 640px;
+  margin-inline: auto;
+  padding: 16px;
+  color: var(--vscode-foreground);
+}
+
+.health-editor-panel h2 {
+  margin: 0 0 12px;
+}
+
+.health-editor-toolbar,
+.health-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.health-editor-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+.health-editor-link input {
+  flex: 1 1 8rem;
+}
+
+.health-editor-content {
+  min-height: 120px;
+  max-height: 45vh;
+  overflow: auto;
+  border: 1px solid var(--vscode-input-border, var(--vscode-panel-border));
+  background: var(--vscode-input-background);
+}
+
+.health-editor-content::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.health-editor-content::-webkit-scrollbar-track,
+.health-editor-content::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.health-editor-content::-webkit-scrollbar-button {
+  display: none;
+}
+
+.health-editor-content::-webkit-scrollbar-thumb {
+  border-radius: 5px;
+  background: var(--vscode-scrollbarSlider-background);
+}
+
+.health-editor-content::-webkit-scrollbar-thumb:hover {
+  background: var(--vscode-scrollbarSlider-hoverBackground);
+}
+
+.health-editor-content::-webkit-scrollbar-thumb:active {
+  background: var(--vscode-scrollbarSlider-activeBackground);
+}
+
+.health-editor-content .tiptap {
+  position: relative;
+  min-height: 120px;
+  padding: 8px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  white-space: break-spaces;
+  font-variant-ligatures: none;
+}
+
+.health-editor-content .ProseMirror-hideselection {
+  caret-color: transparent;
+}
+
+.health-editor-content .ProseMirror-hideselection *::selection {
+  background: transparent;
+}
+
+.health-editor-content pre {
+  white-space: pre-wrap;
+}
+
+.health-editor-actions {
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
 .panel-shell {
   display: flex;
   flex-direction: column;
@@ -337,6 +459,7 @@ input[type="checkbox"]:checked::after {
   align-items: center;
   gap: 8px;
   min-width: 0;
+  max-width: 100%;
   min-height: 28px;
   padding: 2px 0;
   border: 0;
@@ -350,12 +473,22 @@ input[type="checkbox"]:checked::after {
   outline-offset: 1px;
 }
 
-.completion-card-toggle > span {
+.completion-card-title {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 4px;
   min-width: 0;
-  overflow-wrap: anywhere;
+}
+
+.completion-card-title > span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .completion-card-subtitle {
+  flex: 0 0 auto;
   font-size: 0.82em;
   font-weight: 400;
 }
@@ -527,6 +660,10 @@ h2 {
   overflow-wrap: anywhere;
 }
 
+.health-heading-detail {
+  white-space: nowrap;
+}
+
 progress {
   appearance: none;
   width: 100%;
@@ -588,11 +725,36 @@ progress::-webkit-progress-value {
 .health-audit-content {
   display: grid;
   gap: 8px;
-}
-
-.health-affected-files {
   max-height: 10rem;
   overflow-y: auto;
+  scrollbar-color: auto;
+  scrollbar-width: auto;
+}
+
+.health-audit-content::-webkit-scrollbar {
+  width: 5px;
+  background: transparent;
+}
+
+.health-audit-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.health-audit-content::-webkit-scrollbar-button {
+  display: none;
+}
+
+.health-audit-content::-webkit-scrollbar-thumb {
+  border-radius: 5px;
+  background: var(--vscode-scrollbarSlider-background);
+}
+
+.health-audit-content::-webkit-scrollbar-thumb:hover {
+  background-color: var(--vscode-scrollbarSlider-hoverBackground);
+}
+
+.health-audit-content::-webkit-scrollbar-thumb:active {
+  background-color: var(--vscode-scrollbarSlider-activeBackground);
 }
 
 .health-issues-popup {
@@ -608,6 +770,7 @@ progress::-webkit-progress-value {
   background: var(--vscode-editorHoverWidget-background);
   box-shadow: 0 2px 8px var(--vscode-widget-shadow);
   overflow-wrap: anywhere;
+  pointer-events: none;
 }
 
 .health-issues-popup ul {
@@ -624,10 +787,28 @@ progress::-webkit-progress-value {
   list-style: none;
 }
 
+.health-affected-files .health-findings {
+  gap: 4px;
+}
+
+.health-affected-files .health-findings > li + li {
+  border-top-width: 1px;
+  border-top-style: solid;
+  border-top-color: var(--vscode-panel-border);
+}
+
+.health-affected-files .health-finding-link > .muted {
+  text-align: right;
+}
+
 .health-checks > li {
   display: flex;
   justify-content: space-between;
   gap: 8px;
+}
+
+.health-audit > .health-checks {
+  margin-bottom: 8px;
 }
 
 .health-finding-link {
@@ -644,8 +825,28 @@ progress::-webkit-progress-value {
   overflow-wrap: anywhere;
 }
 
-.health-finding-link:hover {
+.health-finding-link:not([data-health-tone]):hover {
   color: var(--vscode-textLink-foreground);
+}
+
+[data-health-tone="error"] {
+  color: var(--vscode-charts-red, #f14c4c);
+}
+
+[data-health-tone="warning"] {
+  color: var(--vscode-charts-orange, #d18616);
+}
+
+[data-health-tone="info"] {
+  color: var(--vscode-charts-yellow, #cca700);
+}
+
+[data-health-tone="success"] {
+  color: var(--vscode-charts-green, #388a34);
+}
+
+.health-finding-link[data-health-tone]:hover {
+  text-decoration: underline;
 }
 
 .health-finding-link:focus-visible {
@@ -655,6 +856,19 @@ progress::-webkit-progress-value {
 
 .health-finding-link > .muted {
   font-size: 0.9em;
+}
+
+.health-finding-location {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+
+.health-file-path {
+  min-width: 0;
+  white-space: nowrap;
+  overflow-wrap: normal;
 }
 
 .health-audit-empty {
@@ -776,6 +990,13 @@ progress::-webkit-progress-value {
   margin-bottom: 12px;
 }
 
+.document-properties-fields {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
 .quiet-button {
   display: inline-flex;
   align-items: center;
@@ -870,6 +1091,10 @@ progress::-webkit-progress-value {
   color: var(--vscode-input-foreground);
 }
 
+.date-input-controls {
+  container: review-date / inline-size;
+}
+
 .date-input input:not([type="checkbox"]):not([type="radio"]) {
   padding-right: 5em;
 }
@@ -886,6 +1111,19 @@ progress::-webkit-progress-value {
   color: inherit;
   background: transparent;
   transform: translateY(-50%);
+}
+
+@container review-date (max-width: calc(10ch + 5em + 16px)) {
+  .date-input input:not([type="checkbox"]):not([type="radio"]) {
+    padding-right: 8px;
+  }
+
+  .date-input-button {
+    position: static;
+    display: flex;
+    margin-left: auto;
+    transform: none;
+  }
 }
 
 .date-calendar {
@@ -1065,7 +1303,7 @@ progress::-webkit-progress-value {
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   min-width: 0;
-  padding: 8px 12px;
+  padding: 8px 12px 8px 4px;
   background: var(--vscode-sideBar-background);
 }
 
@@ -1147,6 +1385,20 @@ progress::-webkit-progress-value {
   margin: 4px 0 0;
   font-size: 0.86em;
   line-height: 1.4;
+}
+
+.setting-inline-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.setting-inline-control {
+  flex: 1 1 12rem;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .setting-control {
@@ -1370,6 +1622,7 @@ progress::-webkit-progress-value {
 }
 
 .doc-property-group > label,
+.doc-property-default > label,
 .doc-property-options {
   display: grid;
   gap: 5px;
@@ -1434,6 +1687,22 @@ progress::-webkit-progress-value {
 
 .object-list-item {
   flex-wrap: wrap;
+}
+
+.root-framework-item {
+  display: grid;
+}
+
+.root-framework-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.root-framework-heading > :last-child {
+  text-align: right;
+  overflow-wrap: anywhere;
 }
 
 .object-list-item > input,

@@ -9,6 +9,7 @@ import type { FrameworkDefinition } from "./frameworkRegistry";
  * Validates custom framework definitions and combines them with built-in definitions.
  * @param value The configured framework definitions.
  * @returns The combined definitions keyed by framework name.
+ * @environment Needs review. Observed imports: `./frameworkRegistry`.
  */
 export function getFrameworkDefinitions(
   value: unknown,
@@ -56,6 +57,7 @@ export function getFrameworkDefinitions(
  * @param value The configured root overrides.
  * @param definitions The available framework definitions.
  * @returns The validated framework names keyed by source root.
+ * @environment
  */
 export function getRootFrameworks(
   value: unknown,
@@ -100,6 +102,7 @@ function isInside(root: string, target: string): boolean {
  * @param projectRoot The project root directory.
  * @param sourceRoots The configured source root paths.
  * @returns The unique package manifest paths to monitor.
+ * @environment Needs review. Observed imports: `node:path`, `./sourceEntries`.
  */
 export function getFrameworkManifestPaths(
   projectRoot: string,
@@ -191,6 +194,7 @@ let manifestRevision = 0;
 /**
  * Invalidates a cached package manifest after it changes.
  * @param filePath The manifest path.
+ * @environment Needs review. Observed imports: `node:path`.
  */
 export function invalidateFrameworkManifest(filePath: string): void {
   manifestRevision++;
@@ -334,6 +338,7 @@ function getFrameworkOverride(
  * @param definitions The available framework definitions.
  * @param templateFramework An optional framework required by the active template.
  * @returns The detected framework names.
+ * @environment Needs review. Observed imports: `node:fs/promises`.
  */
 export async function detectFileFrameworks(
   targetPath: string,
@@ -388,6 +393,7 @@ export async function detectFileFrameworks(
  * @param overrides Framework overrides keyed by source root.
  * @param definitions The available framework definitions.
  * @returns The matching framework names.
+ * @environment
  */
 export async function detectRootFrameworks(
   targetPath: string,

@@ -38,6 +38,7 @@ async function getWorkspaceTemplates(
  * @param source The source directory containing the default templates.
  * @param destination The destination directory in the workspace.
  * @returns A promise that resolves to an array of existing default template filenames.
+ * @environment
  */
 export async function getExistingDefaultTemplates(
   source: string,
@@ -56,6 +57,7 @@ export async function getExistingDefaultTemplates(
  * @param destination The destination directory in the workspace.
  * @param replaceExisting Whether to replace existing templates with the same name.
  * @returns A promise that resolves to the number of templates copied.
+ * @environment Needs review. Observed imports: `node:fs/promises`, `node:path`, `node:fs`.
  */
 export async function createDefaultTemplates(
   source: string,
@@ -95,25 +97,15 @@ export async function createDefaultTemplates(
 }
 
 /**
- * Restores missing default templates and organizes existing workspace templates.
+ * Restores missing default templates without changing existing workspace templates.
  * @param source The source directory containing the default templates.
  * @param destination The destination directory in the workspace.
  * @returns A promise that resolves when the initialization is complete.
+ * @environment Needs review. Observed imports: `node:path`, `node:fs/promises`, `node:fs`.
  */
 export async function initializeDefaultTemplates(
   source: string,
   destination: string,
 ): Promise<void> {
   await createDefaultTemplates(source, destination);
-  const defaults = await getDefaultTemplates(source);
-  const existing = await getWorkspaceTemplates(destination);
-  for (const [name, sourceFile] of defaults) {
-    const current = existing.get(name);
-    if (!current || path.dirname(current) !== destination) continue;
-    const target = path.join(destination, path.relative(source, sourceFile));
-    if (current === target) continue;
-    await fs.mkdir(path.dirname(target), { recursive: true });
-    await fs.copyFile(current, target, constants.COPYFILE_EXCL);
-    await fs.unlink(current);
-  }
 }

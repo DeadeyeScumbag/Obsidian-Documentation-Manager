@@ -9,6 +9,7 @@ import type { PanelState } from "../../documentationPanel";
  * @param param1.controlError An error from a watcher control action.
  * @param param1.onToggle Called to pause or resume the watcher.
  * @returns The watcher status section.
+ * @environment
  */
 export function WatcherStatus({
   watcher,

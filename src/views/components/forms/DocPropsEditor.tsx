@@ -368,25 +368,6 @@ function FieldGroup({
           )}
         </span>
       </legend>
-      {!isNew && (
-        <fieldset className="property-field">
-          <legend>Defaults scope</legend>
-          <div className="chip-bar">
-            {[undefined, ...sourceRoots].map((option) => (
-              <label className="chip-option" key={option ?? ""}>
-                <input
-                  type="radio"
-                  name={scopeName}
-                  checked={root === option}
-                  disabled={busy || hasChanges}
-                  onChange={() => onSelectRoot(option)}
-                />
-                <span>{option ?? "Global"}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-      )}
       {!fixed && root === undefined && editingName && (
         <label>
           <span>Name</span>
@@ -439,110 +420,133 @@ function FieldGroup({
           </select>
         </label>
       )}
-      {isList && singleDefault === undefined ? (
-        Array.isArray(listDefault) && isDocPropertyValue(type, listDefault) ? (
-          <ListDefaultEditor
-            values={listDefault}
-            options={uniqueOptions.filter(
-              (option): option is string | number =>
-                typeof option === "string" || typeof option === "number",
-            )}
-            constrained={constrained}
-            tags={type === "tags"}
-            disabled={busy}
-            onChange={(next) => {
-              setDefaultText(JSON.stringify(next));
-              dirty();
-            }}
-            onDraftChange={setListDraftPending}
-            onDirty={dirty}
-          />
-        ) : (
-          <span className="error">Invalid default list.</span>
-        )
-      ) : (
-        <label>
-          <span>Default value</span>
-          {singleDefault !== undefined ? (
-            <output>
-              {singleNeedsSave ? defaultText : String(singleOption)}
-            </output>
-          ) : name === "componentType" ? (
-            <select
-              value={effectiveDefault}
-              disabled={busy || !componentKinds.length}
-              onChange={(event) => {
-                setDefaultText(event.currentTarget.value);
-                dirty();
-              }}
-            >
-              {componentUnavailable && (
-                <option value={effectiveDefault} disabled>
-                  Unavailable: {effectiveDefault}
-                </option>
-              )}
-              {uniqueOptions.map((kind) => (
-                <option key={String(kind)} value={String(kind)}>
-                  {String(kind)}
-                </option>
+      <div className="property-row">
+        {!isNew && (
+          <fieldset className="property-field">
+            <legend>Defaults scope</legend>
+            <div className="chip-bar">
+              {[undefined, ...sourceRoots].map((option) => (
+                <label className="chip-option" key={option ?? ""}>
+                  <input
+                    type="radio"
+                    name={scopeName}
+                    checked={root === option}
+                    disabled={busy || hasChanges}
+                    onChange={() => onSelectRoot(option)}
+                  />
+                  <span>{option ?? "Global"}</span>
+                </label>
               ))}
-            </select>
-          ) : uniqueOptions.length > 1 ? (
-            <select
-              value={defaultText}
-              disabled={busy}
-              onChange={(event) => {
-                setDefaultText(event.currentTarget.value);
-                dirty();
-              }}
-            >
-              {!uniqueOptions.some(
-                (option) => String(option) === defaultText,
-              ) && (
-                <option value={defaultText} disabled>
-                  Unavailable: {defaultText}
-                </option>
-              )}
-              {uniqueOptions.map((option) => (
-                <option key={String(option)} value={String(option)}>
-                  {String(option)}
-                </option>
-              ))}
-            </select>
-          ) : type === "checkbox" ? (
-            <input
-              type="checkbox"
-              checked={defaultText === "true"}
-              disabled={busy}
-              onChange={(event) => {
-                setDefaultText(String(event.currentTarget.checked));
-                dirty();
-              }}
-            />
+            </div>
+          </fieldset>
+        )}
+        <div className="property-field doc-property-default">
+          {isList && singleDefault === undefined ? (
+            Array.isArray(listDefault) && isDocPropertyValue(type, listDefault) ? (
+              <ListDefaultEditor
+                values={listDefault}
+                options={uniqueOptions.filter(
+                  (option): option is string | number =>
+                    typeof option === "string" || typeof option === "number",
+                )}
+                constrained={constrained}
+                tags={type === "tags"}
+                disabled={busy}
+                onChange={(next) => {
+                  setDefaultText(JSON.stringify(next));
+                  dirty();
+                }}
+                onDraftChange={setListDraftPending}
+                onDirty={dirty}
+              />
+            ) : (
+              <span className="error">Invalid default list.</span>
+            )
           ) : (
-            <input
-              type={
-                type === "number"
-                  ? "number"
-                  : !fixed && type === "date"
-                    ? "date"
-                    : !fixed && type === "datetime"
-                      ? "datetime-local"
-                      : "text"
-              }
-              step={
-                type === "number" ? "any" : type === "datetime" ? 1 : undefined
-              }
-              value={defaultText}
-              disabled={busy}
-              onChange={(event) => {
-                setDefaultText(event.currentTarget.value);
-                dirty();
-              }}
-            />
+            <label>
+              <span>Default value</span>
+              {singleDefault !== undefined ? (
+                <output>
+                  {singleNeedsSave ? defaultText : String(singleOption)}
+                </output>
+              ) : name === "componentType" ? (
+                <select
+                  value={effectiveDefault}
+                  disabled={busy || !componentKinds.length}
+                  onChange={(event) => {
+                    setDefaultText(event.currentTarget.value);
+                    dirty();
+                  }}
+                >
+                  {componentUnavailable && (
+                    <option value={effectiveDefault} disabled>
+                      Unavailable: {effectiveDefault}
+                    </option>
+                  )}
+                  {uniqueOptions.map((kind) => (
+                    <option key={String(kind)} value={String(kind)}>
+                      {String(kind)}
+                    </option>
+                  ))}
+                </select>
+              ) : uniqueOptions.length > 1 ? (
+                <select
+                  value={defaultText}
+                  disabled={busy}
+                  onChange={(event) => {
+                    setDefaultText(event.currentTarget.value);
+                    dirty();
+                  }}
+                >
+                  {!uniqueOptions.some(
+                    (option) => String(option) === defaultText,
+                  ) && (
+                    <option value={defaultText} disabled>
+                      Unavailable: {defaultText}
+                    </option>
+                  )}
+                  {uniqueOptions.map((option) => (
+                    <option key={String(option)} value={String(option)}>
+                      {String(option)}
+                    </option>
+                  ))}
+                </select>
+              ) : type === "checkbox" ? (
+                <input
+                  type="checkbox"
+                  checked={defaultText === "true"}
+                  disabled={busy}
+                  onChange={(event) => {
+                    setDefaultText(String(event.currentTarget.checked));
+                    dirty();
+                  }}
+                />
+              ) : (
+                <input
+                  type={
+                    type === "number"
+                      ? "number"
+                      : !fixed && type === "date"
+                        ? "date"
+                        : !fixed && type === "datetime"
+                          ? "datetime-local"
+                          : "text"
+                  }
+                  step={
+                    type === "number" ? "any" : type === "datetime" ? 1 : undefined
+                  }
+                  value={defaultText}
+                  disabled={busy}
+                  onChange={(event) => {
+                    setDefaultText(event.currentTarget.value);
+                    dirty();
+                  }}
+                />
+              )}
+            </label>
           )}
-        </label>
-      )}
+        </div>
+      </div>
       {singleNeedsSave && (
         <button
           type="button"
@@ -685,6 +689,7 @@ function FieldGroup({
  * @param param1.onCancel Cancels creation.
  * @param param1.submitLabel The optional submit button label.
  * @returns The property creation form.
+ * @environment
  */
 export function DocPropertyCreationForm({
   componentKinds,
@@ -740,6 +745,7 @@ export function DocPropertyCreationForm({
  * @param param1.onDirty Reports unsaved changes.
  * @param param1.onClean Reports that pending edits were cancelled.
  * @returns The document property definitions editor.
+ * @environment Needs review. Observed imports: `react`, `../../../config/docProperties`.
  */
 export function DocPropsEditor({
   fields,

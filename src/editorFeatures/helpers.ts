@@ -24,6 +24,7 @@ import { readFile } from "../fileSync/fileSystem";
  * Maps a file-backed source document to its paired Markdown path.
  * @param document The source document.
  * @returns The paired Markdown path, or undefined if the document is outside the project.
+ * @environment Needs review. Observed imports: `../fileSync/paths`, `../config`.
  */
 export function getPairedMarkdownPath(
   document: vscode.TextDocument,
@@ -46,6 +47,7 @@ export function getPairedMarkdownPath(
  * Reads task completion statistics from a Markdown file.
  * @param markdownPath The Markdown file path.
  * @returns The completion statistics, or undefined if the file is missing.
+ * @environment Needs review. Observed imports: `../fileSync/fileSystem`, `../fileSync/errorHandling`.
  */
 export async function readCompletionStats(
   markdownPath: string,
@@ -63,6 +65,7 @@ export async function readCompletionStats(
  * Counts checked and total task checkboxes in Markdown.
  * @param markdown The Markdown content to inspect.
  * @returns The checked count, total count, and rounded completion percentage.
+ * @environment Needs review. Observed imports: `../config`.
  */
 export function countCompletionStats(markdown: string): {
   checked: number;
@@ -102,6 +105,7 @@ export interface CompletionHeading {
  * Extracts task checkboxes and their surrounding heading hierarchy.
  * @param markdown The Markdown content to inspect.
  * @returns The task entries with source lines and heading context.
+ * @environment Needs review. Observed imports: `../config`.
  */
 export function getCompletionTasks(markdown: string): CompletionTask[] {
   const tasks: CompletionTask[] = [];
@@ -182,6 +186,7 @@ export function getCompletionTasks(markdown: string): CompletionTask[] {
  * Finds the documentation root corresponding to a source file.
  * @param sourcePath The source file path.
  * @returns The documentation root, or undefined if no source root matches.
+ * @environment Needs review. Observed imports: `../config`, `../fileSync/paths`.
  */
 export function getDocumentationRootForSourceFile(
   sourcePath: string,
@@ -190,19 +195,10 @@ export function getDocumentationRootForSourceFile(
     .filter((root) => isInsideRoot(root, sourcePath))
     .sort((a, b) => b.length - a.length)[0];
   return sourceRoot
-    ? sourceRoot === sourcePath ? docRoot : joinPath(docRoot, getDocRelativePath(sourceRoot))
+    ? sourceRoot === sourcePath
+      ? docRoot
+      : joinPath(docRoot, getDocRelativePath(sourceRoot))
     : undefined;
-}
-
-/**
- * Reads aggregate task completion statistics for a documentation root.
- * @param root The documentation root to scan.
- * @returns The aggregate completion statistics.
- */
-export async function readRootCompletionStats(
-  root: string,
-): Promise<{ checked: number; total: number; percent: number }> {
-  return new RootCompletionCache(root).load();
 }
 
 export class RootCompletionCache {
@@ -214,6 +210,7 @@ export class RootCompletionCache {
   /**
    * Scans the root and replaces cached completion statistics.
    * @returns The aggregate completion statistics.
+   * @environment Needs review. Observed imports: `node:fs/promises`, `../fileSync/paths`, `../config`.
    */
   async load(): Promise<{ checked: number; total: number; percent: number }> {
     this.loaded = false;
@@ -243,6 +240,7 @@ export class RootCompletionCache {
    * Refreshes cached statistics after a file or directory changes.
    * @param target The changed path.
    * @returns The updated aggregate completion statistics.
+   * @environment Needs review. Observed imports: `../fileSync/paths`, `../config`, `node:fs/promises`, `../fileSync/errorHandling`.
    */
   async refresh(
     target: string,
@@ -308,6 +306,7 @@ export class RootCompletionCache {
 
 /**
  * Notifies listeners that header CodeLenses should be refreshed.
+ * @environment Needs review. Observed imports: `../config`.
  */
 export function refreshHeaderCodeLenses(): void {
   codeLensChangeEmitter.fire();

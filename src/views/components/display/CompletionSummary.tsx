@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from "react";
 import type { PanelState } from "../../documentationPanel";
 import type { CompletionTask } from "../../../editorFeatures/helpers";
 import { CompletionTaskList } from "./CompletionTaskList";
+import { ProgressSummaryLayout } from "./ProgressSummaryLayout";
 export { CompletionTaskList } from "./CompletionTaskList";
 
 type CompletionSummaryProps = {
@@ -13,6 +14,8 @@ type CompletionSummaryProps = {
   loading?: boolean;
   /** Whether to show only the progress bar and errors. */
   compact?: boolean;
+  /** Whether task changes are disabled. */
+  readOnly?: boolean;
   /** Tasks that can be shown and toggled in the expandable list. */
   tasks?: CompletionTask[];
   /** Error message to display beneath the completion details. */
@@ -50,16 +53,19 @@ function getCompletionText(
  * @param completion.label Label shown beside the completion percentage.
  * @param completion.loading Whether completion data is currently being loaded.
  * @param completion.compact Whether to hide the completion text and task list.
+ * @param completion.readOnly Whether task changes are disabled.
  * @param completion.tasks Tasks available in the expandable list.
  * @param completion.error Error message to display.
  * @param completion.onToggleTask Called when a task's checked state changes.
  * @returns The completion summary and optional task list.
+ * @environment Needs review. Observed imports: `react`, `./CompletionTaskList`.
  */
 export function CompletionSummary({
   completion,
   label = "Document completion:",
   loading = false,
   compact = false,
+  readOnly = false,
   tasks,
   error,
   onToggleTask,
@@ -79,69 +85,48 @@ export function CompletionSummary({
     return () => cancelAnimationFrame(frame);
   }, [completion?.percent, loading]);
   return (
-    <div className="completion completion-summary" aria-busy={loading}>
-      <div
-        className="completion-reveal"
-        data-expanded={!compact}
-        aria-hidden={compact}
-        inert={compact}
-      >
-        <div className="completion-heading">
-          <span>{label}</span>
-          <strong>{completionLabel}</strong>
-        </div>
-      </div>
-      <progress
-        aria-label={label}
-        max={100}
-        value={loading ? undefined : displayedPercent}
-      />
-      <div
-        className="completion-reveal"
-        data-expanded={!compact}
-        aria-hidden={compact}
-        inert={compact}
-      >
-        <div className="completion-caption-content">
-          {!!tasks?.length && onToggleTask ? (
-            <button
-              type="button"
-              className="muted completion-caption completion-toggle"
-              aria-expanded={expanded}
-              aria-controls={listId}
-              onClick={() => setExpanded((current) => !current)}
-            >
-              {caption}
-            </button>
-          ) : (
-            <span
-              className="muted completion-caption"
-              aria-hidden={!loading && !completion?.total}
-            >
-              {caption}
-            </span>
-          )}
-          {tasks && onToggleTask && (
-            <div
-              className="completion-reveal"
-              data-expanded={expanded}
-              aria-hidden={!expanded}
-              inert={!expanded}
-            >
-              <CompletionTaskList
-                id={listId}
-                tasks={tasks}
-                onToggleTask={onToggleTask}
-              />
-            </div>
-          )}
-        </div>
-      </div>
-      {error && (
-        <span className="error" role="alert">
-          {error}
+    <ProgressSummaryLayout
+      label={label}
+      progressLabel={label}
+      valueLabel={completionLabel}
+      value={loading ? undefined : displayedPercent}
+      compact={compact}
+      busy={loading}
+      footer={error && <span className="error" role="alert">{error}</span>}
+    >
+      {!!tasks?.length && onToggleTask ? (
+        <button
+          type="button"
+          className="muted completion-caption completion-toggle"
+          aria-expanded={expanded}
+          aria-controls={listId}
+          onClick={() => setExpanded((current) => !current)}
+        >
+          {caption}
+        </button>
+      ) : (
+        <span
+          className="muted completion-caption"
+          aria-hidden={!loading && !completion?.total}
+        >
+          {caption}
         </span>
       )}
-    </div>
+      {tasks && onToggleTask && (
+        <div
+          className="completion-reveal"
+          data-expanded={expanded}
+          aria-hidden={!expanded}
+          inert={!expanded}
+        >
+          <CompletionTaskList
+            id={listId}
+            tasks={tasks}
+            readOnly={readOnly}
+            onToggleTask={onToggleTask}
+          />
+        </div>
+      )}
+    </ProgressSummaryLayout>
   );
 }

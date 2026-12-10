@@ -17,6 +17,7 @@ import {
  * @param targetPath The source file path.
  * @param allowed The allowed component kinds.
  * @returns The inferred allowed kind, or undefined if no kind matches.
+ * @environment Needs review. Observed imports: `node:path`, `../../config`, `ts-morph`, `node:fs/promises`, `../../config/frameworks`.
  */
 export async function inferComponentType(
   targetPath: string,

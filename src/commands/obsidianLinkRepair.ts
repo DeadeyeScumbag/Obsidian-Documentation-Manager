@@ -28,7 +28,6 @@ import {
   maskObsidianComments,
 } from "../fileSync/markdown/templateSections";
 
-const REPAIR_MIGRATION_REVISION = 1;
 const SUGGESTION_SIMILARITY = 0.6;
 
 interface Note {
@@ -112,6 +111,7 @@ function headingRanges(markdown: string): Array<readonly [number, number]> {
  * Repairs existing Obsidian links in the project's markdown files.
  * This will attempt to resolve broken links by checking against known notes and their aliases.
  * @returns A promise that resolves with the result of the link repair operation, including the number of files processed, links repaired, and unresolved links.
+ * @environment Needs review. Observed imports: `../config`, `../fileSync/markdown/obsidianLinkUpdates`, `node:fs/promises`, `node:path`, `../fileSync/markdown/obsidianLinks`, `vscode`, `../fileSync/markdown/documentGuard`, `../fileSync/scheduling`, `../fileSync/fileSystem`, `../errorMessage`.
  */
 export async function repairExistingObsidianLinks(): Promise<
   LinkRepairResult | undefined
@@ -383,28 +383,4 @@ export async function repairExistingObsidianLinks(): Promise<
     links: repairedLinks,
     unresolved: unresolved.size,
   };
-}
-
-/**
- * Migrates existing Obsidian links for the given workspace.
- * This will attempt to repair any broken links in the markdown files within the documentation root.
- * @param storage The VS Code memento storage to track migration progress.
- * @param workspace The root path of the workspace to analyze.
- * @returns A promise that resolves when the migration is complete.
- */
-export async function migrateExistingObsidianLinks(
-  storage: vscode.Memento,
-  workspace: string,
-): Promise<void> {
-  const root = docRoot;
-  const key = `obsidianLinkRepair:${JSON.stringify([workspace, root])}`;
-  if (storage.get<number>(key) === REPAIR_MIGRATION_REVISION) return;
-  const result = await repairExistingObsidianLinks();
-  if (!result) return;
-  if (workspace !== projectRoot || root !== docRoot) {
-    throw new DocumentationChangedError(
-      "The documentation workspace changed during link repair.",
-    );
-  }
-  await storage.update(key, REPAIR_MIGRATION_REVISION);
 }

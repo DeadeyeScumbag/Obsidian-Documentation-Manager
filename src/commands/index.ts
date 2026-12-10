@@ -11,4 +11,4 @@ export {
   saveSyncSnapshot,
 } from "./startupSync";
 export { openPropsEditor } from "./propsEditor";
-export { repairExistingObsidianLinks, migrateExistingObsidianLinks } from "./obsidianLinkRepair";
+export { repairExistingObsidianLinks } from "./obsidianLinkRepair";

@@ -5,6 +5,7 @@ import { getRelPath, getAbsPath, isAbsolute } from "../paths";
  * Finds resolved imports and re-exports within the project.
  * @param targetPath The source file path.
  * @returns The project-relative dependency paths.
+ * @environment Needs review. Observed imports: `../paths`, `../../config`.
  */
 export function getDirectDependencies(targetPath: string): Set<string> {
   const absolutePath = getAbsPath(projectRoot, targetPath);

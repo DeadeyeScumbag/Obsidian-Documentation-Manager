@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type * as vscode from "vscode";
 
 const mocks = vi.hoisted(() => ({
   files: new Map<string, string>(),
@@ -53,10 +52,7 @@ vi.mock("node:fs/promises", () => ({
 vi.mock("../src/fileSync/fileSystem", () => ({ updateFile: mocks.update }));
 vi.mock("../src/fileSync/scheduling", () => ({ markInternalWrite: vi.fn() }));
 
-import {
-  migrateExistingObsidianLinks,
-  repairExistingObsidianLinks,
-} from "../src/commands/obsidianLinkRepair";
+import { repairExistingObsidianLinks } from "../src/commands/obsidianLinkRepair";
 
 const target = "/vault/docs/Target.md";
 const first = "/vault/docs/First.md";
@@ -203,33 +199,4 @@ describe("existing Obsidian link repair", () => {
     expect(mocks.files.get(second)).toBe("external change");
   });
 
-  it("persists successful scans but retries cancellations", async () => {
-    const values = new Map<string, unknown>();
-    const storage = {
-      get: (key: string) => values.get(key),
-      update: vi.fn(async (key: string, value: unknown) => {
-        values.set(key, value);
-      }),
-    } as unknown as vscode.Memento;
-    mocks.quickPick.mockResolvedValueOnce(undefined);
-    await migrateExistingObsidianLinks(storage, "/vault");
-    expect(storage.update).not.toHaveBeenCalled();
-    await migrateExistingObsidianLinks(storage, "/vault");
-    expect(storage.update).toHaveBeenCalledOnce();
-    mocks.quickPick.mockClear();
-    await migrateExistingObsidianLinks(storage, "/vault");
-    expect(mocks.quickPick).not.toHaveBeenCalled();
-  });
-
-  it("does not mark a failed scan as completed", async () => {
-    const storage = {
-      get: vi.fn(),
-      update: vi.fn(),
-    } as unknown as vscode.Memento;
-    mocks.update.mockRejectedValue(new Error("write failed"));
-    await expect(
-      migrateExistingObsidianLinks(storage, "/vault"),
-    ).rejects.toThrow("write failed");
-    expect(storage.update).not.toHaveBeenCalled();
-  });
 });

@@ -37,6 +37,7 @@ const PROPERTY_LABELS: Record<string, string> = {
  * @param targetPath The path to the target Markdown document.
  * @param sourcePath Optional path to the source Markdown document for resolving defaults.
  * @returns A promise that resolves when the properties editor has been opened and any changes have been applied.
+ * @environment Needs review. Observed imports: `../config`, `../fileSync/paths`, `vscode`, `node:fs/promises`, `yaml`, `../fileSync/markdown/blocks/docProps`, `../config/docProperties`, `../fileSync/markdown/blocks/yamlHeader`, `../fileSync/markdown/documentGuard`, `../fileSync/markdown/crud`, `../fileSync/markdown/obsidianLinkUpdates`, `../fileSync/scheduling`, `../fileSync/fileSystem`.
  */
 export async function openPropsEditor(
   targetPath: string,

@@ -49,10 +49,7 @@ vi.mock("../src/fileSync/tsParsing", () => ({
   getFunctionDescription: () => "",
 }));
 
-import {
-  auditProjectHealth,
-  ProjectHealthCache,
-} from "../src/commands/documentationHealth";
+import { ProjectHealthCache } from "../src/commands/documentationHealth";
 
 describe("project documentation health", () => {
   beforeEach(() => {
@@ -68,7 +65,7 @@ describe("project documentation health", () => {
     mocks.readFile.mockResolvedValue("export function activate() {}");
     mocks.getSourceFile.mockReturnValue({});
     mocks.stat.mockResolvedValue({ mtimeMs: 1, ctimeMs: 1, size: 1 });
-    const report = await auditProjectHealth();
+    const report = await new ProjectHealthCache().audit();
     expect(report.sourceCount).toBe(1);
     expect(report.files[0].filePath).toBe("/workspace/extension.ts");
     expect(report.files[0].findings?.[0].message).toContain("extension.md");
@@ -113,7 +110,7 @@ describe("project documentation health", () => {
     }));
     mocks.stat.mockResolvedValue({ mtimeMs: 1, ctimeMs: 1, size: 1 });
 
-    const report = await auditProjectHealth();
+    const report = await new ProjectHealthCache().audit();
 
     expect(report.score).toBe(60);
     expect(report.sourceCount).toBe(3);
@@ -146,7 +143,7 @@ describe("project documentation health", () => {
 
   it("reports scan failures rather than returning a partial summary", async () => {
     mocks.findFiles.mockRejectedValueOnce(new Error("Scan failed"));
-    await expect(auditProjectHealth()).rejects.toThrow("Scan failed");
+    await expect(new ProjectHealthCache().audit()).rejects.toThrow("Scan failed");
   });
 
   it("does not choose an arbitrary source when multiple files share a Markdown path", async () => {
@@ -160,7 +157,7 @@ describe("project documentation health", () => {
       filePath === markdownPath ? "[broken](missing.md)" : "source");
     mocks.getSourceFile.mockReturnValue({});
     mocks.stat.mockResolvedValue({ mtimeMs: 1, ctimeMs: 1, size: 1 });
-    const report = await auditProjectHealth();
+    const report = await new ProjectHealthCache().audit();
     const file = report.files.find((entry) => entry.filePath === markdownPath);
     expect(file?.sourceFilePath).toBeUndefined();
     expect(file?.findings).toHaveLength(1);

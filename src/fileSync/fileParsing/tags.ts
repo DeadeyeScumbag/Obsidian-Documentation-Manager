@@ -1,12 +1,10 @@
 import {
-  DEFAULT_DOC_PROPS,
   directImportsByFile,
   docRoot,
   FRONT_MATTER_REGEX,
   INCLUDE_WHERE_USED,
   getSourceProjects,
   projectRoot,
-  ROOT_PLATFORMS,
   getWatcherConfig,
 } from "../../config";
 import { sourceFileFilter } from "../../config/config";
@@ -14,7 +12,6 @@ import path from "node:path";
 import YAML from "yaml";
 import { markInternalWrite } from "../scheduling";
 import { getDocumentName, getDirectDependencies } from ".";
-import { DocProps } from "../../types";
 import {
   getRelPath,
   getDocRelativePath,
@@ -24,14 +21,25 @@ import {
   resInRoot,
 } from "../paths";
 import { readFile, updateFile } from "../fileSystem";
-import { mdLink, normalizePlatform } from "../markdown";
+import { mdLink } from "../markdown";
 import { isPathInSubtree } from "../indexing";
 import { YAML_HEADER_OPTIONS } from "../markdown/blocks/yamlHeader";
+
+interface WhereUsedIndex {
+  programs: object[];
+  filter: string;
+  sourceOrder: Map<string, number>;
+  reExports: Map<string, Set<string>>;
+  imports: Map<string, Set<string>>;
+}
+
+let whereUsedIndex: WhereUsedIndex | undefined;
 
 /**
  * Refreshes the where-used property of an existing source document when enabled.
  * @param targetPath The source file path.
  * @returns A promise that resolves after any necessary update.
+ * @environment Needs review. Observed imports: `../../config`, `../paths`, `../fileSystem`, `yaml`, `../markdown/blocks/yamlHeader`, `../scheduling`.
  */
 export async function refreshWhereUsedField(targetPath: string): Promise<void> {
   if (!INCLUDE_WHERE_USED) return;
@@ -76,6 +84,7 @@ export async function refreshWhereUsedField(targetPath: string): Promise<void> {
  * Updates dependency tracking and refreshes where-used entries for changed dependencies.
  * @param targetPath The source file path.
  * @returns A promise that resolves after dependent documents are refreshed.
+ * @environment Needs review. Observed imports: `../../config`, `.`.
  */
 export async function syncDependentWhereUsed(
   targetPath: string,
@@ -102,6 +111,7 @@ export async function syncDependentWhereUsed(
  * @param oldPath The previous source path.
  * @param newPath The new source path.
  * @returns The dependency paths whose where-used entries may have changed.
+ * @environment Needs review. Observed imports: `../indexing`, `../../config`.
  */
 export function remapDirectImportsSubtree(
   oldPath: string,
@@ -169,68 +179,55 @@ function collectAffectedDependencies(
  * Finds documentation links for consumers of a source file and its re-export chain.
  * @param targetPath The source file path.
  * @returns Links to included consumer documents, excluding test files.
+ * @environment Needs review. Observed imports: `../paths`, `../../config`, `../markdown`, `.`.
  */
 export function getWhereUsed(targetPath: string): string[] {
   const targetAbsolutePath = getAbsPath(projectRoot, targetPath);
-  const isIncludedSourceFile = sourceFileFilter(getWatcherConfig());
-  const sourceFiles = getSourceProjects().flatMap((project) =>
-    project
-      .getSourceFiles()
-      .filter((sourceFile) => {
-        const filePath = sourceFile.getFilePath();
-        const segments = path.relative(projectRoot, filePath).split(path.sep);
-        return (
-          isIncludedSourceFile(filePath) &&
-          !segments.slice(0, -1).some((segment) =>
-            ["test", "tests", "__tests__"].includes(segment.toLowerCase()),
-          ) &&
-          !/\.(?:test|spec)\.[cm]?[jt]sx?$/i.test(path.basename(filePath))
-        );
-      }),
+  const config = getWatcherConfig();
+  const projects = getSourceProjects();
+  const programs = projects.map(
+    (project) => project.getProgram().compilerObject,
   );
+  const filter = JSON.stringify([
+    projectRoot,
+    config.projectRoot,
+    config.ignoredDirectories,
+    config.ignoredFiles,
+    config.ignoreFileExtensions,
+    config.ignoreFileExtensionsConfigured,
+  ]);
+  if (
+    !whereUsedIndex ||
+    whereUsedIndex.filter !== filter ||
+    whereUsedIndex.programs.length !== programs.length ||
+    programs.some(
+      (program, index) => program !== whereUsedIndex?.programs[index],
+    )
+  ) {
+    whereUsedIndex = buildWhereUsedIndex(projects, programs, filter);
+  }
+  const { sourceOrder, reExports, imports } = whereUsedIndex;
   const reExportChain = new Set([targetAbsolutePath]);
+  const pending = [targetAbsolutePath];
+  for (let index = 0; index < pending.length; index++) {
+    for (const exporter of reExports.get(pending[index]) ?? []) {
+      if (reExportChain.has(exporter)) continue;
+      reExportChain.add(exporter);
+      pending.push(exporter);
+    }
+  }
 
-  // Walk backwards through barrels that re-export the target.
-  let addedReExport = true;
-  while (addedReExport) {
-    addedReExport = false;
-
-    for (const sourceFile of sourceFiles) {
-      if (reExportChain.has(sourceFile.getFilePath())) continue;
-
-      const reExportsTarget = sourceFile
-        .getExportDeclarations()
-        .some((declaration) =>
-          reExportChain.has(
-            declaration.getModuleSpecifierSourceFile()?.getFilePath() ?? "",
-          ),
-        );
-
-      if (reExportsTarget) {
-        reExportChain.add(sourceFile.getFilePath());
-        addedReExport = true;
-      }
+  const consumers = new Set<string>();
+  for (const dependency of reExportChain) {
+    for (const importer of imports.get(dependency) ?? []) {
+      if (!reExportChain.has(importer)) consumers.add(importer);
     }
   }
 
   const linksByPath = new Map<string, string>();
-
-  for (const sourceFile of sourceFiles) {
-    const sourcePath = sourceFile.getFilePath();
-
-    // The target and its barrel files aren't consumer documents.
-    if (reExportChain.has(sourcePath)) continue;
-
-    const importsTargetOrBarrel = sourceFile
-      .getImportDeclarations()
-      .some((declaration) =>
-        reExportChain.has(
-          declaration.getModuleSpecifierSourceFile()?.getFilePath() ?? "",
-        ),
-      );
-
-    if (!importsTargetOrBarrel) continue;
-
+  for (const sourcePath of [...consumers].sort(
+    (a, b) => sourceOrder.get(a)! - sourceOrder.get(b)!,
+  )) {
     const sourceRelativePath = getRelPath(projectRoot, sourcePath);
     const relativeMarkdownPath = toPosixPath(
       repExt(getDocRelativePath(sourceRelativePath), ".md"),
@@ -246,29 +243,55 @@ export function getWhereUsed(targetPath: string): string[] {
   return [...linksByPath.values()];
 }
 
-/**
- * Finds the most specific configured platform for a source path.
- * @param targetPath The project-relative source path.
- * @returns The matching platform or the default platform.
- */
-export function getDefaultPlatformForPath(
-  targetPath: string,
-): DocProps["Platforms"] {
-  const normalizedPath = toPosixPath(targetPath).replace(/^\/+/, "");
-
-  // Sort longest prefix first so more specific subpaths win (e.g., "mobile/ios" over "mobile").
-  const sortedRoots = [...ROOT_PLATFORMS.entries()].sort(
-    ([a], [b]) => b.length - a.length,
+function buildWhereUsedIndex(
+  projects: ReturnType<typeof getSourceProjects>,
+  programs: object[],
+  filter: string,
+): WhereUsedIndex {
+  const isIncludedSourceFile = sourceFileFilter(getWatcherConfig());
+  const sourceFiles = projects.flatMap((project) =>
+    project.getSourceFiles().filter((sourceFile) => {
+      const filePath = sourceFile.getFilePath();
+      const segments = path.relative(projectRoot, filePath).split(path.sep);
+      return (
+        isIncludedSourceFile(filePath) &&
+        !segments
+          .slice(0, -1)
+          .some((segment) =>
+            ["test", "tests", "__tests__"].includes(segment.toLowerCase()),
+          ) &&
+        !/\.(?:test|spec)\.[cm]?[jt]sx?$/i.test(path.basename(filePath))
+      );
+    }),
   );
-
-  for (const [rootPrefix, platform] of sortedRoots) {
-    if (
-      normalizedPath === rootPrefix ||
-      normalizedPath.startsWith(`${rootPrefix}/`)
-    ) {
-      return normalizePlatform(platform) ?? platform;
+  const reExports = new Map<string, Set<string>>();
+  const imports = new Map<string, Set<string>>();
+  const sourceOrder = new Map<string, number>();
+  for (const sourceFile of sourceFiles) {
+    const sourcePath = sourceFile.getFilePath();
+    if (!sourceOrder.has(sourcePath))
+      sourceOrder.set(sourcePath, sourceOrder.size);
+    for (const [declarations, reverse] of [
+      [sourceFile.getExportDeclarations(), reExports],
+      [sourceFile.getImportDeclarations(), imports],
+    ] as const) {
+      for (const declaration of declarations) {
+        const dependency = declaration
+          .getModuleSpecifierSourceFile()
+          ?.getFilePath();
+        if (!dependency) continue;
+        const dependents = reverse.get(dependency) ?? new Set<string>();
+        dependents.add(sourcePath);
+        reverse.set(dependency, dependents);
+      }
     }
   }
 
-  return DEFAULT_DOC_PROPS.Platforms;
+  return {
+    programs,
+    filter,
+    sourceOrder,
+    reExports,
+    imports,
+  };
 }

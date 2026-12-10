@@ -295,4 +295,32 @@ it("defers autosaves while text or multiline properties are focused", async () =
   );
   expect(screen.queryByRole("button", { name: "Remove priority" })).toBeNull();
   expect(screen.getByRole("textbox", { name: "note" })).toBeTruthy();
+
+  const thirdState = {
+    ...state,
+    propertiesFile: "/docs/third.md",
+    properties: [{ key: "note", type: "text", value: "old", options: [] }],
+  };
+  act(() => window.dispatchEvent(new MessageEvent("message", {
+    data: { type: "state", state: thirdState },
+  })));
+  postMessage.mockClear();
+  fireEvent.change(screen.getByRole("textbox", { name: "note" }), {
+    target: { value: "draft" },
+  });
+  act(() => window.dispatchEvent(new MessageEvent("message", {
+    data: { type: "state", state: { ...thirdState, previewReadOnly: true } },
+  })));
+  act(() => vi.advanceTimersByTime(1000));
+  expect(postMessage).not.toHaveBeenCalledWith(
+    expect.objectContaining({ type: "saveProperties" }),
+  );
+  expect(screen.getByRole("textbox", { name: "note" })).toHaveProperty("value", "draft");
+  act(() => window.dispatchEvent(new MessageEvent("message", {
+    data: { type: "state", state: thirdState },
+  })));
+  act(() => vi.advanceTimersByTime(401));
+  expect(postMessage).toHaveBeenCalledWith(expect.objectContaining({
+    type: "saveProperties", filePath: "/docs/third.md", values: { note: "draft" },
+  }));
 });

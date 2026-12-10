@@ -5,5 +5,4 @@ export {
   syncDependentWhereUsed,
   remapDirectImportsSubtree,
   getWhereUsed,
-  getDefaultPlatformForPath,
 } from "./tags";

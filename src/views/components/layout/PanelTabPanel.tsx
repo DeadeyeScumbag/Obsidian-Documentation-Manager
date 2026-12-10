@@ -18,6 +18,7 @@ interface PanelTabPanelProps extends PropsWithChildren {
  * @param param1.panelRef An optional reference to the panel element.
  * @param param1.children The panel content.
  * @returns The tab panel section.
+ * @environment
  */
 export function PanelTabPanel({
   id,

@@ -3,6 +3,7 @@
  * @param affected The set of initially affected files, which will be updated to include all dependents.
  * @param files A map of all files to consider.
  * @param graphs One or more dependency graphs mapping files to their dependencies.
+ * @environment
  */
 export function expandAffectedDependents(
   affected: Set<string>,

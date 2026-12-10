@@ -80,6 +80,7 @@ function highlightCss(source: string): ReactNode[] {
  * @param param1.onChange Receives changes to the draft.
  * @param param1.onBlur Receives the draft when the editor loses focus.
  * @returns The CSS style editor.
+ * @environment Needs review. Observed imports: `react`.
  */
 export function CssStyleEditor({
   label,

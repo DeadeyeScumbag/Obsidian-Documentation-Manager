@@ -78,6 +78,7 @@ function lineOffsets(markdown: string): number[] {
  * Parses Markdown into micromark events with table and math extensions.
  * @param markdown The Markdown content to parse.
  * @returns The parsed events.
+ * @environment Needs review. Observed imports: `micromark`, `micromark-extension-gfm-table`, `micromark-extension-math`.
  */
 export function markdownEvents(markdown: string) {
   return postprocess(
@@ -92,6 +93,7 @@ export function markdownEvents(markdown: string) {
  * @param markdown The Markdown content.
  * @param preserveColumns Whether masked characters should be replaced with spaces.
  * @returns The Markdown with comments masked.
+ * @environment
  */
 export function maskObsidianComments(
   markdown: string,
@@ -170,6 +172,7 @@ export function maskObsidianComments(
  * Masks comments and example-like Markdown constructs while preserving offsets.
  * @param markdown The Markdown content.
  * @returns The masked Markdown.
+ * @environment
  */
 export function maskMarkdownExamples(markdown: string): string {
   let masked = maskObsidianComments(markdown, true);
@@ -202,6 +205,7 @@ export function maskMarkdownExamples(markdown: string): string {
  * Parses and validates named template section markers.
  * @param markdown The Markdown content.
  * @returns The marked sections and their content offsets.
+ * @environment Needs review. Observed imports: `parse5`.
  */
 export function parseMarkedSections(markdown: string): MarkedSection[] {
   if (!markdown.includes("<!--")) return [];
@@ -273,6 +277,7 @@ export function parseMarkedSections(markdown: string): MarkedSection[] {
  * @param markdown The Markdown content.
  * @param includeContainerHeadings Whether to include headings inside containers.
  * @returns The sections with heading paths, offsets, and ambiguity flags.
+ * @environment
  */
 export function parseTemplateSections(
   markdown: string,
@@ -349,6 +354,7 @@ export function parseTemplateSections(
  * @param componentType The component kind associated with the template.
  * @param template The template Markdown.
  * @returns The template baseline.
+ * @environment Needs review. Observed imports: `node:crypto`.
  */
 export function createTemplateBaseline(
   componentType: string,
@@ -371,6 +377,7 @@ export function createTemplateBaseline(
  * Reads and removes template baseline metadata from a document header.
  * @param header The Markdown header.
  * @returns The header without baseline metadata and the decoded baseline, if present.
+ * @environment Needs review. Observed runtime references: `Buffer`.
  */
 export function readTemplateBaseline(header: string): {
   header: string;
@@ -397,6 +404,7 @@ export function readTemplateBaseline(header: string): {
  * @param header The Markdown header.
  * @param baseline The baseline to encode.
  * @returns The header with baseline metadata.
+ * @environment Needs review. Observed runtime references: `Buffer`.
  */
 export function addTemplateBaseline(
   header: string,

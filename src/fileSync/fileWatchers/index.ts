@@ -1,15 +1,15 @@
 export {
   hasSameSnapshot,
-  computeHash,
   computeFileHash,
 } from "./changeTracking";
 export {
   reconfigureDocumentationWatcher,
   startDocumentationWatcher,
   getDocumentationWatcherStatus,
+  onDidChangeDocumentationWatcherStatus,
   setDocumentationWatcherPaused,
 } from "./docWatcher";
-export { collectWatchedFiles } from "./fileTracking";
+export { collectWatchedFiles, walkWatchedFiles } from "./fileTracking";
 export {
   registerWatcherListeners,
   isInitialScanComplete,

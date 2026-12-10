@@ -3,7 +3,10 @@ import type * as vscode from "vscode";
 
 const mocks = vi.hoisted(() => ({
   markdownPath: "/workspace/My Vault/docs/notes/A & B.md",
-  document: { uri: { fsPath: "/workspace/src/example.ts" } },
+  document: {
+    uri: { scheme: "file", fsPath: "/workspace/src/example.ts" },
+    languageId: "typescript",
+  },
   openExternal: vi.fn(async () => true),
   readCompletionStats: vi.fn(async () => ({
     checked: 1,
@@ -13,6 +16,9 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("vscode", () => ({
+  TabInputCustom: class {},
+  TabInputText: class {},
+  TabInputWebview: class {},
   Range: class {},
   CodeLens: class {
     constructor(
@@ -22,7 +28,10 @@ vi.mock("vscode", () => ({
   },
   Uri: { parse: (value: string) => value },
   env: { openExternal: mocks.openExternal },
-  window: { activeTextEditor: { document: mocks.document } },
+  window: {
+    activeTextEditor: { document: mocks.document },
+    tabGroups: { activeTabGroup: { activeTab: undefined } },
+  },
 }));
 vi.mock("../src/config", () => ({
   codeLensChangeEmitter: { event: vi.fn() },
@@ -31,6 +40,10 @@ vi.mock("../src/config", () => ({
 vi.mock("../src/editorFeatures", () => ({
   getPairedMarkdownPath: () => mocks.markdownPath,
   readCompletionStats: mocks.readCompletionStats,
+}));
+vi.mock("../src/fileSync/fileWatchers", () => ({
+  isWatchedFile: () => true,
+  shouldIgnorePath: () => false,
 }));
 
 import { createHeaderCodeLensProvider } from "../src/editorFeatures/providers";

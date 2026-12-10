@@ -1,6 +1,12 @@
 import path from "node:path";
 import { isSourceEntryRoot } from "../../config/sourceEntries";
-import { docRoot, projectRoot, srcRoots, templateRoot } from "../../config";
+import {
+  docRoot,
+  DOCUMENTATION_INDEX_MODE,
+  projectRoot,
+  srcRoots,
+  templateRoot,
+} from "../../config";
 import {
   createMDFile,
   fsStat,
@@ -41,6 +47,7 @@ interface RootIndex {
   rootId: string;
   title: string;
   indexPath: string;
+  sourceRoots: string[];
 }
 
 interface IndexRegion {
@@ -55,8 +62,9 @@ interface MarkdownEntry {
 }
 
 /**
- * Refreshes the combined project documentation index and removes obsolete managed indexes.
+ * Refreshes documentation indexes for the configured scope and removes obsolete entries.
  * @returns A promise that resolves after the index is updated.
+ * @environment
  */
 export async function refreshDocumentationRootIndexes(): Promise<void> {
   const refresh = pendingIndexRefresh.then(refreshDocumentationRootIndexesNow);
@@ -68,16 +76,34 @@ async function refreshDocumentationRootIndexesNow(): Promise<void> {
   const root = docRoot;
   const workspace = projectRoot;
   const sourceRoots = [...srcRoots];
-  const indexes: RootIndex[] = sourceRoots.length ? [{
-    rootId: ".",
-    title: getBaseName(workspace),
-    indexPath: "projectIndex.md",
-  }] : [];
+  const mode = DOCUMENTATION_INDEX_MODE;
+  const groupedRoots = new Map<string, string[]>();
+  for (const sourceRoot of sourceRoots) {
+    const rootId =
+      mode === "project" || isSourceEntryRoot(sourceRoot)
+        ? "."
+        : toPosixPath(getDocRelativePath(sourceRoot)) || ".";
+    const roots = groupedRoots.get(rootId) ?? [];
+    roots.push(sourceRoot);
+    groupedRoots.set(rootId, roots);
+  }
+  const indexes: RootIndex[] = [...groupedRoots].map(([rootId, roots]) => ({
+    rootId,
+    title: rootId === "." ? getBaseName(workspace) : rootId,
+    indexPath:
+      rootId === "." ? "projectIndex.md" : `${rootId.replaceAll("/", "-")}.md`,
+    sourceRoots: roots,
+  }));
   const activeIndexPaths = new Set(
     indexes.map(({ indexPath }) => indexPath.toLocaleLowerCase()),
   );
+  if (activeIndexPaths.size !== indexes.length) {
+    throw new Error(
+      "Documentation index names collide. Rename the source roots or use project-wide indexes.",
+    );
+  }
 
-  verifyIndexContext(root, workspace, sourceRoots);
+  verifyIndexContext(root, workspace, sourceRoots, mode);
 
   const managedIndexes = await readManagedIndexes(root);
   const excludedPaths = new Set([
@@ -86,16 +112,20 @@ async function refreshDocumentationRootIndexesNow(): Promise<void> {
   ]);
 
   for (const index of indexes) {
-    verifyIndexContext(root, workspace, sourceRoots);
-    const documentationRoot = root;
+    verifyIndexContext(root, workspace, sourceRoots, mode);
+    const documentationRoot = await resInRoot(root, index.rootId);
     const filesByPath = new Map<string, MarkdownEntry>();
-    for (const sourceRoot of sourceRoots) {
+    for (const sourceRoot of index.sourceRoots) {
       const relativePath = getDocRelativePath(sourceRoot);
       if (isSourceEntryRoot(sourceRoot)) {
-        const markdownPath = relativePath.slice(0, -path.extname(relativePath).length) + ".md";
+        const markdownPath =
+          relativePath.slice(0, -path.extname(relativePath).length) + ".md";
         const stats = await fsStat(await resInRoot(root, markdownPath));
         if (stats?.isFile() && !excludedPaths.has(markdownPath)) {
-          filesByPath.set(markdownPath, { path: markdownPath, group: markdownPath });
+          filesByPath.set(markdownPath, {
+            path: markdownPath,
+            group: markdownPath,
+          });
         }
       } else {
         const files = await collectMarkdownFiles(
@@ -107,27 +137,36 @@ async function refreshDocumentationRootIndexesNow(): Promise<void> {
         for (const file of files) filesByPath.set(file.path, file);
       }
     }
-    const files = [...filesByPath.values()].sort((a, b) => comparePaths(a.path, b.path));
+    const files = [...filesByPath.values()].sort((a, b) =>
+      comparePaths(a.path, b.path),
+    );
     const content = renderRootIndex(index, files);
-    await writeRootIndex(root, workspace, sourceRoots, index, content);
+    await writeRootIndex(root, workspace, sourceRoots, mode, index, content);
   }
 
   for (const managed of managedIndexes) {
     if (activeIndexPaths.has(managed.relativePath.toLocaleLowerCase()))
       continue;
 
-    verifyIndexContext(root, workspace, sourceRoots);
+    verifyIndexContext(root, workspace, sourceRoots, mode);
     const content = removeIndexRegion(managed.content, managed.region);
     if (!content.trim()) {
       await remove(root, managed.relativePath, "file");
     } else {
-      await updateFile(root, managed.relativePath, ".md", content, async () =>
-        verifyIndexContext(root, workspace, sourceRoots),
+      const retained = replaceIndexRegion(
+        managed.content,
+        managed.region,
+        `${rootIndexStart(encodeRootId(managed.region.rootId))}\n${rootIndexEnd(encodeRootId(managed.region.rootId))}\n`,
       );
+      if (retained !== managed.content) {
+        await updateFile(root, managed.relativePath, ".md", retained, async () =>
+          verifyIndexContext(root, workspace, sourceRoots, mode),
+        );
+      }
     }
   }
 
-  verifyIndexContext(root, workspace, sourceRoots);
+  verifyIndexContext(root, workspace, sourceRoots, mode);
 }
 
 /**
@@ -254,6 +293,7 @@ function renderRootIndex(index: RootIndex, files: MarkdownEntry[]): string {
  * @param root The documentation root.
  * @param workspace The expected project root.
  * @param sourceRoots The expected source roots.
+ * @param mode The expected index mode.
  * @param index The index metadata.
  * @param generatedRegion The generated index content.
  * @returns A promise that resolves after the index is written.
@@ -262,16 +302,17 @@ async function writeRootIndex(
   root: string,
   workspace: string,
   sourceRoots: string[],
+  mode: typeof DOCUMENTATION_INDEX_MODE,
   index: RootIndex,
   generatedRegion: string,
 ): Promise<void> {
-  verifyIndexContext(root, workspace, sourceRoots);
+  verifyIndexContext(root, workspace, sourceRoots, mode);
   const indexPath = await resInRoot(root, index.indexPath);
   const stats = await fsStat(indexPath);
   if (!stats) {
     const created = await createMDFile(root, index.indexPath, generatedRegion);
     if (created) {
-      verifyIndexContext(root, workspace, sourceRoots);
+      verifyIndexContext(root, workspace, sourceRoots, mode);
       return;
     }
   } else if (!stats.isFile()) {
@@ -291,7 +332,7 @@ async function writeRootIndex(
   if (updated === existing) return;
 
   await updateFile(root, index.indexPath, ".md", updated, async () =>
-    verifyIndexContext(root, workspace, sourceRoots),
+    verifyIndexContext(root, workspace, sourceRoots, mode),
   );
 }
 
@@ -300,20 +341,23 @@ async function writeRootIndex(
  * @param root The expected documentation root.
  * @param workspace The expected project root.
  * @param sourceRoots The expected source roots.
+ * @param mode The expected index mode.
  */
 function verifyIndexContext(
   root: string,
   workspace: string,
   sourceRoots: string[],
+  mode: typeof DOCUMENTATION_INDEX_MODE,
 ): void {
   if (
     docRoot !== root ||
     projectRoot !== workspace ||
+    DOCUMENTATION_INDEX_MODE !== mode ||
     srcRoots.length !== sourceRoots.length ||
     sourceRoots.some((sourceRoot, index) => sourceRoot !== srcRoots[index])
   ) {
     throw new Error(
-      "The workspace or source roots changed during documentation index refresh.",
+      "The workspace, source roots, or index mode changed during documentation index refresh.",
     );
   }
 }

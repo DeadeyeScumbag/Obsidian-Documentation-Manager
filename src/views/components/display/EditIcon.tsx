@@ -1,6 +1,7 @@
 /**
  * Edit icon component
  * @returns JSX element representing an edit icon
+ * @environment
  */
 export function EditIcon() {
   return (

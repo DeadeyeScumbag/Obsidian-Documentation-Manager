@@ -11,6 +11,7 @@ import {
  * Initializes a dashboard webview with its loading layout and resource URIs.
  * @param view The webview view to initialize.
  * @param extensionUri The extension installation URI.
+ * @environment Needs review. Observed imports: `vscode`, `./dashboardLoading`.
  */
 export function initializeDashboardWebview(
   view: vscode.WebviewView,
@@ -62,6 +63,7 @@ export function initializeDashboardWebview(
  * @param load The function that loads the dashboard provider.
  * @param profile Records dashboard initialization phases.
  * @returns The deferred webview view provider.
+ * @environment Needs review. Observed imports: `vscode`, `../errorMessage`.
  */
 export function createDeferredDashboardProvider(
   extensionUri: vscode.Uri,

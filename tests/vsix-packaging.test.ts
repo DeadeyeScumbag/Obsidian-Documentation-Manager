@@ -83,6 +83,30 @@ describe("VSIX dependency packaging", () => {
     }
   });
 
+  it("excludes bundled editor dependencies but preserves their licenses and notices", () => {
+    for (const [name, license] of [
+      ["@tiptap/core", "LICENSE.md"],
+      ["@tiptap/pm", "LICENSE"],
+      ["@floating-ui/dom", "LICENSE"],
+      ["@types/react", "LICENSE"],
+      ["@types/react-dom", "LICENSE"],
+      ["@types/use-sync-external-store", "LICENSE"],
+      ["csstype", "LICENSE"],
+      ["fast-equals", "LICENSE"],
+      ["linkifyjs", "LICENSE"],
+      ["marked", "LICENSE.md"],
+      ["orderedmap", "LICENSE"],
+      ["prosemirror-view", "LICENSE"],
+      ["rope-sequence", "LICENSE"],
+      ["use-sync-external-store", "LICENSE"],
+      ["w3c-keyname", "LICENSE"],
+    ]) {
+      expect(isIncluded(`node_modules/${name}/package.json`), name).toBe(false);
+      expect(isIncluded(`node_modules/${name}/${license}`), name).toBe(true);
+    }
+    expect(isIncluded("node_modules/@tiptap/pm/THIRD_PARTY_LICENSES.md")).toBe(true);
+  });
+
   it("excludes bundled Markdown parsers and their dependencies but preserves licenses", () => {
     for (const [name, license] of [
       ["markdown-it", "LICENSE"],

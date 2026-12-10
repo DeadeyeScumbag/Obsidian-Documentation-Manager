@@ -20,6 +20,7 @@ function hasWeekInfo(
  * @param param1.onMonthChange Receives a newly selected month.
  * @param param1.onSelect Receives the selected date string.
  * @returns The review date calendar.
+ * @environment Needs review. Observed imports: `./reviewDate`.
  */
 export function ReviewCalendar({
   id,

@@ -17,10 +17,14 @@ Open in Obsidian links use the document's absolute path, so Obsidian can select 
 ### ODM Dashboard
 
 The sync status shows the currently syncing file and the number of files remaining. It and the source and documentation watcher statuses stay above the tab bar at the bottom of the dashboard. Each watcher has its own pause/play button. Already queued work finishes while paused; changes are caught up when the watcher resumes in the same session. The documentation watcher also handles template changes; pausing the source watcher does not pause template updates or manual sync. If the active workspace changes while paused, return to the indicated workspace to resume its buffered changes.
-The dashboard shows placeholders while properties and root completion load in the background; root task counts update when Markdown files are saved or changed on disk.
+The dashboard shows placeholders while properties and root completion load in the background; root task counts update when Markdown files are saved or changed on disk. Completion covers the active tracked file's documentation root, or the configured documentation root when no tracked file is active.
+The Document card shows the same properties, completion, health, and actions when either a watched source file or its paired Markdown file is active. Markdown files must have exactly one matching watched, non-ignored source file; missing or ambiguous matches are reported. The card reads saved Markdown, so save open edits before changing properties or tasks.
+The cards continue to follow the selected source or Markdown editor while the Output panel is focused.
+When Markdown is reopened as a preview editor, both cards continue to use that file. For **Open Preview** and **Open Preview to the Side**, VS Code does not expose the previewed file to the dashboard, so it shows the last document as a read-only snapshot with a warning until a source or Markdown editor is selected.
+While a health issue or collision remediation editor is selected, both cards show its document read-only, including when the activity panel has focus, until you return to a source or Markdown editor.
 Collapsing the Project or Document card hides its labels and details while keeping its progress bars visible. Click the card outside its controls to expand or collapse it.
 Expanded and collapsed states are retained when switching dashboard tabs or hiding the dashboard, and reset when the extension initializes.
-Project health averages the document health scores of all watched source files, including missing documents as 0%. Expand **View affected files** to open the linked source file, or the Markdown file if no unique source is available. Hover over or keyboard-focus a file for one second to see its complete issue list in a popup. The list scrolls above 10rem, and the popup can scroll independently. Broken links in other Markdown files are listed but do not change the average. The audit updates when watched files change.
+Project health averages the document health scores of all watched source files, including missing documents as 0%. Expand **View affected files** to open the linked source file, or the Markdown file if no unique source is available. Hover over or keyboard-focus a file for one second to see its issues in a non-interactive popup; long issue lists may be clipped. The affected-files list scrolls above 10rem. Broken links in other Markdown files are listed but do not change the average. The audit updates when watched files change. During queued source syncs, health scans and sync-triggered property refreshes wait until the queue drains.
 Project health caches file hashes and audit results in workspace storage across sessions. Unchanged source files reuse their results, and link results are reused when their inputs match; file contents are not stored in the cache.
 Use **Sync all documentation** in the Activity tab to queue regeneration for all watched source files. Its queued-files message clears when no files remain queued or syncing; errors remain visible.
 Click the current document's task count to expand its checkboxes grouped under collapsible Markdown headings and update them in the paired Markdown file. To Do headings are omitted; their direct tasks appear as rows. Each heading's Clear button unchecks its tasks, including those under nested headings. Save any open edits in VS Code or Obsidian first; ODM cannot see unsaved Obsidian edits.
@@ -28,11 +32,16 @@ Click the current document's task count to expand its checkboxes grouped under c
 #### Obsidian Document Properties Tab
 
 The web view places configured custom Document Properties below the default properties, using source-root defaults when a field is missing from the YAML header. Existing unconfigured properties are displayed using their stored value types; unsupported values are shown read-only and preserved. Use **Add property** in the current document properties card to add a text, number, checkbox, or list field to that document only. Use the × button beside a document-only property to remove it and its value; save pending property edits first. Changes automatically update the YAML header while preserving manually entered fields.
+Status remains manually assigned. The built-in statuses are `alpha`, `beta`, `in-review`, `production`, and `deprecated`.
 Click the last reviewed date field to open the themed calendar, or type a date in `YYYY-MM-DD` format while it is open; separators are added as each segment is completed. Use **Today** to enter the current date. Pasting into the date field is disabled.
 
 #### ODM Settings Tab
 
 The Activity tab shows the current document properties' save status. The Dashboard's Settings tab groups extension settings into expandable sections and lets you choose the default component type from scanned Markdown templates. Use **Markdown Generation** to include non-exported functions and non-public class methods in generated documentation. Edit ordinary text list entries with the edit button; press Enter or leave the entry to save. Directory paths are displayed and changed using a folder browser.
+
+**Root frameworks** shows frameworks detected from each root's nearest package manifest alongside its name. The selector sets a fallback override independently of the detected list.
+
+Under **Editor Settings**, enable **Open Markdown as preview** to set VS Code's Markdown Preview as the default for `*.md` in the current workspace. Turning it off removes that workspace association; inherited settings still apply. Other associations are preserved, and an existing workspace association for `*.md` must be removed before enabling it. The preview is read-only; reopen the file as source to edit it.
 
 Cell styles accept multiline CSS declarations with syntax highlighting. Invalid declarations show an error and are not saved. Text fields save after you leave them.
 Edit property table header cells as groups under **Props table header**. New cells default their content to the ID with its first character capitalized. Cells can be added or removed; the generated table body still has five fixed columns. Header cells are always rendered as headers.
@@ -45,9 +54,9 @@ Built-in and custom document properties share the `source-doc-watcher.docProps` 
 
 Document Properties setting changes made while the Settings tab is open queue a resync without running it until you return to Activity or close the dashboard or workspace. Other watcher and settings syncs continue normally.
 
-Use each property's **Defaults scope** chips to edit its global default or overrides for a tracked source root. An unset or cleared root override uses the global default; the most specific tracked root is used for nested roots. Use **Use global default** to clear an override. In settings JSON, overrides are stored as `rootDefaults`, for example `"rootDefaults": { "src": "high" }`; `null` explicitly restores global inheritance. The deprecated `rootPlatforms` mapping no longer affects generated documents; configure platform defaults in `docProps` instead.
+Use each property's **Defaults scope** chips to edit its global default or overrides for a tracked source root. An unset or cleared root override uses the global default; the most specific tracked root is used for nested roots. Use **Use global default** to clear an override. In settings JSON, overrides are stored as `rootDefaults`, for example `"rootDefaults": { "src": "high" }`; `null` explicitly restores global inheritance.
 
-Existing `defaultDocProps`, `customDocProps`, `docStatuses`, `platforms`, `customDocPropOptions` and `defaultComponentType` values are migrated automatically. An explicit component property default takes precedence over the old standalone default. Migrated explicit defaults must have matching templates. Options without an existing property become text fields with the first option as their default. Rename conflicting custom properties before migration. Generated source links, component types, platforms and review metadata may be derived from the source or current context; their generated values must satisfy any configured constraints.
+Configure document properties through `source-doc-watcher.docProps`; legacy property settings and automatic settings migration are not supported. Generated source links, component types, platforms and review metadata may be derived from the source or current context; their generated values must satisfy any configured constraints.
 
 ### Automatic Parent / Child Linking
 
@@ -58,11 +67,13 @@ Generated `Author` and `whereUsed` frontmatter properties can be enabled or disa
 
 ODM extracts function names, arguments, comments, and return types from your source code, parses them into headings and tables, and inserts them into the generated Markdown file.
 
-Each documented function has a top-level heading with its name and a `Props` section. Its description is populated from JSDoc directly above the declaration and refreshed from source on sync.
+Each documented function has a top-level heading with its name and a `Props` section. Its description is populated from JSDoc directly above the declaration and refreshed from source on sync. Each function section ends with a divider and two line breaks.
+
+Function sections include a return type and description together, plus side effects, failure behavior, and environment requirements. ODM reads these from JSDoc `@returns`, `@sideEffects`, `@throws`/`@exception`, and `@environment` tags. Missing details are marked **Needs review**; observed calls and literal throw messages are hints, not verified behavior. Edit the marked details in Markdown or add the JSDoc tags; manual Markdown edits are preserved on sync by default. Shared `## Behavior contract` sections are omitted from templates and removed from existing documents on sync, including customized content and nested sections.
 
 By default, ODM documents exported file-level functions and public methods of exported classes. Enable **Include Non Exported Functions** (`source-doc-watcher.includeNonExportedFunctions`) to also include non-exported file-level functions and all class methods, including non-public ones. Nested functions are not included. Method headings use names such as `Service.run`; instance examples use an `instance` placeholder. When functions are excluded, their sections are retained in hidden Markdown metadata so manual edits can be restored if they are included again.
 
-Saving a watched TypeScript or JavaScript source file automatically adds missing JSDoc blocks and completes missing parameter and return tags for exported functions and public methods of exported classes. Manual document and full-sync actions also complete JSDoc before generating Markdown. Full sync requires source files with unsaved edits to be saved first; background startup and settings syncs do not independently rewrite source comments.
+Saving a watched TypeScript or JavaScript source file automatically adds missing JSDoc blocks and completes missing parameter, return, and environment tags for exported functions and public methods of exported classes. Environment tags are blank when no evidence is found; otherwise they list directly referenced imports and runtime APIs as **Needs review** hints, not verified requirements. Review and update the tag manually; existing tags are preserved and hints are not refreshed automatically. Manual document and full-sync actions also complete JSDoc before generating Markdown. Full sync requires source files with unsaved edits to be saved first; background startup and settings syncs do not independently rewrite source comments.
 
 Existing descriptions and tags are preserved. Destructured parameters receive a parent name and property paths such as `param1.user.name`; existing documented parent names are reused. Aliases use their original property names, array bindings use indexes, and defaults and named rest parameters are supported. Object rest bindings and dynamic computed keys are covered by their parent parameter rather than invented property names. Generated descriptions are left blank for you to fill in. Missing JSDoc descriptions on existing lines are underlined as warnings while editing watched source files. Documentation health also reports missing parameter descriptions and missing return descriptions for functions that return a value. **ODM: Generate JSDoc for Undocumented Functions** also works on demand, completing existing blocks and including non-exported file-level functions and class methods.
 
@@ -97,21 +108,28 @@ For example, the rendered document includes:
 ### Usage example
 
 ```ts
-Button(props);
+// Replace argument placeholders with values from your application.
+// props: ButtonProps (required)
+const result = Button(props);
+// result: string
 ```
 
 <!-- DOC-BODY -->
 
-## Behavior contract
+# To Do
 
 ...template content...
 ````
 
 This excerpt is simplified: the generated Markdown uses an HTML table and ID markers to support later syncs. Template sections depend on the selected component type.
 
-Each function's props section also includes an editable TypeScript call example. Parameter names are placeholders; destructured parameters use placeholders such as `arg1`. Keep the example's ID markers intact to preserve edits during source sync.
+Each function's props section includes an editable usage example. ODM uses JSDoc `@example` content when available; otherwise it generates a call scaffold with parameter types, defaults, and return or async handling. For PascalCase JSX components and anonymous default function components with a directly returned JSX expression, including React, Next.js, and React Native components, it generates JSX usage with explicit known props and a schematic of nested components, omitting HTML elements, props, and conditions. Unknown props use a spread placeholder. Arguments are placeholders, not invented values. Unchanged generated examples refresh on sync, while edited examples are preserved by default. Keep the example's ID markers intact.
 
-You can also edit the description cell in the generated Markdown table directly; keep its surrounding ID markers intact. On source sync, a source JSDoc description takes precedence; otherwise, the existing description is preserved. Preserved descriptions are matched by property name across the document, so functions sharing a property name cannot reliably retain different manual descriptions.
+New documents do not receive a default shared example. An existing unchanged shared placeholder is removed once every selected function has a nonempty fenced code example and no function sections are excluded; customized examples are preserved.
+
+You can edit generated Markdown tables directly; keep their surrounding ID markers intact. Each function's property table is resolved as a whole, independently of other functions.
+
+Under **Markdown Generation**, **Markdown Collision Remediation** is on by default and prompts during sync to choose original or generated content, including descriptions, tables, return information, and examples. Sections differing only in whitespace or line wrapping automatically keep the version with more lines; ties keep the existing version. Turn it off to preserve other manual edits without prompting. You can edit the selected text before accepting. Cancel leaves the document unchanged. ODM stores hashes of generated and selected content in the document so a retained choice is prompted again only when either version changes. Older documents without a baseline treat differing content conservatively as a possible manual edit. Template-body conflicts continue to use their existing resolution behavior.
 
 ### Markdown Templating
 
@@ -138,7 +156,7 @@ Module names also match subpaths, such as `custom-framework/client`. Framework n
 
 For checks shared by related component types, place directives such as `<!-- odm:include:react-native-list -->` at the very start of a component template, one per line. ODM inserts the corresponding `_fragments/react-native-list.md` after the component content and before the framework checklist; directives do not appear in generated documents. Fragment names use letters, numbers, hyphens, or underscores. Nested and duplicate includes are not supported.
 
-On startup, ODM restores missing default templates and shared checklists in the configured template directory without replacing existing files. Defaults are organized under `shared`, `react`, `react-native`, and `nextjs`, with `generic` at the root. Existing flat templates matching a default are moved into its folder on startup without changing their contents or component type; other custom templates remain in place. Duplicate names are reported rather than overwritten.
+On startup, ODM restores missing default templates and shared checklists in the configured template directory without replacing or relocating existing files. Defaults are organized under `shared`, `react`, `react-native`, and `nextjs`, with `generic` at the root. Duplicate names are reported rather than overwritten.
 
 Run **ODM: Re-create Default Templates** to restore missing templates immediately or replace existing defaults; if defaults already exist, choose whether to replace them or create only the missing files. Missing shared checklists prevent generation and must be restored. If startup setup fails, use the same command to retry.
 
@@ -161,23 +179,28 @@ On first startup, ODM scans the configured source directories and creates paired
 
 During startup and full syncs, ODM deletes a paired Markdown file when its linked source is ignored, including any notes in that file. Documents without a matching source link and documents shared with a watched source are preserved. Save open Markdown edits before cleanup.
 
-ODM maintains one `projectIndex.md` directly under the configured documentation root. It combines relative Markdown links from all tracked source roots and package entry files, groups them by documentation subfolder, and refreshes when documents are added or removed. Older generated per-root indexes are retired on refresh, preserving any text outside their generated sections. The new index also preserves text outside its generated section; an existing unmarked `projectIndex.md` is never overwritten.
+Use **Project-wide index** under **Settings → Markdown Generation** (`source-doc-watcher.indexMode`):
+
+- **Off — `per-root`** (default): each documentation root has its own index directly under the documentation directory, such as `src.md` or `apps-web.md` for `apps/web/src`. Workspace-root package entry files share a separate `projectIndex.md`.
+- **On — `project`**: one `projectIndex.md` combines all tracked source roots and package entry files.
+
+Indexes contain relative Markdown links grouped by subfolder and refresh when documents are added or removed. Switching modes removes obsolete generated entries while preserving user notes; empty ownership markers are retained alongside notes so switching back is safe. Unmarked files are never overwritten, and colliding per-root index names are reported rather than combined or overwritten.
 
 After sync work completes, ODM saves source hashes and dependency metadata in VS Code workspace storage. On later startups, it skips unchanged files with existing documentation and syncs changed files and affected dependents. Changed sync settings or templates, document migration changes, and an interruption during sync trigger a full sync. The **ODM: Sync All Documentation** command also forces a full sync. Manual edits are preserved as described below, but changing a document's component type regenerates the document after confirmation.
 
 ### Backups and Recovery
 
-ODM does not keep a persistent backup of replaced Markdown files. File replacement uses a temporary backup for rollback, which is removed after a successful replacement.
+Before sync replaces an existing document, ODM stores one previous copy in VS Code workspace storage. The Document card's **Restore previous document** button replaces the entire document with that copy after confirmation; linked documents are not restored. The button becomes available after a backup is created and cannot recover changes made before this feature was enabled. Non-sync edits and newly created documents do not create backups.
 
 Use version control or another independent backup for both source files and documentation. To recover a file, pause the relevant watchers, restore it from your backup, and review it before resuming synchronization. Save open edits first and review any conflict prompts when syncing again.
 
 ### User Generated Markdown Preservation
 
-ODM tracks template baselines in hidden document metadata and syncs sections by heading. Unchanged sections receive template updates; manual edits are preserved when the template section is unchanged. When both versions changed, or a template section was removed, choose which document sections to keep. If a removed parent is not kept, retained children are reparented. Existing documents without a baseline prompt when their content differs from the template. Cancelling leaves that document unchanged. Save any unsaved Markdown edits before syncing; sync stops if the document or template changes while conflicts are resolved.
+ODM tracks template baselines in hidden document metadata and syncs sections by heading. Unchanged sections receive template updates; manual edits are preserved when the template section is unchanged. When both versions changed, or a template section was removed, choose which document sections to keep and optionally edit the selected text. If a removed parent is not kept, retained children are reparented. Existing documents without a baseline prompt when their content differs from the template. Cancelling leaves that document unchanged. Save any unsaved Markdown edits before syncing; sync stops if the document or template changes while conflicts are resolved.
 
 Changing a document's component type requires confirmation to regenerate the entire document from source and defaults, discarding all user edits. Cancel restores the previous type. Direct frontmatter changes are detected on sync when the previous type is recorded in the baseline or component marker. Regeneration leaves affected Obsidian links unchanged and warns when they may need repair.
 
-Each conflicting section shows two side-by-side cards containing its **Original text** and **Generated text**. Click a card to select that section's version, then choose **Accept** to apply the selections. Original text is selected initially; missing and empty sections are identified explicitly. For removed sections, choosing the missing generated text removes that section. New template sections are displayed separately and added automatically; existing marked content may replace their template text. There is no text input. **Cancel** leaves the current document unchanged. **Skip All** also skips later template-conflict prompts in the same sync, leaving those documents unchanged; documents without conflicts continue syncing. A new sync prompts normally again.
+Each conflicting section shows two side-by-side cards containing its **Original text** and **Generated text**, with changed lines lightly shaded and changed words highlighted more strongly. Click a card to select and edit that section's version in place, then choose **Accept** to apply the selections. Text inputs automatically fit their content without internal scrollbars. Remediation and issue editor tabs use the activity panel's slim, auto-hiding page scrollbar, with dragging and keyboard support. Original text is selected initially; missing and empty sections are identified explicitly. For removed sections, choosing the missing generated text removes that section. New template sections are displayed separately and added automatically; existing marked content may replace their template text. **Cancel** leaves the current document unchanged. **Skip All** also skips later template-conflict prompts in the same sync, leaving those documents unchanged; documents without conflicts continue syncing. A new sync prompts normally again.
 
 Headings inside lists and blockquotes, including callouts, remain part of their surrounding top-level section. Obsidian `%%` comments do not create section headings or markers. When marked content moves into or out of a callout, its quote prefixes are adapted.
 
@@ -193,7 +216,7 @@ Editable notes
 
 When a heading or block ID disappears during sync, ODM offers replacement targets for identifiable links in the documentation root. Ambiguous links and links in properties are reported for manual review. Linked documents are checked for changes before writing; if a multi-file update fails, ODM reports any partial updates.
 
-After the initial sync, ODM scans existing documentation once for broken links with identifiable destinations. Choose a replacement or leave each group unchanged; suggestions are not applied automatically. Ambiguous links and links in properties or headings are reported for manual review. Cancelled or failed scans can be retried on startup or with **ODM: Repair Broken Obsidian Links**. Save open Markdown edits before repairing links.
+Run **ODM: Repair Broken Obsidian Links** to scan documentation for broken links with identifiable destinations. Choose a replacement or leave each group unchanged; suggestions are not applied automatically. Ambiguous links and links in properties or headings are reported for manual review. Link repair does not run automatically on startup. Save open Markdown edits before repairing links.
 
 ## Requirements
 
@@ -259,8 +282,9 @@ Run these commands from the VS Code Command Palette:
 - **ODM: Generate or Update** — generate or update documentation for the active source file.
 - **ODM: Generate or Update All** and **ODM: Sync All Documentation** — force a full documentation sync.
 - **ODM: Generate JSDoc for Undocumented Functions** — add editable JSDoc skeletons and complete missing parameter and return tags in existing blocks in the active TypeScript or JavaScript file.
-- **ODM: Check Documentation Health** — find missing paired documents, JSDoc function, parameter or return descriptions, empty generated descriptions or usage examples, and broken internal links. Select a finding to open its location.
-- The dashboard also shows a weighted health score for the active document and an expandable audit with clickable finding locations. A missing paired document scores 0; otherwise documentation checks are normalized by their configured weights. Test results are not included.
+- **ODM: Check Documentation Health** — find missing paired documents, JSDoc function, parameter or return descriptions, empty generated descriptions or usage examples, missing or unreviewed function contract details, and broken internal links. Select a finding to open its location.
+- The dashboard also shows a weighted health score for the active document and an expandable audit with clickable findings. Selecting a finding opens an editor tab; missing documents are generated directly. Save applies the verified edit, while Cancel or closing the tab discards unsaved changes. A save already in progress may finish after the tab closes. Completion stats stay above the findings list, which scrolls above 10rem. A missing paired document scores 0; otherwise documentation checks are normalized by their configured weights. Test results are not included.
+- Health percentages and audit check rows are red at 50% or less, orange above 50% through 75%, yellow above 75% but below 100%, and green at 100%. Issue links use severity colors: red for missing documents and broken links, orange for missing JSDoc, descriptions, or function details, and yellow for missing examples. Affected-file links use their highest issue severity.
 - Link checks resolve relative paths, documentation-root paths, and links to notes in the containing Obsidian vault.
 - **ODM: Repair Broken Obsidian Links** — scan documentation and choose replacements for identifiable broken links.
 - **ODM: Open Documentation Properties Editor** — open the properties editor for the active source file's paired Markdown document.

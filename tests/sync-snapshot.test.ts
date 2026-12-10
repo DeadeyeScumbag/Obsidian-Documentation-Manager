@@ -230,22 +230,6 @@ describe("source sync snapshots", () => {
     await expect(fingerprint).resolves.toEqual(expect.any(String));
   });
 
-  it("invalidates snapshots created before the existing-document migration", async () => {
-    const legacy = createHash("sha256")
-      .update(
-        JSON.stringify({
-          version: "1.0.0",
-          config: mocks.config,
-          hashes: [
-            ["/workspace/templates/generic.md", "template-v1"],
-            ["/workspace/tsconfig.json", "tsconfig-v1"],
-          ],
-        }),
-      )
-      .digest("hex");
-    expect(await getSyncFingerprint("1.0.0")).not.toBe(legacy);
-  });
-
   it("reports and discards malformed snapshots", async () => {
     const storage = new MemoryMemento();
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);

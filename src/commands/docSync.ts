@@ -44,15 +44,18 @@ import {
   collectWatchedFiles,
   isWatchedFile,
   shouldIgnorePath,
+  walkWatchedFiles,
 } from "../fileSync/fileWatchers";
 
 const MAX_PENDING_SYNC_EVENTS = 64;
+const MAX_CONCURRENT_FILE_READS = 8;
 
 /**
  * Synchronizes the documentation for a single source file.
  * Completes missing JSDoc and queues the saved source file for synchronization.
  * @param document The text document representing the source file to synchronize.
  * @returns The relative path of the synchronized source file.
+ * @environment Needs review. Observed imports: `../config`, `../fileSync/paths`, `../fileSync/fileWatchers`, `./jsDocEdits`, `../fileSync/scheduling`, `../fileSync/fileSystem`, `../fileSync/indexing`.
  */
 export async function syncFileDocumentation(
   document: TextDocument,
@@ -95,6 +98,7 @@ export async function syncFileDocumentation(
  * Optionally generates JSDoc comments before queueing synchronization and updates the documentation indexes.
  * @param generateJsDoc Whether to generate JSDoc comments for the source files before synchronization.
  * @returns The number of source files that were synchronized.
+ * @environment Needs review. Observed imports: `../fileSync/scheduling`, `./ignoredDocumentation`, `../fileSync/indexing`, `vscode`, `./jsDocEdits`, `../fileSync/fileSystem`, `../fileSync/markdown`.
  */
 export async function syncAllDocumentation(
   generateJsDoc = false,
@@ -105,27 +109,77 @@ export async function syncAllDocumentation(
 
   let count = 0;
   const enqueueFileEvent = createBackpressuredFileEventQueue();
-  await forEachWatchedSourceFile(async (absolutePath, relativePath, stats) => {
-    if (generateJsDoc) {
-      const vscode = await import("vscode");
-      const { completeSourceJsDoc } = await import("./jsDocEdits");
-      const document = await vscode.workspace.openTextDocument(
-        vscode.Uri.file(absolutePath),
-      );
-      if (document.isDirty) {
-        throw new Error(
-          `Save the source file before syncing all documentation: ${absolutePath}`,
-        );
+  const preparations: {
+    path: string;
+    completion: Promise<void>;
+  }[] = [];
+  const preparingPaths = new Set<string>();
+  let failure: { error: unknown } | undefined;
+  const enqueueNext = async () => {
+    const preparation = preparations.shift();
+    if (!preparation) return;
+    await preparation.completion;
+    preparingPaths.delete(preparation.path);
+    if (failure) throw failure.error;
+  };
+  try {
+    for (const root of srcRoots) {
+      for await (const absolutePath of walkWatchedFiles(root)) {
+        while (
+          preparations.length >= MAX_CONCURRENT_FILE_READS ||
+          preparingPaths.has(absolutePath)
+        )
+          await enqueueNext();
+        if (failure) throw failure.error;
+        preparingPaths.add(absolutePath);
+        const result = (async () => {
+          let stats = await fsStat(absolutePath);
+          if (!stats?.isFile()) return undefined;
+          if (generateJsDoc) {
+            const vscode = await import("vscode");
+            const { completeSourceJsDoc } = await import("./jsDocEdits");
+            const document = await vscode.workspace.openTextDocument(
+              vscode.Uri.file(absolutePath),
+            );
+            if (document.isDirty) {
+              throw new Error(
+                `Save the source file before syncing all documentation: ${absolutePath}`,
+              );
+            }
+            if (failure) return undefined;
+            await completeSourceJsDoc(document);
+            stats = await fsStat(absolutePath);
+            if (!stats?.isFile())
+              throw new Error(`Source file is unavailable: ${absolutePath}`);
+          }
+          return {
+            relativePath: getRelPath(projectRoot, absolutePath),
+            stats,
+          };
+        })().catch((error: unknown) => {
+          failure ??= { error };
+          return undefined;
+        });
+        // Prepare in parallel, but preserve discovery order when queueing.
+        const previous = preparations.at(-1)?.completion ?? Promise.resolve();
+        const completion = previous.then(async () => {
+          const prepared = await result;
+          if (failure || !prepared) return;
+          await enqueueFileEvent(prepared.relativePath, prepared.stats, false);
+          count++;
+        }).catch((error: unknown) => {
+          failure ??= { error };
+        });
+        preparations.push({ path: absolutePath, completion });
       }
-      await completeSourceJsDoc(document);
-      const updatedStats = await fsStat(absolutePath);
-      if (!updatedStats?.isFile())
-        throw new Error(`Source file is unavailable: ${absolutePath}`);
-      stats = updatedStats;
     }
-    await enqueueFileEvent(relativePath, stats, false);
-    count++;
-  });
+    while (preparations.length) await enqueueNext();
+  } catch (error) {
+    failure ??= { error };
+    throw error;
+  } finally {
+    await Promise.all(preparations.map(({ completion }) => completion));
+  }
 
   await refreshDocumentationRootIndexes();
   return count;
@@ -134,6 +188,7 @@ export async function syncAllDocumentation(
 /**
  * Defers documentation synchronization for all watched source files.
  * @returns The number of source files deferred for synchronization.
+ * @environment Needs review. Observed imports: `../fileSync/scheduling`.
  */
 export async function deferDocumentPropertiesSync(): Promise<number> {
   const files = new Set<string>();
@@ -148,6 +203,7 @@ export async function deferDocumentPropertiesSync(): Promise<number> {
  * Queues synchronization for source files affected by changes since the last snapshot and refreshes the documentation indexes.
  * @param snapshot The snapshot containing the previous state of the source files.
  * @returns The number of source files that were synchronized.
+ * @environment Needs review. Observed imports: `../fileSync/scheduling`, `./ignoredDocumentation`, `../config`, `../fileSync/tsParsing`, `../fileSync/paths`, `../fileSync/fileSystem`, `../fileSync/errorHandling`, `../fileSync/fileParsing`, `./syncDependencies`, `../fileSync/indexing`, `../fileSync/markdown`.
  */
 export async function syncChangedDocumentation(
   snapshot: SyncSnapshot | undefined,
@@ -173,37 +229,56 @@ export async function syncChangedDocumentation(
     { stats: Stats; hash?: string; sourceLoaded: boolean }
   >();
   const affected = new Set<string>();
+  const sources = new Map<string, { absolutePath: string; stats: Stats }>();
   await forEachWatchedSourceFile(async (absolutePath, relativePath, stats) => {
-    if (files.has(relativePath)) return;
-    let sourceLoaded = false;
-    let unchanged = false;
-    try {
-      sourceLoaded = !!getSourceFile(relativePath);
-      const previousHash = previousHashes.get(relativePath);
-      if (previousHash !== undefined && sourceLoaded) {
-        const markdownPath = await resInRoot(
-          docRoot,
-          repExt(getDocRelativePath(relativePath), ".md"),
-        );
-        const markdownStats = await fsStat(markdownPath);
-        unchanged =
-          !!markdownStats?.isFile() &&
-          (await readStableHash(absolutePath)) === previousHash;
-      }
-    } catch (error) {
-      if (isMissingFileError(error)) return;
-      if (!(error instanceof FileKeptChangingError)) throw error;
-    }
-
-    files.set(relativePath, {
-      stats,
-      hash: unchanged ? previousHashes.get(relativePath) : undefined,
-      sourceLoaded,
-    });
-    if (!unchanged || !previousDependencies.has(relativePath)) {
-      affected.add(relativePath);
+    if (!sources.has(relativePath)) {
+      sources.set(relativePath, { absolutePath, stats });
     }
   });
+  const entries = [...sources];
+  for (
+    let index = 0;
+    index < entries.length;
+    index += MAX_CONCURRENT_FILE_READS
+  ) {
+    const batch = entries.slice(index, index + MAX_CONCURRENT_FILE_READS);
+    const results = await Promise.all(
+      batch.map(async ([relativePath, { absolutePath, stats }]) => {
+        let sourceLoaded = false;
+        let unchanged = false;
+        try {
+          sourceLoaded = !!getSourceFile(relativePath);
+          const previousHash = previousHashes.get(relativePath);
+          if (previousHash !== undefined && sourceLoaded) {
+            const markdownPath = await resInRoot(
+              docRoot,
+              repExt(getDocRelativePath(relativePath), ".md"),
+            );
+            const markdownStats = await fsStat(markdownPath);
+            unchanged =
+              !!markdownStats?.isFile() &&
+              (await readStableHash(absolutePath)) === previousHash;
+          }
+        } catch (error) {
+          if (isMissingFileError(error)) return undefined;
+          if (!(error instanceof FileKeptChangingError)) throw error;
+        }
+        return { relativePath, stats, sourceLoaded, unchanged };
+      }),
+    );
+    for (const result of results) {
+      if (!result) continue;
+      const { relativePath, stats, sourceLoaded, unchanged } = result;
+      files.set(relativePath, {
+        stats,
+        hash: unchanged ? previousHashes.get(relativePath) : undefined,
+        sourceLoaded,
+      });
+      if (!unchanged || !previousDependencies.has(relativePath)) {
+        affected.add(relativePath);
+      }
+    }
+  }
 
   const currentDependencies = new Map<string, Set<string>>();
   for (const [file, { sourceLoaded }] of files) {
@@ -256,6 +331,7 @@ export async function syncChangedDocumentation(
  * Queues files whose paired documentation uses the specified component type.
  * @param componentType The type of component whose documentation should be synchronized.
  * @returns The number of source files that were synchronized for the specified component type.
+ * @environment Needs review. Observed imports: `../fileSync/scheduling`, `../fileSync/paths`, `../config`, `../fileSync/fileSystem`, `../fileSync/markdown`, `../fileSync/indexing`.
  */
 export async function syncDocumentationForComponentType(
   componentType: string,

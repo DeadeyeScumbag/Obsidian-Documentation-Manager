@@ -25,6 +25,7 @@ interface PropertyEditorProps {
  * @param param1.documentKey The document identity used to reset list editors.
  * @param param1.onChange Receives the edited value.
  * @returns The appropriate property editor.
+ * @environment Needs review. Observed imports: `./FormField`, `../display/AuthorChips`, `./CheckboxField`, `../forms/ListDefaultEditor`, `./ChoiceChips`, `./PropertyOptionsField`, `./ReviewDateField`.
  */
 export function PropertyEditor({
   property,

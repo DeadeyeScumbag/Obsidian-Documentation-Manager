@@ -4,7 +4,9 @@ import YAML from "yaml";
 
 const mocks = vi.hoisted(() => ({
   project: undefined as Project | undefined,
+  program: {},
   ignoreFileExtensionsConfigured: false,
+  ignoredFiles: [] as string[],
   sourceFiles: [] as Array<{
     getFilePath: () => string;
     getExportDeclarations: () => unknown[];
@@ -24,12 +26,15 @@ vi.mock("../src/config", () => ({
   FRONT_MATTER_REGEX: /^---\n([\s\S]*?)\n---/,
   INCLUDE_WHERE_USED: true,
   getSourceProjects: () => [
-    mocks.project ?? { getSourceFiles: () => mocks.sourceFiles },
+    mocks.project ?? {
+      getSourceFiles: () => mocks.sourceFiles,
+      getProgram: () => ({ compilerObject: mocks.program }),
+    },
   ],
   getWatcherConfig: () => ({
     projectRoot: "/workspace",
     ignoredDirectories: [],
-    ignoredFiles: [],
+    ignoredFiles: mocks.ignoredFiles,
     ignoreFileExtensions: [],
     ignoreFileExtensionsConfigured: mocks.ignoreFileExtensionsConfigured,
   }),
@@ -48,7 +53,6 @@ vi.mock("../src/fileSync/indexing", () => ({
 }));
 vi.mock("../src/fileSync/markdown", () => ({
   mdLink: (name: string, path: string) => `[${name}](${path})`,
-  normalizePlatform: (value: string) => value,
 }));
 vi.mock("../src/fileSync/paths", () => ({
   getAbsPath: (root: string, path: string) =>
@@ -96,6 +100,57 @@ describe("getWhereUsed", () => {
     }
   });
 
+  it("reuses the dependency index and rebuilds it when source files change", () => {
+    const project = new Project({ useInMemoryFileSystem: true });
+    project.createSourceFile("/workspace/src/target.ts", "export const target = 1;");
+    const barrel = project.createSourceFile(
+      "/workspace/src/barrel.ts",
+      'export { target } from "./target";',
+    );
+    project.createSourceFile(
+      "/workspace/src/consumer.ts",
+      'import { target } from "./barrel";',
+    );
+    mocks.project = project;
+    const getSourceFiles = vi.spyOn(project, "getSourceFiles");
+    try {
+      expect(getWhereUsed("src/target.ts")).toEqual(["[consumer](src/consumer.md)"]);
+      getSourceFiles.mockClear();
+      expect(getWhereUsed("src/target.ts")).toEqual(["[consumer](src/consumer.md)"]);
+      expect(getSourceFiles).not.toHaveBeenCalled();
+
+      barrel.replaceWithText("export const other = 1;");
+      expect(getWhereUsed("src/target.ts")).toEqual([]);
+      expect(getSourceFiles).toHaveBeenCalled();
+
+      project.createSourceFile(
+        "/workspace/src/direct.ts",
+        'import { target } from "./target";',
+      );
+      expect(getWhereUsed("src/target.ts")).toEqual(["[consumer](src/direct.md)"]);
+    } finally {
+      mocks.project = undefined;
+    }
+  });
+
+  it("rebuilds the index when the source filter changes", () => {
+    const project = new Project({ useInMemoryFileSystem: true });
+    project.createSourceFile("/workspace/src/target.ts", "export const target = 1;");
+    project.createSourceFile(
+      "/workspace/src/consumer.ts",
+      'import { target } from "./target";',
+    );
+    mocks.project = project;
+    try {
+      expect(getWhereUsed("src/target.ts")).toEqual(["[consumer](src/consumer.md)"]);
+      mocks.ignoredFiles = ["consumer.ts"];
+      expect(getWhereUsed("src/target.ts")).toEqual([]);
+    } finally {
+      mocks.project = undefined;
+      mocks.ignoredFiles = [];
+    }
+  });
+
   it("excludes test files from the whereUsed documents", () => {
     const targetPath = "/workspace/src/target.ts";
     const createConsumer = (filePath: string) => ({
@@ -114,6 +169,7 @@ describe("getWhereUsed", () => {
       createConsumer("/workspace/src/consumer.test.ts"),
       createConsumer("/workspace/src/consumer.spec.ts"),
     ];
+    mocks.program = {};
 
     expect(getWhereUsed("src/target.ts")).toEqual([
       "[consumer](src/consumer.md)",

@@ -1,0 +1,375 @@
+import { createHash } from "node:crypto";
+import { getFunctionSections } from "./blocks/propTables";
+import { normalizeConflictResolution } from "./templateMerge";
+import type { ConflictResolution, TemplateConflict } from "./templateMerge";
+
+interface BaselineEntry {
+  generated: string | null;
+  selected: string | null;
+  confirmed: boolean;
+}
+
+type GeneratedBaseline = Record<string, BaselineEntry>;
+
+interface Block {
+  id: string;
+  content: string;
+  start: number;
+  contentStart: number;
+  contentEnd: number;
+  end: number;
+  raw: string;
+  legacyHash?: string;
+}
+
+const baselinePattern = /\n<!-- odm:generated-baseline:([^>\r\n]*) -->/g;
+const blockPattern = /<!-- id:(functionDescription|extends|propsTable|returns|example|functionNotes|function-(?:returnDetails|sideEffects|failureBehavior|environment)) -->\r?\n([\s\S]*?)\r?\n<!-- \/id:\1 -->/g;
+const labels: Record<string, string> = {
+  functionDescription: "Description",
+  extends: "Arguments heading",
+  propsTable: "Property table",
+  returns: "Return type",
+  example: "Usage example",
+  functionNotes: "Function notes",
+  "function-returnDetails": "Return details",
+  "function-sideEffects": "Side effects",
+  "function-failureBehavior": "Failure behavior",
+  "function-environment": "Environment",
+};
+
+function hash(value: string): string {
+  return createHash("sha256").update(value.replace(/\r\n/g, "\n")).digest("hex");
+}
+
+function withoutFormatting(value: string): string {
+  return value.replace(/[ \t\r\n]+/g, " ").trim();
+}
+
+function blocks(section: string): Block[] {
+  const found: Block[] = [];
+  const seen = new Set<string>();
+  for (const match of section.matchAll(blockPattern)) {
+    const id = match[1];
+    if (seen.has(id)) throw new Error(`Duplicate generated section marker: ${id}`);
+    seen.add(id);
+    const contentStart = match.index + match[0].indexOf("\n") + 1;
+    let start = match.index;
+    const prefix = section.slice(0, start);
+    const heading = id === "extends"
+      ? /\n## (?:Arguments|Properties)[ \t]*\r?\n(?:[ \t]*\r?\n)*---[ \t]*\r?\n[ \t\r\n]*$/.exec(prefix)
+      : /^function-(?:sideEffects|failureBehavior|environment)$/.test(id)
+        ? /\n### [^\r\n]+\r?\n[ \t\r\n]*$/.exec(prefix)
+        : undefined;
+    if (heading) start -= heading[0].length;
+    let end = match.index + match[0].length;
+    const suffix = /^\r?\n<!-- odm:(?:description-hash|example-hash|function-detail-hash:[^:>]+):([a-f0-9]{64}) -->/.exec(section.slice(end));
+    if (suffix) end += suffix[0].length;
+    found.push({
+      id,
+      content: match[2],
+      start,
+      contentStart,
+      contentEnd: contentStart + match[2].length,
+      end,
+      raw: section.slice(start, end),
+      legacyHash: suffix?.[1],
+    });
+  }
+  const result: Block[] = [];
+  let end = 0;
+  let previous = "start";
+  for (const block of found) {
+    result.push({
+      id: `layout:${previous}`,
+      content: section.slice(end, block.start),
+      start: end,
+      contentStart: end,
+      contentEnd: block.start,
+      end: block.start,
+      raw: section.slice(end, block.start),
+    });
+    result.push(block);
+    end = block.end;
+    previous = block.id;
+  }
+  result.push({
+    id: `layout:${previous}`,
+    content: section.slice(end),
+    start: end,
+    contentStart: end,
+    contentEnd: section.length,
+    end: section.length,
+    raw: section.slice(end),
+  });
+  return result;
+}
+
+function key(name: string, id: string): string {
+  return JSON.stringify([name, id]);
+}
+
+/**
+ *
+ * @param header
+ * @returns
+ * @environment Needs review. Observed runtime references: `Buffer`.
+ */
+export function readGeneratedBaseline(header: string): {
+  header: string;
+  baseline: GeneratedBaseline;
+} {
+  const matches = [...header.matchAll(baselinePattern)];
+  if (matches.length > 1) throw new Error("Duplicate generated-section baseline.");
+  if (!matches.length) return { header, baseline: {} };
+  const encoded = matches[0][1];
+  if (!/^[A-Za-z0-9_-]+$/.test(encoded))
+    throw new Error("Invalid generated-section baseline.");
+  const parsed: unknown = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8"));
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
+    throw new Error("Invalid generated-section baseline.");
+  for (const entry of Object.values(parsed)) {
+    if (!entry || typeof entry !== "object" ||
+      !("generated" in entry) || !("selected" in entry) || !("confirmed" in entry) ||
+      !(entry.generated === null || (typeof entry.generated === "string" && /^[a-f0-9]{64}$/.test(entry.generated))) ||
+      !(entry.selected === null || (typeof entry.selected === "string" && /^[a-f0-9]{64}$/.test(entry.selected))) ||
+      typeof entry.confirmed !== "boolean")
+      throw new Error("Invalid generated-section baseline.");
+  }
+  return {
+    header: header.replace(baselinePattern, ""),
+    baseline: parsed as GeneratedBaseline,
+  };
+}
+
+/**
+ *
+ * @param header
+ * @param baseline
+ * @returns
+ * @environment Needs review. Observed imports: `./blocks/propTables`. Observed runtime references: `Buffer`.
+ */
+export function addGeneratedBaseline(header: string, baseline?: GeneratedBaseline): string {
+  const entries = baseline ?? Object.fromEntries(
+    getFunctionSections(header).flatMap(({ name, content }) =>
+      blocks(content).map((block) => [key(name, block.id), {
+        generated: hash(block.content), selected: hash(block.content), confirmed: true,
+      }]),
+    ),
+  );
+  return `${header}\n<!-- odm:generated-baseline:${Buffer.from(JSON.stringify(entries)).toString("base64url")} -->`;
+}
+
+/**
+ *
+ * @param existing
+ * @param generated
+ * @param baseline
+ * @param prompt
+ * @param choose
+ * @returns
+ * @environment Needs review. Observed imports: `./blocks/propTables`, `./templateMerge`.
+ */
+export async function mergeGeneratedSections(
+  existing: string,
+  generated: string,
+  baseline: GeneratedBaseline,
+  prompt: boolean,
+  choose: (conflicts: TemplateConflict[]) => Promise<ConflictResolution | undefined>,
+): Promise<{ header: string; baseline: GeneratedBaseline } | undefined> {
+  const oldSections = getFunctionSections(existing);
+  const newSections = getFunctionSections(generated);
+  const previous = new Map(oldSections.map((section) => [section.name, section]));
+  if (previous.size !== oldSections.length || new Set(newSections.map((section) => section.name)).size !== newSections.length)
+    throw new Error("Cannot resolve generated sections with duplicate function names.");
+
+  const conflicts: TemplateConflict[] = [];
+  const missingFunctions: Array<{
+    name: string;
+    start: number;
+    end: number;
+    content: string;
+    conflict: boolean;
+  }> = [];
+  const plans: Array<{
+    name: string;
+    sectionStart: number;
+    old: Block[];
+    next: Block[];
+    id: string;
+    oldBlock?: Block;
+    newBlock?: Block;
+    keep: boolean;
+    conflict: boolean;
+  }> = [];
+  for (const section of newSections) {
+    if (!previous.has(section.name) && baseline[key(section.name, "layout:start")]) {
+      if (oldSections.some((old) => !newSections.some((item) => item.name === old.name)))
+        throw new Error("A generated function heading changed. Restore it before synchronizing.");
+      const prior = baseline[key(section.name, "function")];
+      const conflict = !(prior?.selected === null && prior.generated === hash(section.content) && prior.confirmed);
+      if (conflict) {
+        conflicts.push({
+          key: key(section.name, "function"),
+          path: [{ level: 1, title: section.name, occurrence: 1 }],
+          existing: undefined,
+          template: section.content,
+          reason: "changed",
+        });
+      }
+      missingFunctions.push({
+        name: section.name, start: section.start, end: section.end,
+        content: section.content, conflict,
+      });
+      continue;
+    }
+    const oldSection = previous.get(section.name);
+    const old = oldSection ? blocks(oldSection.content) : [];
+    const next = blocks(section.content);
+    const oldById = new Map(old.map((block) => [block.id, block]));
+    const nextById = new Map(next.map((block) => [block.id, block]));
+    for (const id of new Set([...oldById.keys(), ...nextById.keys()])) {
+      const oldBlock = oldById.get(id);
+      const newBlock = nextById.get(id);
+      const current = oldBlock ? hash(oldBlock.content) : null;
+      const incoming = newBlock ? hash(newBlock.content) : null;
+      const prior = baseline[key(section.name, id)];
+      let keep = false;
+      let conflict = false;
+      if (current === incoming) {
+        keep = false;
+      } else if (oldBlock && newBlock && withoutFormatting(oldBlock.content) === withoutFormatting(newBlock.content)) {
+        keep = oldBlock.content.split(/\r?\n/).length >= newBlock.content.split(/\r?\n/).length;
+      } else if (id.startsWith("layout:") && !oldBlock?.content.trim() && !newBlock?.content.trim()) {
+        keep = false;
+      } else if (!prior && !oldBlock) {
+        keep = false;
+      } else if (prior && current === prior.generated && prior.selected === prior.generated) {
+        keep = false;
+      } else if (prior && current === prior.selected && incoming === prior.generated && prior.confirmed) {
+        keep = true;
+      } else if (!prior && oldBlock?.legacyHash === current) {
+        keep = false;
+      } else {
+        conflict = true;
+        keep = true;
+        conflicts.push({
+          key: key(section.name, id),
+          path: [
+            { level: 1, title: section.name, occurrence: 1 },
+            { level: 2, title: labels[id] ?? (id === "layout:start" ? "Function heading" : `Layout after ${labels[id.slice(7)]}`), occurrence: 1 },
+          ],
+          existing: oldBlock?.content,
+          template: newBlock?.content,
+          reason: "changed",
+        });
+      }
+      plans.push({ name: section.name, sectionStart: section.start, old, next, id, oldBlock, newBlock, keep, conflict });
+    }
+  }
+  const resolution = prompt && conflicts.length ? await choose(conflicts) : new Set(conflicts.map((item) => item.key));
+  if (!resolution) return undefined;
+  const selected = normalizeConflictResolution(resolution);
+  if ([...selected.keepExisting, ...selected.edits.keys()].some((item) => !conflicts.some((conflict) => conflict.key === item)))
+    throw new Error("Invalid generated-section conflict selection.");
+
+  const updated = { ...baseline };
+  const edits: Array<{ start: number; end: number; text: string; order: number }> = [];
+  for (const missing of missingFunctions) {
+    const functionKey = key(missing.name, "function");
+    const keepMissing = !missing.conflict || selected.keepExisting.has(functionKey);
+    const edited = selected.edits.get(functionKey);
+    if (keepMissing && edited !== undefined)
+      throw new Error("Cannot edit a section that is not present.");
+    const generatedHash = hash(missing.content);
+    updated[functionKey] = {
+      generated: generatedHash,
+      selected: keepMissing ? null : hash(edited ?? missing.content),
+      confirmed: !missing.conflict || prompt,
+    };
+    if (keepMissing) {
+      edits.push({ start: missing.start, end: missing.end, text: "", order: 0 });
+    } else {
+      const selectedBlocks = new Map(blocks(edited ?? missing.content).map((block) => [block.id, block]));
+      for (const block of blocks(missing.content)) {
+        const generatedHash = hash(block.content);
+        updated[key(missing.name, block.id)] = {
+          generated: generatedHash,
+          selected: selectedBlocks.has(block.id) ? hash(selectedBlocks.get(block.id)!.content) : null,
+          confirmed: true,
+        };
+      }
+      if (edited !== undefined)
+        edits.push({ start: missing.start, end: missing.end, text: edited, order: 0 });
+    }
+  }
+  for (const plan of plans) {
+    const planKey = key(plan.name, plan.id);
+    const keep = plan.conflict ? selected.keepExisting.has(planKey) : plan.keep;
+    const oldBlock = plan.oldBlock;
+    const newBlock = plan.newBlock;
+    const chosen = keep ? oldBlock : newBlock;
+    if (chosen && oldBlock && newBlock) {
+      const oldPrefix = oldBlock.raw.slice(0, oldBlock.contentStart - oldBlock.start);
+      const newPrefix = newBlock.raw.slice(0, newBlock.contentStart - newBlock.start);
+      if (withoutFormatting(oldPrefix) === withoutFormatting(newPrefix) &&
+        oldPrefix.split(/\r?\n/).length > newPrefix.split(/\r?\n/).length) {
+        edits.push({
+          start: plan.sectionStart + newBlock.start,
+          end: plan.sectionStart + newBlock.contentStart,
+          text: oldPrefix,
+          order: 0,
+        });
+      }
+    }
+    const edited = selected.edits.get(planKey);
+    if (edited !== undefined && !chosen)
+      throw new Error("Cannot edit a section that is not present.");
+    const content = edited ?? chosen?.content;
+    updated[planKey] = {
+      generated: newBlock ? hash(newBlock.content) : null,
+      selected: content === undefined ? null : hash(content),
+      confirmed: !plan.conflict || prompt,
+    };
+    if (chosen && newBlock && (keep || edited !== undefined)) {
+      edits.push({
+        start: plan.sectionStart + newBlock.contentStart,
+        end: plan.sectionStart + newBlock.contentEnd,
+        text: content!,
+        order: 0,
+      });
+    } else if (!chosen && newBlock) {
+      edits.push({ start: plan.sectionStart + newBlock.start, end: plan.sectionStart + newBlock.end, text: "", order: 0 });
+    } else if (chosen && !newBlock) {
+      const index = plan.old.indexOf(chosen);
+      const following = plan.old.slice(index + 1).map((block) => plan.next.find((item) => item.id === block.id)).find(Boolean);
+      const preceding = plan.old.slice(0, index).reverse().map((block) => plan.next.find((item) => item.id === block.id)).find(Boolean);
+      const offset = following?.start ?? preceding?.end ?? 0;
+      const raw = chosen.raw.slice(0, chosen.contentStart - chosen.start) +
+        content + chosen.raw.slice(chosen.contentEnd - chosen.start);
+      edits.push({ start: plan.sectionStart + offset, end: plan.sectionStart + offset, text: `${raw}\n`, order: index });
+    }
+  }
+  let header = generated;
+  for (const edit of edits.sort((a, b) => b.start - a.start || b.order - a.order))
+    header = header.slice(0, edit.start) + edit.text + header.slice(edit.end);
+  const finalSections = new Map(getFunctionSections(header).map((section) => [section.name, section.content]));
+  for (const plan of plans) {
+    const edited = selected.edits.get(key(plan.name, plan.id));
+    if (edited === undefined) continue;
+    const section = finalSections.get(plan.name);
+    if (!section || blocks(section).find((block) => block.id === plan.id)?.content !== edited)
+      throw new Error("The edited content changes generated section markers or function headings.");
+  }
+  for (const missing of missingFunctions) {
+    const edited = selected.edits.get(key(missing.name, "function"));
+    if (edited !== undefined) {
+      const generatedIds = blocks(missing.content).map((block) => block.id);
+      const editedIds = blocks(edited).map((block) => block.id);
+      if (finalSections.get(missing.name) !== edited ||
+        generatedIds.length !== editedIds.length ||
+        generatedIds.some((id, index) => id !== editedIds[index]))
+        throw new Error("The edited content changes generated section markers or function headings.");
+    }
+  }
+  return { header, baseline: updated };
+}

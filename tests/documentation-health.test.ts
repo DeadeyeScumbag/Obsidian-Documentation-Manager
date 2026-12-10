@@ -3,12 +3,33 @@ import { describe, expect, it, vi } from "vitest";
 import {
   calculateDocumentationHealthScore,
   DocumentationLinkCache,
-  findBrokenDocumentationLinks,
   inspectDocumentationLinks,
   inspectFunctionSection,
 } from "../src/fileSync/markdown/documentationHealth";
 
 describe("documentation health helpers", () => {
+  it("distinguishes repeated Markdown and wiki links in the same file", () => {
+    const filePath = "/workspace/docs/source.md";
+    const content = [
+      "[valid](./exists.md) [one](./missing.md) [two](./missing.md)",
+      "[[Missing|first]] [[Missing|second]]",
+      "[reference][ref]",
+      "",
+      "[ref]: ./missing.md",
+    ].join("\n");
+    const issues = inspectDocumentationLinks([
+      { path: filePath, content },
+      { path: "/workspace/docs/exists.md", content: "" },
+    ], "/workspace/docs").issues;
+    expect(issues.map(({ destination, target }) => ({ destination, target }))).toEqual([
+      { destination: "./missing.md", target: { kind: "link", format: "markdown", occurrence: 1 } },
+      { destination: "./missing.md", target: { kind: "link", format: "markdown", occurrence: 2 } },
+      { destination: "./missing.md", target: { kind: "link", format: "markdown", occurrence: 3 } },
+      { destination: "Missing", target: { kind: "link", format: "wiki", occurrence: 0 } },
+      { destination: "Missing", target: { kind: "link", format: "wiki", occurrence: 1 } },
+    ]);
+  });
+
   it("reuses unchanged link parsing while rechecking changed and removed targets", () => {
     const root = "/workspace/docs";
     const source = `${root}/source.md`;
@@ -42,8 +63,8 @@ describe("documentation health helpers", () => {
           cache,
         ).issues,
       ).toEqual([
-        { filePath: source, line: 0, destination: "./target.md#Old" },
-        { filePath: source, line: 1, destination: "Alias#Old" },
+        { filePath: source, line: 0, destination: "./target.md#Old", target: { kind: "link", format: "markdown", occurrence: 0 } },
+        { filePath: source, line: 1, destination: "Alias#Old", target: { kind: "link", format: "wiki", occurrence: 0 } },
       ]);
       files[1].content = "---\naliases: [Other]\n---\n# Old";
       expect(
@@ -55,7 +76,7 @@ describe("documentation health helpers", () => {
           root,
           cache,
         ).issues,
-      ).toEqual([{ filePath: source, line: 1, destination: "Alias#Old" }]);
+      ).toEqual([{ filePath: source, line: 1, destination: "Alias#Old", target: { kind: "link", format: "wiki", occurrence: 0 } }]);
       files[1].path = `${root}/renamed.md`;
       files[1].content = "---\naliases: [Alias]\n---\n# Old";
       expect(
@@ -68,7 +89,7 @@ describe("documentation health helpers", () => {
           cache,
         ).issues,
       ).toEqual([
-        { filePath: source, line: 0, destination: "./target.md#Old" },
+        { filePath: source, line: 0, destination: "./target.md#Old", target: { kind: "link", format: "markdown", occurrence: 0 } },
       ]);
       expect(
         inspectDocumentationLinks(
@@ -121,7 +142,7 @@ describe("documentation health helpers", () => {
       "---",
     ].join("\n");
 
-    expect(inspectFunctionSection(section, "save")).toEqual({
+    expect(inspectFunctionSection(section, "save")).toMatchObject({
       line: 0,
       description: "",
       descriptionLine: 2,
@@ -164,9 +185,9 @@ describe("documentation health helpers", () => {
         "/vault",
       ).issues,
     ).toEqual([
-      { filePath: current, line: 7, destination: "./guide.md" },
-      { filePath: current, line: 8, destination: "shared/missing.md" },
-      { filePath: current, line: 9, destination: "shared/guide.md#Missing" },
+      { filePath: current, line: 7, destination: "./guide.md", target: { kind: "link", format: "markdown", occurrence: 3 } },
+      { filePath: current, line: 8, destination: "shared/missing.md", target: { kind: "link", format: "markdown", occurrence: 4 } },
+      { filePath: current, line: 9, destination: "shared/guide.md#Missing", target: { kind: "link", format: "markdown", occurrence: 5 } },
     ]);
   });
 
@@ -181,14 +202,15 @@ describe("documentation health helpers", () => {
     ];
 
     expect(
-      findBrokenDocumentationLinks(
+      inspectDocumentationLinks(
         files,
         "/vault/docs",
         files.map(({ path }) => path),
+        undefined,
         "/vault",
-      ),
+      ).issues,
     ).toEqual([
-      { filePath: files[0].path, line: 0, destination: "target.md#Vault" },
+      { filePath: files[0].path, line: 0, destination: "target.md#Vault", target: { kind: "link", format: "markdown", occurrence: 0 } },
     ]);
   });
 
@@ -223,21 +245,24 @@ describe("documentation health helpers", () => {
     ];
     files[0].content += "\n[asset](./asset.pdf)";
 
-    expect(findBrokenDocumentationLinks(files, root)).toEqual([
+    expect(inspectDocumentationLinks(files, root).issues).toEqual([
       {
         filePath: `${root}/guide.md`,
         line: 4,
         destination: "./absent.md",
+        target: { kind: "link", format: "markdown", occurrence: 1 },
       },
       {
         filePath: `${root}/guide.md`,
         line: 8,
         destination: "./reference.md#missing",
+        target: { kind: "link", format: "markdown", occurrence: 2 },
       },
       {
         filePath: `${root}/guide.md`,
         line: 7,
         destination: "Missing note",
+        target: { kind: "link", format: "wiki", occurrence: 1 },
       },
     ]);
   });

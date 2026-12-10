@@ -9,8 +9,10 @@ export {
   getExportedFunctions,
   getArguments,
   getFunctionDescription,
+  getFunctionDetails,
   getFunctionNotes,
   getUsageExample,
+  getDetailedUsageExample,
   extractDestructuredParam,
   extractPositionalParam,
 } from "./functions";

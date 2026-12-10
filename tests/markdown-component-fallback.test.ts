@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import YAML from "yaml";
 import type { TemplateConflict } from "../src/fileSync/markdown/templateMerge";
+import type { PropsTable } from "../src/types";
 
 const mocks = vi.hoisted(() => ({
   existingComponent: undefined as string | undefined,
@@ -9,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   composeTemplate: vi.fn(),
   getDefault: vi.fn(),
   updateFile: vi.fn(),
+  saveBackup: vi.fn(),
   createMDFile: vi.fn(),
   buildInitialDocProps: vi.fn(),
   mdHeader: vi.fn(),
@@ -28,8 +30,10 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("vscode", () => ({
+  Uri: { file: (fsPath: string) => ({ fsPath }) },
   window: { showWarningMessage: mocks.showWarningMessage },
   workspace: {
+    getConfiguration: () => ({ get: (_key: string, fallback: boolean) => fallback }),
     get textDocuments() {
       return mocks.documents;
     },
@@ -38,6 +42,9 @@ vi.mock("vscode", () => ({
 vi.mock("../src/fileSync/tsParsing", () => ({ parseFile: mocks.parseFile }));
 vi.mock("../src/fileSync/markdown/templateConflictPrompt", () => ({
   chooseTemplateSections: mocks.chooseTemplateSections,
+}));
+vi.mock("../src/fileSync/markdown/documentBackups", () => ({
+  saveDocumentBackup: mocks.saveBackup,
 }));
 vi.mock("node:fs/promises", () => ({
   default: { readFile: vi.fn(async () => mocks.markdown) },
@@ -104,6 +111,7 @@ import {
 import {
   addTemplateBaseline,
   createTemplateBaseline,
+  parseMarkedSections,
   readTemplateBaseline,
 } from "../src/fileSync/markdown/templateSections";
 
@@ -116,6 +124,7 @@ beforeEach(() => {
     .mockImplementation((file: string) => mocks.readTemplate(file, "utf8"));
   mocks.getDefault.mockReset().mockReturnValue("service");
   mocks.updateFile.mockReset().mockResolvedValue(undefined);
+  mocks.saveBackup.mockReset().mockResolvedValue(undefined);
   mocks.createMDFile.mockReset().mockResolvedValue("/docs/src/example.md");
   mocks.buildInitialDocProps
     .mockReset()
@@ -143,6 +152,205 @@ beforeEach(() => {
 });
 
 describe("documentation component fallback", () => {
+  it("omits the shared example placeholder and preserves edited or unreplaced examples", async () => {
+    const placeholder = `## Example
+
+---
+
+[Add a representative usage example.]
+
+# To Do
+
+- [ ] Check the result.
+`;
+    const table: PropsTable = {
+      name: "run",
+      returns: "string",
+      table: { id: "propsTable", content: [] },
+      example: "### Usage example\n\n```ts\nrun();\n```",
+    };
+    mocks.existingComponent = "view";
+    mocks.readTemplate.mockResolvedValue(placeholder);
+    mocks.updateFile.mockImplementation(
+      async (_root, _file, _extension, contents, verify) => {
+        await verify();
+        mocks.markdown = contents;
+      },
+    );
+    const reset = (body: string) => {
+      mocks.markdown = `${addTemplateBaseline("---\n---", createTemplateBaseline("view", placeholder))}\n<!-- DOC-BODY -->\n${body}`;
+    };
+
+    await scaffoldNewDocumentation("src/example.ts", [{ ...table, example: "" }]);
+    expect(mocks.createMDFile.mock.calls.at(-1)?.[2]).not.toContain("## Example");
+
+    reset(placeholder);
+    await updateDocumentation("src/example.ts", [{ ...table, example: "" }]);
+    expect(mocks.markdown).toContain("[Add a representative usage example.]");
+    await updateDocumentation("src/example.ts", [table]);
+    expect(mocks.markdown).not.toContain("[Add a representative usage example.]");
+    expect(mocks.markdown).toContain("# To Do");
+    await updateDocumentation("src/example.ts", [{ ...table, example: "" }]);
+    expect(mocks.markdown).not.toContain("## Example");
+
+    reset(placeholder.replace("[Add a representative usage example.]", "Shared custom notes."));
+    await updateDocumentation("src/example.ts", [table]);
+    expect(mocks.markdown).toContain("Shared custom notes.");
+
+    const textInput = `## Example
+
+---
+
+\`\`\`tsx
+<TextInput accessibilityLabel="Name" value={name} onChangeText={setName} />
+\`\`\`
+
+# To Do
+
+- [ ] Check the result.
+`;
+    mocks.readTemplate.mockResolvedValue(textInput);
+    await scaffoldNewDocumentation("src/example.ts", [table]);
+    expect(mocks.createMDFile.mock.calls.at(-1)?.[2]).not.toContain("<TextInput");
+    mocks.markdown = `${addTemplateBaseline("---\n---", createTemplateBaseline("view", textInput))}\n<!-- DOC-BODY -->\n${textInput}`;
+    await updateDocumentation("src/example.ts", [table]);
+    expect(mocks.markdown).toContain("<TextInput");
+  });
+
+  it("removes all shared contracts on sync, including customized and nested content", async () => {
+    const body = `## Behavior contract
+Custom shared content.
+
+### Notes
+Nested shared content.
+
+## Behavior contract
+Another shared contract.
+
+## Example
+Example content.
+
+# To Do
+- [ ] Keep this task.
+`;
+    const incomplete: PropsTable = {
+      name: "first",
+      returns: "string",
+      table: { id: "propsTable", content: [] },
+      details: {
+        returnDetails: "Needs review.",
+        sideEffects: "Needs review.",
+        failureBehavior: "Needs review.",
+        environment: "Needs review.",
+      },
+    };
+    mocks.existingComponent = "view";
+    const template = `## Behavior contract
+Placeholder.
+
+## Example
+Example content.
+
+# To Do
+- [ ] Keep this task.
+`;
+    mocks.readTemplate.mockResolvedValue(template);
+    mocks.updateFile.mockImplementation(
+      async (_root, _file, _extension, contents, verify) => {
+        await verify();
+        mocks.markdown = contents;
+      },
+    );
+    const excluded = Buffer.from(
+      JSON.stringify([["hidden", "# hidden\n---\n## Props\n---\n"]]),
+    ).toString("base64url");
+    mocks.markdown = `${addTemplateBaseline("---\n---", createTemplateBaseline("view", template))}\n<!-- odm:excluded-functions:${excluded} -->\n<!-- DOC-BODY -->\n${body}`;
+    mocks.chooseTemplateSections.mockClear();
+    await updateDocumentation("src/example.ts", [incomplete]);
+    expect(mocks.markdown).not.toContain("## Behavior contract");
+    expect(mocks.markdown).not.toContain("shared content");
+    expect(mocks.markdown).not.toContain("Another shared contract");
+    expect(mocks.markdown).toContain("Example content.");
+    expect(mocks.markdown).toContain("Keep this task.");
+    expect(mocks.markdown).toContain("odm:excluded-functions:");
+    expect(mocks.chooseTemplateSections).not.toHaveBeenCalled();
+    await updateDocumentation("src/example.ts", [incomplete]);
+    expect(mocks.markdown).not.toContain("## Behavior contract");
+  });
+
+  it.each([
+    `<!-- section:notes -->
+Keep before.
+
+## Behavior contract
+Remove this.
+<!-- /section:notes -->
+
+## Example
+Keep after.
+`,
+    `## Behavior contract
+Remove this.
+<!-- section:notes -->
+
+## Example
+Keep after.
+<!-- /section:notes -->
+`,
+    `## Behavior contract
+Remove this.
+<!-- section:notes -->
+
+## Example
+Keep after.
+
+## Behavior contract
+Remove this too.
+<!-- /section:notes -->
+`,
+  ])("preserves valid markers crossing a removed contract", async (body) => {
+    mocks.existingComponent = "view";
+    mocks.readTemplate.mockResolvedValue(body);
+    mocks.markdown = `${addTemplateBaseline("---\n---", createTemplateBaseline("view", body))}\n<!-- DOC-BODY -->\n${body}`;
+    await updateDocumentation("src/example.ts", []);
+    const updated = mocks.updateFile.mock.calls[0][3] as string;
+    expect(updated).not.toContain("Remove this");
+    expect(updated).toContain("Keep after.");
+    if (body.includes("Keep before.")) expect(updated).toContain("Keep before.");
+    expect(parseMarkedSections(updated).map((section) => section.id)).toEqual([
+      "notes",
+    ]);
+  });
+
+  it("removes shared contracts from templates without removing other sections", async () => {
+    mocks.readTemplate.mockResolvedValue(
+      "## Behavior contract\nCustom instructions.\n### Notes\nNested text.\n\n## Platform behavior\nPlatform notes.\n\n```md\n## Behavior contract\nExample heading.\n```\n\n# Function notes\n## Behavior contract\nFunction-specific notes.\n",
+    );
+    await scaffoldNewDocumentation("src/example.ts", []);
+    const created = mocks.createMDFile.mock.calls.at(-1)?.[2] as string;
+    expect(created).not.toContain("Custom instructions.");
+    expect(created).not.toContain("Nested text.");
+    expect(created).toContain("Platform notes.");
+    expect(created).toContain("Example heading.");
+    expect(created).toContain("Function-specific notes.");
+    const regenerated = await updateComponentTemplate(
+      "view", "/docs/src/example.md", "src/example.ts", [],
+    );
+    expect(regenerated?.markdown).not.toContain("Custom instructions.");
+    expect(regenerated?.markdown).toContain("Platform notes.");
+    expect(regenerated?.markdown).toContain("Function-specific notes.");
+  });
+
+  it("runs the creation guard before writing generated documentation", async () => {
+    const verify = vi.fn().mockResolvedValue(undefined);
+    mocks.createMDFile.mockImplementationOnce(async (_root, _file, _content, beforeCreate) => {
+      await beforeCreate();
+      return "/docs/src/example.md";
+    });
+    await scaffoldNewDocumentation("src/example.ts", [], verify);
+    expect(verify).toHaveBeenCalledOnce();
+  });
+
   it("uses each source file's detected frameworks when composing its template", async () => {
     mocks.detectFrameworks.mockResolvedValue(["react", "react-native"]);
     await scaffoldNewDocumentation("src/example.ts", []);
@@ -288,10 +496,9 @@ describe("documentation component fallback", () => {
     expect(mocks.markdown).toContain("## Removed\nDocument notes\n");
   });
 
-  it("migrates an older baseline with Obsidian comments without losing edits", async () => {
+  it("merges headings with Obsidian comments without losing edits", async () => {
     const previous = "# Notes %%hidden%%\nDefault\n";
     const baseline = createTemplateBaseline("view", previous);
-    baseline.sections[1].path[0].title = "Notes %%hidden%%";
     const body = previous.replace("Default", "User edit");
     const template = previous.replace("Default", "Updated template");
     mocks.existingComponent = "view";
@@ -538,6 +745,10 @@ describe("documentation component fallback", () => {
       expect(mocks.chooseTemplateSections).not.toHaveBeenCalled();
       const written = mocks.updateFile.mock.calls[0][3] as string;
       if (response === "Overwrite") {
+        expect(mocks.saveBackup).toHaveBeenCalledWith(
+          "/docs/src/example.md",
+          expect.stringContaining("User edits"),
+        );
         expect(written).toContain(
           "# New\n<!-- section:notes -->Default notes<!-- /section:notes -->\n",
         );
@@ -549,6 +760,7 @@ describe("documentation component fallback", () => {
           ).baseline?.componentType,
         ).toBe("text");
       } else {
+        expect(mocks.saveBackup).not.toHaveBeenCalled();
         expect(written).toContain("componentType: view");
         expect(written).toContain("note: keep on cancel");
         expect(written).toContain(

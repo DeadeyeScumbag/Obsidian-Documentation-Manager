@@ -15,6 +15,7 @@ export {
   getPendingFileEvents,
   setDeferredFileEvents,
   getCurrentFileEvent,
+  hasActiveFileEvents,
   onDidChangeFileEvents,
   setBeforeFilesystemTask,
   onDidFinishFilesystemTask,

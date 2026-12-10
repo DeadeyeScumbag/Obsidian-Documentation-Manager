@@ -40,6 +40,21 @@ it("controls each watcher independently and displays its own result", async () =
   const docs = screen.getByRole("button", {
     name: "Pause documentation watcher",
   }) as HTMLButtonElement;
+  const docsSection = screen.getByRole("region", { name: "Documentation watcher" });
+  act(() => {
+    window.dispatchEvent(new MessageEvent("message", {
+      data: { type: "documentationWatcherStatus", watcher: { status: "starting" } },
+    }));
+  });
+  expect(docsSection.textContent).toContain("starting");
+  expect(docs.disabled).toBe(true);
+  act(() => {
+    window.dispatchEvent(new MessageEvent("message", {
+      data: { type: "documentationWatcherStatus", watcher: { status: "watching" } },
+    }));
+  });
+  expect(docsSection.textContent).toContain("watching");
+  expect(docs.disabled).toBe(false);
   fireEvent.click(docs);
   expect(postMessage).toHaveBeenCalledWith({
     type: "setWatcherPaused",

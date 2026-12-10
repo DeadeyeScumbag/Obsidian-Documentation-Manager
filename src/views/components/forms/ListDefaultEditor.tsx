@@ -28,6 +28,7 @@ interface ListDefaultEditorProps {
  * @param param1.onDraftChange Reports whether an unfinished value is pending.
  * @param param1.onDirty Reports that editing has begun.
  * @returns The list editor.
+ * @environment Needs review. Observed imports: `react`, `../../../config/docProperties`.
  */
 export function ListDefaultEditor({
   values,

@@ -15,7 +15,6 @@ vi.mock("../src/config", () => ({
   INCLUDE_WHERE_USED: true,
   getSourceProjects: () => [],
   projectRoot: "/workspace",
-  ROOT_PLATFORMS: new Map(),
 }));
 
 vi.mock("../src/fileSync/indexing", () => ({

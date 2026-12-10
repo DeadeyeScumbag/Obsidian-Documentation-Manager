@@ -42,11 +42,14 @@ function moveMarkedContent(content: string, from: string, to: string): string {
  * Merges marked user content from an existing body into a template.
  * @param existingBody The existing document body.
  * @param template The new template body.
+ * @param editedRanges Ranges explicitly edited in the conflict resolver.
  * @returns The template with matching marked content preserved.
+ * @environment Needs review. Observed imports: `./templateSections`.
  */
 export function mergeTemplateSections(
   existingBody: string,
   template: string,
+  editedRanges: readonly { start: number; end: number }[] = [],
 ): string {
   const preservedSections = new Map<
     string,
@@ -64,6 +67,11 @@ export function mergeTemplateSections(
   let previousEnd = 0;
   for (const section of parseMarkedSections(template)) {
     if (section.start < previousEnd) continue;
+    if (editedRanges.some(({ start, end }) =>
+      start === end
+        ? start >= section.start && start <= section.end
+        : start < section.end && end > section.start,
+    )) continue;
     const preserved = preservedSections.get(section.id);
     if (preserved === undefined) continue;
     result +=
@@ -76,33 +84,4 @@ export function mergeTemplateSections(
     previousEnd = section.contentEnd;
   }
   return result + template.slice(previousEnd);
-}
-
-/**
- * Replaces a document's template body while preserving marked content.
- * @param markdown The existing Markdown document.
- * @param bodyMarker The marker separating the header and body.
- * @param componentType The component kind to record.
- * @param template The replacement template body.
- * @returns The updated Markdown document.
- */
-export function updateComponentTemplate(
-  markdown: string,
-  bodyMarker: string,
-  componentType: string,
-  template: string,
-): string {
-  const markerIndex = markdown.indexOf(bodyMarker);
-  if (markerIndex === -1) {
-    throw new Error("The Markdown document has no documentation body marker.");
-  }
-
-  const header = markdown.slice(0, markerIndex);
-  const body = markdown.slice(markerIndex + bodyMarker.length);
-  const typeMarker = /<!-- component-type:[^\s>]+ -->/;
-  const updatedHeader = typeMarker.test(header)
-    ? header.replace(typeMarker, `<!-- component-type:${componentType} -->`)
-    : `${header.trimEnd()}\n<!-- component-type:${componentType} -->\n`;
-
-  return `${updatedHeader}${bodyMarker}${mergeTemplateSections(body, template)}`;
 }

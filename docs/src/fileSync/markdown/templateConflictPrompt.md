@@ -15,7 +15,8 @@ whereUsed:
 <!-- id:functionDescription -->
 Prompts for which existing sections to retain during a template update.
 <!-- /id:functionDescription -->
-## Props
+<!-- odm:description-hash:5b3905a0561ffd312b1098e7917efcfee94c6d0a8af7aedf3ea0ee5d82b74146 -->
+## Arguments
 ---
 <!-- id:extends -->
 
@@ -98,19 +99,109 @@ Prompts for which existing sections to retain during a template update.
 <!-- /id:propsTable.additions.desciption -->
 </tr>
 <!-- /id:propsTable.additions -->
+<!-- id:propsTable.generatedSections -->
+<tr>
+<!-- id:propsTable.generatedSections.name -->
+<td style="vertical-align: middle;"><code>generatedSections</code></td>
+<!-- /id:propsTable.generatedSections.name -->
+<!-- id:propsTable.generatedSections.type -->
+<td style="vertical-align: middle; text-align: center;"><code>boolean</code></td>
+<!-- /id:propsTable.generatedSections.type -->
+<!-- id:propsTable.generatedSections.req -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.generatedSections.req -->
+<!-- id:propsTable.generatedSections.default -->
+<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
+<!-- /id:propsTable.generatedSections.default -->
+<!-- id:propsTable.generatedSections.desciption -->
+<td style="vertical-align: middle;"></td>
+<!-- /id:propsTable.generatedSections.desciption -->
+</tr>
+<!-- /id:propsTable.generatedSections -->
 </table>
 <!-- /id:propsTable -->
 
 <!-- id:returns -->
-### Returns: Promise&lt;ReadonlySet&lt;string&gt; | undefined&gt;
+### Returns: Promise&lt;ConflictSelection | undefined&gt;
 <!-- /id:returns -->
+<!-- id:function-returnDetails -->
+The selected versions and edits, or undefined if the update is skipped.
+<!-- /id:function-returnDetails -->
+<!-- odm:function-detail-hash:function-returnDetails:2292133451aa8e0c3f061c552ce9df90600e7682d27f80831c67fb5fae555e9d -->
+
 <!-- id:example -->
 ### Usage example
 
 ```ts
-chooseTemplateSections(documentPath, conflicts, additions);
+// Run inside an async function.
+// Replace argument placeholders with values from your application.
+// documentPath: string (required) - The affected document path.
+// conflicts: TemplateConflict[] (required) - The conflicting sections to choose between.
+// additions: AddedTemplateSection[] (optional; default: []) - The new sections to preview.
+// generatedSections: boolean (optional; default: false)
+const result = await chooseTemplateSections(documentPath, conflicts, additions, generatedSections);
+// result: ConflictSelection | undefined
 ```
 <!-- /id:example -->
+<!-- odm:example-hash:8e8b7503f4a0d779dd677adcebf7a2b736ea3271b18f20659dbb170ebd77b490 -->
+
+### Side effects
+
+<!-- id:function-sideEffects -->
+Needs review. Observed calls: `templateConflictSession.getStore`, `randomBytes(16).toString`, `randomBytes`, ``additions
+    .map(
+      (section) => `
+    <section>
+      <h3>${escapeHtml(titleForPath(section.path))}</h3>
+      <div class="added-preview preview">${escapeHtml(section.content)}</div>
+    </section>`,
+    )
+    .join``, `additions
+    .map`, ``conflicts
+    .map((conflict) => {
+      const title = titleForPath(conflict.path);
+      const card = (
+        label: string,
+        value: string | undefined,
+        current: boolean,
+      ) => `
+      <div class="card" data-selected="${current}" data-current="${current}" data-present="${value !== undefined}" data-empty="${value === ""}">
+        <button type="button" class="card-select" aria-label="${label}" aria-pressed="${current}">
+          <span class="card-heading"><strong>${label}</strong><span class="selected" aria-hidden="true">Selected</span></span>
+          <span class="preview">${value === undefined ? "<em>Section not present</em>" : value === "" ? "<em>Section is empty</em>" : escapeHtml(value)}</span>
+        </button>
+        ${value === undefined ? "" : `<div class="editor" hidden><div class="editor-highlight" aria-hidden="true"></div><textarea aria-label="Edit ${label}" placeholder="Section is empty" rows="1" spellcheck="false"></textarea></div>`}
+      </div>`;
+      return `<fieldset><legend>${escapeHtml(title)}</legend><div class="choices">
+      ${card("Original text", conflict.existing, true)}
+      ${card("Generated text", conflict.template, false)}
+    </div>
+    <div class="diff-status" role="status"></div>
+    </fieldset>`;
+    })
+    .join``, `conflicts
+    .map`, `vscode.window.createWebviewPanel`, `registerEditorDocument`.
+<!-- /id:function-sideEffects -->
+<!-- odm:function-detail-hash:function-sideEffects:a89ad09bbad8bbc3391a70458b2e6f97148487f02daad5d60eabbac09a033f45 -->
+
+### Failure behavior
+
+<!-- id:function-failureBehavior -->
+Needs review.
+<!-- /id:function-failureBehavior -->
+<!-- odm:function-detail-hash:function-failureBehavior:c2ec3d3491dac08e278b0c089e00837630cc222d79ef6d385c3fe09dff313c02 -->
+
+### Environment
+
+<!-- id:function-environment -->
+Needs review. Observed imports: `./templateConflictSession`, `node:crypto`, `vscode`.
+<!-- /id:function-environment -->
+<!-- odm:function-detail-hash:function-environment:ce81cb5d039fb9db4f9d0cb2aac44d110275173dcd77dda8da69a1d91c757597 -->
+
+
+---
+<br>
+<br>
 
 ## Bugs
 ---
@@ -118,25 +209,11 @@ chooseTemplateSections(documentPath, conflicts, additions);
 
 <!-- /id:bugs -->
 <!-- component-type:generic -->
-<!-- odm:template-baseline:eyJ2ZXJzaW9uIjoxLCJjb21wb25lbnRUeXBlIjoiZ2VuZXJpYyIsInNlY3Rpb25zIjpbeyJwYXRoIjpbXSwiaGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJhbWJpZ3VvdXMiOmZhbHNlfSx7InBhdGgiOlt7ImxldmVsIjoyLCJ0aXRsZSI6IkJlaGF2aW9yIGNvbnRyYWN0Iiwib2NjdXJyZW5jZSI6MX1dLCJoYXNoIjoiZGFjNDgzODJjMGNhMjhlMWExNjVjZjU5MzE0MjdhZmYzMGZlYTIzODllNzIzNTJhMDJhNjNiNDFhZjA0NzIyMiIsImFtYmlndW91cyI6ZmFsc2V9LHsicGF0aCI6W3sibGV2ZWwiOjIsInRpdGxlIjoiRXhhbXBsZSIsIm9jY3VycmVuY2UiOjF9XSwiaGFzaCI6ImVmNDI5ODFmYjk2NDIzYjJmNWNjZGI5NzFkNzU5ZmU3NjI5NDYzYTk2NmNhYmUzYzM4Mzk2MGFmNDZlMTgzNjgiLCJhbWJpZ3VvdXMiOmZhbHNlfSx7InBhdGgiOlt7ImxldmVsIjoxLCJ0aXRsZSI6IlRvIERvIiwib2NjdXJyZW5jZSI6MX1dLCJoYXNoIjoiOTUwMDRlN2Q2ZDQwNzQ5MzAzYzNiNTFiZWRmYWQ0M2RiMzczNjVjODU2YmVkMDE2ZTIyYjZkOWE1YWY4NGExNyIsImFtYmlndW91cyI6ZmFsc2V9LHsicGF0aCI6W3sibGV2ZWwiOjEsInRpdGxlIjoiVG8gRG8iLCJvY2N1cnJlbmNlIjoxfSx7ImxldmVsIjoyLCJ0aXRsZSI6IjEuIFNjb3BlIGFuZCBBUEkiLCJvY2N1cnJlbmNlIjoxfV0sImhhc2giOiJhMTFjYTMwMTZkZGYyNDFiZDVlZDJiMWFlZjY2OGE2NTFhZmRhN2EwYjQ3MGZiYTFhMTE2YTYwYzgxYTRlMmYxIiwiYW1iaWd1b3VzIjpmYWxzZX0seyJwYXRoIjpbeyJsZXZlbCI6MSwidGl0bGUiOiJUbyBEbyIsIm9jY3VycmVuY2UiOjF9LHsibGV2ZWwiOjIsInRpdGxlIjoiMi4gQmVoYXZpb3IgYW5kIHJlbGlhYmlsaXR5Iiwib2NjdXJyZW5jZSI6MX1dLCJoYXNoIjoiZTdjNGI1NTA5MzVlZDM0NTRlYmQ5ZGM2OWMwODJlZWYwMjA0YjkyODU3ODE1Yjc4MWRkMDFjNmJiNWM1NTQ5MSIsImFtYmlndW91cyI6ZmFsc2V9LHsicGF0aCI6W3sibGV2ZWwiOjEsInRpdGxlIjoiVG8gRG8iLCJvY2N1cnJlbmNlIjoxfSx7ImxldmVsIjoyLCJ0aXRsZSI6IjMuIEludGVncmF0aW9uIGFuZCBwZXJmb3JtYW5jZSIsIm9jY3VycmVuY2UiOjF9XSwiaGFzaCI6ImQ1M2E5OWE3MGVhNTE3MDE0NWI4MTI0NGJkZjUxNTc5MzQxMGRhMDIwYjUyNDJlMGYzMTY2YmM2NWUzMWI5MTciLCJhbWJpZ3VvdXMiOmZhbHNlfSx7InBhdGgiOlt7ImxldmVsIjoxLCJ0aXRsZSI6IlRvIERvIiwib2NjdXJyZW5jZSI6MX0seyJsZXZlbCI6MiwidGl0bGUiOiI0LiBUZXN0aW5nIGFuZCBjb21wbGV0aW9uIiwib2NjdXJyZW5jZSI6MX1dLCJoYXNoIjoiNDg0YjQyZTFiNTkzYzYwMmNhNTAyODQyOGNjMGEyM2U1MGUyODY4ZDU3ZTcxMDdjYmE2YTdkNGNiMWZiZDYyMCIsImFtYmlndW91cyI6ZmFsc2V9LHsicGF0aCI6W3sibGV2ZWwiOjEsInRpdGxlIjoiVG8gRG8iLCJvY2N1cnJlbmNlIjoxfSx7ImxldmVsIjoyLCJ0aXRsZSI6IlJlbmRlcmluZyBhbmQgaW50ZXJhY3Rpb24iLCJvY2N1cnJlbmNlIjoxfV0sImhhc2giOiI5ZTM0MDI4ZmJhYjk2ZmIzNzJmNGJjMzBkMTE0MTk1ZDE5YTJkMzMzYWY1NzBlMzZlMDcyZjZmZGFlODY4MmU4IiwiYW1iaWd1b3VzIjpmYWxzZX0seyJwYXRoIjpbeyJsZXZlbCI6MSwidGl0bGUiOiJUbyBEbyIsIm9jY3VycmVuY2UiOjF9LHsibGV2ZWwiOjIsInRpdGxlIjoiUmV2aWV3IGFuZCBjb21wbGV0aW9uIiwib2NjdXJyZW5jZSI6MX1dLCJoYXNoIjoiZjNkODA4MWUxZDQ4OWI2ZGU1ZTM4N2Y3NzljZDUwMTFhMzE0OWNjNTFjYTIzYzBmYmZhYWZmNjBhMjkyMzIwZCIsImFtYmlndW91cyI6ZmFsc2V9XX0 -->
+
+<!-- odm:generated-baseline:eyJbXCJjaG9vc2VUZW1wbGF0ZVNlY3Rpb25zXCIsXCJsYXlvdXQ6c3RhcnRcIl0iOnsiZ2VuZXJhdGVkIjoiYmZkZjg2MDI0MjM0MzhjMmU5MjQ5NWU0MTQ2YWM5YjM2MDJlZjYxMTE4YWM1MWEwNmI4YjM0N2NiOTIxMmYwNyIsInNlbGVjdGVkIjoiYmZkZjg2MDI0MjM0MzhjMmU5MjQ5NWU0MTQ2YWM5YjM2MDJlZjYxMTE4YWM1MWEwNmI4YjM0N2NiOTIxMmYwNyIsImNvbmZpcm1lZCI6dHJ1ZX0sIltcImNob29zZVRlbXBsYXRlU2VjdGlvbnNcIixcImZ1bmN0aW9uRGVzY3JpcHRpb25cIl0iOnsiZ2VuZXJhdGVkIjoiNWIzOTA1YTA1NjFmZmQzMTJiMTA5OGU3OTE3ZWZjZmVlOTRjNmQwYThhZjdhZWRmM2VhMGVlNWQ4MmI3NDE0NiIsInNlbGVjdGVkIjoiNWIzOTA1YTA1NjFmZmQzMTJiMTA5OGU3OTE3ZWZjZmVlOTRjNmQwYThhZjdhZWRmM2VhMGVlNWQ4MmI3NDE0NiIsImNvbmZpcm1lZCI6dHJ1ZX0sIltcImNob29zZVRlbXBsYXRlU2VjdGlvbnNcIixcImxheW91dDpmdW5jdGlvbkRlc2NyaXB0aW9uXCJdIjp7ImdlbmVyYXRlZCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJzZWxlY3RlZCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJjb25maXJtZWQiOnRydWV9LCJbXCJjaG9vc2VUZW1wbGF0ZVNlY3Rpb25zXCIsXCJleHRlbmRzXCJdIjp7ImdlbmVyYXRlZCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJzZWxlY3RlZCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJjb25maXJtZWQiOnRydWV9LCJbXCJjaG9vc2VUZW1wbGF0ZVNlY3Rpb25zXCIsXCJsYXlvdXQ6ZXh0ZW5kc1wiXSI6eyJnZW5lcmF0ZWQiOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwic2VsZWN0ZWQiOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwiY29uZmlybWVkIjp0cnVlfSwiW1wiY2hvb3NlVGVtcGxhdGVTZWN0aW9uc1wiLFwicHJvcHNUYWJsZVwiXSI6eyJnZW5lcmF0ZWQiOiJlMzczYmYxN2QyMmU0MjA4MWQ2YmJmMmRhMWY2MTBiMDFjMGRmNTcyYzk1MjIwN2YwYTMzM2FlMzgzODIzZDQ2Iiwic2VsZWN0ZWQiOiJlMzczYmYxN2QyMmU0MjA4MWQ2YmJmMmRhMWY2MTBiMDFjMGRmNTcyYzk1MjIwN2YwYTMzM2FlMzgzODIzZDQ2IiwiY29uZmlybWVkIjp0cnVlfSwiW1wiY2hvb3NlVGVtcGxhdGVTZWN0aW9uc1wiLFwibGF5b3V0OnByb3BzVGFibGVcIl0iOnsiZ2VuZXJhdGVkIjoiNzVhMTFkYTQ0YzgwMjQ4NmJjNmY2NTY0MGFhNDhhNzMwZjBmNjg0YzVjMDdhNDJiYTNjZDE3MzVlYjNmYjA3MCIsInNlbGVjdGVkIjoiNzVhMTFkYTQ0YzgwMjQ4NmJjNmY2NTY0MGFhNDhhNzMwZjBmNjg0YzVjMDdhNDJiYTNjZDE3MzVlYjNmYjA3MCIsImNvbmZpcm1lZCI6dHJ1ZX0sIltcImNob29zZVRlbXBsYXRlU2VjdGlvbnNcIixcInJldHVybnNcIl0iOnsiZ2VuZXJhdGVkIjoiMjY1MjM5YzhiMWQ1Njk4OTBiNjcxYjA1MjMxYzU1MmY0ZWQ4MDRlOTU0MWZhMjAyYzA2ZmM5ZDFiOTA0NDg4MCIsInNlbGVjdGVkIjoiMjY1MjM5YzhiMWQ1Njk4OTBiNjcxYjA1MjMxYzU1MmY0ZWQ4MDRlOTU0MWZhMjAyYzA2ZmM5ZDFiOTA0NDg4MCIsImNvbmZpcm1lZCI6dHJ1ZX0sIltcImNob29zZVRlbXBsYXRlU2VjdGlvbnNcIixcImxheW91dDpyZXR1cm5zXCJdIjp7ImdlbmVyYXRlZCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJzZWxlY3RlZCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJjb25maXJtZWQiOnRydWV9LCJbXCJjaG9vc2VUZW1wbGF0ZVNlY3Rpb25zXCIsXCJmdW5jdGlvbi1yZXR1cm5EZXRhaWxzXCJdIjp7ImdlbmVyYXRlZCI6IjIyOTIxMzM0NTFhYThlMGMzZjA2MWM1NTJjZTlkZjkwNjAwZTc2ODJkMjdmODA4MzFjNjdmYjVmYWU1NTVlOWQiLCJzZWxlY3RlZCI6IjIyOTIxMzM0NTFhYThlMGMzZjA2MWM1NTJjZTlkZjkwNjAwZTc2ODJkMjdmODA4MzFjNjdmYjVmYWU1NTVlOWQiLCJjb25maXJtZWQiOnRydWV9LCJbXCJjaG9vc2VUZW1wbGF0ZVNlY3Rpb25zXCIsXCJsYXlvdXQ6ZnVuY3Rpb24tcmV0dXJuRGV0YWlsc1wiXSI6eyJnZW5lcmF0ZWQiOiI3NWExMWRhNDRjODAyNDg2YmM2ZjY1NjQwYWE0OGE3MzBmMGY2ODRjNWMwN2E0MmJhM2NkMTczNWViM2ZiMDcwIiwic2VsZWN0ZWQiOiI3NWExMWRhNDRjODAyNDg2YmM2ZjY1NjQwYWE0OGE3MzBmMGY2ODRjNWMwN2E0MmJhM2NkMTczNWViM2ZiMDcwIiwiY29uZmlybWVkIjp0cnVlfSwiW1wiY2hvb3NlVGVtcGxhdGVTZWN0aW9uc1wiLFwiZXhhbXBsZVwiXSI6eyJnZW5lcmF0ZWQiOiI4ZThiNzUwM2Y0YTBkNzc5ZGQ2NzdhZGNlYmY3YTJiNzM2ZWEzMjcxYjE4ZjIwNjU5ZGJiMTcwZWJkNzdiNDkwIiwic2VsZWN0ZWQiOiI4ZThiNzUwM2Y0YTBkNzc5ZGQ2NzdhZGNlYmY3YTJiNzM2ZWEzMjcxYjE4ZjIwNjU5ZGJiMTcwZWJkNzdiNDkwIiwiY29uZmlybWVkIjp0cnVlfSwiW1wiY2hvb3NlVGVtcGxhdGVTZWN0aW9uc1wiLFwibGF5b3V0OmV4YW1wbGVcIl0iOnsiZ2VuZXJhdGVkIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInNlbGVjdGVkIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImNvbmZpcm1lZCI6dHJ1ZX0sIltcImNob29zZVRlbXBsYXRlU2VjdGlvbnNcIixcImZ1bmN0aW9uLXNpZGVFZmZlY3RzXCJdIjp7ImdlbmVyYXRlZCI6ImE4OWFkMDliYmFkOGJiYzMzOTFhNzA0NThiMmU2Zjk3MTQ4NDg3ZjAyZGFhZDVkNjBlYWJiYWMwOWEwMzNmNDUiLCJzZWxlY3RlZCI6ImE4OWFkMDliYmFkOGJiYzMzOTFhNzA0NThiMmU2Zjk3MTQ4NDg3ZjAyZGFhZDVkNjBlYWJiYWMwOWEwMzNmNDUiLCJjb25maXJtZWQiOnRydWV9LCJbXCJjaG9vc2VUZW1wbGF0ZVNlY3Rpb25zXCIsXCJsYXlvdXQ6ZnVuY3Rpb24tc2lkZUVmZmVjdHNcIl0iOnsiZ2VuZXJhdGVkIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInNlbGVjdGVkIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImNvbmZpcm1lZCI6dHJ1ZX0sIltcImNob29zZVRlbXBsYXRlU2VjdGlvbnNcIixcImZ1bmN0aW9uLWZhaWx1cmVCZWhhdmlvclwiXSI6eyJnZW5lcmF0ZWQiOiJjMmVjM2QzNDkxZGFjMDhlMjc4YjBjMDg5ZTAwODM3NjMwY2MyMjJkNzllZjZkMzg1YzNmZTA5ZGZmMzEzYzAyIiwic2VsZWN0ZWQiOiJjMmVjM2QzNDkxZGFjMDhlMjc4YjBjMDg5ZTAwODM3NjMwY2MyMjJkNzllZjZkMzg1YzNmZTA5ZGZmMzEzYzAyIiwiY29uZmlybWVkIjp0cnVlfSwiW1wiY2hvb3NlVGVtcGxhdGVTZWN0aW9uc1wiLFwibGF5b3V0OmZ1bmN0aW9uLWZhaWx1cmVCZWhhdmlvclwiXSI6eyJnZW5lcmF0ZWQiOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwic2VsZWN0ZWQiOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwiY29uZmlybWVkIjp0cnVlfSwiW1wiY2hvb3NlVGVtcGxhdGVTZWN0aW9uc1wiLFwiZnVuY3Rpb24tZW52aXJvbm1lbnRcIl0iOnsiZ2VuZXJhdGVkIjoiY2U4MWNiNWQwMzlmYjlkYjRmOWQwY2IyYWFjNDRkMTEwMjc1MTczZGNkNzdkZGE4ZGE2OWExZDkxYzc1NzU5NyIsInNlbGVjdGVkIjoiY2U4MWNiNWQwMzlmYjlkYjRmOWQwY2IyYWFjNDRkMTEwMjc1MTczZGNkNzdkZGE4ZGE2OWExZDkxYzc1NzU5NyIsImNvbmZpcm1lZCI6dHJ1ZX0sIltcImNob29zZVRlbXBsYXRlU2VjdGlvbnNcIixcImxheW91dDpmdW5jdGlvbi1lbnZpcm9ubWVudFwiXSI6eyJnZW5lcmF0ZWQiOiI5N2ZhMjgyYTQ1OTQ2MDhmYjBjNDhlYzA3OTcyZjI1ZTY0ZTA5YzgxYmFlZmQ5YmUxMDEyNTljZjAwNDE3YzZmIiwic2VsZWN0ZWQiOiI5N2ZhMjgyYTQ1OTQ2MDhmYjBjNDhlYzA3OTcyZjI1ZTY0ZTA5YzgxYmFlZmQ5YmUxMDEyNTljZjAwNDE3YzZmIiwiY29uZmlybWVkIjp0cnVlfX0 -->
+<!-- odm:template-baseline:eyJ2ZXJzaW9uIjoxLCJjb21wb25lbnRUeXBlIjoiZ2VuZXJpYyIsInNlY3Rpb25zIjpbeyJwYXRoIjpbXSwiaGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJhbWJpZ3VvdXMiOmZhbHNlfSx7InBhdGgiOlt7ImxldmVsIjoxLCJ0aXRsZSI6IlRvIERvIiwib2NjdXJyZW5jZSI6MX1dLCJoYXNoIjoiOTUwMDRlN2Q2ZDQwNzQ5MzAzYzNiNTFiZWRmYWQ0M2RiMzczNjVjODU2YmVkMDE2ZTIyYjZkOWE1YWY4NGExNyIsImFtYmlndW91cyI6ZmFsc2V9LHsicGF0aCI6W3sibGV2ZWwiOjEsInRpdGxlIjoiVG8gRG8iLCJvY2N1cnJlbmNlIjoxfSx7ImxldmVsIjoyLCJ0aXRsZSI6IjEuIFNjb3BlIGFuZCBBUEkiLCJvY2N1cnJlbmNlIjoxfV0sImhhc2giOiJhMTFjYTMwMTZkZGYyNDFiZDVlZDJiMWFlZjY2OGE2NTFhZmRhN2EwYjQ3MGZiYTFhMTE2YTYwYzgxYTRlMmYxIiwiYW1iaWd1b3VzIjpmYWxzZX0seyJwYXRoIjpbeyJsZXZlbCI6MSwidGl0bGUiOiJUbyBEbyIsIm9jY3VycmVuY2UiOjF9LHsibGV2ZWwiOjIsInRpdGxlIjoiMi4gQmVoYXZpb3IgYW5kIHJlbGlhYmlsaXR5Iiwib2NjdXJyZW5jZSI6MX1dLCJoYXNoIjoiZTdjNGI1NTA5MzVlZDM0NTRlYmQ5ZGM2OWMwODJlZWYwMjA0YjkyODU3ODE1Yjc4MWRkMDFjNmJiNWM1NTQ5MSIsImFtYmlndW91cyI6ZmFsc2V9LHsicGF0aCI6W3sibGV2ZWwiOjEsInRpdGxlIjoiVG8gRG8iLCJvY2N1cnJlbmNlIjoxfSx7ImxldmVsIjoyLCJ0aXRsZSI6IjMuIEludGVncmF0aW9uIGFuZCBwZXJmb3JtYW5jZSIsIm9jY3VycmVuY2UiOjF9XSwiaGFzaCI6ImQ1M2E5OWE3MGVhNTE3MDE0NWI4MTI0NGJkZjUxNTc5MzQxMGRhMDIwYjUyNDJlMGYzMTY2YmM2NWUzMWI5MTciLCJhbWJpZ3VvdXMiOmZhbHNlfSx7InBhdGgiOlt7ImxldmVsIjoxLCJ0aXRsZSI6IlRvIERvIiwib2NjdXJyZW5jZSI6MX0seyJsZXZlbCI6MiwidGl0bGUiOiI0LiBUZXN0aW5nIGFuZCBjb21wbGV0aW9uIiwib2NjdXJyZW5jZSI6MX1dLCJoYXNoIjoiNWYwNGU2YzQ3ZDU1MDFiMDcwZTJmYjdjOGNhZmYwOWJiN2ViMjg2YTNhNDU3NDAzMzhkMDViYzlkMzg0NDJkYyIsImFtYmlndW91cyI6ZmFsc2V9LHsicGF0aCI6W3sibGV2ZWwiOjEsInRpdGxlIjoiVG8gRG8iLCJvY2N1cnJlbmNlIjoxfSx7ImxldmVsIjoyLCJ0aXRsZSI6IlJlbmRlcmluZyBhbmQgaW50ZXJhY3Rpb24iLCJvY2N1cnJlbmNlIjoxfV0sImhhc2giOiI5ZTM0MDI4ZmJhYjk2ZmIzNzJmNGJjMzBkMTE0MTk1ZDE5YTJkMzMzYWY1NzBlMzZlMDcyZjZmZGFlODY4MmU4IiwiYW1iaWd1b3VzIjpmYWxzZX0seyJwYXRoIjpbeyJsZXZlbCI6MSwidGl0bGUiOiJUbyBEbyIsIm9jY3VycmVuY2UiOjF9LHsibGV2ZWwiOjIsInRpdGxlIjoiUmV2aWV3IGFuZCBjb21wbGV0aW9uIiwib2NjdXJyZW5jZSI6MX1dLCJoYXNoIjoiZjNkODA4MWUxZDQ4OWI2ZGU1ZTM4N2Y3NzljZDUwMTFhMzE0OWNjNTFjYTIzYzBmYmZhYWZmNjBhMjkyMzIwZCIsImFtYmlndW91cyI6ZmFsc2V9XX0 -->
 
 <!-- DOC-BODY -->
-## Behavior contract
-
----
-
-- **Purpose:** [Responsibility and intended callers]
-- **Inputs and outputs:** [Accepted values, defaults, and return values]
-- **Side effects:** [State changes, I/O, or none]
-- **Failure behavior:** [Errors, recovery, and caller responsibilities]
-- **Environment:** [Supported runtime and required setup]
-
-## Example
-
----
-
-[Add a representative usage example.]
-
 # To Do
 
 ---
@@ -176,7 +253,7 @@ chooseTemplateSections(documentPath, conflicts, additions);
 - [ ] Isolated tests cover meaningful results, invalid inputs, and failure behavior.
 - [ ] External dependencies are mocked at a clear boundary.
 - [ ] Examples match the public API and relevant checks pass.
-- [ ] Implementation and documentation are reviewed.
+- [ ] Implementation and documentation are reviewed and approved.
 
 ## Rendering and interaction
 

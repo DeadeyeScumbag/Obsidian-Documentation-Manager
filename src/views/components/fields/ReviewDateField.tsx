@@ -19,6 +19,7 @@ export {
  * @param param1.value The current date string.
  * @param param1.onChange Receives the edited or selected date.
  * @returns The review date field.
+ * @environment Needs review. Observed imports: `react`, `./reviewDate`, `./ReviewCalendar`. Observed runtime references: `document`.
  */
 export function ReviewDateField({
   value,
@@ -88,81 +89,83 @@ export function ReviewDateField({
     >
       <label htmlFor={inputId}>lastReviewed</label>
       <div className="date-input">
-        <input
-          ref={input}
-          id={inputId}
-          type="text"
-          role="combobox"
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          aria-controls={open ? calendarId : undefined}
-          aria-invalid={!selected}
-          aria-describedby={!selected ? errorId : undefined}
-          placeholder="YYYY-MM-DD"
-          maxLength={10}
-          required
-          value={value}
-          onFocus={() => {
-            if (!suppressOpen.current) setOpen(true);
-          }}
-          onClick={() => setOpen(true)}
-          onPaste={(event) => event.preventDefault()}
-          onKeyDown={(event) => {
-            const { selectionStart, selectionEnd, value } = event.currentTarget;
-            if (
-              event.key === "-" &&
-              selectionStart !== null &&
-              selectionEnd !== null &&
-              selectionEnd > selectionStart &&
-              (selectionStart === 5 || selectionStart === 8) &&
-              value[selectionStart - 1] === "-"
-            ) {
-              event.preventDefault();
-            }
-          }}
-          onChange={(event) => {
-            const target = event.currentTarget;
-            const native = event.nativeEvent;
-            let next = target.value;
-            if (
-              native instanceof InputEvent &&
-              !native.isComposing &&
-              target.selectionStart !== null
-            ) {
-              const advanced = advanceReviewDateInput(
-                next,
-                target.selectionStart,
-                native.inputType,
-                native.data,
-              );
-              if (advanced.value !== next) target.value = advanced.value;
+        <div className="date-input-controls">
+          <input
+            ref={input}
+            id={inputId}
+            type="text"
+            role="combobox"
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            aria-controls={open ? calendarId : undefined}
+            aria-invalid={!selected}
+            aria-describedby={!selected ? errorId : undefined}
+            placeholder="YYYY-MM-DD"
+            maxLength={10}
+            required
+            value={value}
+            onFocus={() => {
+              if (!suppressOpen.current) setOpen(true);
+            }}
+            onClick={() => setOpen(true)}
+            onPaste={(event) => event.preventDefault()}
+            onKeyDown={(event) => {
+              const { selectionStart, selectionEnd, value } = event.currentTarget;
               if (
-                advanced.cursor !== target.selectionStart ||
-                advanced.selectionEnd !== target.selectionEnd
+                event.key === "-" &&
+                selectionStart !== null &&
+                selectionEnd !== null &&
+                selectionEnd > selectionStart &&
+                (selectionStart === 5 || selectionStart === 8) &&
+                value[selectionStart - 1] === "-"
               ) {
-                target.setSelectionRange(
-                  advanced.cursor,
-                  advanced.selectionEnd,
-                );
+                event.preventDefault();
               }
-              next = advanced.value;
-            }
-            target.setCustomValidity(
-              next && !parseReviewDate(next)
-                ? "Enter a valid date in YYYY-MM-DD format."
-                : "",
-            );
-            onChange(next);
-          }}
-        />
-        <button
-          type="button"
-          className="date-input-button"
-          aria-label="Set date to today"
-          onClick={() => selectDate(formatLocalReviewDate(new Date()))}
-        >
-          Today
-        </button>
+            }}
+            onChange={(event) => {
+              const target = event.currentTarget;
+              const native = event.nativeEvent;
+              let next = target.value;
+              if (
+                native instanceof InputEvent &&
+                !native.isComposing &&
+                target.selectionStart !== null
+              ) {
+                const advanced = advanceReviewDateInput(
+                  next,
+                  target.selectionStart,
+                  native.inputType,
+                  native.data,
+                );
+                if (advanced.value !== next) target.value = advanced.value;
+                if (
+                  advanced.cursor !== target.selectionStart ||
+                  advanced.selectionEnd !== target.selectionEnd
+                ) {
+                  target.setSelectionRange(
+                    advanced.cursor,
+                    advanced.selectionEnd,
+                  );
+                }
+                next = advanced.value;
+              }
+              target.setCustomValidity(
+                next && !parseReviewDate(next)
+                  ? "Enter a valid date in YYYY-MM-DD format."
+                  : "",
+              );
+              onChange(next);
+            }}
+          />
+          <button
+            type="button"
+            className="date-input-button"
+            aria-label="Set date to today"
+            onClick={() => selectDate(formatLocalReviewDate(new Date()))}
+          >
+            Today
+          </button>
+        </div>
         {open && (
           <ReviewCalendar
             id={calendarId}

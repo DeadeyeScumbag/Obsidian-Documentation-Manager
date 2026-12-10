@@ -13,6 +13,7 @@ let templatePaths = new Map<string, string>();
  * Resolves a path to its filesystem real path.
  * @param path The path to resolve.
  * @returns The resolved real path.
+ * @environment Needs review. Observed imports: `fs/promises`.
  */
 export async function getRealPath(path: string): Promise<string> {
   return await fs.realpath(path);
@@ -22,6 +23,7 @@ export async function getRealPath(path: string): Promise<string> {
  * Finds a TypeScript configuration in a source root or the project root.
  * @param root The source root to check first.
  * @returns The configuration path, or undefined if neither exists.
+ * @environment Needs review. Observed imports: `../paths`, `fs`, `../../config`.
  */
 export function resolveTsConfigPath(root: string): string | undefined {
   const rootTsConfig = joinPath(root, "tsconfig.json");
@@ -36,6 +38,7 @@ export function resolveTsConfigPath(root: string): string | undefined {
 /**
  * Rescans templates and refreshes the available component kinds.
  * @returns The component kinds found in the template directory.
+ * @environment Needs review. Observed imports: `../templateFiles`, `../../config`, `../errorHandling`.
  */
 export function refreshComponentKinds(): Set<string> {
   templatePaths = new Map();
@@ -56,6 +59,7 @@ export function refreshComponentKinds(): Set<string> {
  * @param componentType The component kind to look up.
  * @param root The expected template root.
  * @returns The template file path.
+ * @environment Needs review. Observed imports: `../../config`.
  */
 export function resolveComponentTemplatePath(
   componentType: string,
@@ -73,6 +77,7 @@ export function resolveComponentTemplatePath(
  * @param targetPath The file's new path.
  * @param inodeId The file's inode identifier.
  * @returns The previous path, or undefined if it cannot be identified.
+ * @environment Needs review. Observed imports: `../indexing`, `.`, `../paths`, `../../config`.
  */
 export async function findRenameSource(
   targetPath: string,

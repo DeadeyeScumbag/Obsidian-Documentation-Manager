@@ -2,7 +2,6 @@ import { createHash } from "node:crypto";
 import { mergeTemplateSections } from "./templateBody";
 import {
   createTemplateBaseline,
-  maskObsidianComments,
   parseMarkedSections,
   parseTemplateSections,
   type TemplateBaseline,
@@ -15,6 +14,27 @@ export interface TemplateConflict {
   existing: string | undefined;
   template: string | undefined;
   reason: "changed" | "removed" | "unknown" | "ambiguous";
+}
+
+export interface ConflictSelection {
+  keepExisting: ReadonlySet<string>;
+  edits: ReadonlyMap<string, string>;
+}
+
+export type ConflictResolution = ReadonlySet<string> | ConflictSelection;
+
+/**
+ *
+ * @param selection
+ * @returns
+ * @environment
+ */
+export function normalizeConflictResolution(
+  selection: ConflictResolution,
+): ConflictSelection {
+  return "keepExisting" in selection
+    ? selection
+    : { keepExisting: selection, edits: new Map() };
 }
 
 export interface AddedTemplateSection {
@@ -79,6 +99,7 @@ function sectionTree(body: string): SectionNode {
  * @param baseline The previously applied template baseline, if available.
  * @param chooseSectionsToKeep Resolves conflicting and newly added sections.
  * @returns The merged body and new baseline, or undefined if the update is cancelled.
+ * @environment Needs review. Observed imports: `./templateSections`, `./templateBody`.
  */
 export async function mergeTemplateBody(
   existingBody: string,
@@ -88,37 +109,16 @@ export async function mergeTemplateBody(
   chooseSectionsToKeep: (
     conflicts: TemplateConflict[],
     additions: AddedTemplateSection[],
-  ) => Promise<ReadonlySet<string> | undefined>,
+  ) => Promise<ConflictResolution | undefined>,
 ): Promise<{ body: string; baseline: TemplateBaseline } | undefined> {
   parseMarkedSections(existingBody);
   parseMarkedSections(template);
-  const previous = new Map<
-    string,
-    { section: TemplateBaseline["sections"][number]; ambiguous: boolean }
-  >();
-  const legacyPaths = new Map<string, TemplateBaseline["sections"][number][]>();
-  const seen = new Set<string>();
+  const previous = new Map<string, TemplateBaseline["sections"][number]>();
   for (const section of baseline?.sections ?? []) {
     const key = sectionKey(section.path);
-    if (seen.has(key))
+    if (previous.has(key))
       throw new Error("Duplicate section in template baseline.");
-    seen.add(key);
-    const path = section.path.map((part) => ({
-      ...part,
-      title: maskObsidianComments(`# ${part.title}`, false).slice(2).trim(),
-    }));
-    const normalized = sectionKey(path);
-    const old = previous.get(normalized);
-    if (old) old.ambiguous = true;
-    else previous.set(normalized, { section, ambiguous: false });
-    if (normalized !== key) {
-      const titleKey = JSON.stringify(
-        path.map(({ level, title }) => ({ level, title })),
-      );
-      const group = legacyPaths.get(titleKey) ?? [];
-      group.push(section);
-      legacyPaths.set(titleKey, group);
-    }
+    previous.set(key, section);
   }
 
   const conflicts: TemplateConflict[] = [];
@@ -127,19 +127,11 @@ export async function mergeTemplateBody(
     const section = existing?.section ?? next?.section;
     if (!section) throw new Error("Missing template section.");
     const key = sectionKey(section.path);
-    const matchingOld = previous.get(key);
-    const legacy = legacyPaths.get(
-      JSON.stringify(
-        section.path.map(({ level, title }) => ({ level, title })),
-      ),
-    );
-    const old = matchingOld?.section ?? legacy?.[0];
+    const old = previous.get(key);
     const existingContent = existing?.section.content;
     const templateContent = next?.section.content;
     const ambiguous = !!(
       old?.ambiguous ||
-      matchingOld?.ambiguous ||
-      (!matchingOld && legacy) ||
       existing?.section.ambiguous ||
       next?.section.ambiguous
     );
@@ -219,38 +211,47 @@ export async function mergeTemplateBody(
   };
 
   const root = plan(sectionTree(existingBody), sectionTree(template));
-  const choices = conflicts.length
+  const resolution = conflicts.length
     ? await chooseSectionsToKeep(conflicts, additions)
     : new Set<string>();
-  if (!choices) return undefined;
+  if (!resolution) return undefined;
+  const choices = normalizeConflictResolution(resolution);
   const conflictKeys = new Set(conflicts.map((conflict) => conflict.key));
-  for (const key of choices) {
+  for (const key of [...choices.keepExisting, ...choices.edits.keys()]) {
     if (!conflictKeys.has(key))
       throw new Error("Invalid template conflict selection.");
   }
 
-  const parts: string[] = [];
+  const parts: Array<{ content: string; edited: boolean }> = [];
   const append = (node: MergeNode): void => {
     const section = node.existing?.section ?? node.template?.section;
     if (!section) throw new Error("Missing template section.");
     const key = sectionKey(section.path);
     const keepExisting = conflictKeys.has(key)
-      ? choices.has(key)
+      ? choices.keepExisting.has(key)
       : node.keepExisting;
     const selected = keepExisting ? node.existing : node.template;
-    if (selected) parts.push(selected.section.content);
+    if (choices.edits.has(key)) {
+      if (!selected)
+        throw new Error("Cannot edit a section that is not present.");
+      parts.push({ content: choices.edits.get(key)!, edited: true });
+    } else if (selected)
+      parts.push({ content: selected.section.content, edited: false });
     for (const child of node.children) append(child);
   };
   append(root);
 
   const lineEnding = template.includes("\r\n") ? "\r\n" : "\n";
   let body = "";
+  const editedRanges: Array<{ start: number; end: number }> = [];
   for (const part of parts) {
-    if (body && part && !/[\r\n]$/.test(body)) body += lineEnding;
-    body += part;
+    if (body && part.content && !/[\r\n]$/.test(body)) body += lineEnding;
+    const start = body.length;
+    body += part.content;
+    if (part.edited) editedRanges.push({ start, end: body.length });
   }
   parseMarkedSections(body);
-  const mergedBody = mergeTemplateSections(existingBody, body);
+  const mergedBody = mergeTemplateSections(existingBody, body, editedRanges);
   parseMarkedSections(mergedBody);
   return {
     body: mergedBody,

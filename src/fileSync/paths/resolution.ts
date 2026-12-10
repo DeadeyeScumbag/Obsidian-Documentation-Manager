@@ -16,6 +16,7 @@ import { randomUUID } from "node:crypto";
  * @param root The managed root directory.
  * @param relativePath The path relative to the root.
  * @returns The resolved absolute path.
+ * @environment Needs review. Observed imports: `node:path`, `../fileSystem`, `.`.
  */
 export async function resInRoot(
   root: string,
@@ -43,6 +44,7 @@ export async function resInRoot(
  * @param targetPath The relative target path.
  * @param kind Whether the target is a file or directory; files use the Markdown extension.
  * @returns The resolved absolute path.
+ * @environment Needs review. Observed imports: `.`.
  */
 export async function resPath(
   root: string,
@@ -58,6 +60,7 @@ export async function resPath(
  * @param targetPath The path whose directory will contain the temporary file.
  * @param suffix The suffix to append to the temporary filename.
  * @returns The temporary sibling path.
+ * @environment Needs review. Observed imports: `.`, `node:crypto`.
  */
 export function createSiblingTempPath(
   targetPath: string,

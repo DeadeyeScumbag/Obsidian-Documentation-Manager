@@ -14,6 +14,7 @@ import * as vscode from "vscode";
  * @param detectCopies Whether the retry should detect copies.
  * @param attempt The current retry attempt.
  * @param force Whether the retry should bypass unchanged-file checks.
+ * @environment Needs review. Observed imports: `../fileSystem`, `../../config`, `../scheduling`, `.`, `vscode`, `../../errorMessage`.
  */
 export function handleEventError(
   error: unknown,

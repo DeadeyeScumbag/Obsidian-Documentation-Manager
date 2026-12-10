@@ -6,6 +6,18 @@ import {
 } from "../src/fileSync/markdown/blocks/yamlHeader";
 
 describe("updateYamlHeader", () => {
+  it.each(["alpha", "beta", "in-review", "production", "deprecated", "released", "active"])(
+    "preserves the manually assigned %s status",
+    (status) => {
+      const updated = updateYamlHeader(
+        { fileName: "current.md" },
+        parseYamlHeader(`fileName: current.md\nStatus: ${status}\n`),
+        "\n",
+      );
+      expect(YAML.parse(updated).Status).toBe(status);
+    },
+  );
+
   it("surfaces invalid YAML while parsing", () => {
     expect(() => parseYamlHeader("fileName: [")).toThrow();
   });

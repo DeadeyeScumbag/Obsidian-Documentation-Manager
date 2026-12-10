@@ -11,6 +11,7 @@ import {
  * Checks whether a path matches the watched source extension pattern.
  * @param filePath The file path to check.
  * @returns Whether the path matches the watched pattern.
+ * @environment Needs review. Observed imports: `../../config`.
  */
 export function isWatchedFile(filePath: string): boolean {
   return WATCHED_FILE_PATTERN.test(filePath);
@@ -20,6 +21,7 @@ export function isWatchedFile(filePath: string): boolean {
  * Checks whether a path matches configured directory, filename, or extension exclusions.
  * @param filePath The path to check.
  * @returns Whether the path should be ignored.
+ * @environment Needs review. Observed imports: `../paths`, `../../config`.
  */
 export function shouldIgnorePath(filePath: string): boolean {
   const relativePath = getRelPath(projectRoot, filePath);

@@ -9,6 +9,7 @@ import { FormField } from "./FormField";
  * @param param1.value The current property value.
  * @param param1.onChange Receives the selected value.
  * @returns The property option selector.
+ * @environment Needs review. Observed imports: `./FormField`.
  */
 export function PropertyOptionsField({
   property,
