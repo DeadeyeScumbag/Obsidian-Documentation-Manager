@@ -3,10 +3,23 @@ export interface MarkdownFence {
   length: number;
 }
 
+/**
+ *
+ * @param line
+ * @returns
+ * @environment
+ */
 export function getFenceMarker(line: string): RegExpExecArray | null {
   return /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
 }
 
+/**
+ *
+ * @param marker
+ * @param fence
+ * @returns
+ * @environment
+ */
 export function updateFence(
   marker: RegExpExecArray,
   fence?: MarkdownFence,

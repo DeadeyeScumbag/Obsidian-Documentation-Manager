@@ -89,6 +89,14 @@ export function markdownEvents(markdown: string) {
   );
 }
 
+/**
+ *
+ * @param markdown
+ * @param ranges
+ * @param preserveColumns
+ * @returns
+ * @environment
+ */
 export function maskMarkdownRanges(
   markdown: string,
   ranges: ReadonlyArray<readonly [number, number]>,
@@ -401,7 +409,10 @@ export function readTemplateBaseline(header: string): {
     throw new Error("Duplicate template baseline metadata.");
   if (!matches.length) return { header };
 
-  const parsed = decodeMetadata(matches[0][1], "Invalid template baseline metadata.");
+  const parsed = decodeMetadata(
+    matches[0][1],
+    "Invalid template baseline metadata.",
+  );
   if (!isTemplateBaseline(parsed))
     throw new Error("Invalid template baseline metadata.");
   return { header: header.replace(BASELINE_PATTERN, ""), baseline: parsed };
