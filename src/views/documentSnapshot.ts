@@ -6,6 +6,15 @@ export interface DocumentSnapshot {
   content: string;
 }
 
+/**
+ *
+ * @param param1
+ * @param param1.document
+ * @param param1.version
+ * @param param1.content
+ * @returns
+ * @environment
+ */
 export function matchesDocumentSnapshot({
   document,
   version,

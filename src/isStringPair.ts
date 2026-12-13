@@ -1,3 +1,9 @@
+/**
+ *
+ * @param value
+ * @returns
+ * @environment
+ */
 export function isStringPair(value: unknown): value is [string, string] {
   return (
     Array.isArray(value) &&

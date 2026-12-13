@@ -7,6 +7,12 @@ import type {
 } from "ts-morph";
 import type { ExtractedFunctionNode } from "../../types";
 
+/**
+ *
+ * @param node
+ * @returns
+ * @environment Needs review. Observed imports: `ts-morph`.
+ */
 export function getFunctionJsDocDeclaration(node: ExtractedFunctionNode) {
   const variable = node.getParentIfKind(SyntaxKind.VariableDeclaration);
   const statement = variable?.getVariableStatement();
@@ -178,6 +184,14 @@ export function getExportedFunctions(
   return [...namedFunctions, ...variableFunctions, ...methods];
 }
 
+/**
+ *
+ * @param sourceFile
+ * @param functionName
+ * @param sourceOffset
+ * @returns
+ * @environment
+ */
 export function getFunctionAtOffset(
   sourceFile: SourceFile,
   functionName: string,

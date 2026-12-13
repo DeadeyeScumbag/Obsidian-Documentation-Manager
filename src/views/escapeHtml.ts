@@ -1,3 +1,9 @@
+/**
+ *
+ * @param value
+ * @returns
+ * @environment
+ */
 export function escapeHtml(value: string): string {
   return value.replace(
     /[&<>"']/g,

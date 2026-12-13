@@ -1,6 +1,15 @@
 import * as vscode from "vscode";
 import { escapeHtml } from "./escapeHtml";
 
+/**
+ *
+ * @param webview
+ * @param resources
+ * @param body
+ * @param bodyClass
+ * @returns
+ * @environment Needs review. Observed imports: `vscode`, `./escapeHtml`.
+ */
 export function createWebviewHtml(
   webview: vscode.Webview,
   resources: vscode.Uri,
