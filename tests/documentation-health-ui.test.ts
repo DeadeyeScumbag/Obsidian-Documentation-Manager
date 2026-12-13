@@ -8,7 +8,10 @@ import type { DocumentationFindingTarget, DocumentationHealthReport } from "../s
 import {
   HealthSummary,
   ProjectHealthSummary,
+  summarizeDocumentHealthIssues,
 } from "../src/views/components/display/HealthSummary";
+import { DocHealthPanel } from "../src/views/components/DocHealthPanel";
+import { PanelTabs } from "../src/views/components/layout/PanelTabs";
 
 afterEach(() => {
   cleanup();
@@ -23,6 +26,116 @@ const targets: Record<DocumentationHealthReport["findings"][number]["category"],
   contract: { kind: "markdown", functionName: "run", sourceOffset: 0, field: "sideEffects" },
   example: { kind: "markdown", functionName: "run", sourceOffset: 0, field: "example" },
 };
+
+it("summarizes the current document's findings using the highest severity", () => {
+  const finding = (category: "example" | "jsdoc" | "link", line: number) => ({
+    category, line, filePath: "/workspace/docs/file.md", destination: "",
+    target: targets[category], message: `${category} issue`,
+  });
+  const info = finding("example", 1);
+  const warning = finding("jsdoc", 2);
+  const document = { score: 50, pairedDocument: true, checks: [], findings: [info, warning] };
+  const error = finding("link", 3);
+  expect(summarizeDocumentHealthIssues({ ...document, findings: [info, warning, error] }))
+    .toEqual({ count: 3, severity: "error" });
+  expect(summarizeDocumentHealthIssues(document)).toEqual({ count: 2, severity: "warning" });
+  expect(summarizeDocumentHealthIssues({ ...document, findings: [info] }))
+    .toEqual({ count: 1, severity: "info" });
+  expect(summarizeDocumentHealthIssues()).toEqual({ count: 0, severity: undefined });
+});
+
+it.each([
+  ["error", "rgb(241, 76, 76)"],
+  ["warning", "rgb(209, 134, 22)"],
+  ["info", "rgb(204, 167, 0)"],
+] as const)("uses the %s health color for the tab badge", (severity, color) => {
+  const style = document.createElement("style");
+  style.textContent = readFileSync(join(__dirname, "../src/views/documentationPanel.css"), "utf8");
+  document.head.append(style);
+  try {
+    render(createElement(PanelTabs, {
+      activeTab: "dashboard", healthCount: 2, healthSeverity: severity,
+      saveStatus: "", saveError: false, onChange: vi.fn(),
+    }));
+    const tab = screen.getByRole("tab", { name: `Doc Health, 2 issues, ${severity} severity` });
+    const badge = tab.querySelector(".health-count-badge")!;
+    expect(badge.getAttribute("data-health-tone")).toBe(severity);
+    expect(getComputedStyle(badge).backgroundColor).toBe(color);
+  } finally {
+    style.remove();
+  }
+});
+
+it("keeps health navigation and read-only protection in the Doc Health panel", () => {
+  const onOpenFinding = vi.fn();
+  const onOpenFile = vi.fn();
+  const finding = {
+    category: "link" as const, filePath: "/workspace/docs/file.md", line: 0, destination: "",
+    target: targets.link, message: "Broken link",
+  };
+  const state = {
+    watcher: { status: "stopped" as const }, documentationWatcher: { status: "stopped" as const },
+    pendingFiles: [], settingGroups: [], componentKinds: [],
+    projectHealth: {
+      score: 50, sourceCount: 1,
+      files: [{ filePath: finding.filePath, label: "docs/file.md", line: 0, issueCount: 1, findings: [finding] }],
+    },
+    documentHealth: { score: 50, pairedDocument: true, checks: [], findings: [finding] },
+  };
+  const props = { state, hidden: false, readOnly: false, actionStatus: "", actionError: false, onOpenFinding, onOpenFile };
+  const { rerender } = render(createElement(DocHealthPanel, props));
+  const projectCard = screen.getByRole("heading", { name: "Project" }).closest<HTMLElement>(".status-card")!;
+  fireEvent.click(within(projectCard).getByText("View affected files"));
+  fireEvent.click(within(projectCard).getByRole("button", { name: /docs\/file.md/ }));
+  expect(onOpenFile).toHaveBeenCalledWith(0);
+  fireEvent.click(screen.getByText("View audit"));
+  fireEvent.click(screen.getByRole("button", { name: /Broken link/ }));
+  expect(onOpenFinding).toHaveBeenCalledWith(0);
+  rerender(createElement(DocHealthPanel, {
+    ...props, state: { ...state, previewReadOnly: true, readOnlyNotice: "Document actions disabled." }, readOnly: true,
+  }));
+  expect(screen.getByRole("button", { name: /Broken link/ })).toHaveProperty("disabled", true);
+  expect(screen.getByText("Document actions disabled.")).toBeTruthy();
+});
+
+it("keeps moved document controls and tasks usable and respects read-only mode", () => {
+  const task = { line: 1, source: "- [ ] Task", label: "Task", checked: false, headings: [] };
+  const onToggleTask = vi.fn();
+  const onSyncAll = vi.fn();
+  const onSyncDocument = vi.fn();
+  const onRestoreDocument = vi.fn();
+  const onOpenInObsidian = vi.fn();
+  const state = {
+    watcher: { status: "stopped" as const }, documentationWatcher: { status: "stopped" as const },
+    pendingFiles: [], settingGroups: [], componentKinds: [],
+    propertiesFile: "/docs/file.md", hasSyncedMarkdown: true, hasDocumentBackup: true,
+    completionStats: { checked: 0, total: 1, percent: 0 }, completionTasks: [task],
+  };
+  const props = {
+    state, hidden: false, readOnly: false, actionStatus: "", actionError: false,
+    onOpenFinding: vi.fn(), onOpenFile: vi.fn(), onToggleTask, onSyncAll,
+    onSyncDocument, onRestoreDocument, onOpenInObsidian,
+  };
+  const { rerender } = render(createElement(DocHealthPanel, props));
+  fireEvent.click(screen.getByRole("button", { name: "Sync all documentation" }));
+  fireEvent.click(screen.getByRole("button", { name: "Sync document" }));
+  fireEvent.click(screen.getByRole("button", { name: "Restore previous document" }));
+  fireEvent.click(screen.getByRole("button", { name: "Open in Obsidian" }));
+  expect(onSyncAll).toHaveBeenCalledOnce();
+  expect(onSyncDocument).toHaveBeenCalledOnce();
+  expect(onRestoreDocument).toHaveBeenCalledOnce();
+  expect(onOpenInObsidian).toHaveBeenCalledOnce();
+  fireEvent.click(screen.getByRole("button", { name: "0 of 1 tasks completed" }));
+  fireEvent.click(screen.getByRole("checkbox", { name: "Task" }));
+  expect(onToggleTask).toHaveBeenCalledWith(task, true);
+
+  rerender(createElement(DocHealthPanel, { ...props, state: { ...state, previewReadOnly: true }, readOnly: true }));
+  expect(screen.getByRole("button", { name: "Sync document" })).toHaveProperty("disabled", true);
+  expect(screen.getByRole("button", { name: "Restore previous document" })).toHaveProperty("disabled", true);
+  expect(screen.getByRole("button", { name: "Open in Obsidian" })).toHaveProperty("disabled", true);
+  expect(screen.getByRole("button", { name: "Sync all documentation" })).toHaveProperty("disabled", false);
+  expect(screen.getByRole("checkbox", { name: "Task" })).toHaveProperty("disabled", true);
+});
 
 describe("document health summary", () => {
   it("keeps health heading parentheticals together when wrapping", () => {
@@ -216,6 +329,7 @@ describe("document health summary", () => {
       const lastFinding = screen.getByRole("button", { name: /Broken link 12/ });
       const audit = lastFinding.closest(".health-audit-content");
       expect(audit).not.toBeNull();
+      expect(audit?.classList.contains("native-scrollbar")).toBe(true);
       const checks = screen.getByText("Internal links").closest(".health-checks");
       expect(checks).not.toBeNull();
       expect(audit?.contains(checks)).toBe(false);
@@ -275,6 +389,7 @@ describe("document health summary", () => {
           .getByRole("button", { name: /src\/file.ts/ })
           .closest(".health-audit-content");
         expect(list).not.toBeNull();
+        expect(list?.classList.contains("native-scrollbar")).toBe(true);
         expect(getComputedStyle(list!).maxHeight).toBe("160px");
         expect(getComputedStyle(list!).overflowY).toBe("auto");
       } finally {

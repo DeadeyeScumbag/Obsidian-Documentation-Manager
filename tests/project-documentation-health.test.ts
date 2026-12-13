@@ -251,6 +251,32 @@ describe("project documentation health", () => {
     ).toHaveLength(1);
   });
 
+  it("invalidates cached audits when Markdown bytes change without changing decoded text", async () => {
+    const source = "/workspace/src/one.ts";
+    const markdown = "/workspace/docs/src/one.md";
+    let bytes = Buffer.from([0x80]);
+    mocks.findFiles.mockImplementation(
+      async ({ base }: { base: { fsPath: string } }) =>
+        (base.fsPath === "/workspace/docs"
+          ? [markdown]
+          : base.fsPath === "/workspace/src" ? [source] : []
+        ).map((fsPath) => ({ fsPath })),
+    );
+    mocks.stat.mockResolvedValue({ mtimeMs: 1, ctimeMs: 1, size: 1 });
+    mocks.readFile.mockImplementation(async (filePath: string) =>
+      filePath === markdown ? bytes : Buffer.from("source"),
+    );
+    mocks.getSourceFile.mockReturnValue({});
+    const cache = new ProjectHealthCache();
+
+    await cache.audit();
+    expect(mocks.getSourceFile).toHaveBeenCalledTimes(1);
+    bytes = Buffer.from([0x81]);
+    cache.invalidateLinks(markdown);
+    await cache.audit();
+    expect(mocks.getSourceFile).toHaveBeenCalledTimes(2);
+  });
+
   it("does not cache an audit invalidated while it is running", async () => {
     mocks.findFiles.mockImplementation(
       async ({ base }: { base: { fsPath: string } }) =>

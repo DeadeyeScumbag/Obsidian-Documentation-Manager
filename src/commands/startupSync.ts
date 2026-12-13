@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import * as vscode from "vscode";
+import { isStringPair } from "../isStringPair";
 import {
   directImportsByFile,
   getWatcherConfig,
@@ -11,15 +12,17 @@ import { readStableHash, resolveTsConfigPath } from "../fileSync/fileSystem";
 import { knownHashes } from "../fileSync/indexing";
 import { scanTemplateFilesAsync } from "../fileSync/templateFiles";
 import { getFrameworkManifestPaths } from "../config/frameworks";
+import { getFunctionBugDependencySnapshot } from "../fileSync/fileParsing/functionBugDependencies";
 
 // Bump when existing documents require a sync despite unchanged settings and templates.
-const SYNC_BEHAVIOR_REVISION = 4;
+const SYNC_BEHAVIOR_REVISION = 6;
 const FINGERPRINT_HASH_CONCURRENCY = 8;
 
 export interface SyncSnapshot {
   fingerprint: string;
   hashes: [string, string][];
   dependencies: [string, string[]][];
+  functionBugDependencies?: [string, string[]][];
 }
 /** Returns a unique fingerprint for the current sync state based on the provided version, watcher config, and relevant files.
  * @param version The version string to include in the fingerprint.
@@ -124,6 +127,7 @@ export async function saveSyncSnapshot(
       file,
       [...dependencies],
     ]),
+    functionBugDependencies: getFunctionBugDependencySnapshot(),
   };
   await storage.update(`syncSnapshot:${root}`, snapshot);
 }
@@ -142,14 +146,13 @@ function isSyncSnapshot(value: unknown): value is SyncSnapshot {
   if (!("dependencies" in value) || !Array.isArray(value.dependencies)) {
     return false;
   }
+  if ("functionBugDependencies" in value && (!Array.isArray(value.functionBugDependencies) ||
+    !value.functionBugDependencies.every((entry: unknown) =>
+      Array.isArray(entry) && entry.length === 2 && typeof entry[0] === "string" &&
+      Array.isArray(entry[1]) && entry[1].every((item: unknown) => typeof item === "string"))))
+    return false;
   return (
-    value.hashes.every(
-      (entry: unknown) =>
-        Array.isArray(entry) &&
-        entry.length === 2 &&
-        typeof entry[0] === "string" &&
-        typeof entry[1] === "string",
-    ) &&
+    value.hashes.every(isStringPair) &&
     value.dependencies.every(
       (entry: unknown) =>
         Array.isArray(entry) &&

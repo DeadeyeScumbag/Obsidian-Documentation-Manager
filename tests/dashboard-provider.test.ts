@@ -22,7 +22,6 @@ vi.mock("vscode", () => ({
 
 import { createDeferredDashboardProvider } from "../src/views/dashboardProvider";
 import {
-  loadingCompletion,
   loadingFooter,
   loadingProperties,
 } from "../src/views/dashboardLoading";
@@ -86,12 +85,12 @@ describe("deferred dashboard provider", () => {
         {} as vscode.CancellationToken,
       );
       expect(view.webview.html).toContain("Loading properties…");
-      expect(view.webview.html).toContain(loadingCompletion);
-      expect(view.webview.html).toContain(
-        `<div class="completion-loading" aria-busy="true">${loadingCompletion}</div>`,
-      );
+      expect(view.webview.html).not.toContain('class="status-card"');
       expect(view.webview.html).toContain(loadingProperties);
       expect(view.webview.html).toContain(loadingFooter);
+      expect(view.webview.html).toContain("default-src 'none'; style-src test; script-src test;");
+      expect(view.webview.html).toContain('<link rel="stylesheet" href="resource">');
+      expect(view.webview.html).toContain('<script src="resource"></script>');
       expect(view.webview.html.indexOf('class="panel-footer"')).toBeLessThan(
         view.webview.html.indexOf('class="panel-tabs"'),
       );

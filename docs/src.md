@@ -4,7 +4,13 @@
 
 ## Root
 
+- [documentEdit](src/documentEdit.md)
 - [errorMessage](src/errorMessage.md)
+- [escapeRegExp](src/escapeRegExp.md)
+- [hashContent](src/hashContent.md)
+- [isRecord](src/isRecord.md)
+- [isStringPair](src/isStringPair.md)
+- [lineEnding](src/lineEnding.md)
 
 ## commands
 
@@ -49,6 +55,7 @@
 ## fileSync/fileParsing
 
 - [dependencies](src/fileSync/fileParsing/dependencies.md)
+- [functionBugDependencies](src/fileSync/fileParsing/functionBugDependencies.md)
 - [meta](src/fileSync/fileParsing/meta.md)
 - [tags](src/fileSync/fileParsing/tags.md)
 
@@ -82,9 +89,14 @@
 - [documentationHealth](src/fileSync/markdown/documentationHealth.md)
 - [documentBackups](src/fileSync/markdown/documentBackups.md)
 - [documentGuard](src/fileSync/markdown/documentGuard.md)
+- [encodedMetadata](src/fileSync/markdown/encodedMetadata.md)
+- [functionBugSections](src/fileSync/markdown/functionBugSections.md)
 - [functionDetails](src/fileSync/markdown/functionDetails.md)
 - [generatedCollisions](src/fileSync/markdown/generatedCollisions.md)
+- [githubBugIssues](src/fileSync/markdown/githubBugIssues.md)
 - [healthIssueRanges](src/fileSync/markdown/healthIssueRanges.md)
+- [jsDocBugs](src/fileSync/markdown/jsDocBugs.md)
+- [normalizedHash](src/fileSync/markdown/normalizedHash.md)
 - [obsidianLinks](src/fileSync/markdown/obsidianLinks.md)
 - [obsidianLinkUpdates](src/fileSync/markdown/obsidianLinkUpdates.md)
 - [rootIndex](src/fileSync/markdown/rootIndex.md)
@@ -112,6 +124,7 @@
 - [bug](src/fileSync/markdown/primitives/bug.md)
 - [checkbox](src/fileSync/markdown/primitives/checkbox.md)
 - [code](src/fileSync/markdown/primitives/code.md)
+- [codeFence](src/fileSync/markdown/primitives/codeFence.md)
 - [headings](src/fileSync/markdown/primitives/headings.md)
 - [links](src/fileSync/markdown/primitives/links.md)
 
@@ -137,14 +150,17 @@
 - [componentInference](src/fileSync/tsParsing/componentInference.md)
 - [constants](src/fileSync/tsParsing/constants.md)
 - [files](src/fileSync/tsParsing/files.md)
+- [functionBugs](src/fileSync/tsParsing/functionBugs.md)
 - [functionDeclarations](src/fileSync/tsParsing/functionDeclarations.md)
 - [functions](src/fileSync/tsParsing/functions.md)
 - [healthIssueJsDoc](src/fileSync/tsParsing/healthIssueJsDoc.md)
 - [jsDocHealth](src/fileSync/tsParsing/jsDocHealth.md)
 - [validation](src/fileSync/tsParsing/validation.md)
+- [wrappedExpression](src/fileSync/tsParsing/wrappedExpression.md)
 
 ## views
 
+- [bugDashboard](src/views/bugDashboard.md)
 - [createMissingHealthDocument](src/views/createMissingHealthDocument.md)
 - [dashboardLoading](src/views/dashboardLoading.md)
 - [dashboardProvider](src/views/dashboardProvider.md)
@@ -152,7 +168,10 @@
 - [documentActions](src/views/documentActions.md)
 - [documentationPanel](src/views/documentationPanel.md)
 - [documentationPanelApp](src/views/documentationPanelApp.md)
+- [documentPair](src/views/documentPair.md)
 - [documentPropertyMetadata](src/views/documentPropertyMetadata.md)
+- [documentSnapshot](src/views/documentSnapshot.md)
+- [escapeHtml](src/views/escapeHtml.md)
 - [healthFindingEditor](src/views/healthFindingEditor.md)
 - [healthIssueEditorPanel](src/views/healthIssueEditorPanel.md)
 - [healthIssueEdits](src/views/healthIssueEdits.md)
@@ -160,10 +179,13 @@
 - [restoreDocument](src/views/restoreDocument.md)
 - [settingSchema](src/views/settingSchema.md)
 - [taskChanges](src/views/taskChanges.md)
+- [webviewHtml](src/views/webviewHtml.md)
 
 ## views/components
 
 - [ActivityPanel](src/views/components/ActivityPanel.md)
+- [BugsPanel](src/views/components/BugsPanel.md)
+- [DocHealthPanel](src/views/components/DocHealthPanel.md)
 - [HealthIssueEditor](src/views/components/HealthIssueEditor.md)
 - [SettingsPanel](src/views/components/SettingsPanel.md)
 - [useActivityPanelAnimation](src/views/components/useActivityPanelAnimation.md)
@@ -171,6 +193,7 @@
 ## views/components/display
 
 - [AuthorChips](src/views/components/display/AuthorChips.md)
+- [BugSummary](src/views/components/display/BugSummary.md)
 - [CompletionSummary](src/views/components/display/CompletionSummary.md)
 - [CompletionTaskList](src/views/components/display/CompletionTaskList.md)
 - [EditIcon](src/views/components/display/EditIcon.md)

@@ -1,4 +1,6 @@
-import { createHash } from "node:crypto";
+import { hashNormalizedMarkdown as detailHash } from "../normalizedHash";
+import { decodeMetadata, encodeMetadata } from "../encodedMetadata";
+import { isStringPair } from "../../../isStringPair";
 import { PROPS_TABLE_HEADER } from "../../../config";
 import {
   FunctionMetaData,
@@ -22,12 +24,6 @@ import {
   FUNCTION_DETAIL_LABELS,
   functionDetailId,
 } from "../functionDetails";
-
-function detailHash(value: string): string {
-  return createHash("sha256")
-    .update(value.replace(/\r\n/g, "\n"))
-    .digest("hex");
-}
 
 function renderFunctionDetail(
   key: keyof FunctionDetails,
@@ -96,21 +92,10 @@ export function prepareFunctionSections(
     throw new Error("Duplicate excluded-function metadata.");
   const retained = new Map<string, string>();
   if (matches.length) {
-    const encoded = matches[0][1];
-    if (!/^[A-Za-z0-9_-]+$/.test(encoded))
-      throw new Error("Invalid excluded-function metadata.");
-    const parsed: unknown = JSON.parse(
-      Buffer.from(encoded, "base64url").toString("utf8"),
-    );
+    const parsed = decodeMetadata(matches[0][1], "Invalid excluded-function metadata.");
     if (
       !Array.isArray(parsed) ||
-      !parsed.every(
-        (entry: unknown) =>
-          Array.isArray(entry) &&
-          entry.length === 2 &&
-          typeof entry[0] === "string" &&
-          typeof entry[1] === "string",
-      )
+      !parsed.every(isStringPair)
     )
       throw new Error("Invalid excluded-function metadata.");
     for (const [name, content] of parsed) retained.set(name, content);
@@ -132,7 +117,7 @@ export function prepareFunctionSections(
     header,
     sections: [header, ...restored.map(([, content]) => content)].join("\n"),
     hidden: retained.size
-      ? `\n<!-- odm:excluded-functions:${Buffer.from(JSON.stringify([...retained])).toString("base64url")} -->`
+      ? `\n<!-- odm:excluded-functions:${encodeMetadata([...retained])} -->`
       : "",
   };
 }
@@ -332,8 +317,8 @@ export function metaToPropTable(meta: FunctionMetaData): PropsTable {
  * @param example The optional Markdown usage example.
  * @param exampleBaseline The generated example used to identify edits.
  * @returns The marked Markdown properties section.
- * @param hasArguments
- * @param argumentsHeading
+ * @param hasArguments Indicates if the function has arguments.
+ * @param argumentsHeading The heading to use for the arguments section, either "Properties" or "Arguments".
  * @param returnDetails The optional return description.
  * @param returnDetailsBaseline The generated return description used to identify edits.
  * @environment Needs review. Observed imports: `..`.
@@ -440,6 +425,7 @@ export function renderPropsSection(props: PropsTable): string {
     propsSection +
     detailSections +
     notesSection +
+    "\n### Bugs\n" +
     "\n\n---\n<br>\n<br>\n"
   );
 }

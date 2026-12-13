@@ -1,4 +1,5 @@
-import { createHash } from "node:crypto";
+import { hashContent as hash } from "../../hashContent";
+import { getLineEnding } from "../../lineEnding";
 import { mergeTemplateSections } from "./templateBody";
 import {
   createTemplateBaseline,
@@ -24,10 +25,10 @@ export interface ConflictSelection {
 export type ConflictResolution = ReadonlySet<string> | ConflictSelection;
 
 /**
- *
- * @param selection
- * @returns
- * @environment
+ * Normalizes a conflict resolution into a consistent structure.
+ * @param selection The conflict resolution to normalize.
+ * @returns The normalized conflict selection.
+ * @environment Needs review. Observed imports: none.
  */
 export function normalizeConflictResolution(
   selection: ConflictResolution,
@@ -61,15 +62,6 @@ interface MergeNode {
  */
 function sectionKey(path: TemplateSection["path"]): string {
   return JSON.stringify(path);
-}
-
-/**
- * Hashes template section content.
- * @param content The section content.
- * @returns The hexadecimal SHA-256 hash.
- */
-function hash(content: string): string {
-  return createHash("sha256").update(content).digest("hex");
 }
 
 /**
@@ -241,7 +233,7 @@ export async function mergeTemplateBody(
   };
   append(root);
 
-  const lineEnding = template.includes("\r\n") ? "\r\n" : "\n";
+  const lineEnding = getLineEnding(template);
   let body = "";
   const editedRanges: Array<{ start: number; end: number }> = [];
   for (const part of parts) {

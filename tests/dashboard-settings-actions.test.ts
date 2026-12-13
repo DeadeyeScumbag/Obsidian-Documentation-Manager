@@ -57,8 +57,10 @@ it("reports tab changes and runs scheduler analysis from Settings", async () => 
       }),
     );
   });
-  fireEvent.click(screen.getByRole("button", { name: "Expand Project details" }));
-  fireEvent.click(screen.getByRole("button", { name: "Expand Document: First details" }));
+  expect(screen.queryByRole("button", { name: "Expand Project details" })).toBeNull();
+  fireEvent.click(screen.getByRole("tab", { name: "Doc Health" }));
+  expect(screen.getByRole("heading", { name: "Project" })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Document: First" })).toBeTruthy();
   fireEvent.click(screen.getByRole("tab", { name: "Settings" }));
   expect(postMessage).toHaveBeenCalledWith({
     type: "setDashboardTab",
@@ -87,19 +89,20 @@ it("reports tab changes and runs scheduler analysis from Settings", async () => 
     );
   });
   expect(button.disabled).toBe(false);
-  fireEvent.click(screen.getByRole("tab", { name: /Activity/ }));
+  fireEvent.click(screen.getByRole("tab", { name: /Props/ }));
   expect(postMessage).toHaveBeenCalledWith({
     type: "setDashboardTab",
     settings: false,
   });
-  expect(screen.getByRole("button", { name: "Collapse Project details" })).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Collapse Document: First details" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("tab", { name: "Doc Health" }));
+  expect(screen.getByRole("heading", { name: "Project" })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Document: First" })).toBeTruthy();
   act(() => {
     window.dispatchEvent(new MessageEvent("message", {
       data: { type: "state", state: { ...state, propertiesFile: "/workspace/docs/second.md", documentName: "Second" } },
     }));
   });
-  expect(screen.getByRole("button", { name: "Collapse Document: Second details" })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Document: Second" })).toBeTruthy();
   fireEvent.click(screen.getByRole("tab", { name: "Settings" }));
   expect(settingsGroup.open).toBe(true);
 });

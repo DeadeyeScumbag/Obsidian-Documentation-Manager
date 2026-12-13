@@ -3,18 +3,11 @@ import {
   validateDocPropertyDefinition,
 } from "../config/docProperties";
 import type { DocPropertyDefinition } from "../config/docProperties";
+import { isRecord } from "../isRecord";
+import { getLineEnding } from "../lineEnding";
 
 const marker = /^<!-- odm-doc-properties:v1:([A-Za-z0-9+/=]+) -->\r?$/gm;
 const markerPrefix = "<!-- odm-doc-properties:v1:";
-
-/**
- * Checks whether a value is a non-array object.
- * @param value The value to check.
- * @returns Whether the value is a record.
- */
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return !!value && typeof value === "object" && !Array.isArray(value);
-}
 
 /**
  * Checks whether a value is a valid document property definition.
@@ -136,7 +129,7 @@ export function writeDocumentPropertyDefinition(
     }
     return `${body.slice(0, current.index)}${nextMarker}${body.slice(current.index + current[0].length)}`;
   }
-  const newline = body.includes("\r\n") ? "\r\n" : "\n";
+  const newline = getLineEnding(body);
   const separator = body.endsWith("\n") || body.endsWith("\r") ? "" : newline;
   return `${body}${separator}${newline}${nextMarker}${newline}`;
 }

@@ -13,6 +13,7 @@ import {
 } from "./src/commands/defaultTemplates";
 import { getErrorMessage } from "./src/errorMessage";
 import { initializeDocumentBackups } from "./src/fileSync/markdown/documentBackups";
+import { initializeGitHubBugIssues, refreshGitHubBugIssues } from "./src/fileSync/markdown/githubBugIssues";
 
 const COMMENT_PATTERN = /\/\/[^\r\n]*|\/\*[\s\S]*?\*\//g;
 const OBSIDIAN_URI_PATTERN = /obsidian:\/\/[^\s*]+/g;
@@ -143,6 +144,33 @@ export async function activate(
     title: string;
     properties: Record<string, unknown>;
   }[] = context.extension.packageJSON.contributes.configuration;
+  context.subscriptions.push(
+    initializeGitHubBugIssues(context.workspaceState, async (root, sources) => {
+      const runtime = await getRuntime();
+      if (runtime.config.projectRoot !== root) return false;
+      const { fsStat } = await import("./src/fileSync/fileSystem");
+      const { isInsideRoot } = await import("./src/fileSync/paths");
+      for (const source of sources) {
+        const absolute = path.resolve(root, source);
+        if (!runtime.config.srcRoots.some((sourceRoot) => isInsideRoot(sourceRoot, absolute)) ||
+            !runtime.watchers.isWatchedFile(absolute) || runtime.watchers.shouldIgnorePath(absolute))
+          continue;
+        const stats = await fsStat(absolute);
+        if (runtime.config.projectRoot !== root) return false;
+        if (stats?.isFile())
+          void runtime.scheduling.queueFileEvent(source, stats, false, 0, true);
+      }
+    }),
+    vscode.commands.registerCommand("source-doc-watcher.refreshGitHubBugs", async () => {
+      try {
+        await getRuntime();
+        await refreshGitHubBugIssues();
+      } catch (error) {
+        console.error("Failed to refresh GitHub bugs:", error);
+        void vscode.window.showErrorMessage(`Failed to refresh GitHub bugs: ${getErrorMessage(error)}`);
+      }
+    }),
+  );
   const documentPropertyKeys = Object.keys(
     configurationGroups.find((group) => group.title === "Document Properties")
       ?.properties ?? {},
@@ -676,8 +704,20 @@ export async function activate(
   profile("dashboard provider registered");
 
   let workspaceListener: vscode.Disposable | undefined;
+  let initializedWorkspaceKey: string | undefined;
+  let initializingWorkspaceKey: string | undefined;
   const initializeForOpenWorkspace = () => {
     if (!vscode.workspace.workspaceFolders?.length) return;
+    const workspaceKey = vscode.workspace.workspaceFolders
+      .map((folder) => folder.uri.fsPath)
+      .sort()
+      .join("\n");
+    if (
+      initializedWorkspaceKey === workspaceKey ||
+      initializingWorkspaceKey === workspaceKey
+    )
+      return;
+    initializingWorkspaceKey = workspaceKey;
     workspaceListener?.dispose();
     workspaceListener = undefined;
     void getRuntime()
@@ -692,9 +732,14 @@ export async function activate(
             settingsTabActive = false;
             await dashboardProvider?.waitForPendingSaves();
           },
-        ),
+        ).then(() => {
+          initializedWorkspaceKey = workspaceKey;
+        }),
       )
       .catch((error: unknown) => {
+        if (initializingWorkspaceKey === workspaceKey) {
+          initializingWorkspaceKey = undefined;
+        }
         console.error(
           "Failed to initialize the documentation extension:",
           error,
@@ -702,6 +747,11 @@ export async function activate(
         void vscode.window.showErrorMessage(
           `Failed to initialize the documentation extension: ${getErrorMessage(error)}`,
         );
+      })
+      .finally(() => {
+        if (initializingWorkspaceKey === workspaceKey) {
+          initializingWorkspaceKey = undefined;
+        }
       });
   };
 

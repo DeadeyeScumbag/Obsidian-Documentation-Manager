@@ -2,10 +2,10 @@ import * as vscode from "vscode";
 import { getErrorMessage } from "../errorMessage";
 import type { DocumentationPanelProvider } from "./documentationPanel";
 import {
-  loadingCompletion,
   loadingFooter,
   loadingProperties,
 } from "./dashboardLoading";
+import { createWebviewHtml } from "./webviewHtml";
 
 /**
  * Initializes a dashboard webview with its loading layout and resource URIs.
@@ -17,44 +17,27 @@ export function initializeDashboardWebview(
   view: vscode.WebviewView,
   extensionUri: vscode.Uri,
 ): void {
+  const resources = vscode.Uri.joinPath(extensionUri, "dist", "webview");
   view.webview.options = {
     enableScripts: true,
-    localResourceRoots: [vscode.Uri.joinPath(extensionUri, "dist", "webview")],
+    localResourceRoots: [resources],
   };
-  const scriptUri = view.webview.asWebviewUri(
-    vscode.Uri.joinPath(extensionUri, "dist", "webview", "activityPanel.js"),
-  );
-  const styleUri = view.webview.asWebviewUri(
-    vscode.Uri.joinPath(extensionUri, "dist", "webview", "activityPanel.css"),
-  );
-  const csp = `default-src 'none'; style-src ${view.webview.cspSource}; script-src ${view.webview.cspSource};`;
-  view.webview.html = `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="${csp}">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="${styleUri}">
-</head>
-<body>
-  <div id="root">
+  view.webview.html = createWebviewHtml(view.webview, resources, `  <div id="root">
     <main class="panel-shell">
       <div class="dashboard-panel" aria-busy="true">
-        <div class="completion-loading" aria-busy="true">${loadingCompletion}</div>
         <section class="content-card" aria-labelledby="properties-title" aria-busy="true">${loadingProperties}</section>
       </div>
       <div class="panel-bottom">
         <footer class="panel-footer" aria-busy="true">${loadingFooter}</footer>
         <nav class="panel-tabs" role="tablist" aria-label="ODM panel">
-          <button type="button" role="tab" aria-selected="true" disabled>Activity</button>
+          <button type="button" role="tab" aria-selected="true" disabled>Props</button>
+          <button type="button" role="tab" aria-selected="false" disabled>Doc Health</button>
+          <button type="button" role="tab" aria-selected="false" disabled>Bugs</button>
           <button type="button" role="tab" aria-selected="false" disabled>Settings</button>
         </nav>
       </div>
     </main>
-  </div>
-  <script src="${scriptUri}"></script>
-</body>
-</html>`;
+  </div>`);
 }
 
 /**

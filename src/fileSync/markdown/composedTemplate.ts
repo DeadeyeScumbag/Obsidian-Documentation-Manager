@@ -1,6 +1,7 @@
 import path from "node:path";
 import { readFile } from "../fileSystem";
 import { TEMPLATE_FRAGMENTS_DIRECTORY } from "../templateFiles";
+import { getLineEnding } from "../../lineEnding";
 
 /**
  * Reads a component template and combines it with included framework and universal fragments.
@@ -51,7 +52,7 @@ export async function readComposedTemplate(
     );
   }
   const contents = [component, ...shared];
-  const ending = contents[0].includes("\r\n") ? "\r\n" : "\n";
+  const ending = getLineEnding(contents[0]);
   return (
     contents
       .map((content) =>

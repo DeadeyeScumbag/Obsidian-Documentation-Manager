@@ -1,20 +1,20 @@
 import type { ReactNode } from "react";
 
 /**
- *
- * @param param1
- * @param param1.label
- * @param param1.progressLabel
- * @param param1.valueLabel
- * @param param1.value
- * @param param1.compact
- * @param param1.busy
- * @param param1.tone
- * @param param1.health
- * @param param1.children
- * @param param1.footer
- * @returns
- * @environment
+ * Renders a progress summary layout with a label, progress bar, value, and optional children and footer.
+ * @param param1 The props object.
+ * @param param1.label The main label for the progress summary.
+ * @param param1.progressLabel The label for the progress bar.
+ * @param param1.valueLabel The label for the value display.
+ * @param param1.value The numeric value of the progress.
+ * @param param1.compact Whether to render the layout in compact mode.
+ * @param param1.busy Whether the layout is in a busy/loading state.
+ * @param param1.tone The tone of the value display (e.g., "error", "warning", "info").
+ * @param param1.health Whether the layout represents health status.
+ * @param param1.children The content to display within the layout.
+ * @param param1.footer The footer content for the layout.
+ * @returns The rendered progress summary layout component.
+ * @environment Needs review. Observed imports: `react`.
  */
 export function ProgressSummaryLayout({
   label,

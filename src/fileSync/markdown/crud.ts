@@ -11,9 +11,13 @@ import {
   sourceRootNames,
   ROOT_FRAMEWORKS,
   FRAMEWORK_DEFINITIONS,
+  INCLUDE_NON_EXPORTED_FUNCTIONS,
+  MAX_READ_ATTEMPTS,
+  srcRoots,
 } from "../../config";
 import { detectFileFrameworks } from "../../config/frameworks";
 import { getErrorMessage } from "../../errorMessage";
+import { getLineEnding } from "../../lineEnding";
 import * as vscode from "vscode";
 import {
   createMDFile,
@@ -21,7 +25,7 @@ import {
   updateFile,
 } from "../fileSystem";
 import { markInternalWrite } from "../scheduling";
-import { parseFile } from "../tsParsing";
+import { getSourceFile, parseFile } from "../tsParsing";
 import {
   buildInitialDocProps,
   buildSourceYamlProps,
@@ -46,7 +50,7 @@ import {
 import { mergeTemplateBody, normalizeConflictResolution } from "./templateMerge";
 import { chooseTemplateSections } from "./templateConflictPrompt";
 import { DocumentationChangedError, guardDocumentation } from "./documentGuard";
-import { prepareObsidianLinkUpdates } from "./obsidianLinkUpdates";
+import { findVaultRoot, prepareObsidianLinkUpdates } from "./obsidianLinkUpdates";
 import { parseYamlHeader, YAML_HEADER_OPTIONS } from "./blocks/yamlHeader";
 import { prepareFunctionSections } from "./blocks/propTables";
 import { readComposedTemplate } from "./composedTemplate";
@@ -57,6 +61,154 @@ import {
   readGeneratedBaseline,
 } from "./generatedCollisions";
 import { saveDocumentBackup } from "./documentBackups";
+import { ensureFileBugSection, extractJsDocBugs, removeEmptyFileBugSection, updateJsDocBugs } from "./jsDocBugs";
+import { getExportedFunctions } from "../tsParsing/functionDeclarations";
+import { analyzeFunctionBugs } from "../tsParsing/functionBugs";
+import { getFunctionSections } from "./blocks/propTables";
+import { stripFunctionBugBlocks, updateFunctionBugSections } from "./functionBugSections";
+import type { FunctionBugEntry } from "./functionBugSections";
+import { setFunctionBugDependencies, setFunctionBugState } from "../fileParsing/functionBugDependencies";
+import { isWatchedFile, shouldIgnorePath } from "../fileWatchers/validation";
+import { SourceChangedError } from "../fileSystem/errors";
+import { isGitHubBugVisible, trackGitHubBugIssues, getGitHubBugIssueState } from "./githubBugIssues";
+
+const MAX_CONCURRENT_SNAPSHOT_READS = 8;
+
+async function readSnapshots(paths: readonly string[]): Promise<Map<string, string>> {
+  const snapshots = new Map<string, string>();
+  for (let index = 0; index < paths.length; index += MAX_CONCURRENT_SNAPSHOT_READS) {
+    const batch = paths.slice(index, index + MAX_CONCURRENT_SNAPSHOT_READS);
+    const contents = await Promise.all(batch.map((file) => fs.readFile(file, "utf8")));
+    for (const [offset, file] of batch.entries()) snapshots.set(file, contents[offset]);
+  }
+  return snapshots;
+}
+
+async function readSourceBugs(targetPath: string, root: string) {
+  const sourcePath = path.resolve(root, targetPath);
+  const content = await fs.readFile(sourcePath, "utf8");
+  const source = getSourceFile(targetPath);
+  if (!source || source.getFullText() !== content)
+    throw new SourceChangedError(sourcePath);
+  const included = (file: string) =>
+    srcRoots.some((sourceRoot) => {
+      const relative = path.relative(sourceRoot, file);
+      return relative === "" || (!relative.startsWith(`..${path.sep}`) && relative !== ".." && !path.isAbsolute(relative));
+    }) && isWatchedFile(file) && !shouldIgnorePath(file);
+  const dependencySnapshots = new Map<string, string>();
+  const refreshAttempts = new Map<string, number>();
+  let graph = analyzeFunctionBugs(source, { shouldTraverseSource: included });
+  while (true) {
+    dependencySnapshots.clear();
+    let refreshed = false;
+    const snapshots = await readSnapshots(graph.dependencySourcePaths);
+    for (const dependency of graph.dependencySourcePaths) {
+      const dependencySource = source.getProject().getSourceFile(dependency);
+      if (!dependencySource) throw new Error(`Cannot read called source: ${dependency}`);
+      const snapshot = snapshots.get(dependency);
+      if (snapshot === undefined) throw new Error(`Missing source snapshot: ${dependency}`);
+      if (dependencySource.getFullText() !== snapshot) {
+        const attempts = (refreshAttempts.get(dependency) ?? 0) + 1;
+        if (attempts > MAX_READ_ATTEMPTS) throw new SourceChangedError(dependency);
+        refreshAttempts.set(dependency, attempts);
+        dependencySource.refreshFromFileSystemSync();
+        refreshed = true;
+      } else {
+        dependencySnapshots.set(dependency, snapshot);
+      }
+    }
+    if (!refreshed) break;
+    graph = analyzeFunctionBugs(source, { shouldTraverseSource: included });
+  }
+  const selected = new Set(getExportedFunctions(source, INCLUDE_NON_EXPORTED_FUNCTIONS).map(({ name }) => name));
+  const fileBugs = extractJsDocBugs(content, path.basename(sourcePath), true);
+  trackGitHubBugIssues(targetPath, [
+    ...fileBugs,
+    ...graph.functions.filter((fn) => selected.has(fn.functionName)).flatMap((fn) => [
+      ...fn.ownBugs, ...fn.calledBugs.map((bug) => bug.description),
+    ]),
+  ]);
+  const available = new Map<string, Set<string>>();
+  const docs = new Map<string, string>();
+  const destinationPaths = new Map<string, string>();
+  const currentDoc = await resInRoot(docRoot, repExt(getDocRelativePath(targetPath), ".md"));
+  const bugOrigins = new Set(
+    graph.functions.filter((fn) => selected.has(fn.functionName))
+      .flatMap((fn) => fn.calledBugs.filter((bug) => isGitHubBugVisible(bug.description)).map((bug) => bug.origin.sourcePath))
+      .filter((origin) => origin !== sourcePath),
+  );
+  const vaultRoot = bugOrigins.size
+    ? (await findVaultRoot(currentDoc)) ?? docRoot
+    : docRoot;
+  for (const dependency of bugOrigins) {
+    const dependencySource = source.getProject().getSourceFile(dependency);
+    if (!dependencySource) throw new Error(`Cannot read called source: ${dependency}`);
+    const relative = path.relative(root, dependency);
+    const markdownPath = await resInRoot(docRoot, repExt(getDocRelativePath(relative), ".md"));
+    try {
+      const markdown = await fs.readFile(markdownPath, "utf8");
+      docs.set(markdownPath, markdown);
+      const sections = getFunctionSections(markdown);
+      available.set(dependency, new Set(
+        getExportedFunctions(dependencySource, INCLUDE_NON_EXPORTED_FUNCTIONS)
+          .map(({ name }) => name).filter((name) => sections.filter((section) => section.name === name).length === 1),
+      ));
+      const vaultRelative = path.relative(vaultRoot, markdownPath);
+      if (vaultRelative !== ".." && !vaultRelative.startsWith(`..${path.sep}`) && !path.isAbsolute(vaultRelative))
+        destinationPaths.set(dependency, vaultRelative.split(path.sep).join("/"));
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    }
+  }
+  const functionBugs = new Map<string, FunctionBugEntry[]>();
+  for (const fn of graph.functions) {
+    if (!selected.has(fn.functionName)) continue;
+    const entries: FunctionBugEntry[] = fn.ownBugs.filter(isGitHubBugVisible).map((description) => ({ description }));
+    for (const bug of fn.calledBugs) {
+      if (!isGitHubBugVisible(bug.description)) continue;
+      const { sourcePath: originPath, functionName } = bug.origin;
+      if (/[#[\]|\r\n]/.test(functionName)) continue;
+      if (originPath === sourcePath) {
+        if (selected.has(functionName))
+          entries.push({ description: bug.description, sourceLink: `[[#${functionName}]]` });
+      } else if (available.get(originPath)?.has(functionName)) {
+        const docPath = destinationPaths.get(originPath);
+        if (!docPath) continue;
+        if (/[#[\]|\r\n]/.test(docPath)) continue;
+        entries.push({ description: bug.description, sourceLink: `[[${docPath}#${functionName}]]` });
+      }
+    }
+    functionBugs.set(fn.functionName, entries);
+  }
+  const dependencies = graph.dependencySourcePaths.map((file) => path.relative(root, file));
+  const bugState = graph.functions.map((fn) => [
+    fn.functionName, fn.ownBugs.map((description) => [description, getGitHubBugIssueState(description)]), fn.directCalls,
+  ]);
+  return {
+    bugs: fileBugs.filter(isGitHubBugVisible),
+    functionBugs,
+    recordDependencies: (markdown: string) => {
+      const relative = path.relative(root, sourcePath);
+      setFunctionBugDependencies(relative, dependencies);
+      setFunctionBugState(relative, JSON.stringify([
+        bugState, getFunctionSections(markdown).map(({ name }) => name),
+      ]));
+    },
+    verify: async () => {
+      const sourceSnapshots = await readSnapshots([sourcePath, ...dependencySnapshots.keys()]);
+      if (sourceSnapshots.get(sourcePath) !== content) throw new SourceChangedError(sourcePath);
+      for (const [dependency, snapshot] of dependencySnapshots) {
+        if (sourceSnapshots.get(dependency) !== snapshot)
+          throw new SourceChangedError(dependency);
+      }
+      const docSnapshots = await readSnapshots([...docs.keys()]);
+      for (const [docPath, snapshot] of docs) {
+        if (docSnapshots.get(docPath) !== snapshot)
+          throw new DocumentationChangedError(`The called documentation changed during sync: ${docPath}`);
+      }
+    },
+  };
+}
 
 const EXAMPLE_PLACEHOLDER = `## Example
 
@@ -114,7 +266,7 @@ function removeSharedContracts(body: string): string {
     ];
   });
   let result = body;
-  const lineEnding = body.includes("\r\n") ? "\r\n" : "\n";
+  const lineEnding = getLineEnding(body);
   for (const range of ranges.reverse()) {
     const markers = preservedMarkers
       .filter((marker) => marker.start >= range.start && marker.start < range.end)
@@ -219,7 +371,7 @@ async function readComponentTemplate(
  * @param markdownPath The destination document path.
  * @param targetPath The corresponding source file path.
  * @param propTables Optional precomputed function tables.
- * @returns The generated Markdown and template verification callback, or undefined if cancelled.
+ * @returns The generated Markdown and verification/persistence callbacks, or undefined if cancelled.
  * @environment Needs review. Observed imports: `../../config`, `vscode`, `./documentGuard`, `../tsParsing`, `.`, `./templateSections`.
  */
 export async function updateComponentTemplate(
@@ -228,7 +380,7 @@ export async function updateComponentTemplate(
   targetPath: string,
   propTables?: PropsTable[],
 ): Promise<
-  { markdown: string; verifyTemplate: () => Promise<void> } | undefined
+  { markdown: string; verifyTemplate: () => Promise<void>; recordDependencies: (markdown: string) => void } | undefined
 > {
   const templatesRoot = templateRoot;
   const workspaceRoot = projectRoot;
@@ -249,6 +401,7 @@ export async function updateComponentTemplate(
     targetPath,
     templatesRoot,
   );
+  const sourceBugs = await readSourceBugs(targetPath, workspaceRoot);
   if (!propTables) {
     const metadata = parseFile(targetPath);
     if (!metadata)
@@ -265,10 +418,12 @@ export async function updateComponentTemplate(
     propTables,
   ).template;
   const header = addTemplateBaseline(
-    addGeneratedBaseline(addComponentTypeMarker(mdHeader(docProps, tables, ""), componentType)),
+    addGeneratedBaseline(addComponentTypeMarker(updateJsDocBugs(mdHeader(docProps, tables, ""), sourceBugs.bugs), componentType)),
     createTemplateBaseline(componentType, effectiveTemplate),
   );
+  const headerWithBugs = removeEmptyFileBugSection(updateFunctionBugSections(header, sourceBugs.functionBugs));
   const verifyTemplate = async () => {
+    await sourceBugs.verify();
     if (
       templatesRoot !== templateRoot ||
       workspaceRoot !== projectRoot ||
@@ -287,8 +442,9 @@ export async function updateComponentTemplate(
   };
   await verifyTemplate();
   return {
-    markdown: `${header}${DOC_BODY_MARKER}${effectiveTemplate}`,
+    markdown: `${headerWithBugs}${DOC_BODY_MARKER}${effectiveTemplate}`,
     verifyTemplate,
+    recordDependencies: sourceBugs.recordDependencies,
   };
 }
 
@@ -310,9 +466,10 @@ export async function scaffoldNewDocumentation(
   const workspaceRoot = projectRoot;
   const documentationPath = getDocRelativePath(targetPath);
   const docProps = await buildInitialDocProps(targetPath);
+  const sourceBugs = await readSourceBugs(targetPath, workspaceRoot);
   const tables = propTables.length === 1 ? propTables[0] : propTables;
   const header = addComponentTypeMarker(
-    mdHeader(docProps, tables, ""),
+    updateJsDocBugs(mdHeader(docProps, tables, ""), sourceBugs.bugs),
     docProps.componentType,
   );
 
@@ -348,12 +505,14 @@ export async function scaffoldNewDocumentation(
       `The template or workspace changed during sync: ${markdownPath}`,
     );
   }
+  const markdown = `${removeEmptyFileBugSection(updateFunctionBugSections(headerWithBaseline, sourceBugs.functionBugs))}${DOC_BODY_MARKER}${effectiveTemplate}`;
   const created = await createMDFile(
     root,
     documentationPath,
-    `${headerWithBaseline}${DOC_BODY_MARKER}${effectiveTemplate}`,
+    markdown,
     async () => {
       await beforeCreate?.();
+      await sourceBugs.verify();
       if (root !== docRoot || templatesRoot !== templateRoot || workspaceRoot !== projectRoot)
         throw new DocumentationChangedError(`The workspace changed during sync: ${markdownPath}`);
       markInternalWrite(markdownPath);
@@ -364,6 +523,7 @@ export async function scaffoldNewDocumentation(
       `The Markdown document appeared during sync: ${markdownPath}`,
     );
   }
+  sourceBugs.recordDependencies(markdown);
   return true;
 }
 
@@ -401,7 +561,7 @@ export async function updateDocumentation(
         `The workspace changed during sync: ${markdownPath}`,
       );
     }
-    return scaffoldNewDocumentation(targetPath, propTables);
+    return scaffoldNewDocumentation(targetPath, propTables, verifySource);
   }
 
   const verifyDocument = guardDocumentation(markdownPath, existingContent);
@@ -438,7 +598,7 @@ export async function updateDocumentation(
     );
     if (!regenerated) {
       yamlDocument.set("componentType", previousType);
-      const lineEnding = existingContent.includes("\r\n") ? "\r\n" : "\n";
+      const lineEnding = getLineEnding(existingContent);
       const restored = existingContent.replace(
         FRONT_MATTER_REGEX,
         `---${lineEnding}${yamlDocument.toString(YAML_HEADER_OPTIONS).replace(/\r?\n/g, lineEnding)}---`,
@@ -474,6 +634,7 @@ export async function updateDocumentation(
     );
     if (!linkUpdates) return false;
     const verifyBeforeWrite = async () => {
+      await verifySource?.();
       if (
         root !== docRoot ||
         templatesRoot !== templateRoot ||
@@ -499,19 +660,21 @@ export async function updateDocumentation(
       verifyBeforeWrite,
     );
     await linkUpdates.writeLinks();
+    regenerated.recordDependencies(linkUpdates.markdown);
     return true;
   }
   const {
     header: existingHeader,
     sections,
     hidden,
-  } = prepareFunctionSections(headerWithoutBaseline, propTables);
+  } = prepareFunctionSections(stripFunctionBugBlocks(ensureFileBugSection(headerWithoutBaseline)), propTables);
   const existingBody = existingContent.slice(
     markerIndex + DOC_BODY_MARKER.length,
   );
 
-  const lineEnding = existingHeader.includes("\r\n") ? "\r\n" : "\n";
+  const lineEnding = getLineEnding(existingHeader);
   const sourceYamlProps = await buildSourceYamlProps(targetPath);
+  const sourceBugs = await readSourceBugs(targetPath, workspaceRoot);
 
   const tables = propTables.length === 1 ? propTables[0] : propTables;
 
@@ -536,13 +699,13 @@ export async function updateDocumentation(
     regeneratedHeader =
       regeneratedHeader.slice(0, bugsHeadingIndex) + existingBugsSection;
   }
+  regeneratedHeader = updateJsDocBugs(regeneratedHeader, sourceBugs.bugs);
 
   const collisionSetting = () => vscode.workspace.getConfiguration(
     "source-doc-watcher",
     vscode.Uri.file(path.resolve(workspaceRoot, targetPath)),
   ).get<boolean>("markdownCollisionRemediation", true);
   const promptForCollisions = collisionSetting();
-  let resolvedCollision = false;
   const generated = await mergeGeneratedSections(
     sections,
     regeneratedHeader,
@@ -551,12 +714,17 @@ export async function updateDocumentation(
     async (conflicts) => {
       await verifySource?.();
       const selected = await chooseTemplateSections(markdownPath, conflicts, [], true);
-      if (selected) resolvedCollision = true;
       return selected;
     },
   );
   if (!generated) return false;
-  regeneratedHeader = generated.header;
+  const presentFunctions = new Set(getFunctionSections(generated.header).map(({ name }) => name));
+  const functionBugs = new Map([...sourceBugs.functionBugs].map(([name, bugs]) => [
+    name,
+    bugs.filter((bug) => !bug.sourceLink?.startsWith("[[#") ||
+      presentFunctions.has(bug.sourceLink.slice(3, -2))),
+  ]));
+  regeneratedHeader = updateFunctionBugSections(generated.header, functionBugs);
   const mergedPropTables = mergePropDescriptions(
     propTables,
     extractExistingPropDescriptions(regeneratedHeader),
@@ -610,7 +778,7 @@ export async function updateDocumentation(
   );
   const header = addTemplateBaseline(addGeneratedBaseline(generatedHeader, generated.baseline), merged.baseline);
   const bodyToWrite = merged.body;
-  const updatedContent = `${header}${DOC_BODY_MARKER}${bodyToWrite}`;
+  const updatedContent = `${removeEmptyFileBugSection(header)}${DOC_BODY_MARKER}${bodyToWrite}`;
   const linkUpdates = await prepareObsidianLinkUpdates(
     markdownPath,
     existingContent,
@@ -619,7 +787,8 @@ export async function updateDocumentation(
   if (!linkUpdates) return false;
 
   const verifyBeforeWrite = async () => {
-    if (resolvedCollision) await verifySource?.();
+    await verifySource?.();
+    await sourceBugs.verify();
     if (
       root !== docRoot ||
       templatesRoot !== templateRoot ||
@@ -648,7 +817,10 @@ export async function updateDocumentation(
     }
   };
   await verifyBeforeWrite();
-  if (existingContent === linkUpdates.markdown) return true;
+  if (existingContent === linkUpdates.markdown) {
+    sourceBugs.recordDependencies(linkUpdates.markdown);
+    return true;
+  }
   await saveDocumentBackup(markdownPath, existingContent);
   markInternalWrite(markdownPath);
   await updateFile(
@@ -659,5 +831,6 @@ export async function updateDocumentation(
     verifyBeforeWrite,
   );
   await linkUpdates.writeLinks();
+  sourceBugs.recordDependencies(linkUpdates.markdown);
   return true;
 }

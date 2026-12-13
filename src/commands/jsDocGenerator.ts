@@ -1,8 +1,10 @@
 import { Node, Project, SyntaxKind } from "ts-morph";
 import type { Symbol } from "ts-morph";
 import type { ExtractedFunctionNode } from "../types";
+import { getLineEnding } from "../lineEnding";
 import {
   getExportedFunctions,
+  getFunctionJsDocDeclaration,
   getFunctionParameterNames,
   getJsDocParameterName,
 } from "../fileSync/tsParsing/functionDeclarations";
@@ -109,7 +111,7 @@ export function getMissingJsDocInsertions(
 ): JsDocInsertion[] {
   const sourceFile = project.createSourceFile(filePath, sourceText);
   try {
-    const lineEnding = sourceText.includes("\r\n") ? "\r\n" : "\n";
+    const lineEnding = getLineEnding(sourceText);
 
     const imports = new Map<string, { symbol: Symbol; module: string }>();
     for (const declaration of sourceFile.getImportDeclarations()) {
@@ -139,14 +141,10 @@ export function getMissingJsDocInsertions(
         : [node],
     );
     return functions.flatMap((node) => {
+      const declaration = getFunctionJsDocDeclaration(node);
+      if (!declaration) return [];
       const variable = node.getParentIfKind(SyntaxKind.VariableDeclaration);
       const statement = variable?.getVariableStatement();
-      const declaration =
-        Node.isFunctionDeclaration(node) || Node.isMethodDeclaration(node)
-          ? node
-          : (node.getParentIfKind(SyntaxKind.PropertyDeclaration) ??
-            (statement?.getDeclarations().length === 1 ? statement : variable));
-      if (!declaration) return [];
       const docs = declaration.getChildrenOfKind(SyntaxKind.JSDoc);
       if (
         variable &&

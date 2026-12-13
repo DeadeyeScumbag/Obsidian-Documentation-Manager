@@ -10,11 +10,6 @@ Author:
 whereUsed:
   - "[docRelative](src/fileSync/paths/docRelative.md)"
 ---
-## Bugs
----
-<!-- id:bugs -->
-
-<!-- /id:bugs -->
 <!-- component-type:generic -->
 
 <!-- odm:generated-baseline:e30 -->

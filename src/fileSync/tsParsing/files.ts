@@ -20,6 +20,17 @@ import {
 } from ".";
 
 /**
+ * Refreshes a source path in every cached TypeScript project that contains it.
+ * @param targetPath The absolute or project-relative source path.
+ * @environment Needs review. Observed imports: `../paths`, `../../config`.
+ */
+export function refreshSourceAcrossProjects(targetPath: string): void {
+  const absolutePath = getAbsPath(projectRoot, targetPath);
+  for (const project of new Set(getSourceProjects()))
+    project.getSourceFile(absolutePath)?.refreshFromFileSystemSync();
+}
+
+/**
  * Loads and refreshes a source file from its configured source project.
  * @param targetPath The absolute or project-relative source path.
  * @returns The source file, or undefined if it is unavailable.
@@ -42,6 +53,10 @@ export function getSourceFile(targetPath: string): SourceFile | undefined {
   const project = rootIndex === -1 ? undefined : projects[rootIndex];
 
   if (!project) return undefined;
+  for (const other of new Set(projects)) {
+    if (other !== project)
+      other.getSourceFile(absolutePath)?.refreshFromFileSystemSync();
+  }
 
   const sourceFile =
     project.getSourceFile(absolutePath) ??

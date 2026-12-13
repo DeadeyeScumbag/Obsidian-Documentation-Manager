@@ -170,6 +170,19 @@ export function queueFileEvent(
 }
 
 /**
+ * Marks an already queued source for a forced refresh.
+ * @param targetPath The project-relative source path.
+ * @returns Whether a pending event will refresh the source.
+ * @environment
+ */
+export function forcePendingFileEvent(targetPath: string): boolean {
+  const pending = pendingFileEvents.get(targetPath);
+  if (!pending) return false;
+  pending.force = true;
+  return true;
+}
+
+/**
  * Lists queued and deferred source file events.
  * @returns The pending file paths.
  * @environment

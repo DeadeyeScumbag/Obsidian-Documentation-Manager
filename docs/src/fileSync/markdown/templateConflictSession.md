@@ -11,11 +11,6 @@ whereUsed:
   - "[docSync](src/commands/docSync.md)"
   - "[templateConflictPrompt](src/fileSync/markdown/templateConflictPrompt.md)"
 ---
-## Bugs
----
-<!-- id:bugs -->
-
-<!-- /id:bugs -->
 <!-- component-type:generic -->
 
 <!-- odm:generated-baseline:e30 -->

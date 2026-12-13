@@ -337,6 +337,7 @@ describe("syncAllDocumentation backpressure", () => {
         fingerprint: "same",
         hashes: mocks.files.map((file) => [file, "saved hash"]),
         dependencies: mocks.files.map((file) => [file, []]),
+        functionBugDependencies: mocks.files.map((file) => [file, []]),
       }),
     ).resolves.toBe(0);
 
@@ -355,6 +356,7 @@ describe("syncAllDocumentation backpressure", () => {
       fingerprint: "same",
       hashes: mocks.files.map((file) => [file, "saved hash"]),
       dependencies: mocks.files.map((file) => [file, []]),
+      functionBugDependencies: mocks.files.map((file) => [file, []]),
     });
 
     await vi.waitFor(() => expect(mocks.readStableHash).toHaveBeenCalledTimes(8));
@@ -395,6 +397,7 @@ describe("syncAllDocumentation backpressure", () => {
         [mocks.files[1], ["src/previous-dependency.ts"]],
         [mocks.files[2], []],
       ],
+      functionBugDependencies: mocks.files.slice(0, 3).map((file) => [file, []]),
     });
 
     expect(count).toBe(3);
@@ -432,6 +435,7 @@ describe("syncAllDocumentation backpressure", () => {
         fingerprint: "same",
         hashes: mocks.files.map((file) => [file, "saved"]),
         dependencies: [...dependencies],
+        functionBugDependencies: mocks.files.map((file) => [file, []]),
       }),
     ).resolves.toBe(3);
 
@@ -441,6 +445,21 @@ describe("syncAllDocumentation backpressure", () => {
       consumer,
     ]);
     expect(mocks.hashes.get(mocks.files[3])).toBe("saved");
+  });
+
+  it("refreshes callers from the restored function bug graph", async () => {
+    mocks.files = ["/workspace/src/leaf.ts", "/workspace/src/caller.ts", "/workspace/src/other.ts"];
+    const [leaf, caller] = mocks.files;
+    mocks.readStableHash.mockImplementation(async (file: string) =>
+      file === leaf ? "changed" : "saved",
+    );
+    await expect(syncChangedDocumentation({
+      fingerprint: "same",
+      hashes: mocks.files.map((file) => [file, "saved"]),
+      dependencies: mocks.files.map((file) => [file, []]),
+      functionBugDependencies: [[leaf, []], [caller, [leaf]], [mocks.files[2], []]],
+    })).resolves.toBe(2);
+    expect(mocks.queueFileEvent.mock.calls.map(([file]) => file)).toEqual([leaf, caller]);
   });
 
   it("queues dependencies and dependents affected by a deleted source file", async () => {
@@ -462,6 +481,7 @@ describe("syncAllDocumentation backpressure", () => {
         fingerprint: "same",
         hashes: [...mocks.files, deleted].map((file) => [file, "saved"]),
         dependencies: previousDependencies,
+        functionBugDependencies: [...mocks.files, deleted].map((file) => [file, []]),
       }),
     ).resolves.toBe(2);
 

@@ -12,11 +12,6 @@ whereUsed:
   - "[documentationPanelApp](src/views/documentationPanelApp.md)"
   - "[ActivityPanel](src/views/components/ActivityPanel.md)"
 ---
-## Bugs
----
-<!-- id:bugs -->
-
-<!-- /id:bugs -->
 <!-- component-type:generic -->
 
 <!-- odm:generated-baseline:e30 -->

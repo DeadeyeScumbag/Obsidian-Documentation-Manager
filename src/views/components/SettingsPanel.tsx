@@ -3,6 +3,7 @@ import { SettingEditor } from "./forms/SettingEditor";
 import type { SettingStatus } from "./forms/SettingEditor";
 import { PanelTabPanel } from "./layout/PanelTabPanel";
 import { BUILT_IN_FRAMEWORKS } from "../../config/frameworkRegistry";
+import { isRecord } from "../../isRecord";
 
 interface SettingsPanelProps {
   state: PanelState;
@@ -38,6 +39,7 @@ interface SettingsPanelProps {
  * @param param1.onAnalyzeScheduler Starts scheduler analysis.
  * @returns The settings tab panel.
  * @environment Needs review. Observed imports: `../../config/frameworkRegistry`, `./layout/PanelTabPanel`, `./forms/SettingEditor`.
+ * @Bug The scheduler analysis button may not reflect the correct state if `analyzingScheduler` changes rapidly.
  */
 export function SettingsPanel({
   state,
@@ -67,9 +69,7 @@ export function SettingsPanel({
   const frameworks = [
     ...new Set([
       ...Object.keys(BUILT_IN_FRAMEWORKS),
-      ...(definitions &&
-      typeof definitions === "object" &&
-      !Array.isArray(definitions)
+      ...(isRecord(definitions)
         ? Object.keys(definitions)
         : []),
     ]),

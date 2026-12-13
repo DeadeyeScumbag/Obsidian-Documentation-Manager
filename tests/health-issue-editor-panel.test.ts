@@ -42,7 +42,12 @@ import type * as vscode from "vscode";
 
 const prepared = {
   title: "Fix issue",
+  description: "Explain the issue.",
+  exampleLabel: "Expected Markdown example",
+  expectedExample: "[Guide](./guide.md)",
   content: "Original.",
+  functionSource: "function run() {}",
+  functionLanguage: "typescript",
   unsupportedReason: undefined,
   session: { pair: { sourcePath: "/src/file.ts", markdownPath: "/docs/file.md" } },
 } as PreparedHealthFinding;
@@ -62,12 +67,19 @@ it("initializes on readiness and closes without saving on cancel or tab close", 
   const onSave = vi.fn();
   const onClose = vi.fn();
   openHealthIssueEditorPanel("extension" as unknown as vscode.Uri, prepared, onSave, onClose);
+  expect(mocks.panel.webview.html).toContain("default-src 'none'; style-src webview:; script-src webview:;");
+  expect(mocks.panel.webview.html).toContain('<link rel="stylesheet" href="extension/dist/webview/activityPanel.css">');
+  expect(mocks.panel.webview.html).toContain('<body class="health-editor-page">');
+  expect(mocks.panel.webview.html).toContain('<script src="extension/dist/webview/activityPanel.js"></script>');
   expect(getEditorDocument("source-doc-watcher.healthIssueEditor")).toBe("/src/file.ts");
   expect(mocks.panel.webview.postMessage).not.toHaveBeenCalled();
   expect(mocks.createWebviewPanel.mock.calls[0][3]).toMatchObject({ retainContextWhenHidden: true });
   mocks.receive?.({ type: "ready" });
   await vi.waitFor(() => expect(mocks.panel.webview.postMessage).toHaveBeenCalledWith({
-    type: "healthEditorInit", title: "Fix issue", content: "Original.", unsupportedReason: undefined,
+    type: "healthEditorInit", description: "Explain the issue.",
+    exampleLabel: "Expected Markdown example", expectedExample: "[Guide](./guide.md)",
+    content: "Original.", functionSource: "function run() {}",
+    functionLanguage: "typescript", unsupportedReason: undefined,
   }));
   mocks.receive?.({ type: "cancel" });
   expect(onClose).toHaveBeenCalledOnce();

@@ -4,7 +4,7 @@ export {
   extractPropDefinition,
 } from "./comments";
 export { TYPE_FORMAT_FLAGS } from "./constants";
-export { getSourceFile, parseFile } from "./files";
+export { getSourceFile, parseFile, refreshSourceAcrossProjects } from "./files";
 export {
   getExportedFunctions,
   getArguments,

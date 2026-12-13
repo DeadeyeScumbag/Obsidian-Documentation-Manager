@@ -160,11 +160,15 @@ describe("health issue edit sessions", () => {
     expect(target.text).toBe("updated");
   });
 
-  it("does not apply an edit when the tab's pair verification fails", async () => {
+  it.each([
+    ["missing", undefined],
+    ["source", { ...mocks.pair, sourcePath: "/workspace/src/other.ts" }],
+    ["Markdown", { ...mocks.pair, markdownPath: "/workspace/docs/other.md" }],
+  ])("does not apply an edit when the tab's %s pair changes", async (_change, pair) => {
     document(mocks.pair.sourcePath, "source");
     const target = document(mocks.pair.markdownPath, "original");
     const session = await prepareHealthIssueEdit(target.uri.fsPath, target.text, 0, 8);
-    await expect(saveHealthIssueEdit(session, "updated", async () => undefined)).rejects.toThrow("changed");
+    await expect(saveHealthIssueEdit(session, "updated", async () => pair)).rejects.toThrow("changed");
     expect(mocks.applyEdit).not.toHaveBeenCalled();
   });
 
@@ -193,6 +197,38 @@ describe("health issue edit sessions", () => {
       target.isDirty = true;
       return true;
     });
+    await expect(saveHealthIssueEdit(session, "updated", mocks.getPair)).rejects.toThrow("Review it in VS Code");
+    expect(target.save).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["content", "concurrent edit", 1],
+    ["version", "updated", 2],
+  ])("rejects a post-edit %s mismatch", async (_change, text, increment) => {
+    document(mocks.pair.sourcePath, "source");
+    const target = document(mocks.pair.markdownPath, "original");
+    const session = await prepareHealthIssueEdit(target.uri.fsPath, target.text, 0, 8);
+    mocks.applyEdit.mockImplementationOnce(async () => {
+      target.text = text;
+      target.version += increment;
+      target.isDirty = true;
+      return true;
+    });
+    await expect(saveHealthIssueEdit(session, "updated", mocks.getPair)).rejects.toThrow("Review it in VS Code");
+    expect(target.save).not.toHaveBeenCalled();
+  });
+
+  it("rechecks the edited document after asynchronous verification", async () => {
+    document(mocks.pair.sourcePath, "source");
+    const target = document(mocks.pair.markdownPath, "original");
+    const session = await prepareHealthIssueEdit(target.uri.fsPath, target.text, 0, 8);
+    mocks.getPair
+      .mockResolvedValueOnce(mocks.pair)
+      .mockResolvedValueOnce(mocks.pair)
+      .mockImplementationOnce(async () => {
+        target.text = "concurrent edit";
+        return mocks.pair;
+      });
     await expect(saveHealthIssueEdit(session, "updated", mocks.getPair)).rejects.toThrow("Review it in VS Code");
     expect(target.save).not.toHaveBeenCalled();
   });

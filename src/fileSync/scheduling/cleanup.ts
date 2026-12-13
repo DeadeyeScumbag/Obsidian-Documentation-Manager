@@ -1,4 +1,4 @@
-import { remove, targType } from "../fileSystem";
+import { remove, targType, refreshFunctionBugCallers } from "../fileSystem";
 import {
   CLEANUP_DEBOUNCE_MS,
   directImportsByFile,
@@ -13,8 +13,14 @@ import {
   deleteKnownHash,
   isPathInSubtree,
   deleteTimers,
+  knownFiles,
 } from "../indexing";
 import { getDocRelativePath } from "../paths";
+import { refreshSourceAcrossProjects } from "../tsParsing";
+import {
+  getFunctionBugDependents,
+  removeFunctionBugDependencies,
+} from "../fileParsing/functionBugDependencies";
 
 /**
  * Schedules debounced documentation cleanup for a deleted source.
@@ -57,8 +63,17 @@ export async function executeCleanup(
     // The source may have been recreated during the debounce interval.
     if (await targType(targetPath)) return;
 
+    const removedPaths = kind === "file"
+      ? [targetPath]
+      : [...knownFiles.keys()].filter((filePath) => isPathInSubtree(filePath, targetPath));
+    const callers = getFunctionBugDependents(removedPaths);
     if (await remove(docRoot, getDocRelativePath(targetPath), kind)) {
       await clearKnownTarget(targetPath, kind);
+    }
+    removeFunctionBugDependencies(removedPaths);
+    if (callers.length) {
+      for (const removed of removedPaths) refreshSourceAcrossProjects(removed);
+      await refreshFunctionBugCallers(callers);
     }
   } catch (error) {
     console.error("Cleanup error:", error);
@@ -113,18 +128,7 @@ export function clearPendingDelete(filePath: string): void {
   deleteTimers.delete(filePath);
 }
 
-/**
- * Clears a deletion timer for a path.
- * @param filePath The path whose timer should be cleared.
- * @environment Needs review. Observed imports: `../indexing`.
- */
-export function clearDeleteTimer(filePath: string): void {
-  const timer = deleteTimers.get(filePath);
-  if (!timer) return;
-
-  clearTimeout(timer);
-  deleteTimers.delete(filePath);
-}
+export { clearPendingDelete as clearDeleteTimer };
 
 /**
  * Clears deletion timers for paths within a directory subtree.
@@ -133,6 +137,6 @@ export function clearDeleteTimer(filePath: string): void {
  */
 export function clearPendingTimersForSubtree(dir: string): void {
   for (const filePath of [...deleteTimers.keys()]) {
-    if (isPathInSubtree(filePath, dir)) clearDeleteTimer(filePath);
+    if (isPathInSubtree(filePath, dir)) clearPendingDelete(filePath);
   }
 }

@@ -1,7 +1,12 @@
-export type PanelTab = "dashboard" | "settings";
+import type { HealthSeverity } from "../display/HealthSummary";
+
+export type PanelTab = "dashboard" | "doc-health" | "bugs" | "settings";
 
 interface PanelTabsProps {
   activeTab: PanelTab;
+  bugCount?: number;
+  healthCount: number;
+  healthSeverity?: HealthSeverity;
   saveStatus: string;
   saveError: boolean;
   onChange(tab: PanelTab): void;
@@ -11,6 +16,9 @@ interface PanelTabsProps {
  * Renders dashboard tabs and the current save status.
  * @param param1 The tab properties.
  * @param param1.activeTab The selected tab.
+ * @param param1.bugCount The number of active bugs, when known.
+ * @param param1.healthCount The number of current document health issues.
+ * @param param1.healthSeverity The highest current document health severity.
  * @param param1.saveStatus The save status message.
  * @param param1.saveError Whether the save status represents an error.
  * @param param1.onChange Receives the newly selected tab.
@@ -19,6 +27,9 @@ interface PanelTabsProps {
  */
 export function PanelTabs({
   activeTab,
+  bugCount,
+  healthCount,
+  healthSeverity,
   saveStatus,
   saveError,
   onChange,
@@ -33,7 +44,7 @@ export function PanelTabs({
         aria-controls="dashboard-panel"
         onClick={() => onChange("dashboard")}
       >
-        <span>Activity</span>
+        <span>Props</span>
         <span
           className={`tab-save-status ${saveError ? "error" : "muted"}`}
           role="status"
@@ -41,6 +52,38 @@ export function PanelTabs({
         >
           {saveStatus}
         </span>
+      </button>
+      <button
+        id="doc-health-tab"
+        type="button"
+        role="tab"
+        aria-label={healthCount ? `Doc Health, ${healthCount} ${healthCount === 1 ? "issue" : "issues"}, ${healthSeverity} severity` : undefined}
+        aria-selected={activeTab === "doc-health"}
+        aria-controls="doc-health-panel"
+        onClick={() => onChange("doc-health")}
+      >
+        <span>Doc Health</span>
+        {healthCount > 0 && (
+          <span className="tab-count-badge health-count-badge" data-health-tone={healthSeverity} aria-hidden="true">
+            {healthCount}
+          </span>
+        )}
+      </button>
+      <button
+        id="bugs-tab"
+        type="button"
+        role="tab"
+        aria-label={bugCount === undefined ? undefined : `Bugs, ${bugCount} active ${bugCount === 1 ? "bug" : "bugs"}`}
+        aria-selected={activeTab === "bugs"}
+        aria-controls="bugs-panel"
+        onClick={() => onChange("bugs")}
+      >
+        <span>Bugs</span>
+        {bugCount !== undefined && bugCount > 0 && (
+          <span className="tab-count-badge" aria-hidden="true">
+            {bugCount}
+          </span>
+        )}
       </button>
       <button
         id="settings-tab"

@@ -149,6 +149,7 @@ describe("typed property editor", () => {
       name: "sizes",
     }) as HTMLInputElement;
     fireEvent.focus(input);
+    expect(screen.getByRole("listbox").classList.contains("native-scrollbar")).toBe(true);
     fireEvent.change(input, { target: { value: "invalid" } });
     fireEvent.blur(input);
     expect(screen.getByRole("alert").textContent).toBe(

@@ -1,7 +1,9 @@
-import { createHash } from "node:crypto";
 import { getFunctionSections } from "./blocks/propTables";
 import { normalizeConflictResolution } from "./templateMerge";
 import type { ConflictResolution, TemplateConflict } from "./templateMerge";
+import { hashNormalizedMarkdown as hash } from "./normalizedHash";
+import { decodeMetadata, encodeMetadata } from "./encodedMetadata";
+import { isRecord } from "../../isRecord";
 
 interface BaselineEntry {
   generated: string | null;
@@ -36,10 +38,6 @@ const labels: Record<string, string> = {
   "function-failureBehavior": "Failure behavior",
   "function-environment": "Environment",
 };
-
-function hash(value: string): string {
-  return createHash("sha256").update(value.replace(/\r\n/g, "\n")).digest("hex");
-}
 
 function withoutFormatting(value: string): string {
   return value.replace(/[ \t\r\n]+/g, " ").trim();
@@ -109,9 +107,9 @@ function key(name: string, id: string): string {
 }
 
 /**
- *
- * @param header
- * @returns
+ * Reads the generated baseline from the header comment.
+ * @param header The Markdown header containing the generated baseline comment.
+ * @returns An object containing the cleaned header and the parsed generated baseline.
  * @environment Needs review. Observed runtime references: `Buffer`.
  */
 export function readGeneratedBaseline(header: string): {
@@ -121,11 +119,8 @@ export function readGeneratedBaseline(header: string): {
   const matches = [...header.matchAll(baselinePattern)];
   if (matches.length > 1) throw new Error("Duplicate generated-section baseline.");
   if (!matches.length) return { header, baseline: {} };
-  const encoded = matches[0][1];
-  if (!/^[A-Za-z0-9_-]+$/.test(encoded))
-    throw new Error("Invalid generated-section baseline.");
-  const parsed: unknown = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8"));
-  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
+  const parsed = decodeMetadata(matches[0][1], "Invalid generated-section baseline.");
+  if (!isRecord(parsed))
     throw new Error("Invalid generated-section baseline.");
   for (const entry of Object.values(parsed)) {
     if (!entry || typeof entry !== "object" ||
@@ -142,10 +137,10 @@ export function readGeneratedBaseline(header: string): {
 }
 
 /**
- *
- * @param header
- * @param baseline
- * @returns
+ * Adds a generated baseline comment to the Markdown header.
+ * @param header The Markdown header to which the generated baseline should be added.
+ * @param baseline The generated baseline to add.
+ * @returns The Markdown header with the added generated baseline comment.
  * @environment Needs review. Observed imports: `./blocks/propTables`. Observed runtime references: `Buffer`.
  */
 export function addGeneratedBaseline(header: string, baseline?: GeneratedBaseline): string {
@@ -156,17 +151,17 @@ export function addGeneratedBaseline(header: string, baseline?: GeneratedBaselin
       }]),
     ),
   );
-  return `${header}\n<!-- odm:generated-baseline:${Buffer.from(JSON.stringify(entries)).toString("base64url")} -->`;
+  return `${header}\n<!-- odm:generated-baseline:${encodeMetadata(entries)} -->`;
 }
 
 /**
- *
- * @param existing
- * @param generated
- * @param baseline
- * @param prompt
- * @param choose
- * @returns
+ * Merges generated sections in the Markdown content based on the existing content, the newly generated content, and the baseline.
+ * @param existing The existing Markdown content.
+ * @param generated The newly generated Markdown content.
+ * @param baseline The generated baseline to use for conflict detection.
+ * @param prompt Whether to prompt the user for conflict resolution.
+ * @param choose A function to choose the resolution for conflicts.
+ * @returns The merged Markdown header and updated baseline, or undefined if the merge could not be completed.
  * @environment Needs review. Observed imports: `./blocks/propTables`, `./templateMerge`.
  */
 export async function mergeGeneratedSections(

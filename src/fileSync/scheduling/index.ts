@@ -11,6 +11,7 @@ export { markInternalWrite, markRenamedDir } from "./locking";
 export {
   initialize,
   queueFileEvent,
+  forcePendingFileEvent,
   queueWatchedFile,
   getPendingFileEvents,
   setDeferredFileEvents,

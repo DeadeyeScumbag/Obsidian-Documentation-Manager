@@ -1,13 +1,11 @@
 import fs from "node:fs/promises";
 import * as vscode from "vscode";
+import { matchesAppliedDocumentEdit } from "../documentEdit";
 import { getActiveDocumentPair } from "./documentActions";
 import type { DocumentPair } from "./documentActions";
-
-interface DocumentSnapshot {
-  document: vscode.TextDocument;
-  version: number;
-  content: string;
-}
+import { matchesDocumentPair } from "./documentPair";
+import { matchesDocumentSnapshot } from "./documentSnapshot";
+import type { DocumentSnapshot } from "./documentSnapshot";
 
 export interface HealthIssueEditSession {
   pair: DocumentPair;
@@ -40,21 +38,15 @@ async function captureDocument(filePath: string): Promise<DocumentSnapshot> {
 }
 
 async function verifySnapshot(snapshot: DocumentSnapshot): Promise<void> {
-  const { document, version, content } = snapshot;
-  if (
-    document.isDirty ||
-    document.version !== version ||
-    document.getText() !== content
-  )
+  const { document, content } = snapshot;
+  if (!matchesDocumentSnapshot(snapshot))
     throw new Error("The health issue file changed. Refresh and try again.");
   const stat = await fs.lstat(document.uri.fsPath);
   if (!stat.isFile() || stat.isSymbolicLink())
     throw new Error("The health issue file is no longer a regular file.");
   if (
     (await fs.readFile(document.uri.fsPath, "utf8")) !== content ||
-    document.isDirty ||
-    document.version !== version ||
-    document.getText() !== content
+    !matchesDocumentSnapshot(snapshot)
   )
     throw new Error("The health issue file changed. Refresh and try again.");
 }
@@ -64,22 +56,18 @@ async function verifyPair(
   resolvePair: () => Promise<DocumentPair | undefined> = getActiveDocumentPair,
 ): Promise<void> {
   const current = await resolvePair();
-  if (
-    !current ||
-    current.sourcePath !== pair.sourcePath ||
-    current.markdownPath !== pair.markdownPath
-  )
+  if (!matchesDocumentPair(current, pair.sourcePath, pair.markdownPath))
     throw new Error("The active document changed. Refresh the health report.");
 }
 
 /**
  * Captures a trusted, already-resolved issue range and its document versions.
- * @param filePath
- * @param expectedContent
- * @param start
- * @param end
- * @param expectedSource
- * @returns
+ * @param filePath The path to the file containing the health issue.
+ * @param expectedContent The expected content of the health issue in the file.
+ * @param start The starting position of the health issue range.
+ * @param end The ending position of the health issue range.
+ * @param expectedSource The expected content of the source file, if applicable.
+ * @returns A promise that resolves to a `HealthIssueEditSession` containing the captured range and document versions.
  * @environment Needs review. Observed imports: `./documentActions`.
  */
 export async function prepareHealthIssueEdit(
@@ -116,10 +104,10 @@ export async function prepareHealthIssueEdit(
 
 /**
  * Applies and saves one captured range without overwriting concurrent edits.
- * @param session
- * @param replacement
- * @param resolvePair
- * @returns
+ * @param session The health issue edit session containing the captured range and document versions.
+ * @param replacement The replacement text to apply to the captured range.
+ * @param resolvePair A function to resolve the current active document pair.
+ * @returns A promise that resolves when the edit has been applied and saved.
  * @environment Needs review. Observed imports: `vscode`, `node:fs/promises`.
  */
 export async function saveHealthIssueEdit(
@@ -137,12 +125,8 @@ export async function saveHealthIssueEdit(
     await verifyPair(session.pair, resolvePair);
     const { document, content, version } = session.target;
     if (
-      document.isDirty ||
-      document.version !== version ||
-      document.getText() !== content ||
-      session.source.document.isDirty ||
-      session.source.document.version !== session.source.version ||
-      session.source.document.getText() !== session.source.content
+      !matchesDocumentSnapshot(session.target) ||
+      !matchesDocumentSnapshot(session.source)
     )
       throw new Error("The health issue file changed. Refresh and try again.");
     const expected =
@@ -161,7 +145,7 @@ export async function saveHealthIssueEdit(
       );
       if (!(await vscode.workspace.applyEdit(edit)))
         throw new Error("Could not apply the health issue edit.");
-      if (document.version !== version + 1 || document.getText() !== expected)
+      if (!matchesAppliedDocumentEdit(document, version, expected))
         throw new Error(
           "The file changed while applying the edit. Review it in VS Code before saving.",
         );
@@ -174,8 +158,7 @@ export async function saveHealthIssueEdit(
           !stat.isFile() ||
           stat.isSymbolicLink() ||
           (await fs.readFile(document.uri.fsPath, "utf8")) !== content ||
-          document.version !== version + 1 ||
-          document.getText() !== expected
+          !matchesAppliedDocumentEdit(document, version, expected)
         )
           throw new Error("The file changed while applying the edit.");
       } catch (error) {

@@ -26,6 +26,7 @@ node_modules/yaml/**
 node_modules/css-tree/**
 node_modules/mdn-data/**
 node_modules/source-map-js/**
+node_modules/highlight.js/**
 node_modules/react/**
 node_modules/react-dom/**
 node_modules/scheduler/**

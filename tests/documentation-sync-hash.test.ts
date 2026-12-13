@@ -6,11 +6,12 @@ const mocks = vi.hoisted(() => ({
   writeFile: vi.fn(),
   removeFile: vi.fn(),
   replace: vi.fn(),
+  forcePendingFileEvent: vi.fn(),
 }));
 
 vi.mock("fs/promises", () => ({
   default: {
-    stat: vi.fn(async () => ({})),
+    stat: vi.fn(async () => ({ isFile: () => true })),
     lstat: vi.fn(async () => ({
       isFile: () => true,
       isSymbolicLink: () => false,
@@ -39,7 +40,9 @@ vi.mock("../src/fileSync/fileSystem", () => ({
 vi.mock("../src/fileSync/errorHandling", () => ({
   isMissingPathError: () => false,
 }));
-vi.mock("../src/fileSync/scheduling", () => ({}));
+vi.mock("../src/fileSync/scheduling", () => ({
+  forcePendingFileEvent: mocks.forcePendingFileEvent,
+}));
 vi.mock("../src/fileSync/fileWatchers", () => ({
   computeFileHash: async () => "current hash",
   hasSameSnapshot: () => true,
@@ -59,13 +62,20 @@ vi.mock("../src/fileSync/markdown", () => ({
 }));
 
 import { handleFile, updateFile } from "../src/fileSync/fileSystem/crud";
+import {
+  removeFunctionBugDependencies,
+  setFunctionBugDependencies,
+  setFunctionBugState,
+} from "../src/fileSync/fileParsing/functionBugDependencies";
 
 beforeEach(() => {
+  removeFunctionBugDependencies(["src/example.ts", "src/caller.ts"]);
   mocks.hashes.clear();
   mocks.updateDocumentation.mockReset();
   mocks.writeFile.mockReset().mockResolvedValue(undefined);
   mocks.removeFile.mockReset().mockResolvedValue(undefined);
   mocks.replace.mockReset().mockResolvedValue(undefined);
+  mocks.forcePendingFileEvent.mockReset().mockReturnValue(false);
 });
 
 it("cleans up the staged file when its final concurrency check fails", async () => {
@@ -89,4 +99,68 @@ it("keeps a cancelled document eligible for a later sync", async () => {
   await handleFile("src/example.ts", false);
   expect(mocks.updateDocumentation).toHaveBeenCalledTimes(2);
   expect(mocks.hashes.get("src/example.ts")).toBe("current hash");
+});
+
+it("refreshes affected callers when a source changes", async () => {
+  setFunctionBugDependencies("src/caller.ts", ["src/example.ts"]);
+  mocks.updateDocumentation.mockResolvedValue(true);
+  try {
+    await handleFile("src/example.ts", false);
+    expect(mocks.updateDocumentation.mock.calls.map(([file]) => file)).toEqual([
+      "src/example.ts", "src/caller.ts",
+    ]);
+  } finally {
+    removeFunctionBugDependencies(["src/caller.ts"]);
+  }
+});
+
+it("defers a caller refresh to its already queued event", async () => {
+  setFunctionBugDependencies("src/caller.ts", ["src/example.ts"]);
+  mocks.updateDocumentation.mockResolvedValue(true);
+  mocks.forcePendingFileEvent.mockReturnValue(true);
+  try {
+    await handleFile("src/example.ts", false);
+    expect(mocks.forcePendingFileEvent).toHaveBeenCalledWith("src/caller.ts");
+    expect(mocks.updateDocumentation).toHaveBeenCalledTimes(1);
+  } finally {
+    removeFunctionBugDependencies(["src/caller.ts"]);
+  }
+});
+
+it("does not refresh callers when a forced sync leaves bug state unchanged", async () => {
+  setFunctionBugDependencies("src/caller.ts", ["src/example.ts"]);
+  setFunctionBugState("src/example.ts", "same state");
+  mocks.updateDocumentation.mockResolvedValue(true);
+  await handleFile("src/example.ts", false, true);
+  expect(mocks.updateDocumentation.mock.calls.map(([file]) => file)).toEqual(["src/example.ts"]);
+  expect(mocks.forcePendingFileEvent).not.toHaveBeenCalled();
+});
+
+it("refreshes callers when a successful sync changes bug state", async () => {
+  setFunctionBugDependencies("src/caller.ts", ["src/example.ts"]);
+  setFunctionBugState("src/example.ts", "old state");
+  mocks.updateDocumentation.mockImplementation(async (file: string) => {
+    if (file === "src/example.ts") setFunctionBugState(file, "new state");
+    return true;
+  });
+  await handleFile("src/example.ts", false, true);
+  expect(mocks.updateDocumentation.mock.calls.map(([file]) => file)).toEqual([
+    "src/example.ts", "src/caller.ts",
+  ]);
+});
+
+it("retries caller refresh after a failure even if the source was already updated", async () => {
+  setFunctionBugDependencies("src/caller.ts", ["src/example.ts"]);
+  setFunctionBugState("src/example.ts", "old state");
+  let failed = false;
+  mocks.updateDocumentation.mockImplementation(async (file: string) => {
+    if (file === "src/example.ts") setFunctionBugState(file, "new state");
+    else if (!failed) { failed = true; throw new Error("Caller failed"); }
+    return true;
+  });
+  await expect(handleFile("src/example.ts", false)).rejects.toThrow("Caller failed");
+  await handleFile("src/example.ts", false);
+  expect(mocks.updateDocumentation.mock.calls.map(([file]) => file)).toEqual([
+    "src/example.ts", "src/caller.ts", "src/example.ts", "src/caller.ts",
+  ]);
 });

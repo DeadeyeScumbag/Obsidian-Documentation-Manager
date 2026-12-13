@@ -1,61 +1,11 @@
+@import "./overlayScrollbar.css";
+
 :root {
   color-scheme: light dark;
   font-family: var(--vscode-font-family);
   font-size: var(--vscode-font-size);
   color: var(--vscode-foreground);
   background: var(--vscode-sideBar-background);
-}
-
-html {
-  scrollbar-width: none;
-}
-
-html::-webkit-scrollbar {
-  display: none;
-}
-
-.overlay-scrollbar {
-  position: fixed;
-  z-index: 4;
-  right: 0;
-  width: 10px;
-  opacity: 0;
-  touch-action: none;
-  transition: opacity 250ms linear;
-}
-
-.overlay-scrollbar.visible,
-.overlay-scrollbar:hover,
-.overlay-scrollbar:focus-visible,
-.overlay-scrollbar:active {
-  opacity: 1;
-}
-
-.overlay-scrollbar:focus-visible {
-  outline: 1px solid var(--vscode-focusBorder);
-  outline-offset: -1px;
-}
-
-.overlay-scrollbar-thumb {
-  position: absolute;
-  right: 0;
-  width: 50%;
-  border-radius: 5px;
-  background: var(--vscode-scrollbarSlider-background);
-}
-
-.overlay-scrollbar:hover .overlay-scrollbar-thumb {
-  background: var(--vscode-scrollbarSlider-hoverBackground);
-}
-
-.overlay-scrollbar:active .overlay-scrollbar-thumb {
-  background: var(--vscode-scrollbarSlider-activeBackground);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .overlay-scrollbar {
-    transition: none;
-  }
 }
 
 * {
@@ -91,11 +41,17 @@ html::-webkit-scrollbar {
   height: 16px;
 }
 
-.loading-chip {
-  display: inline-block;
+.loading-chip,
+.author-chip,
+.chip-option span {
   padding: 5px 9px;
   border: 1px solid var(--vscode-panel-border);
   border-radius: 5px;
+}
+
+.loading-chip,
+.chip-option span {
+  display: inline-block;
 }
 
 body {
@@ -118,12 +74,6 @@ input,
 select,
 textarea {
   font: inherit;
-}
-
-button,
-input,
-select,
-textarea {
   color: var(--vscode-input-foreground);
   background: var(--vscode-input-background);
   border: 1px solid var(--vscode-input-border, transparent);
@@ -165,40 +115,74 @@ button:focus-visible {
 }
 
 textarea,
-.css-style-highlight {
+.native-scrollbar {
   scrollbar-color: auto;
   scrollbar-width: auto;
 }
 
+textarea,
+.css-style-highlight {
+  --native-scrollbar-size: 10px;
+}
+
 textarea::-webkit-scrollbar,
-.css-style-highlight::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+.native-scrollbar::-webkit-scrollbar {
+  width: var(--native-scrollbar-size, 5px);
+  height: var(--native-scrollbar-size, 5px);
   background: transparent;
 }
 
 textarea::-webkit-scrollbar-track,
+textarea::-webkit-scrollbar-track-piece,
 textarea::-webkit-scrollbar-corner,
-.css-style-highlight::-webkit-scrollbar-track,
-.css-style-highlight::-webkit-scrollbar-corner {
+.native-scrollbar::-webkit-scrollbar-track,
+.native-scrollbar::-webkit-scrollbar-track-piece,
+.native-scrollbar::-webkit-scrollbar-corner {
   background: transparent;
 }
 
 textarea::-webkit-scrollbar-button,
-.css-style-highlight::-webkit-scrollbar-button {
+.native-scrollbar::-webkit-scrollbar-button {
   display: none;
+  width: 0;
+  height: 0;
 }
 
-textarea::-webkit-scrollbar-thumb {
+textarea::-webkit-scrollbar-button:vertical:decrement,
+textarea::-webkit-scrollbar-button:vertical:increment,
+textarea::-webkit-scrollbar-button:horizontal:decrement,
+textarea::-webkit-scrollbar-button:horizontal:increment,
+.native-scrollbar::-webkit-scrollbar-button:vertical:decrement,
+.native-scrollbar::-webkit-scrollbar-button:vertical:increment,
+.native-scrollbar::-webkit-scrollbar-button:horizontal:decrement,
+.native-scrollbar::-webkit-scrollbar-button:horizontal:increment {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+textarea::-webkit-scrollbar-thumb,
+.native-scrollbar::-webkit-scrollbar-thumb {
   border-radius: 5px;
   background: var(--vscode-scrollbarSlider-background, var(--vscode-descriptionForeground));
 }
 
-textarea::-webkit-scrollbar-thumb:hover {
+textarea::-webkit-scrollbar-thumb:hover,
+.native-scrollbar::-webkit-scrollbar-thumb:hover {
   background: var(--vscode-scrollbarSlider-hoverBackground, var(--vscode-descriptionForeground));
 }
 
+textarea::-webkit-scrollbar-thumb:active,
+.native-scrollbar::-webkit-scrollbar-thumb:active {
+  background: var(--vscode-scrollbarSlider-activeBackground, var(--vscode-descriptionForeground));
+}
+
 .css-style-highlight::-webkit-scrollbar-thumb {
+  background: transparent;
+}
+
+.css-style-highlight::-webkit-scrollbar-thumb:hover,
+.css-style-highlight::-webkit-scrollbar-thumb:active {
   background: transparent;
 }
 
@@ -271,34 +255,118 @@ input[type="checkbox"][role="switch"]:checked::after {
   background: var(--vscode-editor-background);
 }
 
+.health-editor-page {
+  padding: 0;
+}
+
 .health-editor-panel {
-  max-width: 640px;
-  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  max-height: 100vh;
   padding: 16px;
   color: var(--vscode-foreground);
+  overflow-y: auto;
 }
 
-.health-editor-panel h2 {
-  margin: 0 0 12px;
+.health-editor-panel > :not(.health-editor-source) {
+  flex-shrink: 0;
 }
+
+.health-editor-panel > :not(.health-editor-source):not(.health-editor-source-divider) {
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
+}
+
+.health-editor-description {
+  margin: 0 auto 12px;
+}
+
+.health-editor-description h3 {
+  margin: 0 0 6px;
+  font-size: 1em;
+}
+
+.health-editor-description p {
+  margin: 0;
+  color: var(--vscode-descriptionForeground, var(--vscode-foreground));
+}
+
+.health-editor-example {
+  margin: 0 auto 12px;
+}
+
+.health-editor-example h3 {
+  margin: 0 0 6px;
+  font-size: 1em;
+}
+
+.health-editor-example pre {
+  margin: 0;
+  padding: 8px;
+  overflow: auto;
+  background: var(--vscode-textCodeBlock-background, var(--vscode-editor-background));
+}
+
+.health-editor-example code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.health-editor-source {
+  flex: 0 1 auto;
+  min-height: min(120px, 50vh);
+  margin: 0 0 12px;
+  padding: 8px;
+  overflow: auto;
+}
+
+.health-editor-source-divider {
+  width: 100%;
+  margin: 0 0 12px;
+  border: 0;
+  border-top: 1px solid var(--vscode-panel-border, currentColor);
+}
+
+.health-editor-source .hljs-keyword,
+.health-editor-source .hljs-selector-tag,
+.health-editor-source .hljs-tag { color: var(--vscode-charts-blue, var(--vscode-textLink-foreground)); }
+.health-editor-source .hljs-title,
+.health-editor-source .hljs-built_in { color: var(--vscode-charts-yellow, var(--vscode-foreground)); }
+.health-editor-source .hljs-string,
+.health-editor-source .hljs-regexp { color: var(--vscode-charts-green, var(--vscode-foreground)); }
+.health-editor-source .hljs-number,
+.health-editor-source .hljs-literal { color: var(--vscode-charts-orange, var(--vscode-foreground)); }
+.health-editor-source .hljs-type,
+.health-editor-source .hljs-attr { color: var(--vscode-charts-purple, var(--vscode-foreground)); }
+.health-editor-source .hljs-comment { color: var(--vscode-descriptionForeground); }
 
 .health-editor-toolbar,
-.health-editor-actions {
+.health-editor-actions,
+.health-editor-link,
+.bug-locations,
+.component-suggestion,
+.author-chips,
+.chip-bar,
+.setting-inline-row {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+
+.health-editor-link,
+.component-suggestion {
+  align-items: center;
 }
 
 .health-editor-link {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin: 10px 0;
+  margin: 10px auto;
 }
 
 .health-editor-link input {
   flex: 1 1 8rem;
+  border-radius: 5px;
 }
 
 .health-editor-content {
@@ -306,34 +374,8 @@ input[type="checkbox"][role="switch"]:checked::after {
   max-height: 45vh;
   overflow: auto;
   border: 1px solid var(--vscode-input-border, var(--vscode-panel-border));
-  background: var(--vscode-input-background);
-}
-
-.health-editor-content::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-}
-
-.health-editor-content::-webkit-scrollbar-track,
-.health-editor-content::-webkit-scrollbar-corner {
-  background: transparent;
-}
-
-.health-editor-content::-webkit-scrollbar-button {
-  display: none;
-}
-
-.health-editor-content::-webkit-scrollbar-thumb {
   border-radius: 5px;
-  background: var(--vscode-scrollbarSlider-background);
-}
-
-.health-editor-content::-webkit-scrollbar-thumb:hover {
-  background: var(--vscode-scrollbarSlider-hoverBackground);
-}
-
-.health-editor-content::-webkit-scrollbar-thumb:active {
-  background: var(--vscode-scrollbarSlider-activeBackground);
+  background: var(--vscode-input-background);
 }
 
 .health-editor-content .tiptap {
@@ -381,7 +423,7 @@ input[type="checkbox"][role="switch"]:checked::after {
 
 .panel-tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
   gap: 4px;
   padding: 10px 0 8px;
   background: var(--vscode-sideBar-background);
@@ -392,7 +434,8 @@ input[type="checkbox"][role="switch"]:checked::after {
   align-items: center;
   justify-content: center;
   min-width: 0;
-  gap: 6px;
+  gap: 4px;
+  padding: 4px 2px;
   color: var(--vscode-descriptionForeground);
   background: transparent;
   border-color: transparent;
@@ -400,12 +443,47 @@ input[type="checkbox"][role="switch"]:checked::after {
   border-bottom: 1px solid var(--vscode-panel-border);
 }
 
-.tab-save-status {
-  min-width: 0;
+.tab-save-status,
+.completion-card-title > span,
+.date-calendar-heading > span,
+.pending-syncs-file,
+.directory-value,
+.setting-property-value {
   overflow: hidden;
-  font-size: 0.85em;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.tab-save-status {
+  min-width: 0;
+  font-size: 0.85em;
+}
+
+.tab-count-badge {
+  flex-shrink: 0;
+  min-width: 1.4em;
+  padding: 1px 5px;
+  border-radius: 1em;
+  color: var(--vscode-badge-foreground);
+  background: var(--vscode-badge-background);
+  font-size: 0.85em;
+  text-align: center;
+}
+
+.health-count-badge[data-health-tone] {
+  color: var(--vscode-editor-background);
+}
+
+.health-count-badge[data-health-tone="error"] {
+  background: var(--vscode-charts-red, #f14c4c);
+}
+
+.health-count-badge[data-health-tone="warning"] {
+  background: var(--vscode-charts-orange, #d18616);
+}
+
+.health-count-badge[data-health-tone="info"] {
+  background: var(--vscode-charts-yellow, #cca700);
 }
 
 .panel-tabs button[aria-selected="true"] {
@@ -414,9 +492,15 @@ input[type="checkbox"][role="switch"]:checked::after {
 }
 
 .dashboard-panel,
+.doc-health-panel,
+.bugs-panel,
 .settings-panel {
   display: grid;
   gap: 12px;
+}
+
+.bugs-panel {
+  align-content: start;
 }
 
 .status-card,
@@ -440,11 +524,6 @@ input[type="checkbox"][role="switch"]:checked::after {
   gap: 8px;
 }
 
-.completion-loading {
-  display: grid;
-  gap: 12px;
-}
-
 .completion-card-heading {
   align-items: center;
 }
@@ -454,26 +533,34 @@ input[type="checkbox"][role="switch"]:checked::after {
   margin: 0;
 }
 
-.completion-card-toggle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.completion-card-toggle,
+.health-finding-link {
   min-width: 0;
-  max-width: 100%;
-  min-height: 28px;
-  padding: 2px 0;
   border: 0;
   color: var(--vscode-foreground);
   background: transparent;
   text-align: left;
 }
 
-.completion-card-toggle:focus-visible {
+.completion-card-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 28px;
+  padding: 2px 0;
+}
+
+.completion-card-toggle:focus-visible,
+.health-audit summary:focus-visible,
+.health-finding-link:focus-visible,
+.completion-task-section > summary:focus-visible {
   outline: 1px solid var(--vscode-focusBorder);
   outline-offset: 1px;
 }
 
-.completion-card-title {
+.completion-card-title,
+.watcher-label {
   display: flex;
   flex-wrap: wrap;
   column-gap: 4px;
@@ -482,9 +569,6 @@ input[type="checkbox"][role="switch"]:checked::after {
 
 .completion-card-title > span {
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .completion-card-subtitle {
@@ -493,14 +577,23 @@ input[type="checkbox"][role="switch"]:checked::after {
   font-weight: 400;
 }
 
-.completion-card-chevron {
+.completion-card-chevron,
+.completion-task-chevron {
   flex: 0 0 12px;
   width: 12px;
   height: 12px;
+}
+
+.completion-card-chevron {
   transition: transform 250ms ease;
 }
 
-.completion-card-toggle[aria-expanded="true"] .completion-card-chevron {
+.completion-task-chevron {
+  transition: transform 500ms ease;
+}
+
+.completion-card-toggle[aria-expanded="true"] .completion-card-chevron,
+.completion-task-section[open] > summary .completion-task-chevron {
   transform: rotate(90deg);
 }
 
@@ -510,17 +603,26 @@ input[type="checkbox"][role="switch"]:checked::after {
   gap: 4px;
 }
 
-.completion-card-details {
+.completion-card-details,
+.completion-reveal,
+.add-property-reveal {
   display: grid;
   grid-template-rows: 0fr;
+}
+
+.completion-card-details {
   transition: grid-template-rows 250ms ease;
 }
 
-.completion-card-details[data-expanded="true"] {
+.completion-card-details[data-expanded="true"],
+.completion-reveal[data-expanded="true"],
+.add-property-reveal[data-expanded="true"] {
   grid-template-rows: 1fr;
 }
 
-.completion-card-details-content {
+.completion-card-details-content,
+.completion-reveal > *,
+.add-property-reveal-inner {
   min-height: 0;
   overflow: hidden;
 }
@@ -532,18 +634,7 @@ input[type="checkbox"][role="switch"]:checked::after {
 }
 
 .completion-reveal {
-  display: grid;
-  grid-template-rows: 0fr;
   transition: grid-template-rows 250ms ease, margin-top 250ms ease, margin-bottom 250ms ease;
-}
-
-.completion-reveal[data-expanded="true"] {
-  grid-template-rows: 1fr;
-}
-
-.completion-reveal > * {
-  min-height: 0;
-  overflow: hidden;
 }
 
 .completion.completion-summary {
@@ -594,6 +685,7 @@ input[type="checkbox"][role="switch"]:checked::after {
 
 @media (prefers-reduced-motion: reduce) {
   .completion-card-chevron,
+  .completion-task-chevron,
   .completion-card-details,
   .completion-reveal {
     transition: none;
@@ -717,44 +809,25 @@ progress::-webkit-progress-value {
   display: none;
 }
 
-.health-audit summary:focus-visible {
-  outline: 1px solid var(--vscode-focusBorder);
-  outline-offset: 1px;
-}
-
 .health-audit-content {
   display: grid;
   gap: 8px;
   max-height: 10rem;
   overflow-y: auto;
-  scrollbar-color: auto;
-  scrollbar-width: auto;
 }
 
-.health-audit-content::-webkit-scrollbar {
-  width: 5px;
-  background: transparent;
+.bugs-panel .health-audit-content {
+  max-height: none;
+  overflow-y: visible;
 }
 
-.health-audit-content::-webkit-scrollbar-track {
-  background: transparent;
+.bug-entry + .bug-entry {
+  border-top: 1px solid var(--vscode-panel-border);
+  padding-top: 8px;
 }
 
-.health-audit-content::-webkit-scrollbar-button {
-  display: none;
-}
-
-.health-audit-content::-webkit-scrollbar-thumb {
-  border-radius: 5px;
-  background: var(--vscode-scrollbarSlider-background);
-}
-
-.health-audit-content::-webkit-scrollbar-thumb:hover {
-  background-color: var(--vscode-scrollbarSlider-hoverBackground);
-}
-
-.health-audit-content::-webkit-scrollbar-thumb:active {
-  background-color: var(--vscode-scrollbarSlider-activeBackground);
+.bug-locations {
+  margin-top: 4px;
 }
 
 .health-issues-popup {
@@ -814,13 +887,8 @@ progress::-webkit-progress-value {
 .health-finding-link {
   display: grid;
   width: 100%;
-  min-width: 0;
   gap: 2px;
   padding: 4px 0;
-  border: 0;
-  color: var(--vscode-foreground);
-  background: transparent;
-  text-align: left;
   cursor: pointer;
   overflow-wrap: anywhere;
 }
@@ -849,11 +917,6 @@ progress::-webkit-progress-value {
   text-decoration: underline;
 }
 
-.health-finding-link:focus-visible {
-  outline: 1px solid var(--vscode-focusBorder);
-  outline-offset: 1px;
-}
-
 .health-finding-link > .muted {
   font-size: 0.9em;
 }
@@ -880,13 +943,28 @@ progress::-webkit-progress-value {
   gap: 6px;
 }
 
-.completion-task-section > summary {
+.completion-task-section > summary,
+.settings-group > summary,
+.setting-checkbox,
+.setting-inline-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+.completion-task-section > summary,
+.setting-checkbox,
+.setting-inline-row {
   gap: 6px;
+}
+
+.completion-task-section > summary,
+.settings-group > summary {
   cursor: pointer;
   font-weight: 600;
+}
+
+.completion-task-section > summary {
   list-style: none;
   overflow-wrap: anywhere;
 }
@@ -898,11 +976,6 @@ progress::-webkit-progress-value {
 
 .completion-task-section > summary::-webkit-details-marker {
   display: none;
-}
-
-.completion-task-section > summary:focus-visible {
-  outline: 1px solid var(--vscode-focusBorder);
-  outline-offset: 1px;
 }
 
 .completion-task-clear {
@@ -918,26 +991,9 @@ progress::-webkit-progress-value {
   color: var(--vscode-errorForeground);
 }
 
-.completion-task-chevron {
-  flex: 0 0 12px;
-  width: 12px;
-  height: 12px;
-  transition: transform 500ms ease;
-}
-
-.completion-task-section[open] > summary .completion-task-chevron {
-  transform: rotate(90deg);
-}
-
 .completion-task-section > .completion-tasks {
   margin-top: 6px;
   padding-inline-start: 18px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .completion-task-chevron {
-    transition: none;
-  }
 }
 
 .completion-task {
@@ -961,11 +1017,7 @@ progress::-webkit-progress-value {
 }
 
 .watcher-label {
-  display: flex;
   align-items: baseline;
-  flex-wrap: wrap;
-  column-gap: 4px;
-  min-width: 0;
 }
 
 .watcher-error {
@@ -990,23 +1042,34 @@ progress::-webkit-progress-value {
   margin-bottom: 12px;
 }
 
-.document-properties-fields {
+.document-properties-fields,
+.property-field,
+.approve-field {
   min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
 
-.quiet-button {
+.quiet-button,
+.date-input-button,
+.setting-action-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  width: 28px;
-  color: var(--vscode-textLink-foreground);
   background: transparent;
-  border-color: transparent;
+}
+
+.quiet-button,
+.setting-action-button {
+  width: 28px;
   padding-inline: 4px;
+}
+
+.quiet-button {
+  flex-shrink: 0;
+  color: var(--vscode-textLink-foreground);
+  border-color: transparent;
 }
 
 .property-grid {
@@ -1025,13 +1088,6 @@ progress::-webkit-progress-value {
   min-width: 0;
 }
 
-.component-suggestion {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
 .component-suggestion > span {
   color: var(--vscode-charts-yellow, #cca700);
 }
@@ -1040,21 +1096,18 @@ progress::-webkit-progress-value {
   color: var(--vscode-charts-green, #388a34);
 }
 
+.add-property > .setting-action-button {
+  display: flex;
+  margin-left: auto;
+}
+
 .add-property-reveal {
-  display: grid;
-  grid-template-rows: 0fr;
   opacity: 0;
   transition: grid-template-rows 180ms ease, opacity 180ms ease;
 }
 
 .add-property-reveal[data-expanded="true"] {
-  grid-template-rows: 1fr;
   opacity: 1;
-}
-
-.add-property-reveal-inner {
-  min-height: 0;
-  overflow: hidden;
 }
 
 .property-row {
@@ -1079,10 +1132,6 @@ progress::-webkit-progress-value {
 .approve-field {
   display: grid;
   gap: 5px;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
 }
 
 .date-input {
@@ -1103,13 +1152,9 @@ progress::-webkit-progress-value {
   position: absolute;
   top: 50%;
   right: 4px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   padding: 0 8px;
   border: 0;
   color: inherit;
-  background: transparent;
   transform: translateY(-50%);
 }
 
@@ -1150,12 +1195,6 @@ progress::-webkit-progress-value {
   align-items: center;
   justify-content: space-between;
   gap: 4px;
-}
-
-.date-calendar-heading > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .date-calendar-heading button,
@@ -1204,16 +1243,7 @@ progress::-webkit-progress-value {
   font-size: 0.9em;
 }
 
-.author-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
 .author-chip {
-  padding: 5px 9px;
-  border: 1px solid var(--vscode-panel-border);
-  border-radius: 5px;
   color: var(--vscode-foreground);
   background: var(--vscode-list-inactiveSelectionBackground);
   overflow-wrap: anywhere;
@@ -1228,12 +1258,6 @@ progress::-webkit-progress-value {
   accent-color: var(--vscode-focusBorder);
 }
 
-.chip-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
 .chip-option {
   position: relative;
 }
@@ -1244,10 +1268,6 @@ progress::-webkit-progress-value {
 }
 
 .chip-option span {
-  display: inline-block;
-  padding: 5px 9px;
-  border: 1px solid var(--vscode-panel-border);
-  border-radius: 5px;
   color: var(--vscode-descriptionForeground);
   cursor: pointer;
 }
@@ -1273,13 +1293,8 @@ progress::-webkit-progress-value {
 }
 
 .settings-group > summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: 8px;
   padding: 11px 12px;
-  cursor: pointer;
-  font-weight: 600;
   list-style-position: inside;
 }
 
@@ -1325,9 +1340,6 @@ progress::-webkit-progress-value {
   flex: 1 1 0;
   min-width: 0;
   direction: rtl;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   text-align: right;
   font-weight: 400;
 }
@@ -1370,13 +1382,6 @@ progress::-webkit-progress-value {
   font-weight: 600;
 }
 
-.setting-checkbox {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-
 .setting-checkbox input {
   flex-shrink: 0;
 }
@@ -1385,14 +1390,6 @@ progress::-webkit-progress-value {
   margin: 4px 0 0;
   font-size: 0.86em;
   line-height: 1.4;
-}
-
-.setting-inline-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
 }
 
 .setting-inline-control {
@@ -1478,6 +1475,7 @@ progress::-webkit-progress-value {
 }
 
 .number-control,
+.scheduler-number-control,
 .setting-input-row,
 .setting-list-item,
 .list-actions {
@@ -1489,12 +1487,6 @@ progress::-webkit-progress-value {
 .number-control input {
   flex: 1;
   text-align: center;
-}
-
-.scheduler-number-control {
-  display: flex;
-  align-items: center;
-  gap: 6px;
 }
 
 .scheduler-number-control input[type="range"] {
@@ -1524,20 +1516,8 @@ progress::-webkit-progress-value {
   min-width: 0;
 }
 
-.directory-value {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .setting-action-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  padding-inline: 4px;
   color: inherit;
-  background: transparent;
   border: 0;
 }
 
@@ -1709,12 +1689,6 @@ progress::-webkit-progress-value {
 .setting-property-value {
   flex: 1 1 0;
   min-width: 0;
-}
-
-.setting-property-value {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .list-actions {

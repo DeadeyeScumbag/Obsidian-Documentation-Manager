@@ -226,7 +226,7 @@ export function ListDefaultEditor({
         />
         {showSuggestions && (
           <div
-            className="default-list-suggestions"
+            className="default-list-suggestions native-scrollbar"
             id={listId}
             role="listbox"
             aria-label={

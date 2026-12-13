@@ -1,10 +1,30 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createElement } from "react";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { AddPropertyForm } from "../src/views/components/forms/AddPropertyForm";
 
 afterEach(cleanup);
+
+it("right-aligns the add-property toggle without constraining the form", () => {
+  const style = document.createElement("style");
+  style.textContent = readFileSync(join(__dirname, "../src/views/documentationPanel.css"), "utf8");
+  document.head.append(style);
+  try {
+    const { container } = render(createElement(AddPropertyForm, {
+      busy: false, error: "", existingNames: [], componentKinds: [], onAdd: vi.fn(),
+    }));
+    const toggle = screen.getByRole("button", { name: "Add custom property" });
+    expect(getComputedStyle(toggle).marginLeft).toBe("auto");
+    fireEvent.click(toggle);
+    expect(container.querySelector(".add-property-reveal")?.getAttribute("data-expanded")).toBe("true");
+    expect(screen.getByLabelText("Name")).toBeTruthy();
+  } finally {
+    style.remove();
+  }
+});
 
 it("reveals the DocProps creation form and collapses to the added property after success", () => {
   const onAdd = vi.fn();

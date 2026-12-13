@@ -24,11 +24,11 @@
     "test:watch": "vitest",
     "compile": "npm run typecheck && npm run test && npm run bundle",
     "typecheck": "tsc --noUnusedLocals --noUnusedParameters --noEmit",
-    "bundle:dev": "npm run bundle:webview && esbuild ./extension.ts --bundle --platform=node --format=cjs --target=node18 --external:vscode --external:ts-morph --sourcemap --outfile=dist/extension.js",
+    "bundle:dev": "npm run bundle:webview && esbuild ./extension.ts --bundle --platform=node --format=cjs --target=node18 --external:vscode --external:ts-morph --loader:.css=text --sourcemap --outfile=dist/extension.js",
     "compile:dev": "npm run typecheck && npm run bundle:dev",
-    "bundle:analyze": "esbuild ./extension.ts --bundle --platform=node --format=cjs --target=node18 --external:vscode --external:ts-morph --minify --analyze=verbose --outfile=dist/extension.js",
+    "bundle:analyze": "esbuild ./extension.ts --bundle --platform=node --format=cjs --target=node18 --external:vscode --external:ts-morph --loader:.css=text --minify --analyze=verbose --outfile=dist/extension.js",
     "bundle:webview": "node -e \"require('node:fs').mkdirSync('dist/webview', { recursive: true })\" && esbuild ./src/views/documentationPanelApp.tsx --bundle --platform=browser --format=iife --target=es2022 --jsx=automatic --minify --outdir=dist/webview --entry-names=activityPanel",
-    "bundle": "npm run bundle:webview && node -e \"require('node:fs').mkdirSync('dist', { recursive: true })\" && esbuild ./extension.ts --bundle --platform=node --format=cjs --target=node18 --external:vscode --external:ts-morph --minify --outfile=dist/extension.js",
+    "bundle": "npm run bundle:webview && node -e \"require('node:fs').mkdirSync('dist', { recursive: true })\" && esbuild ./extension.ts --bundle --platform=node --format=cjs --target=node18 --external:vscode --external:ts-morph --loader:.css=text --minify --outfile=dist/extension.js",
     "package:vsix": "npm run compile && node scripts/package-vsix.js",
     "package:vsix:trace": "node -e \"process.env.NODE_OPTIONS='--trace-deprecation'; require('node:child_process').execSync('npm run package:vsix', { stdio: 'inherit' })\"",
     "install:local": "node -e \"const { execFileSync } = require('node:child_process'); const { name, version } = require('./package.json'); execFileSync('code', ['--install-extension', 'dist/' + name + '-' + version + '.vsix', '--force'], { stdio: 'inherit' })\""
@@ -54,6 +54,7 @@
     "chokidar": "^6.0.0",
     "css-tree": "^3.2.1",
     "diff": "^9.0.0",
+    "highlight.js": "^11.11.1",
     "markdown-it": "^14.1.0",
     "micromark": "^4.0.2",
     "micromark-extension-gfm-table": "^2.1.2",
@@ -85,6 +86,17 @@
       ]
     },
     "configuration": [
+      {
+        "title": "Bug Tracking",
+        "properties": {
+          "source-doc-watcher.githubBugLabel": {
+            "type": "string",
+            "default": "bug",
+            "minLength": 1,
+            "description": "GitHub issue label to list in the Bugs tab. Only open issues are listed; explicitly linked JSDoc bugs appear regardless of this label."
+          }
+        }
+      },
       {
         "title": "File Watcher",
         "order": 0,
@@ -479,6 +491,10 @@
       {
         "command": "source-doc-watcher.syncAll",
         "title": "ODM: Sync All Documentation"
+      },
+      {
+        "command": "source-doc-watcher.refreshGitHubBugs",
+        "title": "ODM: Refresh GitHub Bugs"
       },
       {
         "command": "source-doc-watcher.openPropEditor",

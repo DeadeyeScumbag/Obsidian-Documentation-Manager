@@ -1,3 +1,7 @@
+import { isRecord } from "../isRecord";
+
+export { isRecord };
+
 interface SettingSchema {
   type: string;
   default?: unknown;
@@ -60,16 +64,6 @@ export function parseConfigurationGroups(value: unknown): ConfigurationGroup[] {
 
     return [{ title: group.title, settings }];
   });
-}
-
-/**
- * Checks whether a value is a non-array object.
- * @param value The value to check.
- * @returns Whether the value is a record.
- * @environment
- */
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return !!value && typeof value === "object" && !Array.isArray(value);
 }
 
 /**

@@ -19,6 +19,8 @@ import {
 } from "../fileSync/paths";
 import { isMissingFileError } from "../fileSync/errorHandling";
 import { readFile } from "../fileSync/fileSystem";
+import { getFenceMarker, updateFence } from "../fileSync/markdown/primitives/codeFence";
+import type { MarkdownFence } from "../fileSync/markdown/primitives/codeFence";
 
 /**
  * Maps a file-backed source document to its paired Markdown path.
@@ -116,7 +118,7 @@ export function getCompletionTasks(markdown: string): CompletionTask[] {
     lines.some(
       (source, line) => line > 0 && /^(?:---|\.\.\.)\s*$/.test(source),
     );
-  let fence: { character: string; length: number } | undefined;
+  let fence: MarkdownFence | undefined;
   let comment = false;
   const addHeading = (heading: CompletionHeading) => {
     while (
@@ -131,19 +133,11 @@ export function getCompletionTasks(markdown: string): CompletionTask[] {
     if (frontmatter) {
       if (line > 0 && /^(?:---|\.\.\.)\s*$/.test(source)) frontmatter = false;
     } else {
-      const marker = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(source);
+      const marker = getFenceMarker(source);
       if (!fence && (comment || source.trimStart().startsWith("<!--"))) {
         comment = !source.includes("-->");
       } else if (marker) {
-        if (!fence) {
-          fence = { character: marker[1][0], length: marker[1].length };
-        } else if (
-          marker[1][0] === fence.character &&
-          marker[1].length >= fence.length &&
-          !marker[2].trim()
-        ) {
-          fence = undefined;
-        }
+        fence = updateFence(marker, fence);
       } else if (!fence) {
         const heading = /^ {0,3}(#{1,6})(?:[ \t]+(.*)|[ \t]*)$/.exec(source);
         const setext = /^ {0,3}(=+|-+)\s*$/.exec(source);

@@ -1,4 +1,5 @@
 import { Project } from "ts-morph";
+import { getExportedFunctions } from "../src/fileSync/tsParsing/functionDeclarations";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { DocumentationHealthFinding, DocumentationHealthReport } from "../src/fileSync/markdown/documentationHealth";
 
@@ -57,6 +58,11 @@ describe("health finding editor preparation", () => {
     const prepared = await prepareHealthFinding(item, pair.markdownPath, audit);
     expect(audit).toHaveBeenCalledWith(pair.sourcePath, pair.markdownPath, markdown);
     expect(prepared.content).toBe("");
+    expect(prepared.description).toContain("generated Markdown section");
+    expect(prepared.exampleLabel).toBe("Expected Markdown example");
+    expect(prepared.expectedExample).toContain("what run does");
+    expect(prepared.functionSource).toBe("export function run(value: string): void {}");
+    expect(prepared.functionLanguage).toBe("typescript");
     const [path, content, start, end, expectedSource] = mocks.prepare.mock.calls[0];
     expect([path, content, expectedSource]).toEqual([pair.markdownPath, markdown, source]);
     expect(markdown.slice(start, end)).toBe("");
@@ -68,10 +74,42 @@ describe("health finding editor preparation", () => {
   it("captures a JSDoc insertion without exposing paths or ranges to the editor", async () => {
     const item = finding({ kind: "jsdoc", functionName: "run", sourceOffset: source.indexOf("export"), field: "parameter", parameterName: "value" });
     const prepared = await prepareHealthFinding(item, pair.markdownPath, auditFor(item));
+    expect(prepared.description).toContain("parameter");
+    expect(prepared.exampleLabel).toBe("JSDoc example");
+    expect(prepared.expectedExample).toBe("@param value Describe the input value.");
     const [, content, start, end, expectedSource] = mocks.prepare.mock.calls[0];
     const result = content.slice(0, start) + prepared.formatReplacement("Input.") + content.slice(end);
     expect(result).toContain("@param value Input.");
     expect(expectedSource).toBe(source);
+    expect(prepared.functionSource).toBe("export function run(value: string): void {}");
+  });
+
+  it.each([
+    ["export const run = (value: string) => {\n  return value;\n};", "run", "export const run = (value: string) => {\n  return value;\n};"],
+    ["export const other = 1, run = () => {\n  return 2;\n};", "run", "run = () => {\n  return 2;\n}"],
+    ["export class Worker {\n  run = () => {\n    return 3;\n  };\n}", "Worker.run", "run = () => {\n    return 3;\n  };"],
+    ["export class Worker {\n  run(value: number) {\n    return value;\n  }\n}", "Worker.run", "run(value: number) {\n    return value;\n  }"],
+  ])("captures the complete selected function declaration", async (text, name, expected) => {
+    mocks.files.set(pair.sourcePath, text);
+    mocks.files.set(pair.markdownPath, `# ${name}\n`);
+    mocks.sourceFile = new Project({ useInMemoryFileSystem: true }).createSourceFile(pair.sourcePath, text);
+    const node = getExportedFunctions(mocks.sourceFile, true).find((item) => item.name === name)!.node;
+    const item = finding({ kind: "markdown", functionName: name, sourceOffset: node.getStart(), field: "description" });
+    const prepared = await prepareHealthFinding(item, pair.markdownPath, auditFor(item));
+    expect(prepared.functionSource).toBe(expected);
+  });
+
+  it("uses JavaScript highlighting for JavaScript source files", async () => {
+    const jsPair = { ...pair, sourcePath: "/workspace/file.jsx" };
+    const text = "export const run = () => <div />;";
+    mocks.getPair.mockResolvedValue(jsPair);
+    mocks.files.set(jsPair.sourcePath, text);
+    mocks.sourceFile = new Project({ useInMemoryFileSystem: true }).createSourceFile(jsPair.sourcePath, text);
+    const node = getExportedFunctions(mocks.sourceFile, true)[0].node;
+    const item = finding({ kind: "markdown", functionName: "run", sourceOffset: node.getStart(), field: "description" });
+    const prepared = await prepareHealthFinding(item, jsPair.markdownPath, auditFor(item));
+    expect(prepared.functionSource).toBe(text);
+    expect(prepared.functionLanguage).toBe("javascript");
   });
 
   it("opens the selected broken link rather than another matching link", async () => {
@@ -84,6 +122,10 @@ describe("health finding editor preparation", () => {
     };
     const prepared = await prepareHealthFinding(item, pair.markdownPath, auditFor(item));
     expect(prepared.content).toBe("[two](missing.md)");
+    expect(prepared.description).toContain("broken local link");
+    expect(prepared.expectedExample).toBe("[API guide](./api-guide.md)");
+    expect(prepared.functionSource).toBeUndefined();
+    expect(prepared.functionLanguage).toBeUndefined();
     const [, content, start, end] = mocks.prepare.mock.calls[0];
     expect(content.slice(start, end)).toBe("[two](missing.md)");
   });

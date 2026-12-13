@@ -94,7 +94,7 @@ export function CssStyleEditor({
   return (
     <div className="css-style-editor">
       <pre
-        className="css-style-highlight"
+        className="css-style-highlight native-scrollbar"
         ref={highlightRef}
         aria-hidden="true"
       >

@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { createElement, createRef } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { ActivityPanel } from "../src/views/components/ActivityPanel";
+import { DocHealthPanel } from "../src/views/components/DocHealthPanel";
 import { CompletionSummary } from "../src/views/components/display/CompletionSummary";
 import { ExpandableCompletionCard } from "../src/views/components/display/ExpandableCompletionCard";
 
@@ -172,10 +173,9 @@ it("toggles from non-interactive card areas without affecting controls", () => {
   ).toBeTruthy();
 });
 
-it("shows only completion bars when project and document cards are collapsed", () => {
-  const onOpenProjectHealthFile = vi.fn();
+it("keeps project and document health cards expanded when clicked", () => {
   const { container } = render(
-    createElement(ActivityPanel, {
+    createElement(DocHealthPanel, {
       state: {
         watcher: { status: "watching" },
         documentationWatcher: { status: "watching" },
@@ -211,25 +211,11 @@ it("shows only completion bars when project and document cards are collapsed", (
         ],
       },
       hidden: false,
-      draftProperties: {},
-      propertiesForm: createRef<HTMLFormElement>(),
+      readOnly: false,
       actionStatus: "",
       actionError: false,
-      addPropertyStatus: "",
-      addingProperty: false,
-      syncBusy: false,
-      syncAllBusy: false,
-      syncAllStatus: "",
-      syncAllError: false,
-      onPropertyChange: () => undefined,
-      onAddProperty: () => undefined,
-      onPropertyTextFocus: () => undefined,
-      onPropertyTextBlur: () => undefined,
-      onOpenInObsidian: () => undefined,
-      onSyncDocument: () => undefined,
-      onSyncAll: () => undefined,
-      onOpenProjectHealthFile,
-      onSubmit: () => undefined,
+      onOpenFinding: () => undefined,
+      onOpenFile: () => undefined,
       onToggleTask: () => undefined,
     }),
   );
@@ -240,71 +226,12 @@ it("shows only completion bars when project and document cards are collapsed", (
     [1, "Document: Button", "Button completion:", "1 of 2 tasks completed"],
   ] as const) {
     const card = within(cards[index]);
-    expect(
-      card.getByRole("button", { name: `Expand ${title} details` }),
-    ).toBeTruthy();
-    fireEvent.click(card.getByRole("progressbar", { name: label }));
-    expect(card.getByText(label)).toBeTruthy();
-    expect(card.getByText(caption)).toBeTruthy();
-    if (title.startsWith("Project:")) {
-      fireEvent.click(card.getByText("View affected files"));
-      fireEvent.click(card.getByRole("button", { name: /src\/file.ts/ }));
-      expect(onOpenProjectHealthFile).toHaveBeenCalledWith(0);
-      expect(
-        card.getByRole("button", { name: `Collapse ${title} details` }),
-      ).toBeTruthy();
-    }
-    fireEvent.click(
-      card.getByRole("button", { name: `Collapse ${title} details` }),
-    );
-    expect(
-      card.getByRole("button", { name: `Expand ${title} details` }),
-    ).toBeTruthy();
-    expect(card.getByRole("progressbar", { name: label })).toBeTruthy();
-    expect(
-      card
-        .getByText(label)
-        .closest(".completion-reveal")
-        ?.getAttribute("aria-hidden"),
-    ).toBe("true");
-    expect(
-      card
-        .getByText(caption)
-        .closest(".completion-reveal")
-        ?.hasAttribute("inert"),
-    ).toBe(true);
-    if (title.startsWith("Project:")) {
-      const healthBar = card.getByRole("progressbar", {
-        name: "Project health",
-      });
-      expect(healthBar.closest('[aria-hidden="true"]')).toBeNull();
-      expect(healthBar.closest("[inert]")).toBeNull();
-    }
-    if (title.startsWith("Document:")) {
-      const healthBar = card.getByRole("progressbar", {
-        name: "Document health",
-      });
-      expect(healthBar.closest('[aria-hidden="true"]')).toBeNull();
-      expect(healthBar.closest("[inert]")).toBeNull();
-      expect(
-        card
-          .getByText("(documentation checks):")
-          .closest(".completion-reveal")
-          ?.getAttribute("data-expanded"),
-      ).toBe("false");
-    }
-    fireEvent.click(
-      card.getByRole("button", { name: `Expand ${title} details` }),
-    );
-    expect(card.getByText(label)).toBeTruthy();
-    expect(card.getByText(caption)).toBeTruthy();
-    if (title.startsWith("Document:")) {
-      expect(
-        card
-          .getByText("(documentation checks):")
-          .closest(".completion-reveal")
-          ?.getAttribute("data-expanded"),
-      ).toBe("true");
+    expect(card.queryByRole("button", { name: /(?:Expand|Collapse).*details/ })).toBeNull();
+    expect(card.getByRole("heading", { name: title })).toBeTruthy();
+    for (const target of [cards[index], card.getByRole("progressbar", { name: label })]) {
+      fireEvent.click(target);
+      expect(card.getByText(label).closest(".completion-reveal")?.getAttribute("aria-hidden")).toBe("false");
+      expect(card.getByText(caption).closest(".completion-reveal")?.getAttribute("aria-hidden")).toBe("false");
     }
   }
 });
@@ -313,8 +240,6 @@ it.each([
   [undefined, "Preview file cannot be verified"],
   ["Document actions are disabled while the issue or collision editor is active.", "Document actions are disabled while the issue or collision editor is active."],
 ])("keeps document data visible and disables document actions in read-only mode", (notice, expectedNotice) => {
-  const onToggleTask = vi.fn();
-  const onOpenFinding = vi.fn();
   render(createElement(ActivityPanel, {
     state: {
       watcher: { status: "watching" },
@@ -344,36 +269,15 @@ it.each([
     actionError: false,
     addPropertyStatus: "",
     addingProperty: false,
-    syncBusy: false,
-    syncAllBusy: false,
-    syncAllStatus: "",
-    syncAllError: false,
     onPropertyChange: vi.fn(),
     onAddProperty: vi.fn(),
     onPropertyTextFocus: vi.fn(),
     onPropertyTextBlur: vi.fn(),
-    onOpenInObsidian: vi.fn(),
-    onSyncDocument: vi.fn(),
-    onSyncAll: vi.fn(),
-    onOpenHealthFinding: onOpenFinding,
-    onToggleTask,
     onSubmit: vi.fn(),
   }));
   expect(screen.getByRole("textbox", { name: "title" })).toHaveProperty("value", "Guide");
   expect(screen.getByRole("textbox", { name: "title" }).matches(":disabled")).toBe(true);
-  expect(screen.getByRole("button", { name: "Sync document" })).toHaveProperty("disabled", true);
-  expect(screen.getByRole("button", { name: "Open in Obsidian" })).toHaveProperty("disabled", true);
-  expect(screen.getByRole("button", { name: "Sync all documentation" })).toHaveProperty("disabled", false);
-  fireEvent.click(screen.getByRole("button", { name: "Expand Document: file details" }));
-  expect(screen.getAllByText((text) => text.includes(expectedNotice))).toHaveLength(2);
-  fireEvent.click(screen.getByRole("button", { name: "0 of 1 tasks completed" }));
-  expect(screen.getByRole("checkbox", { name: "Task" })).toHaveProperty("disabled", true);
-  fireEvent.click(screen.getByText("View audit"));
-  const finding = screen.getByRole("button", { name: /Broken link/ });
-  expect(finding).toHaveProperty("disabled", true);
-  fireEvent.click(finding);
-  expect(onToggleTask).not.toHaveBeenCalled();
-  expect(onOpenFinding).not.toHaveBeenCalled();
+  expect(screen.getByText((text) => text.includes(expectedNotice))).toBeTruthy();
 });
 
 it("keeps the task list inaccessible while it is collapsed", () => {

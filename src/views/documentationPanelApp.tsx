@@ -4,10 +4,13 @@ import { createRoot } from "react-dom/client";
 import type { PanelState } from "./documentationPanel";
 import type { WatcherTarget } from "./documentationPanel";
 import { ActivityPanel } from "./components/ActivityPanel";
+import { DocHealthPanel } from "./components/DocHealthPanel";
+import { BugsPanel } from "./components/BugsPanel";
 import { SettingsPanel } from "./components/SettingsPanel";
 import { HealthIssueEditor } from "./components/HealthIssueEditor";
 import { PendingSyncs } from "./components/display/PendingSyncs";
 import { WatcherStatus } from "./components/display/WatcherStatus";
+import { summarizeDocumentHealthIssues } from "./components/display/HealthSummary";
 import type { SettingStatus } from "./components/forms/SettingEditor";
 import { PanelTabs } from "./components/layout/PanelTabs";
 import { OverlayScrollbar } from "./components/layout/OverlayScrollbar";
@@ -73,6 +76,8 @@ function DocumentationPanelApp() {
   const [saveError, setSaveError] = useState(false);
   const [actionStatus, setActionStatus] = useState("");
   const [actionError, setActionError] = useState(false);
+  const [healthActionStatus, setHealthActionStatus] = useState("");
+  const [healthActionError, setHealthActionError] = useState(false);
   const [addPropertyStatus, setAddPropertyStatus] = useState("");
   const [addingProperty, setAddingProperty] = useState(false);
   const [removingProperty, setRemovingProperty] = useState(false);
@@ -221,11 +226,11 @@ function DocumentationPanelApp() {
         if (message.requestId !== pendingHealthRequest.current) return;
         pendingHealthRequest.current = undefined;
         if (!message.success) {
-          setActionStatus(String(message.error));
-          setActionError(true);
+          setHealthActionStatus(String(message.error));
+          setHealthActionError(true);
         } else if (message.completed) {
-          setActionStatus(message.created ? "Documentation generated." : "Documentation already exists.");
-          setActionError(false);
+          setHealthActionStatus(message.created ? "Documentation generated." : "Documentation already exists.");
+          setHealthActionError(false);
         }
         return;
       }
@@ -398,6 +403,8 @@ function DocumentationPanelApp() {
       setSyncBusy(false);
       setActionStatus("");
       setActionError(false);
+      setHealthActionStatus("");
+      setHealthActionError(false);
       pendingAddProperty.current = undefined;
       setAddingProperty(false);
       setAddPropertyStatus("");
@@ -536,6 +543,7 @@ function DocumentationPanelApp() {
   };
 
   const displayState = taskPending.reduce(applyPendingTask, state ?? loadingState);
+  const healthIssues = summarizeDocumentHealthIssues(state?.documentHealth);
   return (
     <main className="panel-shell">
       <OverlayScrollbar />
@@ -550,18 +558,13 @@ function DocumentationPanelApp() {
               displayState.propertiesFile === propertiesFile.current ? draftProperties : {}
             }
             propertiesForm={propertiesForm}
-            actionStatus={actionStatus}
+            actionStatus={activeTab === "dashboard" ? actionStatus : ""}
             actionError={actionError}
             addPropertyStatus={addPropertyStatus}
             addingProperty={addingProperty}
             removingProperty={removingProperty}
             removePropertyDisabled={addingProperty || propertiesDirty || pendingPropertySaves.current.size > 0}
-            syncBusy={syncBusy}
             restoreBusy={restoreBusy}
-            restoreDisabled={propertiesDirty || pendingPropertySaves.current.size > 0 || taskPending.length > 0 || addingProperty || removingProperty || suggestionBusy || syncAllBusy}
-            syncAllBusy={syncAllBusy}
-            syncAllStatus={syncAllStatus}
-            syncAllError={syncAllError}
             suggestionBusy={suggestionBusy || propertiesDirty || pendingPropertySaves.current.size > 0}
             onComponentSuggestion={(accept) => {
               if (!displayState.propertiesFile || !displayState.componentSuggestion || suggestionBusy || propertiesDirty) return;
@@ -572,17 +575,6 @@ function DocumentationPanelApp() {
                 suggestion: displayState.componentSuggestion,
                 accept,
               });
-            }}
-            taskError={taskError && taskError.filePath === displayState.propertiesFile ? taskError.message : undefined}
-            onToggleTask={(task, checked) => {
-              const filePath = displayState.propertiesFile;
-              if (!filePath) return;
-              const pending = { filePath, task, checked };
-              const queue = [...taskPendingRef.current, pending];
-              taskPendingRef.current = queue;
-              setTaskPending(queue);
-              setTaskError(undefined);
-              if (queue.length === 1) sendTask(pending);
             }}
             onPropertyChange={updateProperty}
             onAddProperty={(name, field) => {
@@ -614,6 +606,45 @@ function DocumentationPanelApp() {
                 if (saveTimer.current) clearTimeout(saveTimer.current);
                 saveTimer.current = setTimeout(saveProperties, 400);
               }
+            }}
+            onRefreshBugs={() => {
+              if (displayState.bugsLoading) return;
+              setState((current) => current && { ...current, bugsLoading: true });
+              vscode.postMessage({ type: "refreshBugs" });
+            }}
+            onOpenBug={(index, location, target) => {
+              vscode.postMessage({ type: "openBug", index, location, target, revision: displayState.bugsRevision });
+            }}
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (saveTimer.current) clearTimeout(saveTimer.current);
+              saveProperties(true);
+            }}
+          />
+          <DocHealthPanel
+            state={displayState}
+            hidden={activeTab !== "doc-health"}
+            readOnly={!!displayState.previewReadOnly || restoreBusy}
+            actionStatus={healthActionStatus}
+            actionError={healthActionError}
+            documentActionStatus={activeTab === "doc-health" ? actionStatus : ""}
+            documentActionError={actionError}
+            syncBusy={syncBusy}
+            restoreBusy={restoreBusy}
+            restoreDisabled={propertiesDirty || pendingPropertySaves.current.size > 0 || taskPending.length > 0 || addingProperty || removingProperty || suggestionBusy || syncAllBusy}
+            syncAllBusy={syncAllBusy}
+            syncAllStatus={syncAllStatus}
+            syncAllError={syncAllError}
+            taskError={taskError && taskError.filePath === displayState.propertiesFile ? taskError.message : undefined}
+            onToggleTask={(task, checked) => {
+              const filePath = displayState.propertiesFile;
+              if (!filePath) return;
+              const pending = { filePath, task, checked };
+              const queue = [...taskPendingRef.current, pending];
+              taskPendingRef.current = queue;
+              setTaskPending(queue);
+              setTaskError(undefined);
+              if (queue.length === 1) sendTask(pending);
             }}
             onOpenInObsidian={() => {
               setActionStatus("Opening Obsidian…");
@@ -654,21 +685,28 @@ function DocumentationPanelApp() {
               setSyncAllError(false);
               setSyncAllStatus("Queuing documentation sync…");
             }}
-            onOpenHealthFinding={(index) => {
+            onOpenFinding={(index) => {
               if (pendingHealthRequest.current) return;
               const requestId = ++healthRequestId.current;
               pendingHealthRequest.current = requestId;
-              setActionStatus(displayState.documentHealth?.findings[index]?.target.kind === "document" ? "Generating documentation…" : "");
-              setActionError(false);
+              setHealthActionStatus(displayState.documentHealth?.findings[index]?.target.kind === "document" ? "Generating documentation…" : "");
+              setHealthActionError(false);
               vscode.postMessage({ type: "openHealthFinding", index, requestId, revision: displayState.documentHealthRevision });
             }}
-            onOpenProjectHealthFile={(index) => {
+            onOpenFile={(index) => {
               vscode.postMessage({ type: "openProjectHealthFile", index, revision: displayState.projectHealthRevision });
             }}
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (saveTimer.current) clearTimeout(saveTimer.current);
-              saveProperties(true);
+          />
+          <BugsPanel
+            state={displayState}
+            hidden={activeTab !== "bugs"}
+            onRefresh={() => {
+              if (displayState.bugsLoading) return;
+              setState((current) => current && { ...current, bugsLoading: true });
+              vscode.postMessage({ type: "refreshBugs" });
+            }}
+            onOpen={(index, location, target) => {
+              vscode.postMessage({ type: "openBug", index, location, target, revision: displayState.bugsRevision });
             }}
           />
           <SettingsPanel
@@ -734,6 +772,9 @@ function DocumentationPanelApp() {
         )}
         <PanelTabs
           activeTab={activeTab}
+          bugCount={state?.bugs?.bugs.length}
+          healthCount={healthIssues.count}
+          healthSeverity={healthIssues.severity}
           saveStatus={saveStatus}
           saveError={saveError}
           onChange={setActiveTab}
@@ -744,8 +785,12 @@ function DocumentationPanelApp() {
 }
 function HealthEditorApp() {
   const [edit, setEdit] = useState<{
-    title: string;
+    description: string;
+    exampleLabel: string;
+    expectedExample: string;
     content: string;
+    functionSource?: string;
+    functionLanguage?: "javascript" | "typescript";
     unsupportedReason?: string;
     busy: boolean;
     error?: string;
@@ -756,10 +801,15 @@ function HealthEditorApp() {
       const message = event.data;
       if (!message || typeof message !== "object") return;
       if (message.type === "healthEditorInit" &&
-        typeof message.title === "string" && typeof message.content === "string") {
+        typeof message.content === "string") {
         setEdit({
-          title: message.title,
+          description: typeof message.description === "string" ? message.description : "",
+          exampleLabel: typeof message.exampleLabel === "string" ? message.exampleLabel : "Expected Markdown example",
+          expectedExample: typeof message.expectedExample === "string" ? message.expectedExample : "",
           content: message.content,
+          functionSource: typeof message.functionSource === "string" ? message.functionSource : undefined,
+          functionLanguage: message.functionLanguage === "javascript" || message.functionLanguage === "typescript"
+            ? message.functionLanguage : undefined,
           unsupportedReason: typeof message.unsupportedReason === "string" ? message.unsupportedReason : undefined,
           busy: false,
         });
@@ -777,8 +827,12 @@ function HealthEditorApp() {
     <>
       <OverlayScrollbar fullPage />
       <HealthIssueEditor
-        title={edit.title}
+        description={edit.description}
+        exampleLabel={edit.exampleLabel}
+        expectedExample={edit.expectedExample}
         content={edit.content}
+        functionSource={edit.functionSource}
+        functionLanguage={edit.functionLanguage}
         busy={edit.busy}
         error={edit.error}
         unsupportedReason={edit.unsupportedReason}

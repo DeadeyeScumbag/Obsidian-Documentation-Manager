@@ -1,4 +1,6 @@
 import { fireEvent, waitFor, within } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
@@ -41,6 +43,7 @@ import {
 import { createTemplateBaseline } from "../src/fileSync/markdown/templateSections";
 import { templateConflictSession } from "../src/fileSync/markdown/templateConflictSession";
 import { getEditorDocument } from "../src/fileSync/editorDocumentContext";
+import overlayScrollbarCss from "../src/views/overlayScrollbar.css?raw";
 
 describe("template conflict prompt", () => {
   const conflicts: TemplateConflict[] = [
@@ -120,6 +123,22 @@ describe("template conflict prompt", () => {
     return { result, dom, page: within(dom.window.document.body), scrollIntoView };
   }
 
+  it("uses the shared scrollbar styles within its nonce-protected stylesheet", async () => {
+    const { result, dom, page } = openPrompt();
+    try {
+      const style = dom.window.document.querySelector("style");
+      const policy = dom.window.document.querySelector('meta[http-equiv="Content-Security-Policy"]');
+      expect(style?.textContent).toContain(overlayScrollbarCss);
+      expect(policy?.getAttribute("content")).toContain(`style-src 'nonce-${style?.nonce}'`);
+      expect(readFileSync(join(__dirname, "../src/views/documentationPanel.css"), "utf8"))
+        .toContain('@import "./overlayScrollbar.css";');
+      fireEvent.click(page.getByRole("button", { name: "Cancel" }));
+      await expect(result).resolves.toBeUndefined();
+    } finally {
+      dom.window.close();
+    }
+  });
+
   it("insets the remediation scrollbar by the root font size", async () => {
     const { result, dom, page } = openPrompt(conflicts, [], true);
     try {
@@ -166,6 +185,232 @@ describe("template conflict prompt", () => {
       await expect(result).resolves.toEqual({
         keepExisting: new Set(["words"]),
         edits: new Map([["words", "The <new> value stays."]]),
+      });
+    } finally {
+      dom.window.close();
+    }
+  });
+
+  it("matches health editor button styling while preserving icon control layout", async () => {
+    const { result, dom, page } = openPrompt(conflicts, [], true);
+    try {
+      const rules = Array.from(dom.window.document.styleSheets[0].cssRules) as CSSStyleRule[];
+      const buttons = rules.find((rule) => rule.selectorText === ".actions button, .merge-toggle, .split-toggle");
+      expect(buttons?.style.font).toBe("inherit");
+      expect(buttons?.style.minHeight).toBe("28px");
+      expect(buttons?.style.padding).toBe("4px 9px");
+      expect(buttons?.style.color).toBe("var(--vscode-input-foreground)");
+      expect(buttons?.style.background).toBe("var(--vscode-input-background)");
+      expect(buttons?.style.border).toBe("1px solid var(--vscode-input-border, transparent)");
+      expect(buttons?.style.borderRadius).toBe("4px");
+      const hover = rules.find((rule) => rule.selectorText === ".actions button:hover:not(:disabled), .merge-toggle:hover:not(:disabled), .split-toggle:hover:not(:disabled)");
+      expect(hover?.style.background).toBe("var(--vscode-toolbar-hoverBackground)");
+      const focus = rules.find((rule) => rule.selectorText === "button:focus-visible");
+      expect(focus?.style.outline).toBe("1px solid var(--vscode-focusBorder)");
+      expect(focus?.style.outlineOffset).toBe("1px");
+      const icons = rules.find((rule) => rule.selectorText === ".merge-toggle, .split-toggle");
+      expect(icons?.style.display).toBe("grid");
+      expect(icons?.style.width).toBe("2rem");
+      const actions = rules.find((rule) => rule.selectorText === ".actions");
+      expect(actions?.style.gap).toBe("6px");
+      expect(actions?.style.flexWrap).toBe("wrap");
+      expect(rules.some((rule) => rule.selectorText === "#cancel, #skip-all")).toBe(false);
+      fireEvent.click(page.getByRole("button", { name: "Cancel" }));
+      await expect(result).resolves.toBeUndefined();
+    } finally {
+      dom.window.close();
+    }
+  });
+
+  it("styles text editors with padded, rounded borders matching their cards", async () => {
+    const { result, dom, page } = openPrompt([{
+      key: "editor",
+      path: [{ level: 1, title: "Editor", occurrence: 1 }],
+      existing: "Original text",
+      template: "Generated text",
+      reason: "changed",
+    }]);
+    try {
+      const rules = Array.from(dom.window.document.styleSheets[0].cssRules) as CSSStyleRule[];
+      const cardRule = rules.find((rule) => rule.selectorText === ".card");
+      const activeCardRule = rules.find((rule) => rule.selectorText === '.card:hover, .card[data-selected="true"]');
+      const editorBaseRule = rules.find((rule) => rule.selectorText === ".editor-highlight, .card textarea, .merged-editor textarea");
+      const editorLayoutRule = rules.find((rule) => rule.selectorText === ".card textarea, .merged-editor textarea");
+      const editorRule = rules.find((rule) => rule.selectorText === ".card textarea");
+      const mergedRule = rules.find((rule) => rule.selectorText === ".merged-editor textarea");
+
+      expect(cardRule?.style.getPropertyValue("--card-border-color")).toBe("var(--vscode-panel-border)");
+      expect(activeCardRule?.style.getPropertyValue("--card-border-color")).toBe("var(--vscode-focusBorder)");
+      expect(editorBaseRule?.style.padding).toBe("0.5rem");
+      expect(editorBaseRule?.style.borderRadius).toBe("5px");
+      expect(editorLayoutRule?.style.resize).toBe("none");
+      expect(editorLayoutRule?.style.overflow).toBe("hidden");
+      expect(editorRule?.style.borderColor).toBe("var(--card-border-color)");
+      expect(mergedRule?.style.borderColor).toBe("var(--vscode-focusBorder)");
+      expect(mergedRule?.style.color).toBe("var(--vscode-editor-foreground)");
+
+      fireEvent.click(page.getByRole("button", { name: "Cancel" }));
+      await expect(result).resolves.toBeUndefined();
+    } finally {
+      dom.window.close();
+    }
+  });
+
+  it("keeps the custom editor borders without an extra focus outline", async () => {
+    const { result, dom, page } = openPrompt([{
+      key: "editor",
+      path: [{ level: 1, title: "Editor", occurrence: 1 }],
+      existing: "Original text",
+      template: "Generated text",
+      reason: "changed",
+    }], [], true);
+    try {
+      for (const label of ["Original text", "Generated text"]) {
+        fireEvent.click(page.getByRole("button", { name: label }));
+        const editor = page.getByRole("textbox", { name: `Edit ${label}` });
+        expect(dom.window.document.activeElement).toBe(editor);
+        expect(dom.window.getComputedStyle(editor).outlineStyle).toBe("none");
+      }
+
+      fireEvent.click(page.getByRole("button", { name: "Merge sections" }));
+      const merged = await page.findByRole("textbox", { name: "Edit Merged text" });
+      await waitFor(() => {
+        expect(dom.window.document.activeElement).toBe(merged);
+      }, { container: dom.window.document.body });
+      expect(dom.window.getComputedStyle(merged).outlineStyle).toBe("none");
+
+      fireEvent.click(page.getByRole("button", { name: "Cancel" }));
+      await expect(result).resolves.toBeUndefined();
+    } finally {
+      dom.window.close();
+    }
+  });
+
+  it("merges independent collisions using both drafts and accepts the edited results", async () => {
+    const items: TemplateConflict[] = [
+      { key: "description", path: [{ level: 1, title: "Description", occurrence: 1 }],
+        existing: "Loads the local cache.", template: "Loads the remote cache.", reason: "changed" },
+      { key: "return", path: [{ level: 1, title: "Return", occurrence: 1 }],
+        existing: "Returns a user.", template: "Returns a user or null.", reason: "changed" },
+    ];
+    const { result, dom, page } = openPrompt(items, [], true);
+    try {
+      const description = within(page.getByRole("group", { name: "Description" }));
+      const returns = within(page.getByRole("group", { name: "Return" }));
+      fireEvent.click(description.getByRole("button", { name: "Merge sections" }));
+      const merged = await description.findByRole("textbox", { name: "Edit Merged text" }) as HTMLTextAreaElement;
+      expect(merged.value).toBe("Loads the local / remote cache.");
+      expect(returns.getByRole("textbox", { name: "Edit Original text" })).toBeTruthy();
+      fireEvent.input(merged, { target: { value: "Loads either cache." } });
+      fireEvent.click(returns.getByRole("button", { name: "Merge sections" }));
+      const mergedReturn = await returns.findByRole("textbox", { name: "Edit Merged text" }) as HTMLTextAreaElement;
+      expect(mergedReturn.value).toBe("Returns a user or null.");
+      fireEvent.click(page.getByRole("button", { name: "Accept" }));
+      await expect(result).resolves.toEqual({
+        keepExisting: new Set(["description", "return"]),
+        edits: new Map([["description", "Loads either cache."], ["return", "Returns a user or null."]]),
+      });
+    } finally {
+      dom.window.close();
+    }
+  });
+
+  it("splits back to the original drafts and retains a merged draft", async () => {
+    const { result, dom, page } = openPrompt([{
+      key: "notes", path: [{ level: 1, title: "Notes", occurrence: 1 }],
+      existing: "Old text", template: "New text", reason: "changed",
+    }], [], true);
+    try {
+      const notes = within(page.getByRole("group", { name: "Notes" }));
+      fireEvent.input(notes.getByRole("textbox", { name: "Edit Original text" }), { target: { value: "Edited old text" } });
+      fireEvent.click(notes.getByRole("button", { name: "Generated text" }));
+      fireEvent.input(notes.getByRole("textbox", { name: "Edit Generated text" }), { target: { value: "Edited new text" } });
+      fireEvent.click(notes.getByRole("button", { name: "Merge sections" }));
+      const merged = await notes.findByRole("textbox", { name: "Edit Merged text" }) as HTMLTextAreaElement;
+      expect(merged.value).toBe("Edited old / new text");
+      fireEvent.input(merged, { target: { value: "Edited merged text" } });
+      await waitFor(
+        () => expect(notes.getByRole("button", { name: "Split sections" }).closest(".choices")?.querySelector(".choice-pair")?.hasAttribute("hidden")).toBe(true),
+        { container: dom.window.document.body },
+      );
+      fireEvent.click(notes.getByRole("button", { name: "Split sections" }));
+      expect((notes.getByRole("textbox", { name: "Edit Generated text" }) as HTMLTextAreaElement).value).toBe("Edited new text");
+      fireEvent.click(notes.getByRole("button", { name: "Original text" }));
+      expect((notes.getByRole("textbox", { name: "Edit Original text" }) as HTMLTextAreaElement).value).toBe("Edited old text");
+      fireEvent.click(notes.getByRole("button", { name: "Merge sections" }));
+      expect((notes.getByRole("textbox", { name: "Edit Merged text" }) as HTMLTextAreaElement).value).toBe("Edited merged text");
+      fireEvent.click(notes.getByRole("button", { name: "Split sections" }));
+      fireEvent.click(page.getByRole("button", { name: "Accept" }));
+      await expect(result).resolves.toEqual({
+        keepExisting: new Set(["notes"]),
+        edits: new Map([["notes", "Edited old text"]]),
+      });
+    } finally {
+      dom.window.close();
+    }
+  });
+
+  it("merges empty and multiline sections while preserving the original line endings", async () => {
+    const items: TemplateConflict[] = [
+      { key: "empty", path: [{ level: 1, title: "Empty", occurrence: 1 }],
+        existing: "", template: "New text", reason: "changed" },
+      { key: "lines", path: [{ level: 1, title: "Lines", occurrence: 1 }],
+        existing: "First\r\nold line\r\nLast", template: "First\r\nnew line\r\nLast", reason: "changed" },
+    ];
+    const { result, dom, page } = openPrompt(items, [], true);
+    try {
+      const empty = within(page.getByRole("group", { name: "Empty" }));
+      const lines = within(page.getByRole("group", { name: "Lines" }));
+      fireEvent.click(empty.getByRole("button", { name: "Merge sections" }));
+      expect((await empty.findByRole("textbox", { name: "Edit Merged text" }) as HTMLTextAreaElement).value).toBe("New text");
+      fireEvent.click(lines.getByRole("button", { name: "Merge sections" }));
+      expect((await lines.findByRole("textbox", { name: "Edit Merged text" }) as HTMLTextAreaElement).value).toBe("First\nold / new line\nLast");
+      fireEvent.click(page.getByRole("button", { name: "Accept" }));
+      await expect(result).resolves.toEqual({
+        keepExisting: new Set(["empty", "lines"]),
+        edits: new Map([["empty", "New text"], ["lines", "First\r\nold / new line\r\nLast"]]),
+      });
+    } finally {
+      dom.window.close();
+    }
+  });
+
+  it("offers merge only for Markdown collisions with both sections present", async () => {
+    const collision = openPrompt(conflicts, [], true);
+    try {
+      expect(collision.page.getAllByRole("button", { name: "Merge sections" })).toHaveLength(1);
+      fireEvent.click(collision.page.getByRole("button", { name: "Cancel" }));
+      await expect(collision.result).resolves.toBeUndefined();
+    } finally {
+      collision.dom.window.close();
+    }
+    const template = openPrompt(conflicts);
+    try {
+      expect(template.page.queryByRole("button", { name: "Merge sections" })).toBeNull();
+      fireEvent.click(template.page.getByRole("button", { name: "Cancel" }));
+      await expect(template.result).resolves.toBeUndefined();
+    } finally {
+      template.dom.window.close();
+    }
+  });
+
+  it("reports a timed out or stale merge without replacing the existing drafts", async () => {
+    const { result, dom, page } = openPrompt([conflicts[0]], [], true);
+    try {
+      const editor = page.getByRole("textbox", { name: "Edit Original text" }) as HTMLTextAreaElement;
+      dom.window.dispatchEvent(new dom.window.MessageEvent("message", {
+        data: { type: "merge", index: 0, revision: 0 },
+      }));
+      expect(page.getByRole("status").textContent).toBe("The merge timed out. Try again or edit a selected version.");
+      fireEvent.input(editor, { target: { value: "New draft" } });
+      dom.window.dispatchEvent(new dom.window.MessageEvent("message", {
+        data: { type: "merge", index: 0, revision: 0, changes: [{ value: "Stale" }] },
+      }));
+      expect(page.getByRole("status").textContent).toBe("The text changed while preparing the merge. Try again.");
+      expect(editor.value).toBe("New draft");
+      fireEvent.click(page.getByRole("button", { name: "Accept" }));
+      await expect(result).resolves.toEqual({
+        keepExisting: new Set(["notes"]), edits: new Map([["notes", "New draft"]]),
       });
     } finally {
       dom.window.close();

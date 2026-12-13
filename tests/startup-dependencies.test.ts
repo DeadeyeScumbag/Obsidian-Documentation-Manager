@@ -117,6 +117,8 @@ describe("startup dependency resolution", () => {
           ["src/consumer.ts", ["src/barrel.ts"]],
           ["src/unrelated.ts", []],
         ],
+        functionBugDependencies: ["dep", "barrel", "consumer", "unrelated"]
+          .map((name) => [`src/${name}.ts`, []]),
       }),
     ).resolves.toBe(3);
 

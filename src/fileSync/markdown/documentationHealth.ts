@@ -9,6 +9,8 @@ import type { ObsidianTarget } from "./obsidianLinks";
 import { extractIdBlock } from "./blocks/idBlocks";
 import { markdownEvents, maskMarkdownExamples } from "./templateSections";
 import { FUNCTION_DETAIL_KEYS, functionDetailId } from "./functionDetails";
+import { getFenceMarker, updateFence } from "./primitives/codeFence";
+import type { MarkdownFence } from "./primitives/codeFence";
 
 export interface MarkdownFileContent {
   path: string;
@@ -272,10 +274,10 @@ function parseDocumentationLinks(content: string): ParsedDocumentationLink[] {
 /**
  * Resolves a link finding to its exact source range in the audited Markdown.
  * Throws when the Markdown parsers cannot unambiguously agree on the link.
- * @param content
- * @param target
- * @param destination
- * @returns
+ * @param content The full Markdown document content.
+ * @param target The specific link finding target to resolve.
+ * @param destination The expected destination of the link.
+ * @returns The resolved source range of the link in the Markdown content.
  * @environment Needs review. Observed imports: `./templateSections`.
  */
 export function resolveDocumentationLinkRange(
@@ -340,7 +342,7 @@ export function inspectFunctionSection(
   const lines = content.split(/\r?\n/);
   let start = -1;
   let end = lines.length;
-  let fence: { character: string; length: number } | undefined;
+  let fence: MarkdownFence | undefined;
   let detailBlock: string | undefined;
 
   for (let line = 0; line < lines.length; line++) {
@@ -349,17 +351,9 @@ export function inspectFunctionSection(
         detailBlock = undefined;
       continue;
     }
-    const fenceMarker = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(lines[line]);
+    const fenceMarker = getFenceMarker(lines[line]);
     if (fenceMarker) {
-      if (!fence) {
-        fence = { character: fenceMarker[1][0], length: fenceMarker[1].length };
-      } else if (
-        fenceMarker[1][0] === fence.character &&
-        fenceMarker[1].length >= fence.length &&
-        !fenceMarker[2].trim()
-      ) {
-        fence = undefined;
-      }
+      fence = updateFence(fenceMarker, fence);
       continue;
     }
     if (fence) continue;
@@ -398,20 +392,12 @@ export function inspectFunctionSection(
     (typeof FUNCTION_DETAIL_KEYS)[number],
     { value?: string; line: number }
   >();
-  let detailFence: { character: string; length: number } | undefined;
+  let detailFence: MarkdownFence | undefined;
   for (let index = 0; index < sectionLines.length; index++) {
     const line = sectionLines[index];
-    const marker = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+    const marker = getFenceMarker(line);
     if (marker) {
-      if (!detailFence) {
-        detailFence = { character: marker[1][0], length: marker[1].length };
-      } else if (
-        marker[1][0] === detailFence.character &&
-        marker[1].length >= detailFence.length &&
-        !marker[2].trim()
-      ) {
-        detailFence = undefined;
-      }
+      detailFence = updateFence(marker, detailFence);
       continue;
     }
     if (detailFence) continue;

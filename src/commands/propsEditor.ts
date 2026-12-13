@@ -26,6 +26,9 @@ import { guardDocumentation } from "../fileSync/markdown/documentGuard";
 import { prepareObsidianLinkUpdates } from "../fileSync/markdown/obsidianLinkUpdates";
 import { getRelPath } from "../fileSync/paths";
 import { markInternalWrite } from "../fileSync/scheduling";
+import { escapeHtml } from "../views/escapeHtml";
+import { isRecord } from "../isRecord";
+import { isTextInput } from "../views/components/fields/inputEvents";
 
 const HIDDEN_EDITOR_PROPERTIES = new Set([...HIDDEN_DOC_PROPERTIES, "Author"]);
 const PROPERTY_LABELS: Record<string, string> = {
@@ -79,7 +82,7 @@ export async function openPropsEditor(
     );
     return;
   }
-  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+  if (!isRecord(parsed)) {
     void vscode.window.showErrorMessage(
       "The Markdown YAML frontmatter must contain a properties object.",
     );
@@ -357,11 +360,7 @@ export async function openPropsEditor(
       if (!deferSave) saveTimer = setTimeout(sendSave, 400);
     }
 
-    function isTextInput(element) {
-      return element instanceof HTMLTextAreaElement ||
-        (element instanceof HTMLInputElement &&
-          !["checkbox", "radio", "button", "submit", "reset", "hidden", "range", "color", "file"].includes(element.type));
-    }
+    const isTextInput = ${isTextInput.toString()};
 
     form.addEventListener("focusin", (event) => {
       if (isTextInput(event.target)) clearTimeout(saveTimer);
@@ -420,9 +419,7 @@ export async function openPropsEditor(
       typeof message.revision !== "number" ||
       !Number.isInteger(message.revision) ||
       !("values" in message) ||
-      !message.values ||
-      typeof message.values !== "object" ||
-      Array.isArray(message.values)
+      !isRecord(message.values)
     ) {
       return;
     }
@@ -480,18 +477,14 @@ export async function openPropsEditor(
         const currentProperties: unknown = YAML.parse(
           currentFrontMatterMatch[1],
         );
-        if (
-          !currentProperties ||
-          typeof currentProperties !== "object" ||
-          Array.isArray(currentProperties)
-        ) {
+        if (!isRecord(currentProperties)) {
           throw new Error(
             "The current Markdown YAML frontmatter must contain a properties object.",
           );
         }
 
         const updatedProperties = {
-          ...(currentProperties as Record<string, unknown>),
+          ...currentProperties,
           ...Object.fromEntries(values),
         };
         const serializedProperties = YAML.stringify(
@@ -548,6 +541,7 @@ export async function openPropsEditor(
           markInternalWrite(targetPath);
           await updateFile(root, relativePath, ".md", links.markdown, verify);
           await links.writeLinks();
+          regenerated.recordDependencies(links.markdown);
           editorReplaced = true;
           panel.dispose();
           await openPropsEditor(targetPath, sourcePath);
@@ -636,22 +630,4 @@ function createChipField(
       : `<p class="invalid-choice">Current value "${escapeHtml(currentValue)}" is invalid. Choose an option.</p>`;
 
   return `<fieldset><legend>${escapeHtml(label)}</legend>${hiddenValue}<div class="chip-options" role="radiogroup" aria-label="${escapeHtml(label)}">${chips}</div>${invalidMessage}</fieldset>`;
-}
-
-/**
- * Escapes text for inclusion in the properties editor HTML.
- * @param value The text to escape.
- * @returns The escaped HTML text.
- */
-function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (char) => {
-    const entities: Record<string, string> = {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;",
-    };
-    return entities[char];
-  });
 }

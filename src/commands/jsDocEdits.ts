@@ -1,4 +1,5 @@
 import * as vscode from "vscode";
+import { matchesAppliedDocumentEdit } from "../documentEdit";
 import { getMissingJsDocInsertions } from "./jsDocGenerator";
 import { getWatcherConfig, sourceFileFilter } from "../config/config";
 import { isInsideRoot } from "../fileSync/paths";
@@ -84,7 +85,7 @@ export async function completeSourceJsDoc(
       `Could not apply generated JSDoc comments: ${document.fileName}`,
     );
   }
-  if (document.version !== version + 1 || document.getText() !== expected) {
+  if (!matchesAppliedDocumentEdit(document, version, expected)) {
     throw new Error(
       `The source file changed while generating JSDoc. Review and save it: ${document.fileName}`,
     );

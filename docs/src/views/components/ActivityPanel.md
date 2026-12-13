@@ -13,9 +13,9 @@ whereUsed:
 # ActivityPanel
 ---
 <!-- id:functionDescription -->
-Renders documentation health, completion, sync actions, and property editors.
+Renders the property editors.
 <!-- /id:functionDescription -->
-<!-- odm:description-hash:bb72e47c21264d1123538b86e5c2fa9389b1e49c09c7b2202182a1db70b1b0cf -->
+<!-- odm:description-hash:e85ec96a6325438c82187754edb789dfacab863aa8c255e32446efb488be5fa1 -->
 ## Properties
 ---
 <!-- id:extends -->
@@ -232,25 +232,6 @@ Renders documentation health, completion, sync actions, and property editors.
 <!-- /id:propsTable.removePropertyDisabled.desciption -->
 </tr>
 <!-- /id:propsTable.removePropertyDisabled -->
-<!-- id:propsTable.syncBusy -->
-<tr>
-<!-- id:propsTable.syncBusy.name -->
-<td style="vertical-align: middle;"><code>syncBusy</code></td>
-<!-- /id:propsTable.syncBusy.name -->
-<!-- id:propsTable.syncBusy.type -->
-<td style="vertical-align: middle; text-align: center;"><code>boolean</code></td>
-<!-- /id:propsTable.syncBusy.type -->
-<!-- id:propsTable.syncBusy.req -->
-<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
-<!-- /id:propsTable.syncBusy.req -->
-<!-- id:propsTable.syncBusy.default -->
-<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
-<!-- /id:propsTable.syncBusy.default -->
-<!-- id:propsTable.syncBusy.desciption -->
-<td style="vertical-align: middle;"></td>
-<!-- /id:propsTable.syncBusy.desciption -->
-</tr>
-<!-- /id:propsTable.syncBusy -->
 <!-- id:propsTable.restoreBusy -->
 <tr>
 <!-- id:propsTable.restoreBusy.name -->
@@ -270,82 +251,6 @@ Renders documentation health, completion, sync actions, and property editors.
 <!-- /id:propsTable.restoreBusy.desciption -->
 </tr>
 <!-- /id:propsTable.restoreBusy -->
-<!-- id:propsTable.restoreDisabled -->
-<tr>
-<!-- id:propsTable.restoreDisabled.name -->
-<td style="vertical-align: middle;"><code>restoreDisabled</code></td>
-<!-- /id:propsTable.restoreDisabled.name -->
-<!-- id:propsTable.restoreDisabled.type -->
-<td style="vertical-align: middle; text-align: center;"><code>boolean</code></td>
-<!-- /id:propsTable.restoreDisabled.type -->
-<!-- id:propsTable.restoreDisabled.req -->
-<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
-<!-- /id:propsTable.restoreDisabled.req -->
-<!-- id:propsTable.restoreDisabled.default -->
-<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
-<!-- /id:propsTable.restoreDisabled.default -->
-<!-- id:propsTable.restoreDisabled.desciption -->
-<td style="vertical-align: middle;"></td>
-<!-- /id:propsTable.restoreDisabled.desciption -->
-</tr>
-<!-- /id:propsTable.restoreDisabled -->
-<!-- id:propsTable.syncAllBusy -->
-<tr>
-<!-- id:propsTable.syncAllBusy.name -->
-<td style="vertical-align: middle;"><code>syncAllBusy</code></td>
-<!-- /id:propsTable.syncAllBusy.name -->
-<!-- id:propsTable.syncAllBusy.type -->
-<td style="vertical-align: middle; text-align: center;"><code>boolean</code></td>
-<!-- /id:propsTable.syncAllBusy.type -->
-<!-- id:propsTable.syncAllBusy.req -->
-<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
-<!-- /id:propsTable.syncAllBusy.req -->
-<!-- id:propsTable.syncAllBusy.default -->
-<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
-<!-- /id:propsTable.syncAllBusy.default -->
-<!-- id:propsTable.syncAllBusy.desciption -->
-<td style="vertical-align: middle;"></td>
-<!-- /id:propsTable.syncAllBusy.desciption -->
-</tr>
-<!-- /id:propsTable.syncAllBusy -->
-<!-- id:propsTable.syncAllStatus -->
-<tr>
-<!-- id:propsTable.syncAllStatus.name -->
-<td style="vertical-align: middle;"><code>syncAllStatus</code></td>
-<!-- /id:propsTable.syncAllStatus.name -->
-<!-- id:propsTable.syncAllStatus.type -->
-<td style="vertical-align: middle; text-align: center;"><code>string</code></td>
-<!-- /id:propsTable.syncAllStatus.type -->
-<!-- id:propsTable.syncAllStatus.req -->
-<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
-<!-- /id:propsTable.syncAllStatus.req -->
-<!-- id:propsTable.syncAllStatus.default -->
-<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
-<!-- /id:propsTable.syncAllStatus.default -->
-<!-- id:propsTable.syncAllStatus.desciption -->
-<td style="vertical-align: middle;"></td>
-<!-- /id:propsTable.syncAllStatus.desciption -->
-</tr>
-<!-- /id:propsTable.syncAllStatus -->
-<!-- id:propsTable.syncAllError -->
-<tr>
-<!-- id:propsTable.syncAllError.name -->
-<td style="vertical-align: middle;"><code>syncAllError</code></td>
-<!-- /id:propsTable.syncAllError.name -->
-<!-- id:propsTable.syncAllError.type -->
-<td style="vertical-align: middle; text-align: center;"><code>boolean</code></td>
-<!-- /id:propsTable.syncAllError.type -->
-<!-- id:propsTable.syncAllError.req -->
-<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
-<!-- /id:propsTable.syncAllError.req -->
-<!-- id:propsTable.syncAllError.default -->
-<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
-<!-- /id:propsTable.syncAllError.default -->
-<!-- id:propsTable.syncAllError.desciption -->
-<td style="vertical-align: middle;"></td>
-<!-- /id:propsTable.syncAllError.desciption -->
-</tr>
-<!-- /id:propsTable.syncAllError -->
 <!-- id:propsTable.suggestionBusy -->
 <tr>
 <!-- id:propsTable.suggestionBusy.name -->
@@ -365,44 +270,6 @@ Renders documentation health, completion, sync actions, and property editors.
 <!-- /id:propsTable.suggestionBusy.desciption -->
 </tr>
 <!-- /id:propsTable.suggestionBusy -->
-<!-- id:propsTable.taskError -->
-<tr>
-<!-- id:propsTable.taskError.name -->
-<td style="vertical-align: middle;"><code>taskError</code></td>
-<!-- /id:propsTable.taskError.name -->
-<!-- id:propsTable.taskError.type -->
-<td style="vertical-align: middle; text-align: center;"><code>string</code></td>
-<!-- /id:propsTable.taskError.type -->
-<!-- id:propsTable.taskError.req -->
-<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
-<!-- /id:propsTable.taskError.req -->
-<!-- id:propsTable.taskError.default -->
-<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
-<!-- /id:propsTable.taskError.default -->
-<!-- id:propsTable.taskError.desciption -->
-<td style="vertical-align: middle;"></td>
-<!-- /id:propsTable.taskError.desciption -->
-</tr>
-<!-- /id:propsTable.taskError -->
-<!-- id:propsTable.onToggleTask -->
-<tr>
-<!-- id:propsTable.onToggleTask.name -->
-<td style="vertical-align: middle;"><code>onToggleTask</code></td>
-<!-- /id:propsTable.onToggleTask.name -->
-<!-- id:propsTable.onToggleTask.type -->
-<td style="vertical-align: middle; text-align: center;"><code>((task: CompletionTask, checked: boolean) => void) | undefined</code></td>
-<!-- /id:propsTable.onToggleTask.type -->
-<!-- id:propsTable.onToggleTask.req -->
-<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
-<!-- /id:propsTable.onToggleTask.req -->
-<!-- id:propsTable.onToggleTask.default -->
-<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
-<!-- /id:propsTable.onToggleTask.default -->
-<!-- id:propsTable.onToggleTask.desciption -->
-<td style="vertical-align: middle;"></td>
-<!-- /id:propsTable.onToggleTask.desciption -->
-</tr>
-<!-- /id:propsTable.onToggleTask -->
 <!-- id:propsTable.onPropertyChange -->
 <tr>
 <!-- id:propsTable.onPropertyChange.name -->
@@ -498,120 +365,44 @@ Renders documentation health, completion, sync actions, and property editors.
 <!-- /id:propsTable.onPropertyTextBlur.desciption -->
 </tr>
 <!-- /id:propsTable.onPropertyTextBlur -->
-<!-- id:propsTable.onOpenInObsidian -->
+<!-- id:propsTable.onRefreshBugs -->
 <tr>
-<!-- id:propsTable.onOpenInObsidian.name -->
-<td style="vertical-align: middle;"><code>onOpenInObsidian</code></td>
-<!-- /id:propsTable.onOpenInObsidian.name -->
-<!-- id:propsTable.onOpenInObsidian.type -->
-<td style="vertical-align: middle; text-align: center;"><code>() => void</code></td>
-<!-- /id:propsTable.onOpenInObsidian.type -->
-<!-- id:propsTable.onOpenInObsidian.req -->
-<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
-<!-- /id:propsTable.onOpenInObsidian.req -->
-<!-- id:propsTable.onOpenInObsidian.default -->
-<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
-<!-- /id:propsTable.onOpenInObsidian.default -->
-<!-- id:propsTable.onOpenInObsidian.desciption -->
-<td style="vertical-align: middle;"></td>
-<!-- /id:propsTable.onOpenInObsidian.desciption -->
-</tr>
-<!-- /id:propsTable.onOpenInObsidian -->
-<!-- id:propsTable.onSyncDocument -->
-<tr>
-<!-- id:propsTable.onSyncDocument.name -->
-<td style="vertical-align: middle;"><code>onSyncDocument</code></td>
-<!-- /id:propsTable.onSyncDocument.name -->
-<!-- id:propsTable.onSyncDocument.type -->
-<td style="vertical-align: middle; text-align: center;"><code>() => void</code></td>
-<!-- /id:propsTable.onSyncDocument.type -->
-<!-- id:propsTable.onSyncDocument.req -->
-<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
-<!-- /id:propsTable.onSyncDocument.req -->
-<!-- id:propsTable.onSyncDocument.default -->
-<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
-<!-- /id:propsTable.onSyncDocument.default -->
-<!-- id:propsTable.onSyncDocument.desciption -->
-<td style="vertical-align: middle;"></td>
-<!-- /id:propsTable.onSyncDocument.desciption -->
-</tr>
-<!-- /id:propsTable.onSyncDocument -->
-<!-- id:propsTable.onRestoreDocument -->
-<tr>
-<!-- id:propsTable.onRestoreDocument.name -->
-<td style="vertical-align: middle;"><code>onRestoreDocument</code></td>
-<!-- /id:propsTable.onRestoreDocument.name -->
-<!-- id:propsTable.onRestoreDocument.type -->
+<!-- id:propsTable.onRefreshBugs.name -->
+<td style="vertical-align: middle;"><code>onRefreshBugs</code></td>
+<!-- /id:propsTable.onRefreshBugs.name -->
+<!-- id:propsTable.onRefreshBugs.type -->
 <td style="vertical-align: middle; text-align: center;"><code>(() => void) | undefined</code></td>
-<!-- /id:propsTable.onRestoreDocument.type -->
-<!-- id:propsTable.onRestoreDocument.req -->
+<!-- /id:propsTable.onRefreshBugs.type -->
+<!-- id:propsTable.onRefreshBugs.req -->
 <td style="vertical-align: middle; text-align: center;"><code>false</code></td>
-<!-- /id:propsTable.onRestoreDocument.req -->
-<!-- id:propsTable.onRestoreDocument.default -->
+<!-- /id:propsTable.onRefreshBugs.req -->
+<!-- id:propsTable.onRefreshBugs.default -->
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
-<!-- /id:propsTable.onRestoreDocument.default -->
-<!-- id:propsTable.onRestoreDocument.desciption -->
+<!-- /id:propsTable.onRefreshBugs.default -->
+<!-- id:propsTable.onRefreshBugs.desciption -->
 <td style="vertical-align: middle;"></td>
-<!-- /id:propsTable.onRestoreDocument.desciption -->
+<!-- /id:propsTable.onRefreshBugs.desciption -->
 </tr>
-<!-- /id:propsTable.onRestoreDocument -->
-<!-- id:propsTable.onSyncAll -->
+<!-- /id:propsTable.onRefreshBugs -->
+<!-- id:propsTable.onOpenBug -->
 <tr>
-<!-- id:propsTable.onSyncAll.name -->
-<td style="vertical-align: middle;"><code>onSyncAll</code></td>
-<!-- /id:propsTable.onSyncAll.name -->
-<!-- id:propsTable.onSyncAll.type -->
-<td style="vertical-align: middle; text-align: center;"><code>() => void</code></td>
-<!-- /id:propsTable.onSyncAll.type -->
-<!-- id:propsTable.onSyncAll.req -->
-<td style="vertical-align: middle; text-align: center;"><code>true</code></td>
-<!-- /id:propsTable.onSyncAll.req -->
-<!-- id:propsTable.onSyncAll.default -->
-<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
-<!-- /id:propsTable.onSyncAll.default -->
-<!-- id:propsTable.onSyncAll.desciption -->
-<td style="vertical-align: middle;"></td>
-<!-- /id:propsTable.onSyncAll.desciption -->
-</tr>
-<!-- /id:propsTable.onSyncAll -->
-<!-- id:propsTable.onOpenHealthFinding -->
-<tr>
-<!-- id:propsTable.onOpenHealthFinding.name -->
-<td style="vertical-align: middle;"><code>onOpenHealthFinding</code></td>
-<!-- /id:propsTable.onOpenHealthFinding.name -->
-<!-- id:propsTable.onOpenHealthFinding.type -->
-<td style="vertical-align: middle; text-align: center;"><code>((index: number) => void) | undefined</code></td>
-<!-- /id:propsTable.onOpenHealthFinding.type -->
-<!-- id:propsTable.onOpenHealthFinding.req -->
+<!-- id:propsTable.onOpenBug.name -->
+<td style="vertical-align: middle;"><code>onOpenBug</code></td>
+<!-- /id:propsTable.onOpenBug.name -->
+<!-- id:propsTable.onOpenBug.type -->
+<td style="vertical-align: middle; text-align: center;"><code>((index: number, location: number, target: BugLinkTarget) => void) | undefined</code></td>
+<!-- /id:propsTable.onOpenBug.type -->
+<!-- id:propsTable.onOpenBug.req -->
 <td style="vertical-align: middle; text-align: center;"><code>false</code></td>
-<!-- /id:propsTable.onOpenHealthFinding.req -->
-<!-- id:propsTable.onOpenHealthFinding.default -->
+<!-- /id:propsTable.onOpenBug.req -->
+<!-- id:propsTable.onOpenBug.default -->
 <td style="vertical-align: middle; text-align: center;"><code>-</code></td>
-<!-- /id:propsTable.onOpenHealthFinding.default -->
-<!-- id:propsTable.onOpenHealthFinding.desciption -->
+<!-- /id:propsTable.onOpenBug.default -->
+<!-- id:propsTable.onOpenBug.desciption -->
 <td style="vertical-align: middle;"></td>
-<!-- /id:propsTable.onOpenHealthFinding.desciption -->
+<!-- /id:propsTable.onOpenBug.desciption -->
 </tr>
-<!-- /id:propsTable.onOpenHealthFinding -->
-<!-- id:propsTable.onOpenProjectHealthFile -->
-<tr>
-<!-- id:propsTable.onOpenProjectHealthFile.name -->
-<td style="vertical-align: middle;"><code>onOpenProjectHealthFile</code></td>
-<!-- /id:propsTable.onOpenProjectHealthFile.name -->
-<!-- id:propsTable.onOpenProjectHealthFile.type -->
-<td style="vertical-align: middle; text-align: center;"><code>((index: number) => void) | undefined</code></td>
-<!-- /id:propsTable.onOpenProjectHealthFile.type -->
-<!-- id:propsTable.onOpenProjectHealthFile.req -->
-<td style="vertical-align: middle; text-align: center;"><code>false</code></td>
-<!-- /id:propsTable.onOpenProjectHealthFile.req -->
-<!-- id:propsTable.onOpenProjectHealthFile.default -->
-<td style="vertical-align: middle; text-align: center;"><code>-</code></td>
-<!-- /id:propsTable.onOpenProjectHealthFile.default -->
-<!-- id:propsTable.onOpenProjectHealthFile.desciption -->
-<td style="vertical-align: middle;"></td>
-<!-- /id:propsTable.onOpenProjectHealthFile.desciption -->
-</tr>
-<!-- /id:propsTable.onOpenProjectHealthFile -->
+<!-- /id:propsTable.onOpenBug -->
 <!-- id:propsTable.onComponentSuggestion -->
 <tr>
 <!-- id:propsTable.onComponentSuggestion.name -->
@@ -657,9 +448,9 @@ Renders documentation health, completion, sync actions, and property editors.
 ### Returns: JSX.Element
 <!-- /id:returns -->
 <!-- id:function-returnDetails -->
-The activity tab panel.
+The Props tab panel.
 <!-- /id:function-returnDetails -->
-<!-- odm:function-detail-hash:function-returnDetails:fe29f0b934e1d480ae75b101efc753de8b98eed8f44cbed59a84ef249ae405ac -->
+<!-- odm:function-detail-hash:function-returnDetails:87186a5fb4aaab2e8d2b38021b9c9733265ac2fe4949cdcc73785f3807370d35 -->
 
 <!-- id:example -->
 ### Usage example
@@ -667,15 +458,13 @@ The activity tab panel.
 ```tsx
 // Replace argument placeholders with values from your application.
 // arg1: ActivityPanelProps (required) - The activity panel properties.
-<ActivityPanel state={state} hidden={hidden} draftProperties={draftProperties} propertiesForm={propertiesForm} actionStatus={actionStatus} actionError={actionError} addPropertyStatus={addPropertyStatus} addingProperty={addingProperty} removingProperty={removingProperty} removePropertyDisabled={removePropertyDisabled} syncBusy={syncBusy} restoreBusy={restoreBusy} restoreDisabled={restoreDisabled} syncAllBusy={syncAllBusy} syncAllStatus={syncAllStatus} syncAllError={syncAllError} suggestionBusy={suggestionBusy} taskError={taskError} onToggleTask={onToggleTask} onPropertyChange={onPropertyChange} onAddProperty={onAddProperty} onRemoveProperty={onRemoveProperty} onPropertyTextFocus={onPropertyTextFocus} onPropertyTextBlur={onPropertyTextBlur} onOpenInObsidian={onOpenInObsidian} onSyncDocument={onSyncDocument} onRestoreDocument={onRestoreDocument} onSyncAll={onSyncAll} onOpenHealthFinding={onOpenHealthFinding} onOpenProjectHealthFile={onOpenProjectHealthFile} onComponentSuggestion={onComponentSuggestion} onSubmit={onSubmit} />;
+<ActivityPanel state={state} hidden={hidden} draftProperties={draftProperties} propertiesForm={propertiesForm} actionStatus={actionStatus} actionError={actionError} addPropertyStatus={addPropertyStatus} addingProperty={addingProperty} removingProperty={removingProperty} removePropertyDisabled={removePropertyDisabled} restoreBusy={restoreBusy} suggestionBusy={suggestionBusy} onPropertyChange={onPropertyChange} onAddProperty={onAddProperty} onRemoveProperty={onRemoveProperty} onPropertyTextFocus={onPropertyTextFocus} onPropertyTextBlur={onPropertyTextBlur} onRefreshBugs={onRefreshBugs} onOpenBug={onOpenBug} onComponentSuggestion={onComponentSuggestion} onSubmit={onSubmit} />;
 ```
 
 Returned component structure (schematic; props, HTML elements, and conditions omitted):
 
 ```text
 <PanelTabPanel>
-  <ExpandableCompletionCard />
-  <ExpandableCompletionCard />
   <PanelCard />
   <PanelCard>
     <PropertiesForm />
@@ -685,7 +474,7 @@ Returned component structure (schematic; props, HTML elements, and conditions om
 </PanelTabPanel>
 ```
 <!-- /id:example -->
-<!-- odm:example-hash:33825dce69cecd4c249a2efe035f4cbe41632a01f218bc0e521d758bd5863c00 -->
+<!-- odm:example-hash:9f861649ddd791a6cdb60d6cd5a089e036013042855a1e7dc4bc7381d39792d2 -->
 
 ### Side effects
 
@@ -704,23 +493,19 @@ Needs review.
 ### Environment
 
 <!-- id:function-environment -->
-Needs review. Observed imports: `./useActivityPanelAnimation`, `./layout/PanelTabPanel`, `../dashboardLoading`, `./display/ExpandableCompletionCard`, `./display/StatusMessage`, `./display/CompletionSummary`, `./display/HealthSummary`, `./layout/PanelCard`, `./forms/PropertiesForm`, `./forms/AddPropertyForm`.
+Needs review.
 <!-- /id:function-environment -->
-<!-- odm:function-detail-hash:function-environment:be86a46fba384296494e776fce6b1893d01d9f0f8ece43e8abeb5701135cc33a -->
+<!-- odm:function-detail-hash:function-environment:c2ec3d3491dac08e278b0c089e00837630cc222d79ef6d385c3fe09dff313c02 -->
+
 
 
 ---
 <br>
 <br>
 
-## Bugs
----
-<!-- id:bugs -->
-
-<!-- /id:bugs -->
 <!-- component-type:reactComponent -->
 
-<!-- odm:generated-baseline:eyJbXCJBY3Rpdml0eVBhbmVsXCIsXCJsYXlvdXQ6c3RhcnRcIl0iOnsiZ2VuZXJhdGVkIjoiOTMzN2I4MzM5Yzk1MjZiMTk4MDQ5Y2QwZTAwOGJlNDdiMGJiNmViYWExOTY1ZThkMDAxZWRhYjRiNTQ3MjAyNiIsInNlbGVjdGVkIjoiOTMzN2I4MzM5Yzk1MjZiMTk4MDQ5Y2QwZTAwOGJlNDdiMGJiNmViYWExOTY1ZThkMDAxZWRhYjRiNTQ3MjAyNiIsImNvbmZpcm1lZCI6dHJ1ZX0sIltcIkFjdGl2aXR5UGFuZWxcIixcImZ1bmN0aW9uRGVzY3JpcHRpb25cIl0iOnsiZ2VuZXJhdGVkIjoiYmI3MmU0N2MyMTI2NGQxMTIzNTM4Yjg2ZTVjMmZhOTM4OWIxZTQ5YzA5YzdiMjIwMjE4MmExZGI3MGIxYjBjZiIsInNlbGVjdGVkIjoiYmI3MmU0N2MyMTI2NGQxMTIzNTM4Yjg2ZTVjMmZhOTM4OWIxZTQ5YzA5YzdiMjIwMjE4MmExZGI3MGIxYjBjZiIsImNvbmZpcm1lZCI6dHJ1ZX0sIltcIkFjdGl2aXR5UGFuZWxcIixcImxheW91dDpmdW5jdGlvbkRlc2NyaXB0aW9uXCJdIjp7ImdlbmVyYXRlZCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJzZWxlY3RlZCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJjb25maXJtZWQiOnRydWV9LCJbXCJBY3Rpdml0eVBhbmVsXCIsXCJleHRlbmRzXCJdIjp7ImdlbmVyYXRlZCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJzZWxlY3RlZCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJjb25maXJtZWQiOnRydWV9LCJbXCJBY3Rpdml0eVBhbmVsXCIsXCJsYXlvdXQ6ZXh0ZW5kc1wiXSI6eyJnZW5lcmF0ZWQiOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwic2VsZWN0ZWQiOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwiY29uZmlybWVkIjp0cnVlfSwiW1wiQWN0aXZpdHlQYW5lbFwiLFwicHJvcHNUYWJsZVwiXSI6eyJnZW5lcmF0ZWQiOiJhYmNlNGNiNjljZThiZWJiMGY0Yzk4Nzg3MzAwYzVkMDY3YmE4NTlkODc3ZmY3NDE4MWZhYTYwOTAyN2FmNTM2Iiwic2VsZWN0ZWQiOiJhYmNlNGNiNjljZThiZWJiMGY0Yzk4Nzg3MzAwYzVkMDY3YmE4NTlkODc3ZmY3NDE4MWZhYTYwOTAyN2FmNTM2IiwiY29uZmlybWVkIjp0cnVlfSwiW1wiQWN0aXZpdHlQYW5lbFwiLFwibGF5b3V0OnByb3BzVGFibGVcIl0iOnsiZ2VuZXJhdGVkIjoiNzVhMTFkYTQ0YzgwMjQ4NmJjNmY2NTY0MGFhNDhhNzMwZjBmNjg0YzVjMDdhNDJiYTNjZDE3MzVlYjNmYjA3MCIsInNlbGVjdGVkIjoiNzVhMTFkYTQ0YzgwMjQ4NmJjNmY2NTY0MGFhNDhhNzMwZjBmNjg0YzVjMDdhNDJiYTNjZDE3MzVlYjNmYjA3MCIsImNvbmZpcm1lZCI6dHJ1ZX0sIltcIkFjdGl2aXR5UGFuZWxcIixcInJldHVybnNcIl0iOnsiZ2VuZXJhdGVkIjoiMGI5NTYyNWRmZWZmNzMwMjQyZjRmMjE5MzNkNTBkZGI2YWJjMjljN2Q4OWM5ZTg3OTM3YWEwZmJmYTY2OTMxMyIsInNlbGVjdGVkIjoiMGI5NTYyNWRmZWZmNzMwMjQyZjRmMjE5MzNkNTBkZGI2YWJjMjljN2Q4OWM5ZTg3OTM3YWEwZmJmYTY2OTMxMyIsImNvbmZpcm1lZCI6dHJ1ZX0sIltcIkFjdGl2aXR5UGFuZWxcIixcImxheW91dDpyZXR1cm5zXCJdIjp7ImdlbmVyYXRlZCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJzZWxlY3RlZCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJjb25maXJtZWQiOnRydWV9LCJbXCJBY3Rpdml0eVBhbmVsXCIsXCJmdW5jdGlvbi1yZXR1cm5EZXRhaWxzXCJdIjp7ImdlbmVyYXRlZCI6ImZlMjlmMGI5MzRlMWQ0ODBhZTc1YjEwMWVmYzc1M2RlOGI5OGVlZDhmNDRjYmVkNTlhODRlZjI0OWFlNDA1YWMiLCJzZWxlY3RlZCI6ImZlMjlmMGI5MzRlMWQ0ODBhZTc1YjEwMWVmYzc1M2RlOGI5OGVlZDhmNDRjYmVkNTlhODRlZjI0OWFlNDA1YWMiLCJjb25maXJtZWQiOnRydWV9LCJbXCJBY3Rpdml0eVBhbmVsXCIsXCJsYXlvdXQ6ZnVuY3Rpb24tcmV0dXJuRGV0YWlsc1wiXSI6eyJnZW5lcmF0ZWQiOiI3NWExMWRhNDRjODAyNDg2YmM2ZjY1NjQwYWE0OGE3MzBmMGY2ODRjNWMwN2E0MmJhM2NkMTczNWViM2ZiMDcwIiwic2VsZWN0ZWQiOiI3NWExMWRhNDRjODAyNDg2YmM2ZjY1NjQwYWE0OGE3MzBmMGY2ODRjNWMwN2E0MmJhM2NkMTczNWViM2ZiMDcwIiwiY29uZmlybWVkIjp0cnVlfSwiW1wiQWN0aXZpdHlQYW5lbFwiLFwiZXhhbXBsZVwiXSI6eyJnZW5lcmF0ZWQiOiIzMzgyNWRjZTY5Y2VjZDRjMjQ5YTJlZmUwMzVmNGNiZTQxNjMyYTAxZjIxOGJjMGU1MjFkNzU4YmQ1ODYzYzAwIiwic2VsZWN0ZWQiOiIzMzgyNWRjZTY5Y2VjZDRjMjQ5YTJlZmUwMzVmNGNiZTQxNjMyYTAxZjIxOGJjMGU1MjFkNzU4YmQ1ODYzYzAwIiwiY29uZmlybWVkIjp0cnVlfSwiW1wiQWN0aXZpdHlQYW5lbFwiLFwibGF5b3V0OmV4YW1wbGVcIl0iOnsiZ2VuZXJhdGVkIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInNlbGVjdGVkIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImNvbmZpcm1lZCI6dHJ1ZX0sIltcIkFjdGl2aXR5UGFuZWxcIixcImZ1bmN0aW9uLXNpZGVFZmZlY3RzXCJdIjp7ImdlbmVyYXRlZCI6IjBmNDZiNWM3MzJmNGIwM2YyYmM0Y2QxMWZjMzJlODJkM2E5NjQ1ZmY1ODEzYTk5NDdmNGI0YTQxOTg2NTQ5ZTAiLCJzZWxlY3RlZCI6IjBmNDZiNWM3MzJmNGIwM2YyYmM0Y2QxMWZjMzJlODJkM2E5NjQ1ZmY1ODEzYTk5NDdmNGI0YTQxOTg2NTQ5ZTAiLCJjb25maXJtZWQiOnRydWV9LCJbXCJBY3Rpdml0eVBhbmVsXCIsXCJsYXlvdXQ6ZnVuY3Rpb24tc2lkZUVmZmVjdHNcIl0iOnsiZ2VuZXJhdGVkIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInNlbGVjdGVkIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImNvbmZpcm1lZCI6dHJ1ZX0sIltcIkFjdGl2aXR5UGFuZWxcIixcImZ1bmN0aW9uLWZhaWx1cmVCZWhhdmlvclwiXSI6eyJnZW5lcmF0ZWQiOiJjMmVjM2QzNDkxZGFjMDhlMjc4YjBjMDg5ZTAwODM3NjMwY2MyMjJkNzllZjZkMzg1YzNmZTA5ZGZmMzEzYzAyIiwic2VsZWN0ZWQiOiJjMmVjM2QzNDkxZGFjMDhlMjc4YjBjMDg5ZTAwODM3NjMwY2MyMjJkNzllZjZkMzg1YzNmZTA5ZGZmMzEzYzAyIiwiY29uZmlybWVkIjp0cnVlfSwiW1wiQWN0aXZpdHlQYW5lbFwiLFwibGF5b3V0OmZ1bmN0aW9uLWZhaWx1cmVCZWhhdmlvclwiXSI6eyJnZW5lcmF0ZWQiOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwic2VsZWN0ZWQiOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwiY29uZmlybWVkIjp0cnVlfSwiW1wiQWN0aXZpdHlQYW5lbFwiLFwiZnVuY3Rpb24tZW52aXJvbm1lbnRcIl0iOnsiZ2VuZXJhdGVkIjoiYmU4NmE0NmZiYTM4NDI5NjQ5NGU3NzZmY2U2YjE4OTNkMDFkOWYwZjhlY2U0M2U4YWJlYjU3MDExMzVjYzMzYSIsInNlbGVjdGVkIjoiYmU4NmE0NmZiYTM4NDI5NjQ5NGU3NzZmY2U2YjE4OTNkMDFkOWYwZjhlY2U0M2U4YWJlYjU3MDExMzVjYzMzYSIsImNvbmZpcm1lZCI6dHJ1ZX0sIltcIkFjdGl2aXR5UGFuZWxcIixcImxheW91dDpmdW5jdGlvbi1lbnZpcm9ubWVudFwiXSI6eyJnZW5lcmF0ZWQiOiI5N2ZhMjgyYTQ1OTQ2MDhmYjBjNDhlYzA3OTcyZjI1ZTY0ZTA5YzgxYmFlZmQ5YmUxMDEyNTljZjAwNDE3YzZmIiwic2VsZWN0ZWQiOiI5N2ZhMjgyYTQ1OTQ2MDhmYjBjNDhlYzA3OTcyZjI1ZTY0ZTA5YzgxYmFlZmQ5YmUxMDEyNTljZjAwNDE3YzZmIiwiY29uZmlybWVkIjp0cnVlfX0 -->
+<!-- odm:generated-baseline:eyJbXCJBY3Rpdml0eVBhbmVsXCIsXCJsYXlvdXQ6c3RhcnRcIl0iOnsiZ2VuZXJhdGVkIjoiOTMzN2I4MzM5Yzk1MjZiMTk4MDQ5Y2QwZTAwOGJlNDdiMGJiNmViYWExOTY1ZThkMDAxZWRhYjRiNTQ3MjAyNiIsInNlbGVjdGVkIjoiOTMzN2I4MzM5Yzk1MjZiMTk4MDQ5Y2QwZTAwOGJlNDdiMGJiNmViYWExOTY1ZThkMDAxZWRhYjRiNTQ3MjAyNiIsImNvbmZpcm1lZCI6dHJ1ZX0sIltcIkFjdGl2aXR5UGFuZWxcIixcImZ1bmN0aW9uRGVzY3JpcHRpb25cIl0iOnsiZ2VuZXJhdGVkIjoiZTg1ZWM5NmE2MzI1NDM4YzgyMTg3NzU0ZWRiNzg5ZGZhY2FiODYzYWE4YzI1NWUzMjQ0NmVmYjQ4OGJlNWZhMSIsInNlbGVjdGVkIjoiZTg1ZWM5NmE2MzI1NDM4YzgyMTg3NzU0ZWRiNzg5ZGZhY2FiODYzYWE4YzI1NWUzMjQ0NmVmYjQ4OGJlNWZhMSIsImNvbmZpcm1lZCI6dHJ1ZX0sIltcIkFjdGl2aXR5UGFuZWxcIixcImxheW91dDpmdW5jdGlvbkRlc2NyaXB0aW9uXCJdIjp7ImdlbmVyYXRlZCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJzZWxlY3RlZCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJjb25maXJtZWQiOnRydWV9LCJbXCJBY3Rpdml0eVBhbmVsXCIsXCJleHRlbmRzXCJdIjp7ImdlbmVyYXRlZCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJzZWxlY3RlZCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJjb25maXJtZWQiOnRydWV9LCJbXCJBY3Rpdml0eVBhbmVsXCIsXCJsYXlvdXQ6ZXh0ZW5kc1wiXSI6eyJnZW5lcmF0ZWQiOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwic2VsZWN0ZWQiOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwiY29uZmlybWVkIjp0cnVlfSwiW1wiQWN0aXZpdHlQYW5lbFwiLFwicHJvcHNUYWJsZVwiXSI6eyJnZW5lcmF0ZWQiOiJhYzE5ZjQ4NzI5YjEyMmU1NzVhZmQ3YjhiYjU1Zjg4NmY5NTdkMWYzMjUxOGRjNDMwNDM4MjcxOGI4ZjQ1MTQ2Iiwic2VsZWN0ZWQiOiJhYzE5ZjQ4NzI5YjEyMmU1NzVhZmQ3YjhiYjU1Zjg4NmY5NTdkMWYzMjUxOGRjNDMwNDM4MjcxOGI4ZjQ1MTQ2IiwiY29uZmlybWVkIjp0cnVlfSwiW1wiQWN0aXZpdHlQYW5lbFwiLFwibGF5b3V0OnByb3BzVGFibGVcIl0iOnsiZ2VuZXJhdGVkIjoiNzVhMTFkYTQ0YzgwMjQ4NmJjNmY2NTY0MGFhNDhhNzMwZjBmNjg0YzVjMDdhNDJiYTNjZDE3MzVlYjNmYjA3MCIsInNlbGVjdGVkIjoiNzVhMTFkYTQ0YzgwMjQ4NmJjNmY2NTY0MGFhNDhhNzMwZjBmNjg0YzVjMDdhNDJiYTNjZDE3MzVlYjNmYjA3MCIsImNvbmZpcm1lZCI6dHJ1ZX0sIltcIkFjdGl2aXR5UGFuZWxcIixcInJldHVybnNcIl0iOnsiZ2VuZXJhdGVkIjoiMGI5NTYyNWRmZWZmNzMwMjQyZjRmMjE5MzNkNTBkZGI2YWJjMjljN2Q4OWM5ZTg3OTM3YWEwZmJmYTY2OTMxMyIsInNlbGVjdGVkIjoiMGI5NTYyNWRmZWZmNzMwMjQyZjRmMjE5MzNkNTBkZGI2YWJjMjljN2Q4OWM5ZTg3OTM3YWEwZmJmYTY2OTMxMyIsImNvbmZpcm1lZCI6dHJ1ZX0sIltcIkFjdGl2aXR5UGFuZWxcIixcImxheW91dDpyZXR1cm5zXCJdIjp7ImdlbmVyYXRlZCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJzZWxlY3RlZCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJjb25maXJtZWQiOnRydWV9LCJbXCJBY3Rpdml0eVBhbmVsXCIsXCJmdW5jdGlvbi1yZXR1cm5EZXRhaWxzXCJdIjp7ImdlbmVyYXRlZCI6Ijg3MTg2YTVmYjRhYWFiMmU4ZDJiMzgwMjFiOWM5NzMzMjY1YWMyZmU0OTQ5Y2RjYzczNzg1ZjM4MDczNzBkMzUiLCJzZWxlY3RlZCI6Ijg3MTg2YTVmYjRhYWFiMmU4ZDJiMzgwMjFiOWM5NzMzMjY1YWMyZmU0OTQ5Y2RjYzczNzg1ZjM4MDczNzBkMzUiLCJjb25maXJtZWQiOnRydWV9LCJbXCJBY3Rpdml0eVBhbmVsXCIsXCJsYXlvdXQ6ZnVuY3Rpb24tcmV0dXJuRGV0YWlsc1wiXSI6eyJnZW5lcmF0ZWQiOiI3NWExMWRhNDRjODAyNDg2YmM2ZjY1NjQwYWE0OGE3MzBmMGY2ODRjNWMwN2E0MmJhM2NkMTczNWViM2ZiMDcwIiwic2VsZWN0ZWQiOiI3NWExMWRhNDRjODAyNDg2YmM2ZjY1NjQwYWE0OGE3MzBmMGY2ODRjNWMwN2E0MmJhM2NkMTczNWViM2ZiMDcwIiwiY29uZmlybWVkIjp0cnVlfSwiW1wiQWN0aXZpdHlQYW5lbFwiLFwiZXhhbXBsZVwiXSI6eyJnZW5lcmF0ZWQiOiI5Zjg2MTY0OWRkZDc5MWE2Y2RiNjBkNmNkNWEwODllMDM2MDEzMDQyODU1YTFlN2RjNGJjNzM4MWQzOTc5MmQyIiwic2VsZWN0ZWQiOiI5Zjg2MTY0OWRkZDc5MWE2Y2RiNjBkNmNkNWEwODllMDM2MDEzMDQyODU1YTFlN2RjNGJjNzM4MWQzOTc5MmQyIiwiY29uZmlybWVkIjp0cnVlfSwiW1wiQWN0aXZpdHlQYW5lbFwiLFwibGF5b3V0OmV4YW1wbGVcIl0iOnsiZ2VuZXJhdGVkIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInNlbGVjdGVkIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImNvbmZpcm1lZCI6dHJ1ZX0sIltcIkFjdGl2aXR5UGFuZWxcIixcImZ1bmN0aW9uLXNpZGVFZmZlY3RzXCJdIjp7ImdlbmVyYXRlZCI6IjBmNDZiNWM3MzJmNGIwM2YyYmM0Y2QxMWZjMzJlODJkM2E5NjQ1ZmY1ODEzYTk5NDdmNGI0YTQxOTg2NTQ5ZTAiLCJzZWxlY3RlZCI6IjBmNDZiNWM3MzJmNGIwM2YyYmM0Y2QxMWZjMzJlODJkM2E5NjQ1ZmY1ODEzYTk5NDdmNGI0YTQxOTg2NTQ5ZTAiLCJjb25maXJtZWQiOnRydWV9LCJbXCJBY3Rpdml0eVBhbmVsXCIsXCJsYXlvdXQ6ZnVuY3Rpb24tc2lkZUVmZmVjdHNcIl0iOnsiZ2VuZXJhdGVkIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInNlbGVjdGVkIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImNvbmZpcm1lZCI6dHJ1ZX0sIltcIkFjdGl2aXR5UGFuZWxcIixcImZ1bmN0aW9uLWZhaWx1cmVCZWhhdmlvclwiXSI6eyJnZW5lcmF0ZWQiOiJjMmVjM2QzNDkxZGFjMDhlMjc4YjBjMDg5ZTAwODM3NjMwY2MyMjJkNzllZjZkMzg1YzNmZTA5ZGZmMzEzYzAyIiwic2VsZWN0ZWQiOiJjMmVjM2QzNDkxZGFjMDhlMjc4YjBjMDg5ZTAwODM3NjMwY2MyMjJkNzllZjZkMzg1YzNmZTA5ZGZmMzEzYzAyIiwiY29uZmlybWVkIjp0cnVlfSwiW1wiQWN0aXZpdHlQYW5lbFwiLFwibGF5b3V0OmZ1bmN0aW9uLWZhaWx1cmVCZWhhdmlvclwiXSI6eyJnZW5lcmF0ZWQiOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwic2VsZWN0ZWQiOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwiY29uZmlybWVkIjp0cnVlfSwiW1wiQWN0aXZpdHlQYW5lbFwiLFwiZnVuY3Rpb24tZW52aXJvbm1lbnRcIl0iOnsiZ2VuZXJhdGVkIjoiYzJlYzNkMzQ5MWRhYzA4ZTI3OGIwYzA4OWUwMDgzNzYzMGNjMjIyZDc5ZWY2ZDM4NWMzZmUwOWRmZjMxM2MwMiIsInNlbGVjdGVkIjoiYzJlYzNkMzQ5MWRhYzA4ZTI3OGIwYzA4OWUwMDgzNzYzMGNjMjIyZDc5ZWY2ZDM4NWMzZmUwOWRmZjMxM2MwMiIsImNvbmZpcm1lZCI6dHJ1ZX0sIltcIkFjdGl2aXR5UGFuZWxcIixcImxheW91dDpmdW5jdGlvbi1lbnZpcm9ubWVudFwiXSI6eyJnZW5lcmF0ZWQiOiI2Njc1ZjA5ZDQ4MGIwOGRkNzJmZjkyY2VlN2UwZDJmZmIzMThhMzg3MmY3NjlmNDU1OWY1MDk1NzMyZjI0MGI5Iiwic2VsZWN0ZWQiOiI2Njc1ZjA5ZDQ4MGIwOGRkNzJmZjkyY2VlN2UwZDJmZmIzMThhMzg3MmY3NjlmNDU1OWY1MDk1NzMyZjI0MGI5IiwiY29uZmlybWVkIjp0cnVlfX0 -->
 <!-- odm:template-baseline:eyJ2ZXJzaW9uIjoxLCJjb21wb25lbnRUeXBlIjoicmVhY3RDb21wb25lbnQiLCJzZWN0aW9ucyI6W3sicGF0aCI6W10sImhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiYW1iaWd1b3VzIjpmYWxzZX0seyJwYXRoIjpbeyJsZXZlbCI6MiwidGl0bGUiOiJDb21wb25lbnQgY29udHJhY3QiLCJvY2N1cnJlbmNlIjoxfV0sImhhc2giOiJkMmEwMGMyMTQ2ZmMyNjlhMThhMTlhMGNhYTc1ZDQxNDRhYmRmNjgzZTExNjAxNDVhYzNkYzA5ZjBhNzM2ZjQyIiwiYW1iaWd1b3VzIjpmYWxzZX0seyJwYXRoIjpbeyJsZXZlbCI6MSwidGl0bGUiOiJUbyBEbyIsIm9jY3VycmVuY2UiOjF9XSwiaGFzaCI6Ijk1MDA0ZTdkNmQ0MDc0OTMwM2MzYjUxYmVkZmFkNDNkYjM3MzY1Yzg1NmJlZDAxNmUyMmI2ZDlhNWFmODRhMTciLCJhbWJpZ3VvdXMiOmZhbHNlfSx7InBhdGgiOlt7ImxldmVsIjoxLCJ0aXRsZSI6IlRvIERvIiwib2NjdXJyZW5jZSI6MX0seyJsZXZlbCI6MiwidGl0bGUiOiIxLiBBUEkgYW5kIHJlbmRlcmluZyIsIm9jY3VycmVuY2UiOjF9XSwiaGFzaCI6ImE5NWY4Yjg4ZmI0NjNmMmEwY2VhMWQwMjNiNWIyNDY2OTIzYzA1ZTMzNDAyZjU1NmU1NTQ1N2MzMWEyZGFiNTIiLCJhbWJpZ3VvdXMiOmZhbHNlfSx7InBhdGgiOlt7ImxldmVsIjoxLCJ0aXRsZSI6IlRvIERvIiwib2NjdXJyZW5jZSI6MX0seyJsZXZlbCI6MiwidGl0bGUiOiIyLiBBY2Nlc3NpYmlsaXR5IGFuZCBwcmVzZW50YXRpb24iLCJvY2N1cnJlbmNlIjoxfV0sImhhc2giOiIwY2ZiYThiNTBjZjZlNTI5YjM3NzY1OGNkNzY5ZTI4ODdkNjJkOGExMjdhNjA2NTkwNjQ4NzYwNWZjNTRhOWFkIiwiYW1iaWd1b3VzIjpmYWxzZX0seyJwYXRoIjpbeyJsZXZlbCI6MSwidGl0bGUiOiJUbyBEbyIsIm9jY3VycmVuY2UiOjF9LHsibGV2ZWwiOjIsInRpdGxlIjoiMy4gVmVyaWZpY2F0aW9uIiwib2NjdXJyZW5jZSI6MX1dLCJoYXNoIjoiMjlhM2ZiODhhNjk0MWRlMmRmMDRhOTViMjk4ZmExNjJjNWE2ZjY1ZTk5Y2FiZGY4M2FlYWU5ZWVhNjgzNDU4MSIsImFtYmlndW91cyI6ZmFsc2V9LHsicGF0aCI6W3sibGV2ZWwiOjEsInRpdGxlIjoiVG8gRG8iLCJvY2N1cnJlbmNlIjoxfSx7ImxldmVsIjoyLCJ0aXRsZSI6IlJlbmRlcmluZyBhbmQgaW50ZXJhY3Rpb24iLCJvY2N1cnJlbmNlIjoxfV0sImhhc2giOiI5ZTM0MDI4ZmJhYjk2ZmIzNzJmNGJjMzBkMTE0MTk1ZDE5YTJkMzMzYWY1NzBlMzZlMDcyZjZmZGFlODY4MmU4IiwiYW1iaWd1b3VzIjpmYWxzZX0seyJwYXRoIjpbeyJsZXZlbCI6MSwidGl0bGUiOiJUbyBEbyIsIm9jY3VycmVuY2UiOjF9LHsibGV2ZWwiOjIsInRpdGxlIjoiUmV2aWV3IGFuZCBjb21wbGV0aW9uIiwib2NjdXJyZW5jZSI6MX1dLCJoYXNoIjoiZjNkODA4MWUxZDQ4OWI2ZGU1ZTM4N2Y3NzljZDUwMTFhMzE0OWNjNTFjYTIzYzBmYmZhYWZmNjBhMjkyMzIwZCIsImFtYmlndW91cyI6ZmFsc2V9XX0 -->
 
 <!-- DOC-BODY -->

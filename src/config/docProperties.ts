@@ -1,3 +1,5 @@
+import { isRecord } from "../isRecord";
+
 export const BUILT_IN_DOC_PROPERTIES = [
   "fileName",
   "componentType",
@@ -276,7 +278,7 @@ export function validateDocPropertyDefinition(
   name: string,
   value: unknown,
 ): string | undefined {
-  if (!value || typeof value !== "object" || Array.isArray(value))
+  if (!isRecord(value))
     return `Invalid field "${name}".`;
   const field = value as Partial<DocPropertyDefinition>;
   if (!field.type || !DOC_PROPERTY_TYPES.includes(field.type))
@@ -318,11 +320,7 @@ export function validateDocPropertyDefinition(
   if (!validDefault(field.default))
     return `Invalid default value for "${name}".`;
   if (field.rootDefaults !== undefined) {
-    if (
-      !field.rootDefaults ||
-      typeof field.rootDefaults !== "object" ||
-      Array.isArray(field.rootDefaults)
-    ) {
+    if (!isRecord(field.rootDefaults)) {
       return `Invalid source root defaults for "${name}".`;
     }
     for (const [root, entry] of Object.entries(field.rootDefaults)) {

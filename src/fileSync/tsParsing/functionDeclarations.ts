@@ -7,6 +7,15 @@ import type {
 } from "ts-morph";
 import type { ExtractedFunctionNode } from "../../types";
 
+export function getFunctionJsDocDeclaration(node: ExtractedFunctionNode) {
+  const variable = node.getParentIfKind(SyntaxKind.VariableDeclaration);
+  const statement = variable?.getVariableStatement();
+  return Node.isFunctionDeclaration(node) || Node.isMethodDeclaration(node)
+    ? node
+    : (node.getParentIfKind(SyntaxKind.PropertyDeclaration) ??
+        (statement?.getDeclarations().length === 1 ? statement : variable));
+}
+
 /**
  * Get the JSDoc blocks attached to a function.
  * @param node The function to inspect.
@@ -167,4 +176,16 @@ export function getExportedFunctions(
   });
 
   return [...namedFunctions, ...variableFunctions, ...methods];
+}
+
+export function getFunctionAtOffset(
+  sourceFile: SourceFile,
+  functionName: string,
+  sourceOffset: number,
+): ExtractedFunctionNode | undefined {
+  const matches = getExportedFunctions(sourceFile, true).filter(
+    ({ name, node }) =>
+      name === functionName && node.getStart() === sourceOffset,
+  );
+  return matches.length === 1 ? matches[0].node : undefined;
 }

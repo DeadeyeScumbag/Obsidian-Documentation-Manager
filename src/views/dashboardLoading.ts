@@ -1,33 +1,3 @@
-export const loadingCompletion = `
-  <span class="visually-hidden" role="status">Loading completion…</span>
-  <section class="status-card" aria-hidden="true">
-    <div class="section-heading completion-card-heading">
-      <h2><span class="completion-card-toggle"><span class="completion-card-chevron"></span><span>Project</span></span></h2>
-      <div class="completion-card-actions"><button type="button" class="quiet-button" disabled tabindex="-1"><span class="loading-action"></span></button></div>
-    </div>
-    <div class="completion completion-summary">
-      <progress max="100"></progress>
-    </div>
-    <div class="completion completion-summary">
-      <progress max="100"></progress>
-    </div>
-  </section>
-  <section class="status-card" aria-hidden="true">
-    <div class="section-heading completion-card-heading">
-      <h2><span class="completion-card-toggle"><span class="completion-card-chevron"></span><span>Document</span></span></h2>
-      <div class="completion-card-actions">
-        <button type="button" class="quiet-button" disabled tabindex="-1"><span class="loading-action"></span></button>
-        <button type="button" class="quiet-button" disabled tabindex="-1"><span class="loading-action"></span></button>
-      </div>
-    </div>
-    <div class="completion completion-summary">
-      <progress max="100"></progress>
-    </div>
-    <div class="completion completion-summary">
-      <progress max="100"></progress>
-    </div>
-  </section>`;
-
 export const loadingProperties = `
   <span class="visually-hidden" role="status">Loading properties…</span>
   <div class="section-heading properties-heading">

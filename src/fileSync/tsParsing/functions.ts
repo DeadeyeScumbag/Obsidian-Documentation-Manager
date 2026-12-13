@@ -15,6 +15,7 @@ import {
   extractPropDefinition,
 } from ".";
 import { getFunctionJsDocs } from "./functionDeclarations";
+import { getWrappedExpression } from "./wrappedExpression";
 
 export { getExportedFunctions } from "./functionDeclarations";
 
@@ -201,14 +202,8 @@ function getReturnedJsx(fn: ExtractedFunctionNode): Node[] {
       Node.isJsxFragment(node)
     )
       return [node];
-    if (
-      Node.isParenthesizedExpression(node) ||
-      Node.isAsExpression(node) ||
-      Node.isTypeAssertion(node) ||
-      Node.isNonNullExpression(node) ||
-      Node.isSatisfiesExpression(node)
-    )
-      return jsxValues(node.getExpression());
+    const wrapped = getWrappedExpression(node);
+    if (wrapped) return jsxValues(wrapped);
     if (Node.isConditionalExpression(node))
       return [
         ...jsxValues(node.getWhenTrue()),

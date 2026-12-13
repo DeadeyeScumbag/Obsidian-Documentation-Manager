@@ -28,6 +28,7 @@ const mocks = vi.hoisted(() => ({
   onConfigurationChange: undefined as
     | ((event: vscode.ConfigurationChangeEvent) => void)
     | undefined,
+  onWorkspaceFoldersChange: undefined as (() => void) | undefined,
   syncAll: vi.fn(),
   deferProperties: vi.fn(),
   setDeferredFiles: vi.fn(),
@@ -104,7 +105,10 @@ vi.mock("vscode", () => {
         mocks.onConfigurationChange = callback;
         return subscribe();
       },
-      onDidChangeWorkspaceFolders: subscribe,
+      onDidChangeWorkspaceFolders: (callback: () => void) => {
+        mocks.onWorkspaceFoldersChange = callback;
+        return subscribe();
+      },
       onDidRenameFiles: subscribe,
       onWillSaveTextDocument: (callback: typeof mocks.onWillSave) => {
         mocks.onWillSave = callback;
@@ -226,6 +230,7 @@ describe("startup sync lifecycle", () => {
     mocks.activeFolder = mocks.folders[0];
     mocks.editor = undefined;
     mocks.onWillSave = undefined;
+    mocks.onWorkspaceFoldersChange = undefined;
     mocks.jsDocSaveEdits.mockReset().mockReturnValue([]);
     mocks.onEditorChange = undefined;
     context.subscriptions.length = 0;
@@ -297,6 +302,26 @@ describe("startup sync lifecycle", () => {
     } as unknown as vscode.TextDocumentWillSaveEvent);
     expect(waitUntil).not.toHaveBeenCalled();
     await vi.waitFor(() => expect(mocks.saveSnapshot).toHaveBeenCalled());
+    await deactivate();
+  });
+
+  it("initializes only once for repeated startup workspace events", async () => {
+    mocks.takeSnapshot.mockResolvedValue({
+      fingerprint: "same",
+      hashes: [],
+      dependencies: [],
+    });
+
+    await activate(context);
+    mocks.onWorkspaceFoldersChange?.();
+    mocks.onWorkspaceFoldersChange?.();
+
+    await vi.waitFor(() =>
+      expect(mocks.syncChanged).toHaveBeenCalledWith(
+        expect.objectContaining({ fingerprint: "same" }),
+      ),
+    );
+    expect(mocks.takeSnapshot).toHaveBeenCalledTimes(1);
     await deactivate();
   });
 

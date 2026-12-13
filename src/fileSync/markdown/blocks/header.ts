@@ -3,7 +3,7 @@ import type { ParsedYamlHeader, SourceYamlProps } from "./yamlHeader";
 import { mdYAMLHeader, renderPropsSection, mdBugs } from "..";
 
 /**
- * Renders the documentation header with properties, notes, and bugs.
+ * Renders the documentation header with properties, notes, and bugs
  * @param docProps The generated document properties.
  * @param props The property tables to render.
  * @param notes The notes content or template placeholder.
@@ -11,6 +11,7 @@ import { mdYAMLHeader, renderPropsSection, mdBugs } from "..";
  * @param existingYaml The existing YAML document to update, if any.
  * @param lineEnding The line ending to use when updating YAML.
  * @returns The rendered Markdown header.
+ * @bug The optional bugs to render.
  * @environment Needs review. Observed imports: `..`.
  */
 export function mdHeader(

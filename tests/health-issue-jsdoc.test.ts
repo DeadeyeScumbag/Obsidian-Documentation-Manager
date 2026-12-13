@@ -56,6 +56,15 @@ describe("JSDoc health issue edits", () => {
     expect(getParameterDescriptionChecks(getExportedFunctions(sourceFile(result))[0].node)[0].passed).toBe(true);
   });
 
+  it.each([
+    "export const run = (value: string) => value;",
+    "export class Service {\n  run = (value: string) => value;\n}",
+  ])("attaches comments to function-valued declarations", (input) => {
+    const result = edit(input, "description", "Runs.");
+    const node = getExportedFunctions(sourceFile(result))[0].node;
+    expect(getFunctionJsDocs(node)[0].getDescription().trim()).toBe("Runs.");
+  });
+
   it("preserves optional parameter types, defaults, separators and other tags", () => {
     const input = [
       "/**",

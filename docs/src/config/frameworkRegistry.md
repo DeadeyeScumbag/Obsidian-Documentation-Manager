@@ -13,11 +13,6 @@ whereUsed:
   - "[frameworks](src/config/frameworks.md)"
   - "[SettingsPanel](src/views/components/SettingsPanel.md)"
 ---
-## Bugs
----
-<!-- id:bugs -->
-
-<!-- /id:bugs -->
 <!-- component-type:generic -->
 
 <!-- odm:generated-baseline:e30 -->

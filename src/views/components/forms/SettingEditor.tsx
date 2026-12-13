@@ -15,6 +15,7 @@ import { DirectorySettingEditor } from "./DirectorySettingEditor";
 import { NumberSettingEditor } from "./NumberSettingEditor";
 import { RootFrameworksEditor } from "./RootFrameworksEditor";
 import { isTextInput } from "../fields/inputEvents";
+import { isRecord } from "../../../isRecord";
 
 export interface SettingStatus {
   text: string;
@@ -51,9 +52,9 @@ interface SettingEditorProps {
  * @param param1.onBrowse Opens a directory picker.
  * @param param1.onDirty Reports unsaved edits.
  * @param param1.onClean Reports cancelled edits.
+ * @param param1.detectedRootFrameworks The detected root frameworks for the setting.
  * @returns The setting editor.
  * @environment Needs review. Observed imports: `react`, `./cssDeclarations`, `../fields/inputEvents`, `../fields/CheckboxField`, `./NumberSettingEditor`, `./TextListEditor`, `./DirectorySettingEditor`, `../../../config/docProperties`, `./DocPropsEditor`, `../display/StatusMessage`, `./RootFrameworksEditor`, `../display/EditIcon`, `./PropsTableHeaderContent`, `./CssStyleEditor`. Observed runtime references: `document`.
- * @param param1.detectedRootFrameworks
  */
 export function SettingEditor({
   setting,
@@ -232,10 +233,7 @@ export function SettingEditor({
 
   const isDirectoryList = isStringList && setting.isDirectory;
   const items = Array.isArray(value) ? value.map(String) : [];
-  const objectValue =
-    value && typeof value === "object" && !Array.isArray(value)
-      ? (value as Record<string, unknown>)
-      : {};
+  const objectValue = isRecord(value) ? value : {};
   const isPropsTableHeader =
     setting.key === "propsTableHeader" && setting.type === "object";
   const objectEntries = Object.entries(objectValue).filter(
@@ -414,9 +412,7 @@ export function SettingEditor({
     );
   } else if (setting.key === "docProps" && setting.type === "object") {
     const fields =
-      value &&
-      typeof value === "object" &&
-      !Array.isArray(value) &&
+      isRecord(value) &&
       Object.entries(value).every(
         ([name, field]) => !validateDocPropertyDefinition(name, field),
       )

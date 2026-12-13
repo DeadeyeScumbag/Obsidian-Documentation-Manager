@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { Project } from "ts-morph";
 import YAML from "yaml";
 import type { TemplateConflict } from "../src/fileSync/markdown/templateMerge";
 import type { PropsTable } from "../src/types";
@@ -27,6 +28,7 @@ const mocks = vi.hoisted(() => ({
     getText: () => string;
   }>,
   markdown: "---\n---\n<!-- DOC-BODY -->\nold body",
+  source: "",
 }));
 
 vi.mock("vscode", () => ({
@@ -39,7 +41,11 @@ vi.mock("vscode", () => ({
     },
   },
 }));
-vi.mock("../src/fileSync/tsParsing", () => ({ parseFile: mocks.parseFile }));
+vi.mock("../src/fileSync/tsParsing", () => ({
+  parseFile: mocks.parseFile,
+  getSourceFile: () => new Project({ useInMemoryFileSystem: true })
+    .createSourceFile("/workspace/src/example.ts", mocks.source),
+}));
 vi.mock("../src/fileSync/markdown/templateConflictPrompt", () => ({
   chooseTemplateSections: mocks.chooseTemplateSections,
 }));
@@ -47,7 +53,8 @@ vi.mock("../src/fileSync/markdown/documentBackups", () => ({
   saveDocumentBackup: mocks.saveBackup,
 }));
 vi.mock("node:fs/promises", () => ({
-  default: { readFile: vi.fn(async () => mocks.markdown) },
+  default: { readFile: vi.fn(async (file: string) =>
+    file === "/workspace/src/example.ts" ? mocks.source : mocks.markdown) },
 }));
 vi.mock("../src/config", () => ({
   DOC_BODY_MARKER: "\n<!-- DOC-BODY -->\n",
@@ -58,6 +65,9 @@ vi.mock("../src/config", () => ({
   sourceRootNames: ["src"],
   ROOT_FRAMEWORKS: {},
   FRAMEWORK_DEFINITIONS: {},
+  mdCheckboxString: "- [ ]",
+  INCLUDE_NON_EXPORTED_FUNCTIONS: false,
+  srcRoots: ["/workspace/src"],
 }));
 vi.mock("../src/config/frameworks", () => ({
   detectFileFrameworks: mocks.detectFrameworks,
@@ -108,6 +118,7 @@ import {
   updateComponentTemplate,
   updateDocumentation,
 } from "../src/fileSync/markdown/crud";
+import { getFunctionBugState, setFunctionBugState } from "../src/fileSync/fileParsing/functionBugDependencies";
 import {
   addTemplateBaseline,
   createTemplateBaseline,
@@ -149,9 +160,49 @@ beforeEach(() => {
     }));
   mocks.documents = [];
   mocks.markdown = "---\n---\n<!-- DOC-BODY -->\nold body";
+  mocks.source = "";
 });
 
 describe("documentation component fallback", () => {
+  it("records regenerated bug state only after the document is successfully saved", async () => {
+    mocks.existingComponent = "view";
+    mocks.markdown = "---\n---\n<!-- component-type:text -->\n<!-- DOC-BODY -->\nold body";
+    mocks.source = "/** @bug New issue */\nexport function run() {}";
+    setFunctionBugState("src/example.ts", "previous");
+    mocks.updateFile.mockRejectedValueOnce(new Error("Save failed"));
+    try {
+      await expect(updateDocumentation("src/example.ts", [])).rejects.toThrow("Save failed");
+      expect(getFunctionBugState("src/example.ts")).toBe("previous");
+      await updateDocumentation("src/example.ts", []);
+      expect(getFunctionBugState("src/example.ts")).not.toBe("previous");
+    } finally {
+      setFunctionBugState("src/example.ts", undefined);
+    }
+  });
+
+  it("includes JSDoc bugs in new documents and component regeneration", async () => {
+    mocks.source = "/** @bug Local issue */\nconst x = 1;";
+    mocks.mdHeader.mockReturnValue("---\n---\n## Bugs\n---");
+    await scaffoldNewDocumentation("src/example.ts", []);
+    expect(mocks.createMDFile.mock.calls[0][2]).toContain("- [ ] Local issue");
+    const regenerated = await updateComponentTemplate("view", "/docs/src/example.md", "src/example.ts", []);
+    expect(regenerated?.markdown).toContain("- [ ] Local issue");
+    mocks.source = "/** @bug Changed */\nconst x = 1;";
+    await expect(regenerated?.verifyTemplate()).rejects.toThrow("The source changed during sync");
+  });
+
+  it("does not create documentation from a stale JSDoc bug snapshot", async () => {
+    mocks.source = "/** @bug Original */\nconst x = 1;";
+    mocks.mdHeader.mockReturnValue("---\n---\n## Bugs\n---");
+    mocks.createMDFile.mockImplementation(async (_root, _file, _content, verify) => {
+      mocks.source = "/** @bug Changed */\nconst x = 1;";
+      await verify();
+      return "/docs/src/example.md";
+    });
+    await expect(scaffoldNewDocumentation("src/example.ts", []))
+      .rejects.toThrow("The source changed during sync");
+  });
+
   it("omits the shared example placeholder and preserves edited or unreplaced examples", async () => {
     const placeholder = `## Example
 

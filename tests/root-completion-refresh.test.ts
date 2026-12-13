@@ -4,6 +4,8 @@ import YAML from "yaml";
 import { readDocumentPropertyDefinitions } from "../src/views/documentPropertyMetadata";
 
 const mocks = vi.hoisted(() => ({
+  bugRefresh: vi.fn(async (..._args: unknown[]): Promise<import("../src/views/bugDashboard").BugDashboardReport> =>
+    ({ bugs: [], label: "bug", stale: false })),
   editor: {
     document: {
       uri: { scheme: "file", fsPath: "/workspace/admin/src/file.ts" },
@@ -102,6 +104,12 @@ const mocks = vi.hoisted(() => ({
   isWatchedFile: vi.fn((_file: string) => true),
   shouldIgnorePath: vi.fn((_file: string) => false),
   configurationTarget: { Workspace: 2, WorkspaceFolder: 3 },
+}));
+
+vi.mock("../src/views/bugDashboard", () => ({
+  BugDashboardCache: class {
+    async refresh(...args: unknown[]) { return mocks.bugRefresh(...args); }
+  },
 }));
 
 vi.mock("../src/views/healthFindingEditor", () => ({
@@ -414,6 +422,81 @@ import type { PanelState } from "../src/views/documentationPanel";
 import type * as vscode from "vscode";
 
 describe("root completion refresh", () => {
+  it("refreshes dashboard bugs and opens validated source, documentation, and GitHub targets", async () => {
+    vi.useFakeTimers();
+    const roots = mocks.sourceRoots;
+    mocks.sourceRoots = ["/workspace/admin/src"];
+    const report: import("../src/views/bugDashboard").BugDashboardReport = {
+      repository: "acme/app", label: "bug", stale: false,
+      bugs: [{
+        key: "issue-12", title: "Bug", descriptions: [], status: "open",
+        issueUrl: "https://github.com/acme/app/issues/12",
+        locations: [{
+          sourcePath: "/workspace/admin/src/other.ts", sourceLine: 3, functionName: "run",
+          documentationPath: "/workspace/docs/admin/other.md", documentationLine: 5,
+        }],
+      }],
+    };
+    mocks.bugRefresh.mockReset().mockResolvedValue(report);
+    mocks.readFile.mockReset().mockResolvedValue("---\ntitle: Guide\n---\n");
+    mocks.getAccount.mockResolvedValue("User");
+    mocks.readRoot.mockResolvedValue({ checked: 0, total: 0, percent: 0 });
+    mocks.openTextDocument.mockReset().mockResolvedValue({ lineCount: 10 });
+    mocks.showTextDocument.mockReset().mockResolvedValue(undefined);
+    mocks.openExternal.mockReset().mockResolvedValue(true);
+    const postMessage = vi.fn(async (_message: { type: string; state?: PanelState; success?: boolean }) => true);
+    const view = {
+      visible: true,
+      webview: {
+        postMessage, onDidReceiveMessage: (callback: typeof mocks.onMessage) => {
+          mocks.onMessage = callback;
+          return { dispose: () => {} };
+        },
+      },
+      onDidChangeVisibility: () => ({ dispose: () => {} }),
+      onDidDispose: (callback: () => void) => { mocks.onDispose = callback; },
+    };
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    new DocumentationPanelProvider([], {} as vscode.Uri).attachWebviewView(view as unknown as vscode.WebviewView, true);
+    try {
+      await vi.waitFor(() => expect(postMessage.mock.calls.some(([message]) => message.state?.bugs === report)).toBe(true));
+      const revision = postMessage.mock.calls.at(-1)?.[0].state?.bugsRevision;
+      mocks.onMessage?.({ type: "openBug", index: 0, location: 0, target: "source", revision });
+      await vi.waitFor(() => expect(mocks.openTextDocument).toHaveBeenCalledWith(
+        expect.objectContaining({ fsPath: "/workspace/admin/src/other.ts" })));
+      mocks.onMessage?.({ type: "openBug", index: 0, location: 0, target: "documentation", revision });
+      await vi.waitFor(() => expect(mocks.openTextDocument).toHaveBeenCalledWith(
+        expect.objectContaining({ fsPath: "/workspace/docs/admin/other.md" })));
+      mocks.onMessage?.({ type: "openBug", index: 0, location: 0, target: "github", revision });
+      await vi.waitFor(() => expect(mocks.openExternal).toHaveBeenCalled());
+      const opened = mocks.openTextDocument.mock.calls.length;
+      mocks.onMessage?.({ type: "openBug", index: 0, location: 0, target: "source", revision: -1 });
+      await vi.waitFor(() => expect(postMessage.mock.calls.some(([message]) =>
+        message.type === "openResult" && message.success === false)).toBe(true));
+      expect(mocks.openTextDocument).toHaveBeenCalledTimes(opened);
+      mocks.onMessage?.({ type: "refreshBugs" });
+      await vi.waitFor(() => expect(mocks.bugRefresh).toHaveBeenLastCalledWith(
+        "/workspace", ["/workspace/admin/src"], "/workspace/docs", expect.anything(), true));
+      let finish: ((value: typeof report) => void) | undefined;
+      mocks.bugRefresh.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+      mocks.onSourceChange?.({ fsPath: "/workspace/admin/src/other.ts" });
+      await vi.waitFor(() => expect(finish).toBeDefined());
+      mocks.onMessage?.({ type: "refreshBugs" });
+      await vi.advanceTimersByTimeAsync(150);
+      mocks.onSourceChange?.({ fsPath: "/workspace/admin/src/other.ts" });
+      finish?.(report);
+      await vi.advanceTimersByTimeAsync(150);
+      expect(mocks.bugRefresh).toHaveBeenLastCalledWith(
+        "/workspace", ["/workspace/admin/src"], "/workspace/docs", expect.anything(), true);
+    } finally {
+      mocks.onDispose?.();
+      vi.useRealTimers();
+      mocks.sourceRoots = roots;
+      mocks.bugRefresh.mockReset().mockResolvedValue({ bugs: [], label: "bug", stale: false });
+      logged.mockRestore();
+    }
+  });
+
   it("generates a missing document and refreshes the issue list without opening an editor", async () => {
     const previous = mocks.editor.document;
     const sourcePath = "/workspace/admin/src/file.ts";
@@ -1826,6 +1909,7 @@ describe("root completion refresh", () => {
       .mockImplementation(async (markdown: string) => ({
         markdown,
         verifyTemplate: vi.fn(async () => undefined),
+        recordDependencies: vi.fn(),
       }));
     const values = new Map<string, unknown>();
     const storage = {

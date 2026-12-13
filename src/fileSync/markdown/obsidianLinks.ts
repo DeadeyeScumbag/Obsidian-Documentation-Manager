@@ -3,6 +3,7 @@ import YAML from "yaml";
 import {
   markdownEvents,
   maskMarkdownExamples,
+  maskMarkdownRanges,
   maskObsidianComments,
   parseTemplateSections,
 } from "./templateSections";
@@ -130,7 +131,7 @@ export function matchingTargets(
  */
 export function obsidianLinks(markdown: string): ObsidianLink[] {
   const frontmatterEnd = frontmatter(markdown)?.[0].length ?? 0;
-  let visible = maskMarkdownExamples(markdown);
+  const visible = maskMarkdownExamples(markdown);
   const masked = maskObsidianComments(markdown, true);
   const events = markdownEvents(masked);
   const excluded = events
@@ -140,15 +141,10 @@ export function obsidianLinks(markdown: string): ObsidianLink[] {
         (token.type === "resource" || token.type === "definition"),
     )
     .map(([, token]) => [token.start.offset, token.end.offset] as const);
-  for (const [start, end] of excluded.reverse()) {
-    visible =
-      visible.slice(0, start) +
-      visible.slice(start, end).replace(/[^\r\n]/g, " ") +
-      visible.slice(end);
-  }
+  const visibleLinks = maskMarkdownRanges(visible, excluded);
 
   const links: ObsidianLink[] = [];
-  for (const match of visible.matchAll(/\[\[([^\]\r\n]+)\]\]/g)) {
+  for (const match of visibleLinks.matchAll(/\[\[([^\]\r\n]+)\]\]/g)) {
     const text = markdown.slice(
       match.index + 2,
       match.index + match[0].length - 2,

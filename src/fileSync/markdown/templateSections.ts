@@ -1,9 +1,10 @@
-import { createHash } from "node:crypto";
 import MarkdownIt from "markdown-it";
 import { parse, postprocess, preprocess } from "micromark";
 import { gfmTable } from "micromark-extension-gfm-table";
 import { math } from "micromark-extension-math";
 import { parseFragment, type DefaultTreeAdapterTypes } from "parse5";
+import { hashContent } from "../../hashContent";
+import { decodeMetadata, encodeMetadata } from "./encodedMetadata";
 
 interface HeadingPathPart {
   level: number;
@@ -88,6 +89,22 @@ export function markdownEvents(markdown: string) {
   );
 }
 
+export function maskMarkdownRanges(
+  markdown: string,
+  ranges: ReadonlyArray<readonly [number, number]>,
+  preserveColumns = true,
+): string {
+  let result = markdown;
+  for (let index = ranges.length - 1; index >= 0; index--) {
+    const [start, end] = ranges[index];
+    result =
+      result.slice(0, start) +
+      result.slice(start, end).replace(/[^\r\n]/g, preserveColumns ? " " : "") +
+      result.slice(end);
+  }
+  return result;
+}
+
 /**
  * Masks Obsidian comments while leaving protected Markdown constructs intact.
  * @param markdown The Markdown content.
@@ -158,14 +175,7 @@ export function maskObsidianComments(
     ranges.push([start, end]);
     position = end;
   }
-  let result = markdown;
-  for (const [start, end] of ranges.reverse()) {
-    result =
-      result.slice(0, start) +
-      result.slice(start, end).replace(/[^\r\n]/g, preserveColumns ? " " : "") +
-      result.slice(end);
-  }
-  return result;
+  return maskMarkdownRanges(markdown, ranges, preserveColumns);
 }
 
 /**
@@ -175,7 +185,7 @@ export function maskObsidianComments(
  * @environment
  */
 export function maskMarkdownExamples(markdown: string): string {
-  let masked = maskObsidianComments(markdown, true);
+  const masked = maskObsidianComments(markdown, true);
   const ranges = markdownEvents(masked)
     .filter(
       ([event, token]) =>
@@ -192,22 +202,18 @@ export function maskMarkdownExamples(markdown: string): string {
         ].includes(token.type),
     )
     .map(([, token]) => [token.start.offset, token.end.offset] as const);
-  for (const [start, end] of ranges.reverse()) {
-    masked =
-      masked.slice(0, start) +
-      masked.slice(start, end).replace(/[^\r\n]/g, " ") +
-      masked.slice(end);
-  }
-  return masked;
+  return maskMarkdownRanges(masked, ranges);
 }
 
 /**
- * Parses and validates named template section markers.
+ * Finds Markdown HTML comments outside code and other protected constructs.
  * @param markdown The Markdown content.
- * @returns The marked sections and their content offsets.
+ * @returns Comment offsets in the original content.
  * @environment Needs review. Observed imports: `parse5`.
  */
-export function parseMarkedSections(markdown: string): MarkedSection[] {
+export function markdownHtmlComments(
+  markdown: string,
+): Array<{ start: number; end: number }> {
   if (!markdown.includes("<!--")) return [];
   const masked = maskObsidianComments(markdown, true);
   let html = "";
@@ -224,7 +230,7 @@ export function parseMarkedSections(markdown: string): MarkedSection[] {
   }
   html += masked.slice(offset).replace(/[^\r\n]/g, " ");
 
-  const markers: SectionMarker[] = [];
+  const comments: Array<{ start: number; end: number }> = [];
   const visit = (node: DefaultTreeAdapterTypes.Node): void => {
     if ("tagName" in node && CODE_ELEMENTS.has(node.tagName)) return;
     if (
@@ -233,14 +239,27 @@ export function parseMarkedSections(markdown: string): MarkedSection[] {
       node.sourceCodeLocation
     ) {
       const { startOffset: start, endOffset: end } = node.sourceCodeLocation;
-      const match = SECTION_MARKER_PATTERN.exec(markdown.slice(start, end));
-      if (match)
-        markers.push({ id: match[2], closing: !!match[1], start, end });
+      comments.push({ start, end });
     }
     if ("childNodes" in node) node.childNodes.forEach(visit);
     if ("content" in node) visit(node.content);
   };
   visit(parseFragment(html, { sourceCodeLocationInfo: true }));
+  return comments.sort((a, b) => a.start - b.start);
+}
+
+/**
+ * Parses and validates named template section markers.
+ * @param markdown The Markdown content.
+ * @returns The marked sections and their content offsets.
+ * @environment Needs review. Observed imports: `parse5`.
+ */
+export function parseMarkedSections(markdown: string): MarkedSection[] {
+  const markers: SectionMarker[] = [];
+  for (const { start, end } of markdownHtmlComments(markdown)) {
+    const match = SECTION_MARKER_PATTERN.exec(markdown.slice(start, end));
+    if (match) markers.push({ id: match[2], closing: !!match[1], start, end });
+  }
   markers.sort((a, b) => a.start - b.start);
 
   const stack: SectionMarker[] = [];
@@ -284,17 +303,11 @@ export function parseTemplateSections(
   includeContainerHeadings = false,
 ): TemplateSection[] {
   const offsets = lineOffsets(markdown);
-  let masked = maskObsidianComments(markdown, false);
+  const masked = maskObsidianComments(markdown, false);
   const mathBlocks = markdownEvents(masked)
     .filter(([event, token]) => event === "enter" && token.type === "mathFlow")
     .map(([, token]) => [token.start.offset, token.end.offset] as const);
-  for (const [start, end] of mathBlocks.reverse()) {
-    masked =
-      masked.slice(0, start) +
-      masked.slice(start, end).replace(/[^\r\n]/g, " ") +
-      masked.slice(end);
-  }
-  const tokens = parser.parse(masked, {});
+  const tokens = parser.parse(maskMarkdownRanges(masked, mathBlocks), {});
   const sections: TemplateSection[] = [
     {
       path: [],
@@ -366,7 +379,7 @@ export function createTemplateBaseline(
     sections: parseTemplateSections(template).map(
       ({ path, content, ambiguous }) => ({
         path,
-        hash: createHash("sha256").update(content).digest("hex"),
+        hash: hashContent(content),
         ambiguous,
       }),
     ),
@@ -388,12 +401,7 @@ export function readTemplateBaseline(header: string): {
     throw new Error("Duplicate template baseline metadata.");
   if (!matches.length) return { header };
 
-  const encoded = matches[0][1];
-  if (!/^[A-Za-z0-9_-]+$/.test(encoded))
-    throw new Error("Invalid template baseline metadata.");
-  const parsed: unknown = JSON.parse(
-    Buffer.from(encoded, "base64url").toString("utf8"),
-  );
+  const parsed = decodeMetadata(matches[0][1], "Invalid template baseline metadata.");
   if (!isTemplateBaseline(parsed))
     throw new Error("Invalid template baseline metadata.");
   return { header: header.replace(BASELINE_PATTERN, ""), baseline: parsed };
@@ -410,7 +418,7 @@ export function addTemplateBaseline(
   header: string,
   baseline: TemplateBaseline,
 ): string {
-  const encoded = Buffer.from(JSON.stringify(baseline)).toString("base64url");
+  const encoded = encodeMetadata(baseline);
   return `${header.trimEnd()}\n<!-- odm:template-baseline:${encoded} -->\n`;
 }
 

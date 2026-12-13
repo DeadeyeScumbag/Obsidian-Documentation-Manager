@@ -2,19 +2,17 @@ import { createElement, createRef } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ActivityPanel } from "../src/views/components/ActivityPanel";
+import { DocHealthPanel } from "../src/views/components/DocHealthPanel";
 import {
   CompletionSummary,
   CompletionTaskList,
 } from "../src/views/components/display/CompletionSummary";
 import { PanelTabs } from "../src/views/components/layout/PanelTabs";
-import {
-  loadingCompletion,
-  loadingProperties,
-} from "../src/views/dashboardLoading";
+import { loadingProperties } from "../src/views/dashboardLoading";
 import { applyPendingTask } from "../src/views/taskChanges";
 
 describe("completion summaries", () => {
-  it("keeps the early completion and property placeholders while data loads", () => {
+  it("shows only the property placeholder while data loads", () => {
     const html = renderToStaticMarkup(
       createElement(ActivityPanel, {
         state: {
@@ -32,32 +30,22 @@ describe("completion summaries", () => {
         actionError: false,
         addPropertyStatus: "",
         addingProperty: false,
-        syncBusy: false,
-        syncAllBusy: false,
-        syncAllStatus: "",
-        syncAllError: false,
         onPropertyChange: () => undefined,
         onAddProperty: () => undefined,
         onPropertyTextFocus: () => undefined,
         onPropertyTextBlur: () => undefined,
-        onOpenInObsidian: () => undefined,
-        onSyncDocument: () => undefined,
-        onSyncAll: () => undefined,
         onSubmit: () => undefined,
       }),
     );
 
-    expect(html).toContain(loadingCompletion);
     expect(html).toContain(loadingProperties);
-    expect(html.match(/<progress/g)).toHaveLength(4);
-    expect(loadingCompletion.match(/class="completion completion-summary"/g)).toHaveLength(4);
-    expect(loadingCompletion.match(/class="completion-card-toggle"/g)).toHaveLength(2);
+    expect(html).not.toContain('class="status-card"');
     expect(html).toContain("componentType");
     expect(html).toContain("Approve document");
     expect(html).toContain("Authors");
   });
 
-  it("labels current and root task counts without an Activity heading", () => {
+  it("shows properties without project or document completion cards", () => {
     const html = renderToStaticMarkup(
       createElement(ActivityPanel, {
         state: {
@@ -81,54 +69,20 @@ describe("completion summaries", () => {
         actionError: false,
         addPropertyStatus: "",
         addingProperty: false,
-        syncBusy: false,
-        syncAllBusy: false,
-        syncAllStatus: "",
-        syncAllError: false,
         onPropertyChange: () => undefined,
         onAddProperty: () => undefined,
         onPropertyTextFocus: () => undefined,
         onPropertyTextBlur: () => undefined,
-        onOpenInObsidian: () => undefined,
-        onSyncDocument: () => undefined,
-        onSyncAll: () => undefined,
         onSubmit: () => undefined,
       }),
     );
 
-    expect(html).toContain("Button completion:");
-    expect(html).toContain("0 of 98 tasks completed");
-    expect(html).toContain("Admin completion:");
-    expect(html).toContain('aria-label="Expand Project: admin details"');
-    expect(html).not.toContain("Project Root:");
-    expect(html).not.toContain("docs/admin");
-    expect(html).toContain("3 of 10 tasks completed");
-    const statusCards = [
-      ...html.matchAll(/<section class="status-card">([\s\S]*?)<\/section>/g),
-    ].map((match) => match[1]);
-    expect(statusCards).toHaveLength(2);
-    const [projectCard, documentCard] = statusCards;
-    expect(projectCard).toContain("Admin completion:");
-    expect(documentCard).toContain("Button completion:");
-    expect(projectCard).toContain("3 of 10 tasks completed");
-    expect(documentCard).toContain("0 of 98 tasks completed");
-    expect(html.indexOf("Admin completion:")).toBeLessThan(
-      html.indexOf("Button completion:"),
-    );
-    expect(html).not.toContain("SOURCE WATCHER");
-    const propertiesCard = html.split('<section class="content-card"')[1];
-    expect(propertiesCard).toContain("Current document properties");
-    expect(propertiesCard).not.toContain("Button");
-    expect(documentCard).toContain('aria-label="Sync document"');
-    expect(documentCard).toContain('aria-label="Open in Obsidian"');
-    expect(documentCard).toContain('<svg width="16"');
-    expect(documentCard).not.toContain(">Open in Obsidian</button>");
-    expect(html).not.toContain("<h2>Activity</h2>");
-    expect(html).not.toContain("files documented");
-    expect(html).not.toContain("Documentation coverage");
+    expect(html).toContain("Current document properties");
+    expect(html).not.toContain('class="status-card"');
+    expect(html).not.toContain("completion:");
   });
 
-  it("shows project completion when no tracked document is open", () => {
+  it("shows the properties error when no tracked document is open", () => {
     const html = renderToStaticMarkup(
       createElement(ActivityPanel, {
         state: {
@@ -149,26 +103,19 @@ describe("completion summaries", () => {
         actionError: false,
         addPropertyStatus: "",
         addingProperty: false,
-        syncBusy: false,
-        syncAllBusy: false,
-        syncAllStatus: "",
-        syncAllError: false,
         onPropertyChange: () => undefined,
         onAddProperty: () => undefined,
         onPropertyTextFocus: () => undefined,
         onPropertyTextBlur: () => undefined,
-        onOpenInObsidian: () => undefined,
-        onSyncDocument: () => undefined,
-        onSyncAll: () => undefined,
         onSubmit: () => undefined,
       }),
     );
 
-    expect(html).toContain('aria-label="Docs completion:"');
-    expect(html).toContain("4 of 10 tasks completed");
+    expect(html).toContain("Open a watched source file to view its properties.");
+    expect(html).not.toContain('class="status-card"');
   });
 
-  it("shows property save status in the Activity tab, including errors", () => {
+  it("shows property save status in the Props tab, including errors", () => {
     for (const [saveStatus, saveError] of [
       ["Saved.", false],
       ["Unable to save properties", true],
@@ -176,6 +123,7 @@ describe("completion summaries", () => {
       const html = renderToStaticMarkup(
         createElement(PanelTabs, {
           activeTab: "dashboard",
+          healthCount: 0,
           saveStatus,
           saveError,
           onChange: () => undefined,
@@ -218,7 +166,7 @@ describe("completion summaries", () => {
 
   it("only makes the current document task count expandable", () => {
     const html = renderToStaticMarkup(
-      createElement(ActivityPanel, {
+      createElement(DocHealthPanel, {
         state: {
           watcher: { status: "watching" },
           documentationWatcher: { status: "watching" },
@@ -239,31 +187,18 @@ describe("completion summaries", () => {
           ],
         },
         hidden: false,
-        draftProperties: {},
-        propertiesForm: createRef<HTMLFormElement>(),
+        readOnly: false,
         actionStatus: "",
         actionError: false,
-        addPropertyStatus: "",
-        addingProperty: false,
-        syncBusy: false,
-        syncAllBusy: false,
-        syncAllStatus: "",
-        syncAllError: false,
-        onPropertyChange: () => undefined,
-        onAddProperty: () => undefined,
-        onPropertyTextFocus: () => undefined,
-        onPropertyTextBlur: () => undefined,
-        onOpenInObsidian: () => undefined,
-        onSyncDocument: () => undefined,
-        onSyncAll: () => undefined,
-        onSubmit: () => undefined,
+        onOpenFinding: () => undefined,
+        onOpenFile: () => undefined,
         onToggleTask: () => undefined,
       }),
     );
 
     expect(html).toContain('aria-expanded="false"');
     expect(html).toContain(">Project</span>");
-    expect(html.match(/aria-expanded=/g)).toHaveLength(3);
+    expect(html.match(/aria-expanded=/g)).toHaveLength(1);
     expect(html).toContain(">0 of 1 tasks completed</button>");
     expect(html).toContain(">0 of 2 tasks completed</span>");
   });

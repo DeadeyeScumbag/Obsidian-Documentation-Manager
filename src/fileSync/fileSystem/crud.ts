@@ -30,9 +30,13 @@ import {
   projectRoot,
   RETRY_DELAY_MS,
 } from "../../config";
-import { clearPendingDelete, markRenamedDir } from "../scheduling";
+import {
+  clearPendingDelete,
+  forcePendingFileEvent,
+  markRenamedDir,
+} from "../scheduling";
 import { computeFileHash, hasSameSnapshot } from "../fileWatchers";
-import { parseFile } from "../tsParsing";
+import { parseFile, refreshSourceAcrossProjects } from "../tsParsing";
 import {
   refreshWhereUsedField,
   remapDirectImportsSubtree,
@@ -49,6 +53,13 @@ import {
   knownHashes,
 } from "../indexing";
 import { metaToPropTable, updateDocumentation } from "../markdown";
+import {
+  getFunctionBugDependents,
+  getFunctionBugState,
+  setFunctionBugState,
+  removeFunctionBugDependencies,
+} from "../fileParsing/functionBugDependencies";
+import { SourceChangedError } from "./errors";
 
 /**
  * Creates a directory inside a managed root.
@@ -308,6 +319,12 @@ export async function tryHandleRename(
 ): Promise<boolean> {
   const oldPath = await findRenameSource(targetPath, inodeId);
   if (!oldPath) return false;
+  const oldPaths = stats.isDirectory()
+    ? [...knownFiles.keys()].filter((filePath) =>
+        isPathInSubtree(filePath, oldPath),
+      )
+    : [oldPath];
+  const affectedCallers = getFunctionBugDependents(oldPaths);
 
   clearPendingDelete(oldPath);
 
@@ -320,6 +337,7 @@ export async function tryHandleRename(
   );
 
   if (wasRenamed !== false) {
+    removeFunctionBugDependencies(oldPaths);
     remapKnownSubtree(oldPath, targetPath);
     const affectedDependencies = remapDirectImportsSubtree(oldPath, targetPath);
     if (stats.isDirectory()) markRenamedDir(targetPath);
@@ -344,11 +362,23 @@ export async function tryHandleRename(
       await refreshWhereUsedField(dependencyPath);
     }
 
+    if (affectedCallers.length)
+      for (const oldSource of oldPaths) refreshSourceAcrossProjects(oldSource);
+    await refreshFunctionBugCallers(
+      affectedCallers.map((caller) =>
+        isPathInSubtree(caller, oldPath)
+          ? targetPath + caller.slice(oldPath.length)
+          : caller,
+      ),
+    );
     return true;
   }
 
   deleteKnownFile(oldPath);
   deleteKnownHash(oldPath);
+  removeFunctionBugDependencies([oldPath]);
+  if (affectedCallers.length) refreshSourceAcrossProjects(oldPath);
+  await refreshFunctionBugCallers(affectedCallers);
   console.log("Old doc entry missing; creating new entry:", targetPath);
   return false;
 }
@@ -359,10 +389,14 @@ export async function tryHandleRename(
  * @param detectCopies Whether to check for another file with the same hash.
  * @returns A promise that resolves after processing the file.
  * @environment Needs review. Observed imports: `../paths`, `../../config`, `../indexing`, `.`, `../tsParsing`, `../fileParsing`, `../markdown`.
+ * @param force
+ * @param refreshCallers
  */
 export async function handleFile(
   targetPath: string,
   detectCopies: boolean,
+  force = false,
+  refreshCallers = true,
 ): Promise<void> {
   const absolutePath = getAbsPath(projectRoot, targetPath);
   const contentHash = await readStableHash(absolutePath);
@@ -374,7 +408,7 @@ export async function handleFile(
     console.log("Copied file detected:", copiedFrom, "→", targetPath);
   }
 
-  if (knownHashes.get(targetPath) === contentHash) {
+  if (!force && knownHashes.get(targetPath) === contentHash) {
     return;
   }
 
@@ -384,15 +418,45 @@ export async function handleFile(
   await syncDependentWhereUsed(targetPath);
 
   const propTables = metadata.map(metaToPropTable);
+  const previousBugState = getFunctionBugState(targetPath);
 
-  if (!(await updateDocumentation(targetPath, propTables, async () => {
-    if ((await readStableHash(absolutePath)) !== contentHash)
-      throw new Error(`The source changed during sync: ${absolutePath}`);
-  }))) {
+  if (
+    !(await updateDocumentation(targetPath, propTables, async () => {
+      if ((await readStableHash(absolutePath)) !== contentHash)
+        throw new SourceChangedError(absolutePath);
+    }))
+  ) {
     deleteKnownHash(targetPath);
     return;
   }
 
+  if (
+    refreshCallers &&
+    (previousBugState === undefined || previousBugState !== getFunctionBugState(targetPath))
+  ) {
+    try {
+      await refreshFunctionBugCallers(getFunctionBugDependents([targetPath]));
+    } catch (error) {
+      setFunctionBugState(targetPath, previousBugState);
+      throw error;
+    }
+  }
   // Record hashes only after documentation processing succeeds.
   setKnownHash(targetPath, contentHash);
+}
+
+/**
+ * Resynchronizes callers after a dependency changes without recursively scheduling callers.
+ * @param callers The project-relative caller paths.
+ * @returns A promise that resolves when the callers are synchronized.
+ * @environment Needs review. Observed imports: `../scheduling`, `../paths`, `../../config`.
+ */
+export async function refreshFunctionBugCallers(
+  callers: Iterable<string>,
+): Promise<void> {
+  for (const caller of callers) {
+    if (forcePendingFileEvent(caller)) continue;
+    const stats = await fsStat(getAbsPath(projectRoot, caller));
+    if (stats?.isFile()) await handleFile(caller, false, true, false);
+  }
 }

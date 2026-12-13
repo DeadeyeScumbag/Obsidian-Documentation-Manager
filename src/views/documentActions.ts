@@ -1,6 +1,7 @@
 import * as vscode from "vscode";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { matchesAppliedDocumentEdit } from "../documentEdit";
 import {
   docRoot,
   projectRoot,
@@ -24,6 +25,7 @@ import {
 import { isWatchedFile, shouldIgnorePath } from "../fileSync/fileWatchers";
 import { isMissingFileError } from "../fileSync/errorHandling";
 import { getEditorDocument } from "../fileSync/editorDocumentContext";
+import { matchesDocumentPair } from "./documentPair";
 
 export interface DocumentPair {
   sourcePath: string;
@@ -200,8 +202,8 @@ export async function getActiveDocumentPair(): Promise<
 }
 
 /**
- *
- * @returns
+ * Determines if the active document editor is currently active.
+ * @returns `true` if the active document editor is currently active, otherwise `false`.
  * @environment Needs review. Observed imports: `vscode`, `../fileSync/editorDocumentContext`.
  */
 export function isDocumentEditorActive(): boolean {
@@ -213,8 +215,8 @@ export function isDocumentEditorActive(): boolean {
 }
 
 /**
- *
- * @returns
+ * Resolves the document pair for the active dashboard webview, if available.
+ * @returns The resolved document pair, if available.
  * @environment Needs review. Observed imports: `vscode`, `../fileSync/editorDocumentContext`.
  */
 export async function getDashboardDocumentPair(): Promise<
@@ -272,7 +274,7 @@ async function applyTaskEdit(
   if (!(await vscode.workspace.applyEdit(edit))) {
     throw new Error("Could not update the Markdown task.");
   }
-  if (document.version !== version + 1 || document.getText() !== expected) {
+  if (!matchesAppliedDocumentEdit(document, version, expected)) {
     throw new Error(
       "The Markdown file changed while updating the task. Review it in VS Code before saving.",
     );
@@ -335,10 +337,7 @@ export async function saveTask(
     );
   }
   const currentPair = await getActiveDocumentPair();
-  if (
-    currentPair?.markdownPath !== targetPath ||
-    currentPair.sourcePath !== pair.sourcePath
-  ) {
+  if (!matchesDocumentPair(currentPair, pair.sourcePath, targetPath)) {
     throw new Error("The active file changed. Reload the task list.");
   }
   const activeDocument = getActiveDocumentIdentity();
@@ -372,10 +371,7 @@ export async function openInObsidian(targetPath: string): Promise<void> {
     throw new Error("The paired Markdown file is not available.");
   }
   const currentPair = await getActiveDocumentPair();
-  if (
-    currentPair?.markdownPath !== targetPath ||
-    currentPair.sourcePath !== pair.sourcePath
-  )
+  if (!matchesDocumentPair(currentPair, pair.sourcePath, targetPath))
     throw new Error("The active file changed. Refresh the panel.");
 
   if (

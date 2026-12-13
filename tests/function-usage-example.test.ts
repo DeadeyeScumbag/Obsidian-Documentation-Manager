@@ -292,6 +292,9 @@ describe("function usage examples", () => {
       export const Empty = () => <div />;
       export const Conditional = ({ active }: { active: boolean }) =>
         active ? <Shell><Row /></Shell> : <Fallback />;
+      export function Wrapped() {
+        return (((<Shell><Row /></Shell> as JSX.Element)!) satisfies JSX.Element);
+      }
       export function renderItem() { return <Row />; }
       export function Pair(first: string, second: string) { return <Row />; }
       export function UppercaseHelper() { return wrap(<Row />); }
@@ -320,6 +323,8 @@ describe("function usage examples", () => {
     const conditional = renderPropsSection(tables.find((table) => table.name === "Conditional")!);
     expect(conditional).toContain("<Conditional active={active} />;");
     expect(conditional).toContain("<Shell>\n  <Row />\n</Shell>\n<Fallback />");
+    expect(renderPropsSection(tables.find((table) => table.name === "Wrapped")!))
+      .toContain("<Shell>\n  <Row />\n</Shell>");
     expect(renderPropsSection(tables.find((table) => table.name === "renderItem")!))
       .toContain("renderItem();");
     expect(renderPropsSection(tables.find((table) => table.name === "Pair")!))

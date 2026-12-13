@@ -2,14 +2,15 @@ import * as vscode from "vscode";
 import { getErrorMessage } from "../errorMessage";
 import { registerEditorDocument } from "../fileSync/editorDocumentContext";
 import type { PreparedHealthFinding } from "./healthFindingEditor";
+import { createWebviewHtml } from "./webviewHtml";
 
 /**
- *
- * @param extensionUri
- * @param prepared
- * @param onSave
- * @param onClose
- * @returns
+ * Opens a webview panel for editing a health issue, providing the necessary context and handling save and close actions.
+ * @param extensionUri The URI of the extension, used to resolve local resources.
+ * @param prepared The prepared health finding containing the edit session and related metadata.
+ * @param onSave Callback invoked when the user saves the edited content.
+ * @param onClose Callback invoked when the editor panel is closed.
+ * @returns The created webview panel for the health issue editor.
  * @environment Needs review. Observed imports: `vscode`, `../errorMessage`.
  */
 export function openHealthIssueEditorPanel(
@@ -30,13 +31,6 @@ export function openHealthIssueEditorPanel(
     },
   );
   registerEditorDocument(panel, prepared.session.pair.sourcePath);
-  const script = panel.webview.asWebviewUri(
-    vscode.Uri.joinPath(resources, "activityPanel.js"),
-  );
-  const style = panel.webview.asWebviewUri(
-    vscode.Uri.joinPath(resources, "activityPanel.css"),
-  );
-  const csp = `default-src 'none'; style-src ${panel.webview.cspSource}; script-src ${panel.webview.cspSource};`;
   let disposed = false;
   let saving = false;
   const post = async (message: object) => {
@@ -53,8 +47,12 @@ export function openHealthIssueEditorPanel(
     if (message.type === "ready") {
       void post({
         type: "healthEditorInit",
-        title: prepared.title,
+        description: prepared.description,
+        exampleLabel: prepared.exampleLabel,
+        expectedExample: prepared.expectedExample,
         content: prepared.content,
+        functionSource: prepared.functionSource,
+        functionLanguage: prepared.functionLanguage,
         unsupportedReason: prepared.unsupportedReason,
       }).catch((error: unknown) => {
         console.error("Failed to initialize the issue editor:", error);
@@ -99,18 +97,11 @@ export function openHealthIssueEditorPanel(
         });
     }
   });
-  panel.webview.html = `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="${csp}">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="${style}">
-</head>
-<body class="health-editor-page">
-  <div id="root" data-health-editor="true"></div>
-  <script src="${script}"></script>
-</body>
-</html>`;
+  panel.webview.html = createWebviewHtml(
+    panel.webview,
+    resources,
+    '  <div id="root" data-health-editor="true"></div>',
+    "health-editor-page",
+  );
   return panel;
 }

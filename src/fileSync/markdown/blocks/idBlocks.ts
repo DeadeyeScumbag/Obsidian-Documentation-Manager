@@ -1,3 +1,5 @@
+import { escapeRegExp } from "../../../escapeRegExp";
+
 /**
  * Extracts content enclosed by matching ID markers.
  * @param markdown The Markdown to search.
@@ -9,7 +11,7 @@ export function extractIdBlock(
   markdown: string,
   id: string,
 ): string | undefined {
-  const escapedId = id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const escapedId = escapeRegExp(id);
   const pattern = new RegExp(
     `<!-- id:${escapedId} -->\\r?\\n([\\s\\S]*?)\\r?\\n<!-- \\/id:${escapedId} -->`,
   );

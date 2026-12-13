@@ -1,4 +1,5 @@
 import type { DefaultDocProps, SourceLanguage, TableRow } from "../types";
+import { escapeRegExp } from "../escapeRegExp";
 import * as vscode from "vscode";
 import { getWatcherConfig } from ".";
 import { getAbsPath } from "../fileSync/paths";
@@ -53,14 +54,6 @@ export let DOC_STATUSES!: Set<string>;
 export let PLATFORMS!: Set<string>;
 export let ROOT_FRAMEWORKS!: Record<string, string>;
 export let FRAMEWORK_DEFINITIONS!: Record<string, FrameworkDefinition>;
-
-/**
- * Escapes characters with special meaning in a regular expression.
- * @param value The literal text to escape.
- * @returns The escaped text.
- */
-const escapeRegExp = (value: string) =>
-  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export let WATCHED_FILE_PATTERN!: RegExp;
 

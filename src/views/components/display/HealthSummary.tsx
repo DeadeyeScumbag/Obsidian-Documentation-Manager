@@ -8,7 +8,7 @@ import type {
   ProjectHealthReport,
 } from "../../../fileSync/markdown/documentationHealth";
 
-type HealthSeverity = "error" | "warning" | "info";
+export type HealthSeverity = "error" | "warning" | "info";
 
 const findingSeverities: Record<
   DocumentationHealthFinding["category"],
@@ -31,10 +31,25 @@ function completionTone(completion: number | undefined) {
 }
 
 function fileSeverity(findings: DocumentationHealthFinding[]) {
-  const severities = findings.map((finding) => findingSeverities[finding.category]);
+  const severities = findings.map(
+    (finding) => findingSeverities[finding.category],
+  );
   return (["error", "warning", "info"] as const).find((severity) =>
     severities.includes(severity),
   );
+}
+
+/**
+ * Summarizes the health issues of a documentation file, providing the count and severity of findings.
+ * @param document The documentation health report for the file.
+ * @returns An object containing the count of findings and the highest severity among them.
+ * @environment Needs review. Observed imports: `../../../fileSync/markdown/documentationHealth`.
+ */
+export function summarizeDocumentHealthIssues(
+  document?: DocumentationHealthReport,
+): { count: number; severity?: HealthSeverity } {
+  const findings = document?.findings ?? [];
+  return { count: findings.length, severity: fileSeverity(findings) };
 }
 
 interface HealthSummaryProps {
@@ -80,7 +95,12 @@ function HealthSummaryShell({
 }) {
   return (
     <ProgressSummaryLayout
-      label={<>{label} <span className="health-heading-detail">(documentation checks):</span></>}
+      label={
+        <>
+          {label}{" "}
+          <span className="health-heading-detail">(documentation checks):</span>
+        </>
+      }
       progressLabel={label}
       valueLabel={score === undefined ? "—" : `${score}%`}
       value={score}
@@ -115,7 +135,11 @@ export function HealthSummary({
   const issues = report?.findings.length ?? 0;
 
   return (
-    <HealthSummaryShell label="Document health" score={report?.score} compact={compact}>
+    <HealthSummaryShell
+      label="Document health"
+      score={report?.score}
+      compact={compact}
+    >
       <span className="muted completion-caption">
         {error
           ? `Health audit failed: ${error}`
@@ -147,7 +171,7 @@ export function HealthSummary({
               </li>
             ))}
           </ul>
-          <div className="health-audit-content">
+          <div className="health-audit-content native-scrollbar">
             {report.findings.length ? (
               <ul className="health-findings">
                 {report.findings.map((finding, index) => (
@@ -164,7 +188,9 @@ export function HealthSummary({
                     >
                       <span>{findingMessage(finding)}</span>
                       <span className="health-finding-location muted">
-                        <span>{displayPath(finding.filePath)}:{finding.line + 1}</span>
+                        <span>
+                          {displayPath(finding.filePath)}:{finding.line + 1}
+                        </span>
                         {(finding.target.kind === "jsdoc" ||
                           finding.target.kind === "markdown") && (
                           <span>{finding.target.functionName}</span>
@@ -273,7 +299,7 @@ export function ProjectHealthSummary({
             View affected files
           </summary>
           <div
-            className="health-audit-content health-affected-files"
+            className="health-audit-content health-affected-files native-scrollbar"
             onScroll={cancelPopup}
           >
             <ul className="health-findings">
@@ -304,7 +330,13 @@ export function ProjectHealthSummary({
                     <span className="health-file-path">
                       {file.label.split("/").map((part, partIndex, parts) => (
                         <Fragment key={partIndex}>
-                          {part}{partIndex < parts.length - 1 && <>{"/"}<wbr /></>}
+                          {part}
+                          {partIndex < parts.length - 1 && (
+                            <>
+                              {"/"}
+                              <wbr />
+                            </>
+                          )}
                         </Fragment>
                       ))}
                     </span>
@@ -326,7 +358,7 @@ export function ProjectHealthSummary({
           <div
             id={tooltipId}
             role="tooltip"
-            className="health-issues-popup"
+            className="health-issues-popup native-scrollbar"
             style={{
               top: `${Math.min(hovered.top, window.innerHeight / 2)}px`,
             }}

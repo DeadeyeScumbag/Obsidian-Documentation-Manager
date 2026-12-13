@@ -9,11 +9,6 @@ Author:
   - deadman
 whereUsed: []
 ---
-## Bugs
----
-<!-- id:bugs -->
-
-<!-- /id:bugs -->
 <!-- component-type:generic -->
 
 <!-- odm:generated-baseline:e30 -->

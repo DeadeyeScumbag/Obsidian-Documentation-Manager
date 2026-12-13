@@ -4,6 +4,7 @@ import { isSourceEntryRoot } from "./sourceEntries";
 import { ts } from "ts-morph";
 import { BUILT_IN_FRAMEWORKS } from "./frameworkRegistry";
 import type { FrameworkDefinition } from "./frameworkRegistry";
+import { isRecord } from "../isRecord";
 
 /**
  * Validates custom framework definitions and combines them with built-in definitions.
@@ -14,7 +15,7 @@ import type { FrameworkDefinition } from "./frameworkRegistry";
 export function getFrameworkDefinitions(
   value: unknown,
 ): Record<string, FrameworkDefinition> {
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
+  if (!isRecord(value)) {
     throw new Error("Framework definitions must be an object.");
   }
   const definitions = new Map(Object.entries(BUILT_IN_FRAMEWORKS));
@@ -22,13 +23,11 @@ export function getFrameworkDefinitions(
     if (
       !/^[A-Za-z0-9_-]+$/.test(name) ||
       name === "universal" ||
-      !definition ||
-      typeof definition !== "object" ||
-      Array.isArray(definition)
+      !isRecord(definition)
     ) {
       throw new Error(`Invalid framework definition "${name}".`);
     }
-    const fields = definition as Record<string, unknown>;
+    const fields = definition;
     if (
       !Array.isArray(fields.dependencies) ||
       !Array.isArray(fields.imports) ||
@@ -63,7 +62,7 @@ export function getRootFrameworks(
   value: unknown,
   definitions: Record<string, FrameworkDefinition>,
 ): Record<string, string> {
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
+  if (!isRecord(value)) {
     throw new Error("Source root frameworks must be an object.");
   }
   const overrides: [string, string][] = [];
@@ -258,10 +257,10 @@ async function getManifestDependencies(
       continue;
     }
     const manifest: unknown = JSON.parse(content);
-    if (!manifest || typeof manifest !== "object" || Array.isArray(manifest)) {
+    if (!isRecord(manifest)) {
       throw new Error(`Invalid package manifest: ${file}`);
     }
-    const fields = manifest as Record<string, unknown>;
+    const fields = manifest;
     const dependencies = new Set<string>();
     for (const key of [
       "dependencies",
@@ -271,7 +270,7 @@ async function getManifestDependencies(
     ]) {
       const group = fields[key];
       if (group === undefined) continue;
-      if (!group || typeof group !== "object" || Array.isArray(group)) {
+      if (!isRecord(group)) {
         throw new Error(`Invalid ${key} in ${file}.`);
       }
       for (const name of Object.keys(group)) dependencies.add(name);

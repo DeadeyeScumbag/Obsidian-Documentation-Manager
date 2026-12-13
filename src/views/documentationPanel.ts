@@ -2,10 +2,12 @@ import * as vscode from "vscode";
 import path from "node:path";
 import { isSourceEntryRoot } from "../config/sourceEntries";
 import { getErrorMessage } from "../errorMessage";
+import { isRecord } from "../isRecord";
 import fs from "node:fs/promises";
 import YAML from "yaml";
 import { initializeDashboardWebview } from "./dashboardProvider";
 import { applyPendingTask } from "./taskChanges";
+import { matchesDocumentPair } from "./documentPair";
 import {
   getActiveDocumentIdentity,
   getActiveDocumentPair,
@@ -118,6 +120,9 @@ import { createMissingHealthDocument } from "./createMissingHealthDocument";
 import { openHealthIssueEditorPanel } from "./healthIssueEditorPanel";
 import { getDocumentBackup } from "../fileSync/markdown/documentBackups";
 import { restoreDocument } from "./restoreDocument";
+import { BugDashboardCache } from "./bugDashboard";
+import type { BugDashboardReport } from "./bugDashboard";
+import { GITHUB_BUG_CACHE_DURATION_MS, onDidChangeGitHubBugIssues, refreshGitHubBugIssues } from "../fileSync/markdown/githubBugIssues";
 
 const READ_ONLY_PROPERTIES = new Set(["Author"]);
 const EDITOR_TRANSITION_DELAY_MS = 150;
@@ -165,6 +170,9 @@ export interface PanelState {
   projectHealthError?: string;
   projectHealthLoading?: boolean;
   projectHealthRevision?: number;
+  bugs?: BugDashboardReport;
+  bugsLoading?: boolean;
+  bugsRevision?: number;
 }
 
 type CachedPropertiesState = Pick<
@@ -210,6 +218,8 @@ interface PanelSessionState {
   documentHealthRevision: number;
   healthEditGeneration: number;
   webviewReady: boolean;
+  bugs?: BugDashboardReport;
+  bugsRevision: number;
 }
 
 interface WebviewMessageContext {
@@ -234,6 +244,7 @@ interface WebviewMessageContext {
   refreshRoot: (target?: string) => void;
   auditHealthFinding: (source: string, markdown: string, content: string | undefined) => Promise<DocumentationHealthReport>;
   refreshHealthFinding: (sourcePath: string, filePath: string) => void;
+  refreshBugs: (force?: boolean) => void;
 }
 
 export type WatcherTarget = "source" | "documentation";
@@ -317,6 +328,7 @@ export class DocumentationPanelProvider implements vscode.WebviewViewProvider {
       documentHealthRevision: 0,
       healthEditGeneration: 0,
       webviewReady: initiallyReady,
+      bugsRevision: 0,
     };
     let delayedEditorVersion: number | undefined;
     let editorTransitionTimer: ReturnType<typeof setTimeout> | undefined;
@@ -393,6 +405,12 @@ export class DocumentationPanelProvider implements vscode.WebviewViewProvider {
     let syncPropertiesRefreshPending = false;
     let sourceWatchers: vscode.FileSystemWatcher[] = [];
     let watchedSourceRoots: string | undefined;
+    const bugCache = new BugDashboardCache(this.storage);
+    let bugsLoading = false;
+    let bugsPending = false;
+    let forceBugs = false;
+    let bugsTimer: ReturnType<typeof setTimeout> | undefined;
+    let bugQueue: Promise<void> = Promise.resolve();
     const postErrorResult = (
       type: string,
       error: unknown,
@@ -554,6 +572,9 @@ export class DocumentationPanelProvider implements vscode.WebviewViewProvider {
         projectHealthLoading,
         projectHealthRevision: sessionState.projectHealthReportRevision,
         documentHealthRevision: sessionState.documentHealthRevision,
+        bugs: sessionState.bugs,
+        bugsLoading,
+        bugsRevision: sessionState.bugsRevision,
       };
       void view.webview.postMessage({ type: "state", state }).then(
         (delivered) => {
@@ -566,6 +587,49 @@ export class DocumentationPanelProvider implements vscode.WebviewViewProvider {
           console.error("Failed to refresh documentation panel:", error);
         },
       );
+    };
+    const refreshBugs = (force = false) => {
+      forceBugs ||= force;
+      bugsPending = true;
+      bugsLoading = true;
+      const revision = ++sessionState.bugsRevision;
+      if (bugsTimer) clearTimeout(bugsTimer);
+      bugsTimer = undefined;
+      if (!hasActiveFileEvents()) {
+        bugsTimer = setTimeout(() => {
+          bugsTimer = undefined;
+          if (hasActiveFileEvents()) return;
+          const root = projectRoot;
+          const roots = [...srcRoots];
+          const documentationRoot = docRoot;
+          bugsPending = false;
+          bugQueue = bugQueue.then(async () => {
+            if (disposed || root !== projectRoot || revision !== sessionState.bugsRevision) return;
+            const force = forceBugs;
+            forceBugs = false;
+            try {
+              if (force) await refreshGitHubBugIssues(false);
+              const label = vscode.workspace.getConfiguration("source-doc-watcher", vscode.Uri.file(root))
+                .get<string>("githubBugLabel", "bug");
+              const report = await bugCache.refresh(root, roots, documentationRoot, label, force);
+              if (disposed || root !== projectRoot || revision !== sessionState.bugsRevision) return;
+              sessionState.bugs = report;
+              bugsLoading = false;
+              publish();
+            } catch (error) {
+              if (disposed || revision !== sessionState.bugsRevision) return;
+              console.error("Failed to refresh dashboard bugs:", error);
+              sessionState.bugs = {
+                bugs: sessionState.bugs?.bugs ?? [], label: sessionState.bugs?.label ?? "",
+                stale: true, error: getErrorMessage(error),
+              };
+              bugsLoading = false;
+              publish();
+            }
+          });
+        }, EDITOR_TRANSITION_DELAY_MS);
+      }
+      publish();
     };
     const refreshProjectHealth = () => {
       const revision = ++sessionState.projectHealthRevision;
@@ -642,6 +706,7 @@ export class DocumentationPanelProvider implements vscode.WebviewViewProvider {
       projectHealthCache.invalidateSource(uri.fsPath);
       if (linksChanged) projectHealthCache.invalidateLinks(uri.fsPath);
       refreshProjectHealth();
+      refreshBugs();
       if (
         refreshProperties &&
         sessionState.cachedPropertiesState.propertiesFile
@@ -793,6 +858,7 @@ export class DocumentationPanelProvider implements vscode.WebviewViewProvider {
               srcRoots,
             ]);
             if (sourceRootsKey !== watchedSourceRoots) {
+              sessionState.bugs = undefined;
               watchedSourceRoots = sourceRootsKey;
               projectHealthCache.clear();
               for (const watcher of sourceWatchers) watcher.dispose();
@@ -806,6 +872,7 @@ export class DocumentationPanelProvider implements vscode.WebviewViewProvider {
                 const invalidateSource = (uri: vscode.Uri) => {
                   projectHealthCache.invalidateSource(uri.fsPath);
                   refreshProjectHealth();
+                  refreshBugs();
                   const active = vscode.window.activeTextEditor?.document;
                   if (
                     active?.uri.scheme === "file" &&
@@ -820,6 +887,7 @@ export class DocumentationPanelProvider implements vscode.WebviewViewProvider {
                 return watcher;
               });
               refreshProjectHealth();
+              refreshBugs();
             }
             if (sessionState.settingsTab && view.visible) {
               try {
@@ -851,6 +919,11 @@ export class DocumentationPanelProvider implements vscode.WebviewViewProvider {
 
     const interval = setInterval(() => {
       if (!view.visible) return;
+      if (sessionState.bugs?.checkedAt !== undefined && !sessionState.bugs.stale &&
+          Date.now() - sessionState.bugs.checkedAt >= GITHUB_BUG_CACHE_DURATION_MS) {
+        sessionState.bugs = { ...sessionState.bugs, stale: true };
+        publish();
+      }
       if (rootCompletionError && rootCache && rootRetryCache !== rootCache) {
         const cache = rootCache;
         rootRetryCache = cache;
@@ -865,6 +938,14 @@ export class DocumentationPanelProvider implements vscode.WebviewViewProvider {
     }, 1000);
     const stopSyncUpdates = onDidChangeFileEvents(() => {
       if (hasActiveFileEvents()) {
+        if (bugsLoading && !bugsPending) {
+          sessionState.bugsRevision++;
+          bugsPending = true;
+        }
+        if (bugsTimer) {
+          clearTimeout(bugsTimer);
+          bugsTimer = undefined;
+        }
         if (projectHealthLoading && !projectHealthPending) {
           sessionState.projectHealthRevision++;
           projectHealthAbort?.abort();
@@ -875,6 +956,7 @@ export class DocumentationPanelProvider implements vscode.WebviewViewProvider {
           projectHealthTimer = undefined;
         }
       } else {
+        if (bugsPending) refreshBugs();
         if (projectHealthPending) refreshProjectHealth();
         if (syncPropertiesRefreshPending) {
           syncPropertiesRefreshPending = false;
@@ -928,11 +1010,15 @@ export class DocumentationPanelProvider implements vscode.WebviewViewProvider {
       }),
       new vscode.Disposable(stopSyncUpdates),
       new vscode.Disposable(stopDocumentationWatcherUpdates),
+      onDidChangeGitHubBugIssues((root) => {
+        if (!disposed && root === projectRoot && !bugsLoading) refreshBugs();
+      }),
       new vscode.Disposable(onDidChangeEditorDocument(refreshActiveDocument)),
       new vscode.Disposable(() => rootWatcher?.dispose()),
       new vscode.Disposable(() => {
         if (projectHealthTimer) clearTimeout(projectHealthTimer);
         projectHealthAbort?.abort();
+        if (bugsTimer) clearTimeout(bugsTimer);
         for (const watcher of sourceWatchers) watcher.dispose();
       }),
       view.onDidChangeVisibility(() => {
@@ -956,6 +1042,7 @@ export class DocumentationPanelProvider implements vscode.WebviewViewProvider {
         ) {
           projectHealthCache.invalidateSource(document.uri.fsPath);
           refreshProjectHealth();
+          refreshBugs();
         }
         if (hasActiveFileEvents()) syncPropertiesRefreshPending = true;
         else update(true);
@@ -969,6 +1056,7 @@ export class DocumentationPanelProvider implements vscode.WebviewViewProvider {
           invalidateHealthIndex();
           projectHealthCache.clear();
           refreshProjectHealth();
+          refreshBugs();
           update(true);
         } else if (event.affectsConfiguration("workbench.editorAssociations")) {
           update(true);
@@ -991,6 +1079,7 @@ export class DocumentationPanelProvider implements vscode.WebviewViewProvider {
           getAccountName,
           postErrorResult,
           refreshRoot,
+          refreshBugs,
           auditHealthFinding: (source, markdown, content) => {
             invalidateHealthIndex();
             return getDocumentHealth(source, markdown, content);
@@ -1050,6 +1139,7 @@ function handleWebviewMessage(
     refreshRoot,
     auditHealthFinding,
     refreshHealthFinding,
+    refreshBugs,
   } = context;
 
   if (
@@ -1091,6 +1181,44 @@ function handleWebviewMessage(
         console.error("Failed to queue full documentation sync:", error);
         await postErrorResult("syncAllResult", error);
       });
+    return;
+  }
+
+  if (message.type === "refreshBugs") {
+    refreshBugs(true);
+    return;
+  }
+
+  if (message.type === "openBug") {
+    if (!("index" in message) || typeof message.index !== "number" || !Number.isInteger(message.index) ||
+        !("location" in message) || typeof message.location !== "number" || !Number.isInteger(message.location) ||
+        !("target" in message) || (message.target !== "source" && message.target !== "documentation" && message.target !== "github"))
+      return;
+    const bug = "revision" in message && message.revision === state.bugsRevision
+      ? state.bugs?.bugs[message.index] : undefined;
+    const location = bug?.locations[message.location];
+    const target = message.target;
+    void (async () => {
+      try {
+        if (!bug) throw new Error("This bug is no longer available. Refresh the dashboard and try again.");
+        if (target === "github") {
+          if (!bug.issueUrl || !(await vscode.env.openExternal(vscode.Uri.parse(bug.issueUrl))))
+            throw new Error("The GitHub issue could not be opened.");
+        } else {
+          const file = target === "source" ? location?.sourcePath : location?.documentationPath;
+          const root = target === "source" ? projectRoot : docRoot;
+          if (!file || !isInsideRoot(root, file)) throw new Error("The bug location is no longer available.");
+          const document = await vscode.workspace.openTextDocument(vscode.Uri.file(file));
+          const line = target === "source" ? location?.sourceLine : location?.documentationLine;
+          const position = new vscode.Position(Math.max(0, Math.min(line ?? 0, document.lineCount - 1)), 0);
+          await vscode.window.showTextDocument(document, { selection: new vscode.Range(position, position) });
+        }
+        await view.webview.postMessage({ type: "openResult", success: true });
+      } catch (error) {
+        console.error("Failed to open dashboard bug:", error);
+        await postErrorResult("openResult", error);
+      }
+    })();
     return;
   }
 
@@ -1396,10 +1524,7 @@ function handleWebviewMessage(
                 vscode.Uri.file(pair.sourcePath),
               );
         const currentPair = await getActiveDocumentPair();
-        if (
-          currentPair?.markdownPath !== filePath ||
-          currentPair.sourcePath !== pair.sourcePath
-        )
+        if (!matchesDocumentPair(currentPair, pair.sourcePath, filePath))
           throw new Error("The active file changed. Refresh the panel.");
         await syncFileDocumentation(source);
         await view.webview.postMessage({
@@ -1463,10 +1588,7 @@ function handleWebviewMessage(
             "The component suggestion changed. Refresh the panel.",
           );
         const currentPair = await getActiveDocumentPair();
-        if (
-          currentPair?.markdownPath !== filePath ||
-          currentPair.sourcePath !== pair.sourcePath
-        )
+        if (!matchesDocumentPair(currentPair, pair.sourcePath, filePath))
           throw new Error("The active file changed.");
         const cancelled = accept
           ? await saveProperties(filePath, { componentType: suggestion })
@@ -1748,7 +1870,7 @@ async function getActivePropertiesState(
     }
 
     const parsed: unknown = YAML.parse(match[1]);
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    if (!isRecord(parsed)) {
       state.propertiesError = "The YAML frontmatter must contain an object.";
       return state;
     }
@@ -1897,9 +2019,7 @@ function isPropertyValues(
   value: unknown,
 ): value is Record<string, DocPropertyValue> {
   return (
-    !!value &&
-    typeof value === "object" &&
-    !Array.isArray(value) &&
+    isRecord(value) &&
     Object.values(value).every(isUntypedDocPropertyValue)
   );
 }
@@ -1915,9 +2035,7 @@ function isDocPropertyDefinition(
   value: unknown,
 ): value is DocPropertyDefinition {
   return (
-    !!value &&
-    typeof value === "object" &&
-    !Array.isArray(value) &&
+    isRecord(value) &&
     validateDocPropertyDefinition(name, value) === undefined
   );
 }
@@ -1975,11 +2093,11 @@ async function saveProperties(
   if (!match) throw new Error("The Markdown file has no YAML frontmatter.");
 
   const current: unknown = YAML.parse(match[1]);
-  if (!current || typeof current !== "object" || Array.isArray(current)) {
+  if (!isRecord(current)) {
     throw new Error("The YAML frontmatter must contain an object.");
   }
 
-  const currentProps = current as Record<string, unknown>;
+  const currentProps = current;
   const documentDefinitions = readDocumentPropertyDefinitions(
     markdown.slice(match[0].length),
   );
@@ -2066,6 +2184,7 @@ async function saveProperties(
     `---\n${YAML.stringify(updatedProperties, YAML_HEADER_OPTIONS)}---` +
     markdown.slice(match[0].length);
   let verifyTemplate: (() => Promise<void>) | undefined;
+  let recordDependencies: ((markdown: string) => void) | undefined;
   let linkUpdates: ObsidianLinkUpdate | undefined;
   if (
     typeof values.componentType === "string" &&
@@ -2091,6 +2210,7 @@ async function saveProperties(
       throw new Error("Link update cancelled; no changes were saved.");
     updatedMarkdown = linkUpdates.markdown;
     verifyTemplate = updatedTemplate.verifyTemplate;
+    recordDependencies = updatedTemplate.recordDependencies;
   }
   if (newProperty) {
     const updatedMatch = FRONT_MATTER_REGEX.exec(updatedMarkdown);
@@ -2124,8 +2244,7 @@ async function saveProperties(
     const activeDocument = getActiveDocumentIdentity();
     if (
       root !== docRoot ||
-      currentPair?.markdownPath !== targetPath ||
-      currentPair.sourcePath !== pair.sourcePath
+      !matchesDocumentPair(currentPair, pair.sourcePath, targetPath)
     ) {
       throw new Error("The active file changed. Reload the properties.");
     }
@@ -2149,4 +2268,5 @@ async function saveProperties(
     verifyBeforeWrite,
   );
   await linkUpdates?.writeLinks();
+  recordDependencies?.(updatedMarkdown);
 }

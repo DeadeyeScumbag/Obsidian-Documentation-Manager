@@ -4,10 +4,19 @@ import { act, fireEvent, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
 vi.mock("../src/views/components/ActivityPanel", () => ({
-  ActivityPanel: ({ onOpenHealthFinding, actionStatus }: {
-    onOpenHealthFinding: (index: number) => void; actionStatus: string;
+  ActivityPanel: ({ onRefreshBugs, onOpenBug }: {
+    onRefreshBugs: () => void;
+    onOpenBug: (index: number, location: number, target: "source") => void;
   }) => createElement("div", null,
-    createElement("button", { onClick: () => onOpenHealthFinding(0) }, "Issue"),
+    createElement("button", { onClick: onRefreshBugs }, "Refresh bugs"),
+    createElement("button", { onClick: () => onOpenBug(0, 1, "source") }, "Open bug")),
+}));
+vi.mock("../src/views/components/DocHealthPanel", () => ({
+  DocHealthPanel: ({ onOpenFinding, onOpenFile, actionStatus, hidden }: {
+    onOpenFinding: (index: number) => void; onOpenFile: (index: number) => void; actionStatus: string; hidden: boolean;
+  }) => createElement("div", { hidden },
+    createElement("button", { onClick: () => onOpenFinding(0) }, "Issue"),
+    createElement("button", { onClick: () => onOpenFile(0) }, "Health file"),
     createElement("span", { role: "status" }, actionStatus)),
 }));
 vi.mock("../src/views/components/SettingsPanel", () => ({ SettingsPanel: () => null }));
@@ -34,13 +43,18 @@ it("requests an editor tab and reports generation results", async () => {
   vi.stubGlobal("acquireVsCodeApi", () => ({ postMessage }));
   document.body.innerHTML = '<div id="root"></div>';
   await act(async () => { await import("../src/views/documentationPanelApp"); });
+  expect(screen.getByRole("tab", { name: "Bugs" }).textContent).toBe("Bugs");
+  fireEvent.click(screen.getByRole("tab", { name: "Doc Health" }));
+  expect(screen.getByRole("tab", { name: "Doc Health" }).getAttribute("aria-selected")).toBe("true");
   const receive = (data: object) => act(() => {
     window.dispatchEvent(new MessageEvent("message", { data }));
   });
   receive({ type: "state", state: {
     watcher: { status: "stopped" }, documentationWatcher: { status: "stopped" },
-    pendingFiles: [], settingGroups: [], componentKinds: [], documentHealthRevision: 7,
+    pendingFiles: [], settingGroups: [], componentKinds: [], documentHealthRevision: 7, projectHealthRevision: 5,
   } });
+  fireEvent.click(screen.getByText("Health file"));
+  expect(postMessage).toHaveBeenCalledWith({ type: "openProjectHealthFile", index: 0, revision: 5 });
   fireEvent.click(screen.getByText("Issue"));
   expect(postMessage).toHaveBeenCalledWith({ type: "openHealthFinding", index: 0, requestId: 1, revision: 7 });
   receive({ type: "healthFindingOpenResult", requestId: 2, success: false, error: "Stale result." });
@@ -50,7 +64,7 @@ it("requests an editor tab and reports generation results", async () => {
   receive({ type: "state", state: {
     watcher: { status: "stopped" }, documentationWatcher: { status: "stopped" },
     pendingFiles: [], settingGroups: [], componentKinds: [], documentHealthRevision: 8,
-    documentHealth: { findings: [{ target: { kind: "document" } }] },
+    documentHealth: { findings: [{ category: "document", filePath: "/docs/file.md", line: 0, destination: "", message: "Missing document", target: { kind: "document", markdownPath: "/docs/file.md" } }] },
   } });
   fireEvent.click(screen.getByText("Issue"));
   expect(screen.getByText("Generating documentation…")).toBeTruthy();
@@ -61,4 +75,36 @@ it("requests an editor tab and reports generation results", async () => {
   receive({ type: "healthFindingOpenResult", requestId: 3, success: false, error: "Template unavailable." });
   expect(screen.getByText("Template unavailable.")).toBeTruthy();
   expect(screen.queryByRole("dialog")).toBeNull();
+  receive({ type: "state", state: {
+    watcher: { status: "stopped" }, documentationWatcher: { status: "stopped" },
+    pendingFiles: [], settingGroups: [], componentKinds: [], bugsRevision: 9,
+  } });
+  fireEvent.click(screen.getByText("Refresh bugs"));
+  expect(postMessage).toHaveBeenCalledWith({ type: "refreshBugs" });
+  fireEvent.click(screen.getByText("Open bug"));
+  expect(postMessage).toHaveBeenCalledWith({ type: "openBug", index: 0, location: 1, target: "source", revision: 9 });
+  const bug = { key: "local", title: "Bug", descriptions: [], status: "local", locations: [] };
+  const state = {
+    watcher: { status: "stopped" }, documentationWatcher: { status: "stopped" },
+    pendingFiles: [], settingGroups: [], componentKinds: [],
+  };
+  receive({ type: "state", state: { ...state, bugs: { label: "bug", stale: false, bugs: [bug, { ...bug, key: "other" }] } } });
+  expect(screen.getByRole("tab", { name: "Bugs, 2 active bugs" }).textContent).toBe("Bugs2");
+  receive({ type: "state", state: { ...state, bugs: { label: "bug", stale: false, bugs: [bug] } } });
+  expect(screen.getByRole("tab", { name: "Bugs, 1 active bug" }).textContent).toBe("Bugs1");
+  receive({ type: "state", state: { ...state, bugs: { label: "bug", stale: false, bugs: [] } } });
+  const emptyTab = screen.getByRole("tab", { name: "Bugs, 0 active bugs" });
+  expect(emptyTab.textContent).toBe("Bugs");
+  expect(emptyTab.querySelector(".tab-count-badge")).toBeNull();
+  const projectFinding = { category: "link", filePath: "/docs/other.md", line: 0, destination: "", message: "Broken link", target: { kind: "link", format: "markdown", occurrence: 0 } };
+  const documentFinding = { ...projectFinding, category: "example", filePath: "/docs/file.md", message: "Missing example" };
+  const projectHealth = { score: 50, sourceCount: 1, files: [{ filePath: "/docs/other.md", label: "other.md", line: 0, issueCount: 1, findings: [projectFinding] }] };
+  receive({ type: "state", state: { ...state, projectHealth } });
+  expect(screen.getByRole("tab", { name: "Doc Health" }).querySelector(".health-count-badge")).toBeNull();
+  receive({ type: "state", state: { ...state, projectHealth, documentHealth: { score: 50, pairedDocument: true, checks: [], findings: [documentFinding] } } });
+  const healthTab = screen.getByRole("tab", { name: "Doc Health, 1 issue, info severity" });
+  expect(healthTab.textContent).toBe("Doc Health1");
+  expect(healthTab.querySelector(".health-count-badge")?.getAttribute("data-health-tone")).toBe("info");
+  receive({ type: "state", state: { ...state, projectHealth, documentHealth: { score: 100, pairedDocument: true, checks: [], findings: [] } } });
+  expect(screen.getByRole("tab", { name: "Doc Health" }).querySelector(".health-count-badge")).toBeNull();
 });

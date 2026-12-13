@@ -39,6 +39,10 @@ import {
   saveSyncSnapshot,
   takeSyncSnapshot,
 } from "../src/commands/startupSync";
+import {
+  restoreFunctionBugDependencies,
+  setFunctionBugDependencies,
+} from "../src/fileSync/fileParsing/functionBugDependencies";
 
 class MemoryMemento implements vscode.Memento {
   private readonly values = new Map<string, unknown>();
@@ -63,6 +67,7 @@ describe("source sync snapshots", () => {
   beforeEach(() => {
     mocks.hashes.clear();
     mocks.imports.clear();
+    restoreFunctionBugDependencies([]);
     mocks.templateHash = "template-v1";
     mocks.config = { docRoot: "docs" };
     mocks.readdir
@@ -88,10 +93,22 @@ describe("source sync snapshots", () => {
       fingerprint,
       hashes: [["src/file.ts", "source-hash"]],
       dependencies: [["src/file.ts", ["src/dependency.ts"]]],
+      functionBugDependencies: [],
     });
+
     await expect(
       takeSyncSnapshot(storage, "/workspace"),
     ).resolves.toBeUndefined();
+  });
+
+  it("persists function bug dependencies for later caller refreshes", async () => {
+    const storage = new MemoryMemento();
+    setFunctionBugDependencies("src/caller.ts", ["src/target.ts"]);
+    await saveSyncSnapshot(storage, "/workspace", "fingerprint");
+    const snapshot = await takeSyncSnapshot(storage, "/workspace");
+    expect(snapshot?.functionBugDependencies).toEqual([
+      ["src/caller.ts", ["src/target.ts"]],
+    ]);
   });
 
   it("invalidates the fingerprint when templates or settings change", async () => {
@@ -186,7 +203,7 @@ describe("source sync snapshots", () => {
       .update(
         JSON.stringify({
           version: "1.0.0",
-          syncBehaviorRevision: 4,
+          syncBehaviorRevision: 6,
           config: mocks.config,
           hashes: [
             ["/workspace/package.json", "manifest-v1"],
@@ -241,6 +258,26 @@ describe("source sync snapshots", () => {
       ).resolves.toBeUndefined();
       expect(warn).toHaveBeenCalledOnce();
       expect(storage.keys()).toEqual([]);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it.each([
+    { entry: ["src/file.ts"] },
+    { entry: ["src/file.ts", 1] },
+    { entry: ["src/file.ts", "hash", "extra"] },
+  ])("rejects malformed stored hash entries", async ({ entry }) => {
+    const storage = new MemoryMemento();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    await storage.update("syncSnapshot:/workspace", {
+      fingerprint: "fingerprint",
+      hashes: [entry],
+      dependencies: [],
+    });
+    try {
+      await expect(takeSyncSnapshot(storage, "/workspace")).resolves.toBeUndefined();
+      expect(warn).toHaveBeenCalledOnce();
     } finally {
       warn.mockRestore();
     }

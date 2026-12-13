@@ -35,6 +35,30 @@ const parsedLinks = new Map<
 >();
 let parsedLinksRoot: string | undefined;
 
+function mayReferenceDocument(
+  content: string,
+  documentPath: string,
+  aliases: readonly string[],
+): boolean {
+  const names = [path.basename(documentPath).replace(/\.md$/i, ""), ...aliases]
+    .map((name) => name.toLowerCase());
+  const lower = content.toLowerCase();
+  if (names.some((name) => lower.includes(name))) return true;
+  if (!/%[0-9a-f]{2}/i.test(content)) return false;
+  let invalidEncoding = false;
+  const decoded = content.replace(/(?:%[0-9a-f]{2})+/gi, (encoded) => {
+    try {
+      return decodeURIComponent(encoded);
+    } catch (error) {
+      if (!(error instanceof URIError)) throw error;
+      invalidEncoding = true;
+      return encoded;
+    }
+  });
+  const lowered = decoded.toLowerCase();
+  return invalidEncoding || names.some((name) => lowered.includes(name));
+}
+
 export interface ObsidianLinkUpdate {
   markdown: string;
   verify: () => Promise<void>;
@@ -173,12 +197,31 @@ export async function prepareObsidianLinkUpdates(
         index === 0 && file !== documentPath
           ? parsedLinks.get(file)
           : undefined;
+      if (
+        file !== documentPath &&
+        cached?.content !== input &&
+        !mayReferenceDocument(input, documentPath, aliases)
+      )
+        continue;
       const inputLinks =
         cached?.content === input ? cached.links : obsidianLinks(input);
       if (index === 0 && file !== documentPath && cached?.content !== input) {
         parsedLinks.set(file, { content: input, links: inputLinks });
       }
+      const generatedBugBlocks = [
+        ...input.matchAll(
+          /<!-- odm:function-bugs:[a-f0-9]{64} -->[\s\S]*?<!-- \/odm:function-bugs -->/g,
+        ),
+      ];
       for (const link of inputLinks) {
+        if (
+          generatedBugBlocks.some(
+            (block) =>
+              link.start >= block.index &&
+              link.end <= block.index + block[0].length,
+          )
+        )
+          continue;
         const destination = linkTargetsDocument(
           link,
           file,

@@ -1,8 +1,10 @@
-import { Node, SyntaxKind } from "ts-morph";
+import { SyntaxKind } from "ts-morph";
 import type { JSDoc, JSDocTag, SourceFile } from "ts-morph";
 import type { DocumentationFindingTarget } from "../markdown/documentationHealth";
+import { getLineEnding } from "../../lineEnding";
 import {
-  getExportedFunctions,
+  getFunctionAtOffset,
+  getFunctionJsDocDeclaration,
   getFunctionJsDocs,
   getJsDocParameterName,
 } from "./functionDeclarations";
@@ -25,10 +27,10 @@ export interface JsDocFindingEdit {
 
 /**
  * Resolves a missing JSDoc field to a safe insertion in the audited source.
- * @param sourceFile
- * @param content
- * @param target
- * @returns
+ * @param sourceFile The source file containing the function to analyze.
+ * @param content The full text content of the source file.
+ * @param target The specific JSDoc finding target to resolve.
+ * @returns The edit information to safely insert the missing JSDoc field.
  * @environment Needs review. Observed imports: `./functionDeclarations`, `./jsDocHealth`, `ts-morph`.
  */
 export function resolveJsDocFindingEdit(
@@ -38,13 +40,13 @@ export function resolveJsDocFindingEdit(
 ): JsDocFindingEdit {
   if (sourceFile.getFullText() !== content)
     throw new Error("The source changed. Refresh the health report.");
-  const matches = getExportedFunctions(sourceFile, true).filter(
-    ({ name, node }) =>
-      name === target.functionName && node.getStart() === target.sourceOffset,
+  const node = getFunctionAtOffset(
+    sourceFile,
+    target.functionName,
+    target.sourceOffset,
   );
-  if (matches.length !== 1)
+  if (!node)
     throw new Error("The function changed. Refresh the health report.");
-  const node = matches[0].node;
   const docs = getFunctionJsDocs(node);
   let tag: JSDocTag | undefined;
   if (target.field === "description") {
@@ -79,7 +81,7 @@ export function resolveJsDocFindingEdit(
     tag = tags[0];
   }
 
-  const lineEnding = content.includes("\r\n") ? "\r\n" : "\n";
+  const lineEnding = getLineEnding(content);
   const doc = tag?.getFirstAncestorByKind(SyntaxKind.JSDoc) ?? docs.at(-1);
   const indentationAt = (offset: number) =>
     content
@@ -137,13 +139,7 @@ export function resolveJsDocFindingEdit(
 
   if (doc) return insertTag(doc, content, tagName, lineEnding, indent, format);
 
-  const variable = node.getParentIfKind(SyntaxKind.VariableDeclaration);
-  const statement = variable?.getVariableStatement();
-  const declaration =
-    Node.isFunctionDeclaration(node) || Node.isMethodDeclaration(node)
-      ? node
-      : (node.getParentIfKind(SyntaxKind.PropertyDeclaration) ??
-        (statement?.getDeclarations().length === 1 ? statement : variable));
+  const declaration = getFunctionJsDocDeclaration(node);
   if (!declaration)
     throw new Error("The function cannot be safely documented.");
   const start = declaration.getStart();

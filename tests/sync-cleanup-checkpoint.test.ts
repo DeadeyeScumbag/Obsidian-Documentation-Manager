@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
   imports: new Map<string, Set<string>>(),
   timers: new Map<string, ReturnType<typeof setTimeout>>(),
   refresh: vi.fn(),
+  refreshCallers: vi.fn(),
   deleteKnownFile: vi.fn(),
   deleteKnownHash: vi.fn(),
 }));
@@ -12,13 +13,18 @@ vi.mock("../src/config", () => ({
   CLEANUP_DEBOUNCE_MS: 100,
   directImportsByFile: mocks.imports,
   docRoot: "/workspace/docs",
+  projectRoot: "/workspace",
 }));
 vi.mock("../src/fileSync/fileSystem", () => ({
   remove: async () => true,
   targType: async () => undefined,
+  refreshFunctionBugCallers: mocks.refreshCallers,
 }));
 vi.mock("../src/fileSync/fileParsing", () => ({
   refreshWhereUsedField: mocks.refresh,
+}));
+vi.mock("../src/fileSync/tsParsing", () => ({
+  refreshSourceAcrossProjects: vi.fn(),
 }));
 vi.mock("../src/fileSync/scheduling", () => ({
   isAcceptingEvents: true,
@@ -34,6 +40,10 @@ vi.mock("../src/fileSync/paths", () => ({
 }));
 
 import { executeCleanup } from "../src/fileSync/scheduling/cleanup";
+import {
+  removeFunctionBugDependencies,
+  setFunctionBugDependencies,
+} from "../src/fileSync/fileParsing/functionBugDependencies";
 
 describe("cleanup before checkpointing", () => {
   beforeEach(() => {
@@ -82,6 +92,19 @@ describe("cleanup before checkpointing", () => {
     } finally {
       clearTimeout(timer);
       log.mockRestore();
+    }
+  });
+
+  it("refreshes callers after a documented source is removed", async () => {
+    setFunctionBugDependencies("src/caller.ts", ["src/file.ts"]);
+    const timer = setTimeout(() => undefined, 60_000);
+    mocks.timers.set("src/file.ts", timer);
+    try {
+      await executeCleanup("src/file.ts", "file", timer);
+      expect(mocks.refreshCallers).toHaveBeenCalledWith(["src/caller.ts"]);
+    } finally {
+      removeFunctionBugDependencies(["src/caller.ts"]);
+      clearTimeout(timer);
     }
   });
 });

@@ -48,6 +48,7 @@ vi.mock("../src/fileSync/indexing", () => ({
 
 import {
   getCurrentFileEvent,
+  forcePendingFileEvent,
   getPendingFileEvents,
   hasActiveFileEvents,
   onDidChangeFileEvents,
@@ -164,6 +165,23 @@ describe("file event queue", () => {
     expect(mocks.deleteKnownHash.mock.invocationCallOrder[0]).toBeLessThan(
       mocks.handleFile.mock.invocationCallOrder[1],
     );
+  });
+
+  it("forces an already queued caller refresh without adding another event", async () => {
+    let finish!: () => void;
+    mocks.handleFile.mockImplementationOnce(
+      () => new Promise<void>((resolve) => { finish = resolve; }),
+    );
+    const active = queueFileEvent("src/active.ts", makeStats(1, 2));
+    await vi.waitFor(() => expect(mocks.handleFile).toHaveBeenCalledOnce());
+    const caller = queueFileEvent("src/caller.ts", makeStats(1, 3));
+    expect(forcePendingFileEvent("src/caller.ts")).toBe(true);
+    expect(forcePendingFileEvent("src/absent.ts")).toBe(false);
+    expect(getPendingFileEvents()).toEqual(["src/caller.ts"]);
+    finish();
+    await Promise.all([active, caller]);
+    expect(mocks.deleteKnownHash).toHaveBeenCalledWith("src/caller.ts");
+    expect(mocks.handleFile).toHaveBeenCalledTimes(2);
   });
 
   it("keeps same-path events on opposite sides of a cleanup task", async () => {

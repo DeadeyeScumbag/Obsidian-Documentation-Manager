@@ -74,6 +74,7 @@ describe("VSIX dependency packaging", () => {
       ["css-tree", "cjs/index.cjs"],
       ["mdn-data", "css/properties.json"],
       ["source-map-js", "source-map.js"],
+      ["highlight.js", "lib/core.js"],
       ["react", "cjs/react.production.js"],
       ["react-dom", "cjs/react-dom-client.production.js"],
       ["scheduler", "cjs/scheduler.production.js"],

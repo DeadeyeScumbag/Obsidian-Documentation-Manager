@@ -3,8 +3,15 @@ import MarkdownIt from "markdown-it";
 import { Markdown } from "@tiptap/markdown";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
+import hljs from "highlight.js/lib/core";
+import javascript from "highlight.js/lib/languages/javascript";
+import typescript from "highlight.js/lib/languages/typescript";
+import xml from "highlight.js/lib/languages/xml";
 
 const markdown = new MarkdownIt({ html: true });
+hljs.registerLanguage("javascript", javascript);
+hljs.registerLanguage("typescript", typescript);
+hljs.registerLanguage("xml", xml);
 
 function markdownStructure(value: string): string {
   const tokens = markdown.parse(value, {});
@@ -35,8 +42,12 @@ function hasWikiLink(value: string): boolean {
 }
 
 interface HealthIssueEditorProps {
-  title: string;
+  description?: string;
+  exampleLabel?: string;
+  expectedExample?: string;
   content: string;
+  functionSource?: string;
+  functionLanguage?: "javascript" | "typescript";
   busy?: boolean;
   error?: string;
   unsupportedReason?: string;
@@ -45,30 +56,44 @@ interface HealthIssueEditorProps {
 }
 
 /**
- *
- * @param param1
- * @param param1.title
- * @param param1.content
- * @param param1.busy
- * @param param1.error
- * @param param1.unsupportedReason
- * @param param1.onSave
- * @param param1.onCancel
- * @returns
+ * Renders the health issue editor, allowing users to view and edit issue content, with optional function source highlighting and validation for unsupported content.
+ * @param param1 The props object.
+ * @param param1.description What the health issue means and what needs to be added.
+ * @param param1.exampleLabel The label for the expected text example.
+ * @param param1.expectedExample An example of the expected documentation text.
+ * @param param1.content The content of the health issue in markdown format.
+ * @param param1.functionSource The source code of the related function, if any.
+ * @param param1.functionLanguage The programming language of the function source.
+ * @param param1.busy Whether the editor is in a busy state.
+ * @param param1.error The error message, if any.
+ * @param param1.unsupportedReason The reason why the content is unsupported, if any.
+ * @param param1.onSave Callback to save the edited content.
+ * @param param1.onCancel Callback to cancel the editing.
+ * @returns The rendered health issue editor component.
  * @environment Needs review. Observed imports: `react`, `@tiptap/react`, `@tiptap/starter-kit`, `@tiptap/markdown`.
  */
 export function HealthIssueEditor({
-  title,
+  description,
+  exampleLabel = "Expected Markdown example",
+  expectedExample,
   content,
+  functionSource,
+  functionLanguage = "typescript",
   busy = false,
   error,
   unsupportedReason,
   onSave,
   onCancel,
 }: HealthIssueEditorProps) {
-  const titleId = useId();
+  const linkId = useId();
   const [link, setLink] = useState("");
   const [linkError, setLinkError] = useState("");
+  const highlightedSource = useMemo(
+    () => functionSource === undefined
+      ? undefined
+      : hljs.highlight(functionSource, { language: functionLanguage }).value,
+    [functionSource, functionLanguage],
+  );
   const editor = useEditor(
     {
       extensions: [
@@ -113,11 +138,27 @@ export function HealthIssueEditor({
   const disabled = busy || !editor || Boolean(unsupported);
 
   return (
-    <main
-      className="health-editor-panel"
-      aria-labelledby={titleId}
-    >
-      <h2 id={titleId}>{title}</h2>
+    <main className="health-editor-panel native-scrollbar">
+      {description && (
+        <section className="health-editor-description" aria-label="Issue description">
+          <h3>Issue description</h3>
+          <p>{description}</p>
+        </section>
+      )}
+      {expectedExample && (
+        <section className="health-editor-example" aria-label={exampleLabel}>
+          <h3>{exampleLabel}</h3>
+          <pre className="native-scrollbar"><code>{expectedExample}</code></pre>
+        </section>
+      )}
+      {functionSource !== undefined && (
+        <>
+          <pre className="health-editor-source native-scrollbar" role="region" aria-label="Function source" tabIndex={0}>
+            <code dangerouslySetInnerHTML={{ __html: highlightedSource ?? "" }} />
+          </pre>
+          <hr className="health-editor-source-divider" />
+        </>
+      )}
       {unsupported && (
         <p className="error" role="alert">
           {unsupportedReason ??
@@ -161,9 +202,9 @@ export function HealthIssueEditor({
         ))}
       </div>
       <div className="health-editor-link">
-        <label htmlFor={`${titleId}-link`}>Link destination</label>
+        <label htmlFor={`${linkId}-link`}>Link destination</label>
         <input
-          id={`${titleId}-link`}
+          id={`${linkId}-link`}
           value={link}
           disabled={disabled}
           onChange={(event) => {
@@ -202,7 +243,7 @@ export function HealthIssueEditor({
           {linkError}
         </p>
       )}
-      <EditorContent editor={editor} className="health-editor-content" />
+      <EditorContent editor={editor} className="health-editor-content native-scrollbar" />
       {error && (
         <p className="error" role="alert">
           {error}

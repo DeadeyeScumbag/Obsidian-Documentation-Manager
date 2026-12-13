@@ -1,0 +1,51 @@
+html {
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
+}
+
+.overlay-scrollbar {
+  position: fixed;
+  z-index: 4;
+  right: 0;
+  width: 10px;
+  opacity: 0;
+  touch-action: none;
+  transition: opacity 250ms linear;
+}
+
+.overlay-scrollbar.visible,
+.overlay-scrollbar:hover,
+.overlay-scrollbar:focus-visible,
+.overlay-scrollbar:active {
+  opacity: 1;
+}
+
+.overlay-scrollbar:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: -1px;
+}
+
+.overlay-scrollbar-thumb {
+  position: absolute;
+  right: 0;
+  width: 50%;
+  border-radius: 5px;
+  background: var(--vscode-scrollbarSlider-background);
+}
+
+.overlay-scrollbar:hover .overlay-scrollbar-thumb {
+  background: var(--vscode-scrollbarSlider-hoverBackground);
+}
+
+.overlay-scrollbar:active .overlay-scrollbar-thumb {
+  background: var(--vscode-scrollbarSlider-activeBackground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay-scrollbar {
+    transition: none;
+  }
+}

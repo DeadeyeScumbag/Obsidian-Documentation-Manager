@@ -1,8 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { isSourceEntryRoot } from "../config/sourceEntries";
-import { createHash } from "node:crypto";
 import * as vscode from "vscode";
+import { hashContent } from "../hashContent";
+import { isRecord } from "../isRecord";
 import { getWatcherConfig, INCLUDE_NON_EXPORTED_FUNCTIONS } from "../config";
 import {
   calculateDocumentationHealthScore,
@@ -507,24 +508,6 @@ interface ProjectHealthSnapshot {
 }
 
 const PROJECT_HEALTH_CACHE_REVISION = 5;
-
-/**
- * Computes a SHA-256 hash for cached content.
- * @param content The content to hash.
- * @returns The hexadecimal hash.
- */
-function hashContent(content: string | Buffer): string {
-  return createHash("sha256").update(content).digest("hex");
-}
-
-/**
- * Checks whether a value is a non-array object.
- * @param value The value to inspect.
- * @returns Whether the value is a record.
- */
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
-}
 
 /**
  * Validates the shared location fields of a cached finding.

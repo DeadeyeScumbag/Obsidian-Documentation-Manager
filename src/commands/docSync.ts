@@ -34,6 +34,11 @@ import {
   refreshDocumentationRootIndexes,
 } from "../fileSync/markdown";
 import { getDirectDependencies } from "../fileSync/fileParsing";
+import {
+  getFunctionBugDependents,
+  removeFunctionBugDependencies,
+  restoreFunctionBugDependencies,
+} from "../fileSync/fileParsing/functionBugDependencies";
 import { isMissingFileError } from "../fileSync/errorHandling";
 import { getSourceFile } from "../fileSync/tsParsing";
 import type { SyncSnapshot } from "./startupSync";
@@ -55,6 +60,7 @@ const MAX_CONCURRENT_FILE_READS = 8;
  * Completes missing JSDoc and queues the saved source file for synchronization.
  * @param document The text document representing the source file to synchronize.
  * @returns The relative path of the synchronized source file.
+ * @bug The function may throw errors if the active file is not a non-ignored source file under a configured source root or if the file cannot be saved.
  * @environment Needs review. Observed imports: `../config`, `../fileSync/paths`, `../fileSync/fileWatchers`, `./jsDocEdits`, `../fileSync/scheduling`, `../fileSync/fileSystem`, `../fileSync/indexing`.
  */
 export async function syncFileDocumentation(
@@ -98,6 +104,7 @@ export async function syncFileDocumentation(
  * Optionally generates JSDoc comments before queueing synchronization and updates the documentation indexes.
  * @param generateJsDoc Whether to generate JSDoc comments for the source files before synchronization.
  * @returns The number of source files that were synchronized.
+ * @bug The function may throw errors if any source file cannot be read or saved during the synchronization process.
  * @environment Needs review. Observed imports: `../fileSync/scheduling`, `./ignoredDocumentation`, `../fileSync/indexing`, `vscode`, `./jsDocEdits`, `../fileSync/fileSystem`, `../fileSync/markdown`.
  */
 export async function syncAllDocumentation(
@@ -162,14 +169,20 @@ export async function syncAllDocumentation(
         });
         // Prepare in parallel, but preserve discovery order when queueing.
         const previous = preparations.at(-1)?.completion ?? Promise.resolve();
-        const completion = previous.then(async () => {
-          const prepared = await result;
-          if (failure || !prepared) return;
-          await enqueueFileEvent(prepared.relativePath, prepared.stats, false);
-          count++;
-        }).catch((error: unknown) => {
-          failure ??= { error };
-        });
+        const completion = previous
+          .then(async () => {
+            const prepared = await result;
+            if (failure || !prepared) return;
+            await enqueueFileEvent(
+              prepared.relativePath,
+              prepared.stats,
+              false,
+            );
+            count++;
+          })
+          .catch((error: unknown) => {
+            failure ??= { error };
+          });
         preparations.push({ path: absolutePath, completion });
       }
     }
@@ -213,6 +226,8 @@ export async function syncChangedDocumentation(
   await initialize();
   await queueFilesystemCheckpoint(removeIgnoredDocumentation);
   const previousHashes = new Map(snapshot.hashes);
+  const previousBugDependencies = new Map(snapshot.functionBugDependencies ?? []);
+  restoreFunctionBugDependencies([...previousBugDependencies]);
   const previousDependencies = new Map(
     snapshot.dependencies.map(([file, dependencies]) => [
       file,
@@ -274,7 +289,7 @@ export async function syncChangedDocumentation(
         hash: unchanged ? previousHashes.get(relativePath) : undefined,
         sourceLoaded,
       });
-      if (!unchanged || !previousDependencies.has(relativePath)) {
+      if (!unchanged || !previousDependencies.has(relativePath) || !previousBugDependencies.has(relativePath)) {
         affected.add(relativePath);
       }
     }
@@ -302,6 +317,8 @@ export async function syncChangedDocumentation(
       affected.add(file);
     }
   }
+  const removedBugFiles = [...previousBugDependencies.keys()].filter((file) => !files.has(file));
+  for (const file of removedBugFiles) affected.add(file);
 
   expandAffectedDependents(
     affected,
@@ -309,6 +326,8 @@ export async function syncChangedDocumentation(
     previousDependencies,
     currentDependencies,
   );
+  for (const file of getFunctionBugDependents(affected)) affected.add(file);
+  removeFunctionBugDependencies(removedBugFiles);
 
   const enqueueFileEvent = createBackpressuredFileEventQueue();
   let count = 0;

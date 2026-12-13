@@ -100,6 +100,13 @@ describe("JSDoc generator", () => {
     expect(getMissingJsDocInsertions(result)).toEqual([]);
   });
 
+  it("documents function-valued class properties", () => {
+    const source = "export class Service {\n  run = (value: string) => value;\n}";
+    const result = applyInsertions(source, getMissingJsDocInsertions(source));
+    expect(result).toContain("@param value\n   * @returns\n   * @environment\n   */\n  run =");
+    expect(getMissingJsDocInsertions(result)).toEqual([]);
+  });
+
   it("documents nested object and array destructuring using source property names", () => {
     const source = `export function read(
       { user: { name: alias = "Guest" }, active = true, ...rest }: any,

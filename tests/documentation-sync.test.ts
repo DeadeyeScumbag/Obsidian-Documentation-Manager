@@ -95,6 +95,7 @@ it("queues the current document and saves pending edits before syncing", async (
     screen.getByRole("combobox", { name: "componentType" }).closest("label"),
   );
   send({ type: "state", state });
+  fireEvent.click(screen.getByRole("tab", { name: "Doc Health" }));
   const button = screen.getByRole("button", {
     name: "Sync document",
   }) as HTMLButtonElement;
@@ -135,6 +136,7 @@ it("queues the current document and saves pending edits before syncing", async (
   expect(button.disabled).toBe(false);
   expect(screen.getByText("Sync failed").className).toContain("error");
 
+  fireEvent.click(screen.getByRole("tab", { name: /Props/ }));
   postMessage.mockClear();
   fireEvent.click(screen.getByRole("button", { name: "Accept" }));
   expect(postMessage).toHaveBeenCalledWith({
@@ -196,6 +198,7 @@ it("queues the current document and saves pending edits before syncing", async (
   act(() => note.focus());
   fireEvent.change(note, { target: { value: "new" } });
   expect(restore.disabled).toBe(true);
+  fireEvent.click(screen.getByRole("tab", { name: "Doc Health" }));
   postMessage.mockClear();
   fireEvent.click(button);
   const save = postMessage.mock.calls.find(
@@ -243,6 +246,7 @@ it("queues the current document and saves pending edits before syncing", async (
   });
   expect(screen.getByText("Document sync queued.")).toBeTruthy();
 
+  fireEvent.click(screen.getByRole("tab", { name: /Props/ }));
   act(() => note.focus());
   fireEvent.change(note, { target: { value: "later" } });
   act(() => note.blur());
@@ -251,6 +255,7 @@ it("queues the current document and saves pending edits before syncing", async (
   const inFlight = postMessage.mock.calls.find(
     ([message]) => message.type === "saveProperties",
   )?.[0];
+  fireEvent.click(screen.getByRole("tab", { name: "Doc Health" }));
   fireEvent.click(button);
   expect(
     postMessage.mock.calls.filter(
@@ -271,8 +276,10 @@ it("queues the current document and saves pending edits before syncing", async (
   const allButton = screen.getByRole("button", {
     name: "Sync all documentation",
   }) as HTMLButtonElement;
+  fireEvent.click(screen.getByRole("tab", { name: /Props/ }));
   act(() => note.focus());
   fireEvent.change(note, { target: { value: "before all" } });
+  fireEvent.click(screen.getByRole("tab", { name: "Doc Health" }));
   postMessage.mockClear();
   fireEvent.click(allButton);
   const allSave = postMessage.mock.calls.find(

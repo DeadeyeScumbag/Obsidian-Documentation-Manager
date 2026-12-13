@@ -12,12 +12,13 @@ import {
 } from "../fileSync/scheduling";
 import { getActiveDocumentPair } from "./documentActions";
 import type { DocumentPair } from "./documentActions";
+import { matchesDocumentPair } from "./documentPair";
 
 /**
- *
- * @param filePath
- * @param storage
- * @returns
+ * Restores a document to its previous backup state.
+ * @param filePath The path to the document to restore.
+ * @param storage The VS Code Memento storage used for retrieving the backup.
+ * @returns The document pair corresponding to the restored document, or undefined if the restoration was canceled.
  * @environment Needs review. Observed imports: `./documentActions`, `../config`, `../fileSync/paths`, `../fileSync/markdown/documentBackups`, `node:fs/promises`, `../fileSync/markdown/documentGuard`, `vscode`, `../fileSync/scheduling`, `../fileSync/fileSystem`, `node:path`.
  */
 export async function restoreDocument(
@@ -45,8 +46,7 @@ export async function restoreDocument(
       const active = await getActiveDocumentPair();
       if (
         root !== docRoot ||
-        active?.sourcePath !== pair.sourcePath ||
-        active.markdownPath !== filePath ||
+        !matchesDocumentPair(active, pair.sourcePath, filePath) ||
         getDocumentBackup(storage, filePath) !== backup
       )
         throw new Error(

@@ -20,8 +20,25 @@ import {
   getArguments,
   getExportedFunctions,
 } from "../src/fileSync/tsParsing/functions";
+import { extractIdBlock } from "../src/fileSync/markdown/blocks/idBlocks";
 
 describe("parameter descriptions", () => {
+  it("treats marker identifiers as literal text", () => {
+    const markdown = "<!-- id:prop.[a]+? -->\nCorrect\n<!-- /id:prop.[a]+? -->";
+    expect(extractIdBlock(markdown, "prop.[a]+?")).toBe("Correct");
+    expect(extractIdBlock(markdown, "propXaaa")).toBeUndefined();
+  });
+
+  it.each([
+    { entry: ["name"] },
+    { entry: ["name", 1] },
+    { entry: ["name", "content", "extra"] },
+  ])("rejects malformed excluded-function metadata entries", ({ entry }) => {
+    const encoded = Buffer.from(JSON.stringify([entry])).toString("base64url");
+    expect(() => prepareFunctionSections(`\n<!-- odm:excluded-functions:${encoded} -->`, []))
+      .toThrow("Invalid excluded-function metadata.");
+  });
+
   it.each(["\n", "\r\n"])("recognizes spaced function and bugs headings with %j line endings", (ending) => {
     const markdown = [
       "# first", "", "---", "<!-- id:functionDescription -->", "Details.", "<!-- /id:functionDescription -->",

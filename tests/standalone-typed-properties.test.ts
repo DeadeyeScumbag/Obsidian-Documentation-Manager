@@ -1,6 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import YAML from "yaml";
 
+const {
+  JSDOM,
+}: {
+  JSDOM: new (
+    html: string,
+    options: {
+      runScripts: string;
+      beforeParse(window: Window & typeof globalThis): void;
+    },
+  ) => { window: Window & typeof globalThis & { close(): void } };
+} = require("jsdom");
+
 const mocks = vi.hoisted(() => ({
   readFile: vi.fn(),
   updateFile: vi.fn(),
@@ -86,6 +98,45 @@ beforeEach(() => {
 });
 
 describe("standalone typed properties", () => {
+  it("defers text saves until focus leaves the input", async () => {
+    mocks.readFile.mockResolvedValue(
+      "---\ncomponentType: view\ncount: 1\nsizes: [2]\nnote: original\n---\nBody",
+    );
+    await openPropsEditor("/docs/file.md");
+    const postMessage = vi.fn();
+    let timer: (() => void) | undefined;
+    const dom = new JSDOM(mocks.panel.webview.html, {
+      runScripts: "dangerously",
+      beforeParse(window) {
+        Object.defineProperty(window, "acquireVsCodeApi", {
+          value: () => ({ postMessage }),
+        });
+        Object.defineProperty(window, "setTimeout", {
+          value: (callback: () => void) => { timer = callback; return 1; },
+        });
+        Object.defineProperty(window, "clearTimeout", {
+          value: () => { timer = undefined; },
+        });
+      },
+    });
+    try {
+      const input = dom.window.document.querySelector<HTMLInputElement>('input[name="note"]')!;
+      input.value = "changed";
+      input.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
+      expect(timer).toBeUndefined();
+      expect(postMessage).not.toHaveBeenCalled();
+      input.dispatchEvent(new dom.window.FocusEvent("focusout", { bubbles: true }));
+      expect(timer).toBeDefined();
+      timer!();
+      expect(postMessage).toHaveBeenCalledWith(expect.objectContaining({
+        type: "save",
+        values: expect.objectContaining({ note: "changed" }),
+      }));
+    } finally {
+      dom.window.close();
+    }
+  });
+
   it("cancels component changes without writing and requires a paired source", async () => {
     mocks.regenerate.mockResolvedValueOnce(undefined);
     await openPropsEditor("/docs/file.md", "/project/src/file.ts");
@@ -126,6 +177,7 @@ describe("standalone typed properties", () => {
     mocks.regenerate.mockResolvedValueOnce({
       markdown: regenerated,
       verifyTemplate: vi.fn(),
+      recordDependencies: vi.fn(),
     });
     mocks.prepareLinks.mockResolvedValueOnce({
       markdown: regenerated,

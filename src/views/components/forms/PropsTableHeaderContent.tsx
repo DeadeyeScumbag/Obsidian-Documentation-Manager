@@ -3,6 +3,7 @@ import type { TableCell } from "../../../types";
 import { StatusMessage } from "../display/StatusMessage";
 import { lintCssDeclarations } from "./cssDeclarations";
 import { TableHeaderCellEditor } from "./TableHeaderCellEditor";
+import { isRecord } from "../../../isRecord";
 
 interface PropsTableHeaderContentProps {
   value: unknown;
@@ -17,7 +18,7 @@ interface PropsTableHeaderContentProps {
  * @returns Whether the value is a table cell.
  */
 function isTableCell(value: unknown): value is TableCell {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  if (!isRecord(value)) return false;
   return (
     "id" in value &&
     typeof value.id === "string" &&
