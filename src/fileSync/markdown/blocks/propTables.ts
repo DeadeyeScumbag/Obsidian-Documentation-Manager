@@ -53,14 +53,18 @@ export function getFunctionSections(
       /^# ([^\r\n]+)\r?\n(?:[ \t]*\r?\n)*---[ \t]*\r?\n[ \t\r\n]*(?:## (?:Properties|Arguments)[ \t]*\r?\n(?:[ \t]*\r?\n)*---[ \t]*\r?)?/gm,
     ),
   ];
+  if (!headings.length) return [];
+  const endHeading =
+    /^## (?:Notes|Bugs)[ \t]*\r?\n(?:[ \t]*\r?\n)*---[ \t]*\r?$/gm;
+  let nextEnd = endHeading.exec(structure);
   return headings.map((heading, index) => {
     const start = heading.index;
     const endOfHeading = start + heading[0].length;
-    const endHeading = /^## (?:Notes|Bugs)[ \t]*\r?\n(?:[ \t]*\r?\n)*---[ \t]*\r?$/gm;
-    endHeading.lastIndex = endOfHeading;
+    while (nextEnd && nextEnd.index < endOfHeading)
+      nextEnd = endHeading.exec(structure);
     const end = Math.min(
       headings[index + 1]?.index ?? markdown.length,
-      endHeading.exec(structure)?.index ?? markdown.length,
+      nextEnd?.index ?? markdown.length,
     );
     return {
       name: heading[1].replace(/[ \t]+$/, ""),
@@ -69,6 +73,27 @@ export function getFunctionSections(
       end,
     };
   });
+}
+
+/**
+ * Indexes function sections, marking duplicate names as ambiguous.
+ * @param markdown The Markdown content.
+ * @returns Sections keyed by name, or undefined for duplicate names.
+ * @environment
+ */
+export function getUniqueFunctionSections(
+  markdown: string,
+): Map<string, ReturnType<typeof getFunctionSections>[number] | undefined> {
+  const sections = new Map<
+    string,
+    ReturnType<typeof getFunctionSections>[number] | undefined
+  >();
+  for (const section of getFunctionSections(markdown))
+    sections.set(
+      section.name,
+      sections.has(section.name) ? undefined : section,
+    );
+  return sections;
 }
 
 /**
@@ -92,11 +117,11 @@ export function prepareFunctionSections(
     throw new Error("Duplicate excluded-function metadata.");
   const retained = new Map<string, string>();
   if (matches.length) {
-    const parsed = decodeMetadata(matches[0][1], "Invalid excluded-function metadata.");
-    if (
-      !Array.isArray(parsed) ||
-      !parsed.every(isStringPair)
-    )
+    const parsed = decodeMetadata(
+      matches[0][1],
+      "Invalid excluded-function metadata.",
+    );
+    if (!Array.isArray(parsed) || !parsed.every(isStringPair))
       throw new Error("Invalid excluded-function metadata.");
     for (const [name, content] of parsed) retained.set(name, content);
   }
@@ -145,9 +170,12 @@ export function mergePropDescriptions(
 
   return propTables.map((propTable) => {
     const section = sections.get(propTable.name);
-    const previousDescription = section && extractIdBlock(section, "functionDescription");
+    const previousDescription =
+      section && extractIdBlock(section, "functionDescription");
     const descriptionHash = section
-      ? /<!-- \/id:functionDescription -->\r?\n<!-- odm:description-hash:([a-f0-9]{64}) -->/.exec(section)?.[1]
+      ? /<!-- \/id:functionDescription -->\r?\n<!-- odm:description-hash:([a-f0-9]{64}) -->/.exec(
+          section,
+        )?.[1]
       : undefined;
     const preserveDescription =
       previousDescription !== undefined &&
@@ -178,7 +206,9 @@ export function mergePropDescriptions(
     }
     return {
       ...propTable,
-      description: preserveDescription ? previousDescription : propTable.description,
+      description: preserveDescription
+        ? previousDescription
+        : propTable.description,
       descriptionBaseline: propTable.description ?? "",
       details,
       detailsBaseline: propTable.details,
@@ -380,12 +410,11 @@ export function mdPropsTable(
  * @environment Needs review. Observed imports: `..`, `../../../config`, `../functionDetails`.
  */
 export function renderPropsSection(props: PropsTable): string {
-  const descriptionSection = mdIDMarker(
-    "functionDescription",
-    props.description ?? "",
-  ) + (props.descriptionBaseline === undefined
-    ? ""
-    : `\n<!-- odm:description-hash:${detailHash(props.descriptionBaseline)} -->`);
+  const descriptionSection =
+    mdIDMarker("functionDescription", props.description ?? "") +
+    (props.descriptionBaseline === undefined
+      ? ""
+      : `\n<!-- odm:description-hash:${detailHash(props.descriptionBaseline)} -->`);
   const propsSection = mdPropsTable(
     {
       ...props.table,

@@ -31,7 +31,7 @@ vi.mock("../src/commands/jsDocEdits", () => ({
   completeSourceJsDoc: mocks.completeJsDoc,
 }));
 vi.mock("../src/commands/ignoredDocumentation", () => ({
-  removeIgnoredDocumentation: mocks.removeIgnoredDocumentation,
+  removeIgnoredDoc: mocks.removeIgnoredDocumentation,
 }));
 
 vi.mock("../src/config", () => ({
@@ -90,22 +90,21 @@ vi.mock("../src/fileSync/markdown", () => ({
   resolveComponentKind: (value: unknown) =>
     typeof value === "string" ? value : undefined,
   getDefaultComponentType: () => "generic",
-  refreshDocumentationRootIndexes: async () => undefined,
+  refreshDocRootIndexes: async () => undefined,
 }));
 
 vi.mock("../src/fileSync/fileWatchers", () => ({
-  collectWatchedFiles: async () => mocks.files,
   walkWatchedFiles: mocks.walkWatchedFiles,
   isWatchedFile: () => true,
   shouldIgnorePath: () => false,
 }));
 
 import {
-  syncAllDocumentation,
-  syncChangedDocumentation,
-  deferDocumentPropertiesSync,
-  syncFileDocumentation,
-  syncDocumentationForComponentType,
+  syncAllDoc,
+  syncChangedDoc,
+  deferDocPropertiesSync,
+  syncFileDoc,
+  syncDocForComponentType,
 } from "../src/commands/docSync";
 import { templateConflictSession } from "../src/fileSync/markdown/templateConflictSession";
 
@@ -129,6 +128,7 @@ describe("syncAllDocumentation backpressure", () => {
     mocks.getSourceFile.mockReset().mockReturnValue({});
     mocks.getDirectDependencies.mockReset().mockReturnValue(new Set());
     mocks.setKnownFile.mockReset();
+    mocks.setDeferredFiles.mockReset();
     mocks.hashes.clear();
     mocks.directImports.clear();
     mocks.completeJsDoc.mockReset().mockResolvedValue(undefined);
@@ -140,7 +140,7 @@ describe("syncAllDocumentation backpressure", () => {
 
   it("reports ignored-document cleanup failures before queueing sources", async () => {
     mocks.removeIgnoredDocumentation.mockRejectedValue(new Error("Unsaved documentation"));
-    await expect(syncAllDocumentation()).rejects.toThrow("Unsaved documentation");
+    await expect(syncAllDoc()).rejects.toThrow("Unsaved documentation");
     expect(mocks.queueFileEvent).not.toHaveBeenCalled();
   });
 
@@ -151,11 +151,11 @@ describe("syncAllDocumentation backpressure", () => {
       sessions.push(templateConflictSession.getStore());
     });
 
-    await syncAllDocumentation();
+    await syncAllDoc();
     expect(sessions[0]).toEqual({ skipAll: false });
     expect(sessions[1]).toBe(sessions[0]);
     sessions[0]!.skipAll = true;
-    await syncAllDocumentation();
+    await syncAllDoc();
     expect(sessions[2]).toEqual({ skipAll: false });
     expect(sessions[3]).toBe(sessions[2]);
     expect(sessions[2]).not.toBe(sessions[0]);
@@ -167,11 +167,34 @@ describe("syncAllDocumentation backpressure", () => {
       "/workspace/src/b.ts",
       "/workspace/src/a.ts",
     ];
-    await expect(deferDocumentPropertiesSync()).resolves.toBe(2);
+    await expect(deferDocPropertiesSync()).resolves.toBe(2);
     expect(mocks.setDeferredFiles).toHaveBeenCalledWith(
       new Set(["/workspace/src/a.ts", "/workspace/src/b.ts"]),
     );
     expect(mocks.queueFileEvent).not.toHaveBeenCalled();
+  });
+
+  it("processes discovered sources before requesting the next source", async () => {
+    mocks.files = ["/workspace/src/a.ts", "/workspace/src/b.ts"];
+    mocks.readFile.mockResolvedValue("---\ncomponentType: generic\n---");
+    mocks.walkWatchedFiles.mockImplementation(async function* () {
+      yield mocks.files[0];
+      expect(mocks.readFile).toHaveBeenCalledOnce();
+      yield mocks.files[1];
+    });
+
+    await expect(syncDocForComponentType("generic")).resolves.toBe(2);
+    expect(mocks.queueFileEvent.mock.calls.map(([file]) => file)).toEqual(mocks.files);
+  });
+
+  it("does not commit deferred sources if discovery fails", async () => {
+    mocks.walkWatchedFiles.mockImplementation(async function* () {
+      yield "/workspace/src/a.ts";
+      throw new Error("Source discovery failed");
+    });
+
+    await expect(deferDocPropertiesSync()).rejects.toThrow("Source discovery failed");
+    expect(mocks.setDeferredFiles).not.toHaveBeenCalled();
   });
 
   it("uses document properties for template sync, even without or with a stale marker", async () => {
@@ -186,7 +209,7 @@ describe("syncAllDocumentation backpressure", () => {
         return "---\ncomponentType: view\n---\n<!-- component-type:generic -->";
       return "---\n---";
     });
-    await expect(syncDocumentationForComponentType("generic")).resolves.toBe(2);
+    await expect(syncDocForComponentType("generic")).resolves.toBe(2);
     expect(mocks.queueFileEvent.mock.calls.map(([file]) => file)).toEqual([
       mocks.files[0],
       mocks.files[2],
@@ -200,7 +223,7 @@ describe("syncAllDocumentation backpressure", () => {
       save: vi.fn().mockResolvedValue(true),
     } as unknown as TextDocument;
     mocks.hashes.set(file, "unchanged");
-    await expect(syncFileDocumentation(document)).resolves.toBe(file);
+    await expect(syncFileDoc(document)).resolves.toBe(file);
     expect(document.save).toHaveBeenCalledOnce();
     expect(mocks.completeJsDoc).toHaveBeenCalledWith(document);
     expect(mocks.completeJsDoc.mock.invocationCallOrder[0]).toBeLessThan(
@@ -218,7 +241,7 @@ describe("syncAllDocumentation backpressure", () => {
 
   it("completes JSDoc before queueing manually requested full syncs", async () => {
     mocks.files = ["/workspace/src/a.ts"];
-    await syncAllDocumentation(true);
+    await syncAllDoc(true);
     expect(mocks.openTextDocument).toHaveBeenCalledWith({ fsPath: mocks.files[0] });
     expect(mocks.completeJsDoc).toHaveBeenCalledOnce();
     expect(mocks.completeJsDoc.mock.invocationCallOrder[0]).toBeLessThan(
@@ -230,14 +253,14 @@ describe("syncAllDocumentation backpressure", () => {
   it("does not save unsaved source changes or queue them during a full sync", async () => {
     mocks.files = ["/workspace/src/a.ts"];
     mocks.openTextDocument.mockResolvedValue({ isDirty: true });
-    await expect(syncAllDocumentation(true)).rejects.toThrow("Save the source file");
+    await expect(syncAllDoc(true)).rejects.toThrow("Save the source file");
     expect(mocks.completeJsDoc).not.toHaveBeenCalled();
     expect(mocks.queueFileEvent).not.toHaveBeenCalled();
   });
 
   it("does not modify source JSDoc during background full syncs", async () => {
     mocks.files = ["/workspace/src/a.ts"];
-    await syncAllDocumentation();
+    await syncAllDoc();
     expect(mocks.completeJsDoc).not.toHaveBeenCalled();
   });
 
@@ -249,7 +272,7 @@ describe("syncAllDocumentation backpressure", () => {
       await scanBlocked;
       yield "/workspace/src/second.ts";
     });
-    const sync = syncAllDocumentation();
+    const sync = syncAllDoc();
     await vi.waitFor(() => expect(mocks.queueFileEvent).toHaveBeenCalledTimes(1));
     releaseScan();
     await expect(sync).resolves.toBe(2);
@@ -261,7 +284,7 @@ describe("syncAllDocumentation backpressure", () => {
     mocks.openTextDocument.mockImplementation(
       () => new Promise((resolve) => releases.push(() => resolve({ isDirty: false }))),
     );
-    const sync = syncAllDocumentation(true);
+    const sync = syncAllDoc(true);
     await vi.waitFor(() => expect(mocks.openTextDocument).toHaveBeenCalledTimes(8));
     expect(mocks.queueFileEvent).not.toHaveBeenCalled();
     releases.splice(0).forEach((release) => release());
@@ -279,7 +302,7 @@ describe("syncAllDocumentation backpressure", () => {
         ? new Promise((resolve) => { releaseFirst = () => resolve({ isDirty: false }); })
         : Promise.resolve({ isDirty: false }),
     );
-    const sync = syncAllDocumentation(true);
+    const sync = syncAllDoc(true);
     await vi.waitFor(() => expect(mocks.completeJsDoc).toHaveBeenCalledOnce());
     expect(mocks.queueFileEvent).not.toHaveBeenCalled();
     releaseFirst();
@@ -293,7 +316,7 @@ describe("syncAllDocumentation backpressure", () => {
     mocks.openTextDocument.mockImplementationOnce(
       () => new Promise((resolve) => { releaseFirst = () => resolve({ isDirty: false }); }),
     );
-    const sync = syncAllDocumentation(true);
+    const sync = syncAllDoc(true);
     await vi.waitFor(() => expect(mocks.openTextDocument).toHaveBeenCalledOnce());
     releaseFirst();
     await expect(sync).resolves.toBe(2);
@@ -315,7 +338,7 @@ describe("syncAllDocumentation backpressure", () => {
         ? new Promise((resolve) => { releaseDirty = () => resolve({ isDirty: true }); })
         : Promise.resolve({ isDirty: false }),
     );
-    const sync = syncAllDocumentation(true);
+    const sync = syncAllDoc(true);
     const result = expect(sync).rejects.toThrow("Save the source file");
     let settled = false;
     void sync.then(() => { settled = true; }, () => { settled = true; });
@@ -333,7 +356,7 @@ describe("syncAllDocumentation backpressure", () => {
     mocks.readStableHash.mockResolvedValue("saved hash");
 
     await expect(
-      syncChangedDocumentation({
+      syncChangedDoc({
         fingerprint: "same",
         hashes: mocks.files.map((file) => [file, "saved hash"]),
         dependencies: mocks.files.map((file) => [file, []]),
@@ -346,13 +369,61 @@ describe("syncAllDocumentation backpressure", () => {
     expect(mocks.setKnownFile).toHaveBeenCalledTimes(2);
   });
 
+  it("streams source discovery and checks metadata in bounded batches", async () => {
+    mocks.files = Array.from({ length: 10 }, (_, index) => `/workspace/src/${index}.ts`);
+    const stats = { dev: 1, ino: 2, isFile: () => true };
+    const releases: Array<() => void> = [];
+    let visited = 0;
+    mocks.walkWatchedFiles.mockImplementation(async function* () {
+      for (const file of mocks.files) {
+        visited++;
+        yield file;
+      }
+    });
+    mocks.fsStat.mockImplementation((file: string) =>
+      file.endsWith(".md")
+        ? Promise.resolve(stats)
+        : new Promise((resolve) => releases.push(() => resolve(stats))),
+    );
+    mocks.readStableHash.mockResolvedValue("saved");
+    const sync = syncChangedDoc({
+      fingerprint: "same",
+      hashes: mocks.files.map((file) => [file, "saved"]),
+      dependencies: mocks.files.map((file) => [file, []]),
+      functionBugDependencies: mocks.files.map((file) => [file, []]),
+    });
+
+    await vi.waitFor(() => expect(releases).toHaveLength(8));
+    expect(visited).toBe(8);
+    releases.splice(0).forEach((release) => release());
+    await vi.waitFor(() => expect(releases).toHaveLength(2));
+    releases.splice(0).forEach((release) => release());
+    await expect(sync).resolves.toBe(0);
+    expect(mocks.readStableHash).toHaveBeenCalledTimes(10);
+    expect(mocks.getDirectDependencies).toHaveBeenCalledTimes(10);
+  });
+
+  it("processes repeated source paths only once", async () => {
+    mocks.files = Array.from({ length: 10 }, () => "/workspace/src/a.ts");
+    mocks.readStableHash.mockResolvedValue("saved");
+
+    await expect(syncChangedDoc({
+      fingerprint: "same",
+      hashes: [[mocks.files[0], "saved"]],
+      dependencies: [[mocks.files[0], []]],
+      functionBugDependencies: [[mocks.files[0], []]],
+    })).resolves.toBe(0);
+    expect(mocks.readStableHash).toHaveBeenCalledOnce();
+    expect(mocks.getDirectDependencies).toHaveBeenCalledOnce();
+  });
+
   it("checks unchanged source hashes concurrently with bounded reads", async () => {
     mocks.files = Array.from({ length: 10 }, (_, index) => `/workspace/src/${index}.ts`);
     const releases: Array<() => void> = [];
     mocks.readStableHash.mockImplementation(
       () => new Promise<string>((resolve) => releases.push(() => resolve("saved hash"))),
     );
-    const sync = syncChangedDocumentation({
+    const sync = syncChangedDoc({
       fingerprint: "same",
       hashes: mocks.files.map((file) => [file, "saved hash"]),
       dependencies: mocks.files.map((file) => [file, []]),
@@ -385,7 +456,7 @@ describe("syncAllDocumentation backpressure", () => {
         : { dev: 1, ino: 2, isFile: () => true },
     );
 
-    const count = await syncChangedDocumentation({
+    const count = await syncChangedDoc({
       fingerprint: "same",
       hashes: [
         [mocks.files[0], "saved hash"],
@@ -431,7 +502,7 @@ describe("syncAllDocumentation backpressure", () => {
     );
 
     await expect(
-      syncChangedDocumentation({
+      syncChangedDoc({
         fingerprint: "same",
         hashes: mocks.files.map((file) => [file, "saved"]),
         dependencies: [...dependencies],
@@ -447,13 +518,35 @@ describe("syncAllDocumentation backpressure", () => {
     expect(mocks.hashes.get(mocks.files[3])).toBe("saved");
   });
 
+  it("detects changed dependency resolution for unchanged source files", async () => {
+    mocks.files = ["target", "consumer", "caller"].map(
+      (name) => `/workspace/src/${name}.ts`,
+    );
+    const [target, consumer, caller] = mocks.files;
+    mocks.readStableHash.mockResolvedValue("saved");
+    mocks.getDirectDependencies.mockImplementation((file: string) =>
+      new Set(file === consumer ? [target] : file === caller ? [consumer] : []),
+    );
+
+    await expect(syncChangedDoc({
+      fingerprint: "same",
+      hashes: mocks.files.map((file) => [file, "saved"]),
+      dependencies: [[target, []], [consumer, []], [caller, [consumer]]],
+      functionBugDependencies: mocks.files.map((file) => [file, []]),
+    })).resolves.toBe(2);
+    expect(mocks.queueFileEvent.mock.calls.map(([file]) => file)).toEqual([
+      consumer,
+      caller,
+    ]);
+  });
+
   it("refreshes callers from the restored function bug graph", async () => {
     mocks.files = ["/workspace/src/leaf.ts", "/workspace/src/caller.ts", "/workspace/src/other.ts"];
     const [leaf, caller] = mocks.files;
     mocks.readStableHash.mockImplementation(async (file: string) =>
       file === leaf ? "changed" : "saved",
     );
-    await expect(syncChangedDocumentation({
+    await expect(syncChangedDoc({
       fingerprint: "same",
       hashes: mocks.files.map((file) => [file, "saved"]),
       dependencies: mocks.files.map((file) => [file, []]),
@@ -477,7 +570,7 @@ describe("syncAllDocumentation backpressure", () => {
     ];
 
     await expect(
-      syncChangedDocumentation({
+      syncChangedDoc({
         fingerprint: "same",
         hashes: [...mocks.files, deleted].map((file) => [file, "saved"]),
         dependencies: previousDependencies,
@@ -498,7 +591,7 @@ describe("syncAllDocumentation backpressure", () => {
     mocks.getSourceFile.mockReturnValue(undefined);
 
     await expect(
-      syncChangedDocumentation({
+      syncChangedDoc({
         fingerprint: "same",
         hashes: [[mocks.files[0], "saved hash"]],
         dependencies: [],
@@ -518,7 +611,7 @@ describe("syncAllDocumentation backpressure", () => {
     );
     mocks.queueFileEvent.mockResolvedValue(undefined);
 
-    const sync = syncAllDocumentation();
+    const sync = syncAllDoc();
     await vi.waitFor(() =>
       expect(mocks.queueFileEvent).toHaveBeenCalledTimes(64),
     );

@@ -15,7 +15,7 @@ export interface DocumentSnapshot {
  * @returns
  * @environment
  */
-export function matchesDocumentSnapshot({
+export function matchesDocSnapshot({
   document,
   version,
   content,

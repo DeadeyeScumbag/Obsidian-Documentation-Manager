@@ -10,7 +10,7 @@ import {
 } from "../fileSync/tsParsing/functionDeclarations";
 import { getFunctionDescription } from "../fileSync/tsParsing/functions";
 import {
-  getParameterDescriptionChecks,
+  getParamDescriptionChecks,
   hasReturnDescription,
 } from "../fileSync/tsParsing/jsDocHealth";
 
@@ -113,11 +113,11 @@ export function registerJsDocDiagnostics(): vscode.Disposable {
               : doc.getStart();
             add(start, `Missing JSDoc description for ${name}`);
           }
-          for (const parameter of getParameterDescriptionChecks(node)) {
-            if (!parameter.passed && parameter.tag) {
+          for (const param of getParamDescriptionChecks(node)) {
+            if (!param.passed && param.tag) {
               add(
-                parameter.tag.getStart(),
-                `Missing JSDoc description for parameter ${parameter.name} in ${name}`,
+                param.tag.getStart(),
+                `Missing JSDoc description for parameter ${param.name} in ${name}`,
               );
             }
           }

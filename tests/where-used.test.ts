@@ -5,6 +5,7 @@ import YAML from "yaml";
 const mocks = vi.hoisted(() => ({
   project: undefined as Project | undefined,
   program: {},
+  repeatProject: false,
   ignoreFileExtensionsConfigured: false,
   ignoredFiles: [] as string[],
   sourceFiles: [] as Array<{
@@ -25,12 +26,13 @@ vi.mock("../src/config", () => ({
   docRoot: "/workspace/docs",
   FRONT_MATTER_REGEX: /^---\n([\s\S]*?)\n---/,
   INCLUDE_WHERE_USED: true,
-  getSourceProjects: () => [
-    mocks.project ?? {
+  getSourceProjects: () => {
+    const project = mocks.project ?? {
       getSourceFiles: () => mocks.sourceFiles,
       getProgram: () => ({ compilerObject: mocks.program }),
-    },
-  ],
+    };
+    return mocks.repeatProject ? [project, project] : [project];
+  },
   getWatcherConfig: () => ({
     projectRoot: "/workspace",
     ignoredDirectories: [],
@@ -42,7 +44,7 @@ vi.mock("../src/config", () => ({
 }));
 vi.mock("../src/fileSync/fileParsing", () => ({
   getDirectDependencies: () => new Set(),
-  getDocumentName: () => "consumer",
+  getDocName: () => "consumer",
 }));
 vi.mock("../src/fileSync/fileSystem", () => ({
   readFile: vi.fn(),
@@ -130,6 +132,56 @@ describe("getWhereUsed", () => {
       expect(getWhereUsed("src/target.ts")).toEqual(["[consumer](src/direct.md)"]);
     } finally {
       mocks.project = undefined;
+    }
+  });
+
+  it("rebuilds the index if a cached program reference has expired", () => {
+    const references: { value: object | undefined }[] = [];
+    vi.stubGlobal("WeakRef", class {
+      value: object | undefined;
+      constructor(value: object) {
+        this.value = value;
+        references.push(this);
+      }
+      deref() {
+        return this.value;
+      }
+    });
+    const getImports = vi.fn(() => [{
+      getModuleSpecifierSourceFile: () => ({ getFilePath: () => "/workspace/src/target.ts" }),
+    }]);
+    mocks.program = {};
+    mocks.sourceFiles = [{
+      getFilePath: () => "/workspace/src/consumer.ts",
+      getExportDeclarations: () => [],
+      getImportDeclarations: getImports,
+    }];
+    try {
+      expect(getWhereUsed("src/target.ts")).toEqual(["[consumer](src/consumer.md)"]);
+      expect(getWhereUsed("src/target.ts")).toEqual(["[consumer](src/consumer.md)"]);
+      expect(getImports).toHaveBeenCalledOnce();
+      references[0].value = undefined;
+      expect(getWhereUsed("src/target.ts")).toEqual(["[consumer](src/consumer.md)"]);
+      expect(getImports).toHaveBeenCalledTimes(2);
+    } finally {
+      mocks.sourceFiles = [];
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("indexes a project shared by multiple source roots only once", () => {
+    const project = new Project({ useInMemoryFileSystem: true });
+    project.createSourceFile("/workspace/src/target.ts", "export const target = 1;");
+    project.createSourceFile("/workspace/src/consumer.ts", 'import { target } from "./target";');
+    mocks.project = project;
+    mocks.repeatProject = true;
+    const getSourceFiles = vi.spyOn(project, "getSourceFiles");
+    try {
+      expect(getWhereUsed("src/target.ts")).toEqual(["[consumer](src/consumer.md)"]);
+      expect(getSourceFiles).toHaveBeenCalledOnce();
+    } finally {
+      mocks.project = undefined;
+      mocks.repeatProject = false;
     }
   });
 

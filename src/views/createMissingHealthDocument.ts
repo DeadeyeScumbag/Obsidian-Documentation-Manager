@@ -5,14 +5,14 @@ import { docRoot } from "../config";
 import { isMissingFileError } from "../fileSync/errorHandling";
 import {
   metaToPropTable,
-  scaffoldNewDocumentation,
+  scaffoldNewDoc,
 } from "../fileSync/markdown";
 import { getDocRelativePath, repExt } from "../fileSync/paths";
 import { queueFilesystemCheckpoint } from "../fileSync/scheduling";
 import { parseFile } from "../fileSync/tsParsing";
-import { getActiveDocumentPair } from "./documentActions";
-import { matchesDocumentPair } from "./documentPair";
-import { matchesDocumentSnapshot } from "./documentSnapshot";
+import { getActiveDocPair } from "./documentActions";
+import { matchesDocPair } from "./documentPair";
+import { matchesDocSnapshot } from "./documentSnapshot";
 
 /**
  * Creates a missing paired document without modifying its source file.
@@ -22,7 +22,7 @@ import { matchesDocumentSnapshot } from "./documentSnapshot";
  * @returns A promise that resolves to `true` if the documentation was created, otherwise `false`.
  * @environment Needs review. Observed imports: `../fileSync/scheduling`, `./documentActions`, `node:path`, `../config`, `../fileSync/paths`, `node:fs/promises`, `../fileSync/errorHandling`, `vscode`, `../fileSync/tsParsing`, `../fileSync/markdown`.
  */
-export async function createMissingHealthDocument(
+export async function createMissingHealthDoc(
   sourcePath: string,
   markdownPath: string,
   verifyReport: () => void,
@@ -30,8 +30,8 @@ export async function createMissingHealthDocument(
   let created = false;
   await queueFilesystemCheckpoint(async () => {
     const verifyPair = async () => {
-      const pair = await getActiveDocumentPair();
-      if (!matchesDocumentPair(pair, sourcePath, markdownPath))
+      const pair = await getActiveDocPair();
+      if (!matchesDocPair(pair, sourcePath, markdownPath))
         throw new Error(
           "The active document changed. Refresh the health report.",
         );
@@ -56,14 +56,14 @@ export async function createMissingHealthDocument(
       if (!isMissingFileError(error)) throw error;
     }
 
-    const document = await vscode.workspace.openTextDocument(
+    const doc = await vscode.workspace.openTextDocument(
       vscode.Uri.file(sourcePath),
     );
-    if (document.isDirty)
+    if (doc.isDirty)
       throw new Error("Save the source file before generating documentation.");
-    const version = document.version;
-    const content = document.getText();
-    const snapshot = { document, version, content };
+    const version = doc.version;
+    const content = doc.getText();
+    const snapshot = { document: doc, version, content };
     const verifySource = async () => {
       await verifyPair();
       const openMarkdown = vscode.workspace.textDocuments.find(
@@ -78,16 +78,16 @@ export async function createMissingHealthDocument(
       if (!stat.isFile() || stat.isSymbolicLink())
         throw new Error("The source file is not a regular file.");
       if (
-        !matchesDocumentSnapshot(snapshot) ||
+        !matchesDocSnapshot(snapshot) ||
         (await fs.readFile(sourcePath, "utf8")) !== content ||
-        !matchesDocumentSnapshot(snapshot)
+        !matchesDocSnapshot(snapshot)
       )
         throw new Error(
           "The source changed. Save it and refresh the health report.",
         );
       await verifyPair();
       if (
-        !matchesDocumentSnapshot(snapshot) ||
+        !matchesDocSnapshot(snapshot) ||
         vscode.workspace.textDocuments.some(
           (item) =>
             item.uri.scheme === "file" &&
@@ -104,7 +104,7 @@ export async function createMissingHealthDocument(
     if (!metadata)
       throw new Error("Could not read the source file for documentation.");
     await verifySource();
-    created = await scaffoldNewDocumentation(
+    created = await scaffoldNewDoc(
       sourcePath,
       metadata.map(metaToPropTable),
       verifySource,

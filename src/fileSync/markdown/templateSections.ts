@@ -24,6 +24,7 @@ interface BaselineSection {
   path: HeadingPathPart[];
   hash: string;
   ambiguous: boolean;
+  todoTasks?: string[];
 }
 
 export interface TemplateBaseline {
@@ -63,19 +64,6 @@ export interface MarkedSection {
 }
 
 /**
- * Finds the character offset at the start of each Markdown line.
- * @param markdown The Markdown content.
- * @returns The line-start offsets.
- */
-function lineOffsets(markdown: string): number[] {
-  const offsets = [0];
-  for (const match of markdown.matchAll(/\r\n|\r|\n/g)) {
-    offsets.push(match.index + match[0].length);
-  }
-  return offsets;
-}
-
-/**
  * Parses Markdown into micromark events with table and math extensions.
  * @param markdown The Markdown content to parse.
  * @returns The parsed events.
@@ -90,18 +78,50 @@ export function markdownEvents(markdown: string) {
 }
 
 /**
- *
- * @param markdown
- * @param ranges
- * @param preserveColumns
- * @returns
- * @environment
+ * Masks the specified ranges in the Markdown content, optionally preserving column alignment.
+ * @param markdown The Markdown content.
+ * @param ranges The character ranges to mask.
+ * @param preserveColumns Whether masked characters should be replaced with spaces to preserve column alignment.
+ * @returns The Markdown with the specified ranges masked.
+ * @environment Needs review. Observed imports: `micromark`.
  */
 export function maskMarkdownRanges(
   markdown: string,
   ranges: ReadonlyArray<readonly [number, number]>,
   preserveColumns = true,
 ): string {
+  let previousStart = 0;
+  let previousEnd = 0;
+  const ordered = ranges.every(([start, end]) => {
+    const valid =
+      Number.isInteger(start) &&
+      Number.isInteger(end) &&
+      start >= previousStart &&
+      end >= start &&
+      end <= markdown.length &&
+      (preserveColumns || start >= previousEnd);
+    previousStart = start;
+    previousEnd = end;
+    return valid;
+  });
+  if (ordered) {
+    const parts: string[] = [];
+    let position = 0;
+    for (const [start, end] of ranges) {
+      if (end <= position) continue;
+      const next = Math.max(start, position);
+      parts.push(
+        markdown.slice(position, next),
+        markdown
+          .slice(next, end)
+          .replace(/[^\r\n]/g, preserveColumns ? " " : ""),
+      );
+      position = end;
+    }
+    parts.push(markdown.slice(position));
+    return parts.join("");
+  }
+
   let result = markdown;
   for (let index = ranges.length - 1; index >= 0; index--) {
     const [start, end] = ranges[index];
@@ -239,8 +259,12 @@ export function markdownHtmlComments(
   html += masked.slice(offset).replace(/[^\r\n]/g, " ");
 
   const comments: Array<{ start: number; end: number }> = [];
-  const visit = (node: DefaultTreeAdapterTypes.Node): void => {
-    if ("tagName" in node && CODE_ELEMENTS.has(node.tagName)) return;
+  const nodes: DefaultTreeAdapterTypes.Node[] = [
+    parseFragment(html, { sourceCodeLocationInfo: true }),
+  ];
+  while (nodes.length) {
+    const node = nodes.pop()!;
+    if ("tagName" in node && CODE_ELEMENTS.has(node.tagName)) continue;
     if (
       "data" in node &&
       node.nodeName === "#comment" &&
@@ -249,10 +273,12 @@ export function markdownHtmlComments(
       const { startOffset: start, endOffset: end } = node.sourceCodeLocation;
       comments.push({ start, end });
     }
-    if ("childNodes" in node) node.childNodes.forEach(visit);
-    if ("content" in node) visit(node.content);
-  };
-  visit(parseFragment(html, { sourceCodeLocationInfo: true }));
+    if ("content" in node) nodes.push(node.content);
+    if ("childNodes" in node) {
+      for (let index = node.childNodes.length - 1; index >= 0; index--)
+        nodes.push(node.childNodes[index]);
+    }
+  }
   return comments.sort((a, b) => a.start - b.start);
 }
 
@@ -263,6 +289,7 @@ export function markdownHtmlComments(
  * @environment Needs review. Observed imports: `parse5`.
  */
 export function parseMarkedSections(markdown: string): MarkedSection[] {
+  if (!markdown.includes("section:")) return [];
   const markers: SectionMarker[] = [];
   for (const { start, end } of markdownHtmlComments(markdown)) {
     const match = SECTION_MARKER_PATTERN.exec(markdown.slice(start, end));
@@ -310,12 +337,18 @@ export function parseTemplateSections(
   markdown: string,
   includeContainerHeadings = false,
 ): TemplateSection[] {
-  const offsets = lineOffsets(markdown);
   const masked = maskObsidianComments(markdown, false);
-  const mathBlocks = markdownEvents(masked)
-    .filter(([event, token]) => event === "enter" && token.type === "mathFlow")
-    .map(([, token]) => [token.start.offset, token.end.offset] as const);
-  const tokens = parser.parse(maskMarkdownRanges(masked, mathBlocks), {});
+  const withoutMath = masked.includes("$$")
+    ? maskMarkdownRanges(
+        masked,
+        markdownEvents(masked)
+          .filter(
+            ([event, token]) => event === "enter" && token.type === "mathFlow",
+          )
+          .map(([, token]) => [token.start.offset, token.end.offset] as const),
+      )
+    : masked;
+  const tokens = parser.parse(withoutMath, {});
   const sections: TemplateSection[] = [
     {
       path: [],
@@ -327,6 +360,10 @@ export function parseTemplateSections(
   ];
   const stack: HeadingPathPart[] = [];
   const counts = new Map<string, number>();
+  // Heading tokens are in source order, so line offsets can be advanced once.
+  const lineBreaks = markdown.matchAll(/\r\n|\r|\n/g);
+  let line = 0;
+  let start = 0;
 
   for (let index = 0; index < tokens.length; index++) {
     const token = tokens[index];
@@ -343,7 +380,16 @@ export function parseTemplateSections(
     const occurrence = (counts.get(key) ?? 0) + 1;
     counts.set(key, occurrence);
     stack.push({ level, title, occurrence });
-    const start = offsets[token.map[0]] ?? markdown.length;
+    while (line < token.map[0]) {
+      const newline = lineBreaks.next().value;
+      if (!newline) {
+        start = markdown.length;
+        line = token.map[0];
+        break;
+      }
+      start = newline.index + newline[0].length;
+      line++;
+    }
     sections[sections.length - 1].end = start;
     sections.push({
       path: stack.map((part) => ({ ...part })),
@@ -374,22 +420,46 @@ export function parseTemplateSections(
  * Creates a hashed baseline of a component template's sections.
  * @param componentType The component kind associated with the template.
  * @param template The template Markdown.
+ * @param parsedSections The pre-parsed template sections, if available.
  * @returns The template baseline.
  * @environment Needs review. Observed imports: `node:crypto`.
  */
 export function createTemplateBaseline(
   componentType: string,
   template: string,
+  parsedSections?: TemplateSection[],
 ): TemplateBaseline {
+  const taskPattern = /^\s*[-*+]\s+\[([ x])\](?:\s|$)/i;
   return {
     version: 1,
     componentType,
-    sections: parseTemplateSections(template).map(
-      ({ path, content, ambiguous }) => ({
-        path,
-        hash: hashContent(content),
-        ambiguous,
-      }),
+    sections: (parsedSections ?? parseTemplateSections(template)).map(
+      ({ path, content, ambiguous }) => {
+        const todoTasks: string[] = [];
+        let lineStart = 0;
+        while (lineStart < content.length) {
+          let lineEnd = lineStart;
+          while (
+            lineEnd < content.length &&
+            content[lineEnd] !== "\n" &&
+            content[lineEnd] !== "\r"
+          )
+            lineEnd++;
+          const line = content.slice(lineStart, lineEnd).trim();
+          if (taskPattern.test(line))
+            todoTasks.push(line.replace(/\[([ x])\]/i, "[ ]"));
+          if (lineEnd >= content.length) break;
+          if (content[lineEnd] === "\r" && content[lineEnd + 1] === "\n")
+            lineStart = lineEnd + 2;
+          else lineStart = lineEnd + 1;
+        }
+        return {
+          path,
+          hash: hashContent(content),
+          ambiguous,
+          ...(todoTasks.length ? { todoTasks } : {}),
+        };
+      },
     ),
   };
 }
@@ -404,18 +474,24 @@ export function readTemplateBaseline(header: string): {
   header: string;
   baseline?: TemplateBaseline;
 } {
-  const matches = [...header.matchAll(BASELINE_PATTERN)];
-  if (matches.length > 1)
-    throw new Error("Duplicate template baseline metadata.");
-  if (!matches.length) return { header };
+  BASELINE_PATTERN.lastIndex = 0;
+  const match = BASELINE_PATTERN.exec(header);
+  if (!match) return { header };
+  const duplicate = BASELINE_PATTERN.exec(header);
+  if (duplicate) throw new Error("Duplicate template baseline metadata.");
 
   const parsed = decodeMetadata(
-    matches[0][1],
+    match[1],
     "Invalid template baseline metadata.",
   );
   if (!isTemplateBaseline(parsed))
     throw new Error("Invalid template baseline metadata.");
-  return { header: header.replace(BASELINE_PATTERN, ""), baseline: parsed };
+  return {
+    header:
+      header.slice(0, match.index) +
+      header.slice(match.index + match[0].length),
+    baseline: parsed,
+  };
 }
 
 /**
@@ -430,7 +506,10 @@ export function addTemplateBaseline(
   baseline: TemplateBaseline,
 ): string {
   const encoded = encodeMetadata(baseline);
-  return `${header.trimEnd()}\n<!-- odm:template-baseline:${encoded} -->\n`;
+  let end = header.length;
+  while (end > 0 && (header[end - 1] === "\n" || header[end - 1] === "\r"))
+    end--;
+  return `${header.slice(0, end)}\n<!-- odm:template-baseline:${encoded} -->\n`;
 }
 
 /**
@@ -461,6 +540,12 @@ function isTemplateBaseline(value: unknown): value is TemplateBaseline {
       !/^[a-f0-9]{64}$/.test(section.hash) ||
       !("ambiguous" in section) ||
       typeof section.ambiguous !== "boolean"
+    )
+      return false;
+    if (
+      "todoTasks" in section &&
+      (!Array.isArray(section.todoTasks) ||
+        section.todoTasks.some((task: unknown) => typeof task !== "string"))
     )
       return false;
     return section.path.every(

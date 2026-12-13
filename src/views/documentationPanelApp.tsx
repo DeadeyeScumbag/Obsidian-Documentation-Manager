@@ -10,7 +10,7 @@ import { SettingsPanel } from "./components/SettingsPanel";
 import { HealthIssueEditor } from "./components/HealthIssueEditor";
 import { PendingSyncs } from "./components/display/PendingSyncs";
 import { WatcherStatus } from "./components/display/WatcherStatus";
-import { summarizeDocumentHealthIssues } from "./components/display/HealthSummary";
+import { summarizeDocHealthIssues } from "./components/display/HealthSummary";
 import type { SettingStatus } from "./components/forms/SettingEditor";
 import { PanelTabs } from "./components/layout/PanelTabs";
 import { OverlayScrollbar } from "./components/layout/OverlayScrollbar";
@@ -65,7 +65,7 @@ const loadingState: PanelState = {
  * Renders the dashboard and coordinates webview state and actions.
  * @returns The documentation dashboard.
  */
-function DocumentationPanelApp() {
+function DocPanelApp() {
   const [state, setState] = useState<PanelState>();
   const [initializationError, setInitializationError] = useState("");
   const [activeTab, setActiveTab] = useState<PanelTab>("dashboard");
@@ -276,10 +276,12 @@ function DocumentationPanelApp() {
         return;
       }
       if (message.type === "syncAllResult") {
-        syncAllQueued.current = !!message.success;
+        syncAllQueued.current = !!message.success && message.count !== 0;
         setSyncAllBusy(false);
         setSyncAllStatus(message.success
-          ? `Queued ${message.count} source files for documentation sync.`
+          ? message.count !== 0
+            ? `Queued ${message.count} source files for documentation sync.`
+            : ""
           : String(message.error));
         setSyncAllError(!message.success);
         return;
@@ -543,7 +545,7 @@ function DocumentationPanelApp() {
   };
 
   const displayState = taskPending.reduce(applyPendingTask, state ?? loadingState);
-  const healthIssues = summarizeDocumentHealthIssues(state?.documentHealth);
+  const healthIssues = summarizeDocHealthIssues(state?.documentHealth);
   return (
     <main className="panel-shell">
       <OverlayScrollbar />
@@ -675,6 +677,11 @@ function DocumentationPanelApp() {
               setActionError(false);
               setActionStatus("Restoring document…");
               vscode.postMessage({ type: "restoreDocument", filePath });
+            }}
+            onRefreshProjectHealth={() => {
+              if (displayState.projectHealthLoading) return;
+              setState((current) => current && { ...current, projectHealthLoading: true });
+              vscode.postMessage({ type: "refreshProjectHealth" });
             }}
             onSyncAll={() => {
               if (syncAllBusy || !prepareSync(displayState.propertiesFile, syncAllAfterSave)) return;
@@ -852,5 +859,5 @@ if (rootElement.dataset.healthEditor === "true") {
   document.documentElement.classList.add("health-editor-window");
   createRoot(rootElement).render(<HealthEditorApp />);
 } else {
-  createRoot(rootElement).render(<DocumentationPanelApp />);
+  createRoot(rootElement).render(<DocPanelApp />);
 }

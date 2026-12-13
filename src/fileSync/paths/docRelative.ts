@@ -9,7 +9,7 @@ import { SOURCE_DIRECTORY_NAMES } from "./constants";
  * @returns The path relative to the documentation root, without changing its extension.
  * @environment Needs review. Observed imports: `node:path`, `./constants`.
  */
-export function mapSourcePathToDocumentationPath(
+export function mapSourcePathToDocPath(
   sourcePath: string,
   projectRoot: string,
   sourceRoots: string[],
@@ -27,13 +27,13 @@ export function mapSourcePathToDocumentationPath(
   const rootRelativePath = path.relative(projectRoot, matchingRoot);
   const rootSegments = rootRelativePath.split(path.sep).filter(Boolean);
   const rootName = rootSegments.at(-1)?.toLowerCase();
-  const documentationPrefix =
+  const docPrefix =
     rootName && SOURCE_DIRECTORY_NAMES.has(rootName) && rootSegments.length > 1
       ? rootSegments.slice(0, -1).join(path.sep)
       : rootRelativePath;
   const fileRelativePath = path.relative(matchingRoot, absolutePath);
 
-  return path.join(documentationPrefix, fileRelativePath);
+  return path.join(docPrefix, fileRelativePath);
 }
 
 /**

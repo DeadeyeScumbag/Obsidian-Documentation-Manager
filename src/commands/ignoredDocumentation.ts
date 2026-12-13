@@ -3,8 +3,8 @@ import * as vscode from "vscode";
 import YAML from "yaml";
 import { docRoot, projectRoot, srcRoots } from "../config";
 import {
-  collectWatchedFiles,
   shouldIgnorePath,
+  walkWatchedFiles,
 } from "../fileSync/fileWatchers";
 import { fsStat, readFile, remove } from "../fileSync/fileSystem";
 import { getDocRelativePath, isInsideRoot, repExt } from "../fileSync/paths";
@@ -14,14 +14,14 @@ import { getDocRelativePath, isInsideRoot, repExt } from "../fileSync/paths";
  * @returns A promise that resolves when cleanup is complete.
  * @environment Needs review. Observed imports: `../config`, `../fileSync/fileWatchers`, `node:path`, `../fileSync/paths`, `vscode`, `../fileSync/fileSystem`, `yaml`.
  */
-export async function removeIgnoredDocumentation(): Promise<void> {
+export async function removeIgnoredDoc(): Promise<void> {
   const root = docRoot;
   const workspace = projectRoot;
   const roots = [...srcRoots];
-  const activeDocuments = new Set<string>();
+  const activeDocs = new Set<string>();
   for (const sourceRoot of roots) {
-    for (const source of await collectWatchedFiles(sourceRoot)) {
-      activeDocuments.add(
+    for await (const source of walkWatchedFiles(sourceRoot)) {
+      activeDocs.add(
         path.resolve(root, repExt(getDocRelativePath(source), ".md")),
       );
     }
@@ -33,7 +33,7 @@ export async function removeIgnoredDocumentation(): Promise<void> {
   );
   for (const file of files) {
     const markdownPath = path.resolve(file.fsPath);
-    if (!isInsideRoot(root, markdownPath) || activeDocuments.has(markdownPath))
+    if (!isInsideRoot(root, markdownPath) || activeDocs.has(markdownPath))
       continue;
     const content = await readFile(markdownPath, "utf8");
     const frontMatter = /^---\s*\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(
@@ -76,10 +76,10 @@ export async function removeIgnoredDocumentation(): Promise<void> {
       );
     if (
       vscode.workspace.textDocuments.some(
-        (document) =>
-          document.uri.scheme === "file" &&
-          path.resolve(document.uri.fsPath) === markdownPath &&
-          document.isDirty,
+        (doc) =>
+          doc.uri.scheme === "file" &&
+          path.resolve(doc.uri.fsPath) === markdownPath &&
+          doc.isDirty,
       )
     )
       throw new Error(

@@ -6,9 +6,9 @@ import {
   srcRoots,
   WRITE_POLL_INTERVAL_MS,
   WRITE_STABILITY_MS,
-  detectSourceConfiguration,
+  detectSourceConfig,
   persistDetectedSourceExtensions,
-  setDetectedSourceConfiguration,
+  setDetectedSourceConfig,
 } from "../../config";
 import { getRelPath, toRelPath } from "../paths";
 import { fsStat } from "../fileSystem";
@@ -311,12 +311,12 @@ export async function startSourceWatcher(
 export async function refreshSourceDetection(
   resource?: vscode.Uri,
 ): Promise<void> {
-  const detected = await detectSourceConfiguration(resource);
+  const detected = await detectSourceConfig(resource);
   await persistDetectedSourceExtensions(
     detected.detectedSourceFileExtensions,
     resource,
   );
-  setDetectedSourceConfiguration(
+  setDetectedSourceConfig(
     detected.languages,
     detected.sourceFileExtensions,
     detected.ignoreFileExtensions,

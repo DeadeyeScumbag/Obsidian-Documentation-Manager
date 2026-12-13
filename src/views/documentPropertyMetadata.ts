@@ -50,7 +50,7 @@ function findMarker(body: string): RegExpMatchArray[] {
  * @returns The custom definitions keyed by name.
  * @environment Needs review. Observed imports: `../config/docProperties`. Observed runtime references: `Buffer`.
  */
-export function readDocumentPropertyDefinitions(
+export function readDocPropertyDefinitions(
   body: string,
 ): Record<string, DocPropertyDefinition> {
   const [match] = findMarker(body);
@@ -98,12 +98,12 @@ export function readDocumentPropertyDefinitions(
  * @returns The body with updated metadata.
  * @environment Needs review. Observed imports: `../config/docProperties`. Observed runtime references: `Buffer`.
  */
-export function writeDocumentPropertyDefinition(
+export function writeDocPropertyDefinition(
   body: string,
   name: string,
   definition: DocPropertyDefinition,
 ): string {
-  const definitions = readDocumentPropertyDefinitions(body);
+  const definitions = readDocPropertyDefinitions(body);
   const normalizedName = name.toLowerCase();
   if (
     !name ||
@@ -141,11 +141,11 @@ export function writeDocumentPropertyDefinition(
  * @returns The body with updated metadata.
  * @environment Needs review. Observed runtime references: `Buffer`.
  */
-export function removeDocumentPropertyDefinition(
+export function removeDocPropertyDefinition(
   body: string,
   name: string,
 ): string {
-  const definitions = readDocumentPropertyDefinitions(body);
+  const definitions = readDocPropertyDefinitions(body);
   if (!Object.hasOwn(definitions, name)) {
     throw new Error(
       `Cannot remove the custom-property definition for "${name}".`,

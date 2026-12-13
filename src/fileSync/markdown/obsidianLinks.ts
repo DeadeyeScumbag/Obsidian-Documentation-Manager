@@ -83,6 +83,7 @@ export function obsidianTargets(markdown: string): ObsidianTarget[] {
       kind: "heading" as const,
       parts: section.path.map((part) => part.title),
     }));
+  if (!withoutFrontmatter.includes("^")) return headings;
   const blocks = [
     ...maskMarkdownExamples(withoutFrontmatter).matchAll(
       /(?:^|[ \t])\^([A-Za-z0-9-]+)[ \t]*(?=\r?$)/gm,
@@ -130,6 +131,7 @@ export function matchingTargets(
  * @environment Needs review. Observed imports: `./templateSections`.
  */
 export function obsidianLinks(markdown: string): ObsidianLink[] {
+  if (!markdown.includes("#") || !markdown.includes("[")) return [];
   const frontmatterEnd = frontmatter(markdown)?.[0].length ?? 0;
   const visible = maskMarkdownExamples(markdown);
   const masked = maskObsidianComments(markdown, true);
@@ -211,7 +213,7 @@ export function obsidianLinks(markdown: string): ObsidianLink[] {
  * @returns Whether the target matches, does not match, or is ambiguous.
  * @environment Needs review. Observed imports: `node:path`.
  */
-export function linkTargetsDocument(
+export function linkTargetsDoc(
   link: ObsidianLink,
   sourcePath: string,
   targetPath: string,

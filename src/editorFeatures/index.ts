@@ -1,8 +1,9 @@
 export {
   getPairedMarkdownPath,
-  getDocumentationRootForSourceFile,
+  getDocRootForSourceFile,
   countCompletionStats,
   getCompletionTasks,
+  removeCompletedTodoTasks,
   readCompletionStats,
   RootCompletionCache,
   refreshHeaderCodeLenses,

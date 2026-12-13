@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { getDocRelativePath, repExt, resInRoot } from "../paths";
+import { getDocRelativePath, repExt, resInRoot, toPosixPath } from "../paths";
 import { PropsTable } from "../../types";
 import {
   DOC_BODY_MARKER,
@@ -43,28 +43,25 @@ import {
 import {
   addTemplateBaseline,
   createTemplateBaseline,
-  parseMarkedSections,
-  parseTemplateSections,
   readTemplateBaseline,
 } from "./templateSections";
 import { mergeTemplateBody, normalizeConflictResolution } from "./templateMerge";
 import { chooseTemplateSections } from "./templateConflictPrompt";
-import { DocumentationChangedError, guardDocumentation } from "./documentGuard";
+import { DocChangedError, guardDoc } from "./documentGuard";
 import { findVaultRoot, prepareObsidianLinkUpdates } from "./obsidianLinkUpdates";
 import { parseYamlHeader, YAML_HEADER_OPTIONS } from "./blocks/yamlHeader";
-import { prepareFunctionSections } from "./blocks/propTables";
+import { getFunctionSections, getUniqueFunctionSections, prepareFunctionSections } from "./blocks/propTables";
 import { readComposedTemplate } from "./composedTemplate";
-import { hasUsageExample } from "./usageExample";
+import { prepareSharedTemplate, sharedSections } from "./sharedTemplate";
 import {
   addGeneratedBaseline,
   mergeGeneratedSections,
   readGeneratedBaseline,
 } from "./generatedCollisions";
-import { saveDocumentBackup } from "./documentBackups";
+import { saveDocBackup } from "./documentBackups";
 import { ensureFileBugSection, extractJsDocBugs, removeEmptyFileBugSection, updateJsDocBugs } from "./jsDocBugs";
 import { getExportedFunctions } from "../tsParsing/functionDeclarations";
 import { analyzeFunctionBugs } from "../tsParsing/functionBugs";
-import { getFunctionSections } from "./blocks/propTables";
 import { stripFunctionBugBlocks, updateFunctionBugSections } from "./functionBugSections";
 import type { FunctionBugEntry } from "./functionBugSections";
 import { setFunctionBugDependencies, setFunctionBugState } from "../fileParsing/functionBugDependencies";
@@ -148,14 +145,14 @@ async function readSourceBugs(targetPath: string, root: string) {
     try {
       const markdown = await fs.readFile(markdownPath, "utf8");
       docs.set(markdownPath, markdown);
-      const sections = getFunctionSections(markdown);
+      const sections = getUniqueFunctionSections(markdown);
       available.set(dependency, new Set(
         getExportedFunctions(dependencySource, INCLUDE_NON_EXPORTED_FUNCTIONS)
-          .map(({ name }) => name).filter((name) => sections.filter((section) => section.name === name).length === 1),
+          .map(({ name }) => name).filter((name) => sections.get(name) !== undefined),
       ));
       const vaultRelative = path.relative(vaultRoot, markdownPath);
       if (vaultRelative !== ".." && !vaultRelative.startsWith(`..${path.sep}`) && !path.isAbsolute(vaultRelative))
-        destinationPaths.set(dependency, vaultRelative.split(path.sep).join("/"));
+        destinationPaths.set(dependency, toPosixPath(vaultRelative));
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     }
@@ -204,132 +201,9 @@ async function readSourceBugs(targetPath: string, root: string) {
       const docSnapshots = await readSnapshots([...docs.keys()]);
       for (const [docPath, snapshot] of docs) {
         if (docSnapshots.get(docPath) !== snapshot)
-          throw new DocumentationChangedError(`The called documentation changed during sync: ${docPath}`);
+          throw new DocChangedError(`The called documentation changed during sync: ${docPath}`);
       }
     },
-  };
-}
-
-const EXAMPLE_PLACEHOLDER = `## Example
-
----
-
-[Add a representative usage example.]`;
-
-const TEXT_INPUT_EXAMPLE = `## Example
-
----
-
-\`\`\`tsx
-<TextInput accessibilityLabel="Name" value={name} onChangeText={setName} />
-\`\`\``;
-
-function sharedSections(body: string, title: string) {
-  const sections = parseTemplateSections(body);
-  return sections.filter(
-    (section) =>
-      section.path.length === 1 &&
-      section.path[0].level === 2 &&
-      section.path[0].title === title,
-  );
-}
-
-function removeSharedContracts(body: string): string {
-  const sections = parseTemplateSections(body);
-  const ranges = sections.flatMap((section, index) => {
-    if (
-      section.path.length !== 1 ||
-      section.path[0].level !== 2 ||
-      section.path[0].title !== "Behavior contract"
-    )
-      return [];
-    const next = sections.slice(index + 1).find((item) => item.path.length === 1);
-    return [{ start: section.start, end: next?.start ?? body.length }];
-  });
-  if (!ranges.length) return body;
-
-  const preservedMarkers = parseMarkedSections(body).flatMap((section) => {
-    const openingRange = ranges.findIndex(
-      ({ start, end }) => section.start >= start && section.start < end,
-    );
-    const closingRange = ranges.findIndex(
-      ({ start, end }) => section.contentEnd >= start && section.contentEnd < end,
-    );
-    if (openingRange === closingRange) return [];
-    return [
-      ...(openingRange < 0
-        ? []
-        : [{ start: section.start, end: section.contentStart }]),
-      ...(closingRange < 0
-        ? []
-        : [{ start: section.contentEnd, end: section.end }]),
-    ];
-  });
-  let result = body;
-  const lineEnding = getLineEnding(body);
-  for (const range of ranges.reverse()) {
-    const markers = preservedMarkers
-      .filter((marker) => marker.start >= range.start && marker.start < range.end)
-      .sort((a, b) => a.start - b.start)
-      .map((marker) => body.slice(marker.start, marker.end))
-      .join(lineEnding);
-    result =
-      result.slice(0, range.start) +
-      (markers ? `${markers}${lineEnding}` : "") +
-      result.slice(range.end);
-  }
-  return result;
-}
-
-function prepareSharedTemplate(
-  template: string,
-  tables: PropsTable[],
-  existingBody?: string,
-  hidden = "",
-): { template: string; body: string | undefined } {
-  template = removeSharedContracts(template);
-  if (existingBody !== undefined) existingBody = removeSharedContracts(existingBody);
-  const exampleSections =
-    existingBody === undefined ? [] : sharedSections(existingBody, "Example");
-  const normalize = (content: string) => content.replace(/\r\n/g, "\n").trim();
-  const hasChildren = (body: string, start: number, title: string) =>
-    parseTemplateSections(body).some(
-      (section) =>
-        section.path.length > 1 &&
-        section.path[0].title === title &&
-        section.start > start,
-    );
-  const remove = (body: string, section: { start: number; end: number }) =>
-    body.slice(0, section.start) + body.slice(section.end);
-  const placeholders = [EXAMPLE_PLACEHOLDER, TEXT_INPUT_EXAMPLE];
-  let effectiveTemplate = template;
-  const candidates = sharedSections(template, "Example").sort(
-    (a, b) => b.start - a.start,
-  );
-  for (const section of candidates) {
-    if (
-      !section.ambiguous &&
-      placeholders.includes(normalize(section.content)) &&
-      !hasChildren(template, section.start, section.path[0].title)
-    )
-      effectiveTemplate = remove(effectiveTemplate, section);
-  }
-  const example = exampleSections[0];
-  const canRemoveExample =
-    !hidden &&
-    tables.length > 0 &&
-    tables.every((table) => hasUsageExample(table.example)) &&
-    existingBody !== undefined &&
-    exampleSections.length === 1 &&
-    !example.ambiguous &&
-    normalize(example.content) === EXAMPLE_PLACEHOLDER &&
-    !hasChildren(existingBody, example.start, "Example") &&
-    sharedSections(effectiveTemplate, "Example").length === 0;
-  let body = existingBody;
-  if (body !== undefined && canRemoveExample) body = remove(body, example);
-  return {
-    template: effectiveTemplate,
-    body,
   };
 }
 
@@ -392,7 +266,7 @@ export async function updateComponentTemplate(
   if (choice !== "Overwrite") return undefined;
 
   if (templatesRoot !== templateRoot || workspaceRoot !== projectRoot) {
-    throw new DocumentationChangedError(
+    throw new DocChangedError(
       `The workspace changed during regeneration: ${markdownPath}`,
     );
   }
@@ -435,7 +309,7 @@ export async function updateComponentTemplate(
       templatesRoot !== templateRoot ||
       workspaceRoot !== projectRoot
     ) {
-      throw new DocumentationChangedError(
+      throw new DocChangedError(
         `The template changed during sync: ${componentType}`,
       );
     }
@@ -456,7 +330,7 @@ export async function updateComponentTemplate(
  * @returns Whether the document was created.
  * @environment Needs review. Observed imports: `../../config`, `../paths`, `.`, `./templateSections`, `./documentGuard`, `../scheduling`, `../fileSystem`.
  */
-export async function scaffoldNewDocumentation(
+export async function scaffoldNewDoc(
   targetPath: string,
   propTables: PropsTable[],
   beforeCreate?: () => Promise<void>,
@@ -501,7 +375,7 @@ export async function scaffoldNewDocumentation(
     templatesRoot !== templateRoot ||
     workspaceRoot !== projectRoot
   ) {
-    throw new DocumentationChangedError(
+    throw new DocChangedError(
       `The template or workspace changed during sync: ${markdownPath}`,
     );
   }
@@ -514,12 +388,12 @@ export async function scaffoldNewDocumentation(
       await beforeCreate?.();
       await sourceBugs.verify();
       if (root !== docRoot || templatesRoot !== templateRoot || workspaceRoot !== projectRoot)
-        throw new DocumentationChangedError(`The workspace changed during sync: ${markdownPath}`);
+        throw new DocChangedError(`The workspace changed during sync: ${markdownPath}`);
       markInternalWrite(markdownPath);
     },
   );
   if (!created) {
-    throw new DocumentationChangedError(
+    throw new DocChangedError(
       `The Markdown document appeared during sync: ${markdownPath}`,
     );
   }
@@ -535,7 +409,7 @@ export async function scaffoldNewDocumentation(
  * @returns Whether synchronization completed, or false if an update was skipped.
  * @environment Needs review. Observed imports: `../../config`, `../paths`, `node:fs/promises`, `./documentGuard`, `./templateSections`, `./blocks/yamlHeader`, `.`, `../scheduling`, `../fileSystem`, `./obsidianLinkUpdates`, `./blocks/propTables`, `./templateMerge`, `./templateConflictPrompt`.
  */
-export async function updateDocumentation(
+export async function updateDoc(
   targetPath: string,
   propTables: PropsTable[],
   verifySource?: () => Promise<void>,
@@ -557,14 +431,14 @@ export async function updateDocumentation(
       templatesRoot !== templateRoot ||
       workspaceRoot !== projectRoot
     ) {
-      throw new DocumentationChangedError(
+      throw new DocChangedError(
         `The workspace changed during sync: ${markdownPath}`,
       );
     }
-    return scaffoldNewDocumentation(targetPath, propTables, verifySource);
+    return scaffoldNewDoc(targetPath, propTables, verifySource);
   }
 
-  const verifyDocument = guardDocumentation(markdownPath, existingContent);
+  const verifyDoc = guardDoc(markdownPath, existingContent);
   const markerIndex = existingContent.indexOf(DOC_BODY_MARKER);
   if (markerIndex === -1) {
     throw new Error(`Documentation body marker missing: ${markdownPath}`);
@@ -577,8 +451,8 @@ export async function updateDocumentation(
     readGeneratedBaseline(headerWithoutTemplateBaseline);
   const existingYamlText =
     FRONT_MATTER_REGEX.exec(headerWithoutBaseline)?.[1] ?? "";
-  const yamlDocument = parseYamlHeader(existingYamlText);
-  const existingYaml = extractDocProps(yamlDocument);
+  const yamlDoc = parseYamlHeader(existingYamlText);
+  const existingYaml = extractDocProps(yamlDoc);
   const componentType =
     resolveComponentKind(existingYaml.componentType) ??
     getDefaultComponentType(targetPath);
@@ -597,20 +471,20 @@ export async function updateDocumentation(
       propTables,
     );
     if (!regenerated) {
-      yamlDocument.set("componentType", previousType);
+      yamlDoc.set("componentType", previousType);
       const lineEnding = getLineEnding(existingContent);
       const restored = existingContent.replace(
         FRONT_MATTER_REGEX,
-        `---${lineEnding}${yamlDocument.toString(YAML_HEADER_OPTIONS).replace(/\r?\n/g, lineEnding)}---`,
+        `---${lineEnding}${yamlDoc.toString(YAML_HEADER_OPTIONS).replace(/\r?\n/g, lineEnding)}---`,
       );
       const verifyBeforeRestore = async () => {
-        await verifyDocument();
+        await verifyDoc();
         if (
           root !== docRoot ||
           templatesRoot !== templateRoot ||
           workspaceRoot !== projectRoot
         ) {
-          throw new DocumentationChangedError(
+          throw new DocChangedError(
             `The workspace changed during sync: ${markdownPath}`,
           );
         }
@@ -640,17 +514,17 @@ export async function updateDocumentation(
         templatesRoot !== templateRoot ||
         workspaceRoot !== projectRoot
       ) {
-        throw new DocumentationChangedError(
+        throw new DocChangedError(
           `The workspace changed during sync: ${markdownPath}`,
         );
       }
       await regenerated.verifyTemplate();
-      await verifyDocument();
+      await verifyDoc();
       await linkUpdates.verify();
     };
     await verifyBeforeWrite();
     if (existingContent !== linkUpdates.markdown)
-      await saveDocumentBackup(markdownPath, existingContent);
+      await saveDocBackup(markdownPath, existingContent);
     markInternalWrite(markdownPath);
     await updateFile(
       root,
@@ -684,7 +558,7 @@ export async function updateDocumentation(
     tables,
     existingNotes === "{{notes}}" ? "" : existingNotes,
     undefined,
-    yamlDocument,
+    yamlDoc,
     lineEnding,
   );
 
@@ -800,18 +674,18 @@ export async function updateDocumentation(
         templatesRoot,
       )) !== template
     ) {
-      throw new DocumentationChangedError(
+      throw new DocChangedError(
         `The template or workspace changed during sync: ${markdownPath}`,
       );
     }
-    await verifyDocument();
+    await verifyDoc();
     await linkUpdates.verify();
     if (
       root !== docRoot ||
       templatesRoot !== templateRoot ||
       workspaceRoot !== projectRoot
     ) {
-      throw new DocumentationChangedError(
+      throw new DocChangedError(
         `The workspace changed during sync: ${markdownPath}`,
       );
     }
@@ -821,7 +695,7 @@ export async function updateDocumentation(
     sourceBugs.recordDependencies(linkUpdates.markdown);
     return true;
   }
-  await saveDocumentBackup(markdownPath, existingContent);
+  await saveDocBackup(markdownPath, existingContent);
   markInternalWrite(markdownPath);
   await updateFile(
     root,

@@ -16,7 +16,7 @@ const state = vi.hoisted(() => ({
     new Set(conflicts.map((conflict) => conflict.key)) as import("../src/fileSync/markdown/templateMerge").ConflictResolution | undefined),
 }));
 vi.mock("../src/fileSync/markdown/documentBackups", () => ({
-  saveDocumentBackup: state.saveBackup,
+  saveDocBackup: state.saveBackup,
 }));
 vi.mock("vscode", () => ({
   Uri: { file: (fsPath: string) => ({ fsPath }) },
@@ -65,6 +65,7 @@ vi.mock("../src/fileSync/paths", () => ({
   joinPath: (...parts: string[]) => parts.join("/"),
   repExt: (target: string) => target.replace(/\.ts$/, ".md"),
   resInRoot: async (root: string, target: string) => `${root}/${target}`,
+  toPosixPath: (target: string) => target,
 }));
 vi.mock("../src/fileSync/fileSystem", () => ({
   readFile: vi.fn(async () => "template"),
@@ -143,7 +144,7 @@ vi.mock("../src/fileSync/markdown/blocks/yamlHeader", async (importOriginal) => 
   parseYamlHeader: () => ({}),
 }));
 
-import { scaffoldNewDocumentation, updateDocumentation } from "../src/fileSync/markdown/crud";
+import { scaffoldNewDoc, updateDoc } from "../src/fileSync/markdown/crud";
 import { addGeneratedBaseline } from "../src/fileSync/markdown/generatedCollisions";
 import { FileKeptChangingError } from "../src/fileSync/fileSystem/errors";
 import { initializeGitHubBugIssues } from "../src/fileSync/markdown/githubBugIssues";
@@ -165,10 +166,10 @@ it("backs up the previous document only when sync changes it", async () => {
     "\n## Bugs\n---\n<!-- component-type:generic -->\n<!-- DOC-BODY -->\ntemplate";
   const previous = state.markdown;
 
-  await updateDocumentation("src/example.ts", [table]);
+  await updateDoc("src/example.ts", [table]);
   expect(state.saveBackup).toHaveBeenCalledWith("/docs/src/example.md", previous);
   state.saveBackup.mockClear();
-  await updateDocumentation("src/example.ts", [table]);
+  await updateDoc("src/example.ts", [table]);
   expect(state.saveBackup).not.toHaveBeenCalled();
 });
 
@@ -177,18 +178,18 @@ it("synchronizes JSDoc bugs while retaining manual notes and removing obsolete e
   state.source = "/** @bug First bug https://github.com/acme/app/issues/5 */\nconst x = 1;";
   state.markdown = "---\n---\n## Bugs\n---\n<!-- id:bugs -->\nManual bug.\n<!-- /id:bugs -->\n<!-- component-type:generic -->\n<!-- DOC-BODY -->\ntemplate";
   try {
-    await updateDocumentation("src/example.ts", []);
+    await updateDoc("src/example.ts", []);
     expect(state.markdown).toContain("- [ ] First bug <https://github.com/acme/app/issues/5>");
     expect(state.markdown).toContain("Manual bug.");
     const first = state.markdown;
-    await updateDocumentation("src/example.ts", []);
+    await updateDoc("src/example.ts", []);
     expect(state.markdown).toBe(first);
     state.source = "/** @bug Updated bug */\nconst x = 1;";
-    await updateDocumentation("src/example.ts", []);
+    await updateDoc("src/example.ts", []);
     expect(state.markdown).toContain("- [ ] Updated bug");
     expect(state.markdown).not.toContain("First bug");
     state.source = "const x = 1;";
-    await updateDocumentation("src/example.ts", []);
+    await updateDoc("src/example.ts", []);
     expect(state.markdown).not.toContain("Updated bug");
     expect(state.markdown).toContain("Manual bug.");
   } finally {
@@ -208,7 +209,7 @@ it("shows transitive called bugs in function sections and updates them without d
   state.prompt = false;
   try {
     vi.mocked(fs.readFile).mockClear();
-    await updateDocumentation("src/example.ts", [table]);
+    await updateDoc("src/example.ts", [table]);
     expect(state.markdown).toContain("- [ ] Caller issue");
     expect(state.markdown).toContain("- [ ] Leaf issue - [[src/leaf.md#leaf]]");
     expect(state.markdown).toContain("Manual function note.");
@@ -216,10 +217,10 @@ it("shows transitive called bugs in function sections and updates them without d
     expect(fs.readFile).not.toHaveBeenCalledWith("/docs/src/middle.md", "utf8");
     expect(fs.readFile).toHaveBeenCalledWith("/docs/src/leaf.md", "utf8");
     const first = state.markdown;
-    await updateDocumentation("src/example.ts", [table]);
+    await updateDoc("src/example.ts", [table]);
     expect(state.markdown).toBe(first);
     state.otherSources.set("/workspace/src/leaf.ts", "/** @bug Changed issue */\nexport function leaf() {}");
-    await updateDocumentation("src/example.ts", [table]);
+    await updateDoc("src/example.ts", [table]);
     expect(state.markdown).toContain("- [ ] Changed issue - [[src/leaf.md#leaf]]");
     expect(state.markdown).not.toContain("Leaf issue");
   } finally {
@@ -248,7 +249,7 @@ it("reads documentation only for bug origins while tracking all called sources",
   state.prompt = false;
   try {
     vi.mocked(fs.readFile).mockClear();
-    await updateDocumentation("src/example.ts", [table]);
+    await updateDoc("src/example.ts", [table]);
     const dependencyDocs = vi.mocked(fs.readFile).mock.calls
       .map(([file]) => file)
       .filter((file) => typeof file === "string" && /^\/docs\/src\/f\d+\.md$/.test(file));
@@ -272,10 +273,31 @@ it("adds a called bug once its target document becomes available", async () => {
     "\n## Bugs\n---\n<!-- component-type:generic -->\n<!-- DOC-BODY -->\ntemplate";
   state.prompt = false;
   try {
-    await updateDocumentation("src/example.ts", [table]);
+    await updateDoc("src/example.ts", [table]);
     expect(state.markdown).not.toContain("Leaf issue");
     state.otherDocs.set("/docs/src/leaf.md", "# leaf\n---\n### Bugs\n");
-    await updateDocumentation("src/example.ts", [table]);
+    await updateDoc("src/example.ts", [table]);
+    expect(state.markdown).toContain("- [ ] Leaf issue - [[src/leaf.md#leaf]]");
+  } finally {
+    state.source = "";
+    state.otherSources.clear();
+    state.otherDocs.clear();
+  }
+});
+
+it("links called bugs only when their documentation section is unique", async () => {
+  const table = metaToPropTable({ name: "caller", arguments: [], return: "void" });
+  state.source = 'import { leaf } from "./leaf";\nexport function caller() { leaf(); }';
+  state.otherSources.set("/workspace/src/leaf.ts", "/** @bug Leaf issue */\nexport function leaf() {}");
+  state.otherDocs.set("/docs/src/leaf.md", "# leaf\n---\n# leaf\n---\n# leaf\n---\n");
+  state.markdown = "---\n---" + renderPropsSection(table) +
+    "\n## Bugs\n---\n<!-- component-type:generic -->\n<!-- DOC-BODY -->\ntemplate";
+  state.prompt = false;
+  try {
+    await updateDoc("src/example.ts", [table]);
+    expect(state.markdown).not.toContain("Leaf issue");
+    state.otherDocs.set("/docs/src/leaf.md", "# leaf\n---\n");
+    await updateDoc("src/example.ts", [table]);
     expect(state.markdown).toContain("- [ ] Leaf issue - [[src/leaf.md#leaf]]");
   } finally {
     state.source = "";
@@ -304,7 +326,7 @@ it("refreshes stale transitive dependency caches before collecting bugs", async 
   state.cachedProject = project;
   state.prompt = false;
   try {
-    await updateDocumentation("src/example.ts", [table]);
+    await updateDoc("src/example.ts", [table]);
     expect(state.markdown).toContain("Current leaf bug - [[src/leaf.md#leaf]]");
     expect(state.markdown).not.toContain("Old leaf bug");
   } finally {
@@ -329,7 +351,7 @@ it("reports repeatedly changing dependencies without writing stale bug data", as
   project.getFileSystem().writeFileSync(leafPath, "/** @bug Old */\nexport function leaf() {}");
   state.cachedProject = project;
   try {
-    const sync = updateDocumentation("src/example.ts", [table]);
+    const sync = updateDoc("src/example.ts", [table]);
     await expect(sync).rejects.toThrow(`The source changed during sync: ${leafPath}`);
     await expect(sync).rejects.toBeInstanceOf(FileKeptChangingError);
     expect(state.markdown).toBe(original);
@@ -348,21 +370,21 @@ it("adds and removes empty bug sections across repeated synchronization", async 
   state.prompt = true;
   state.choose.mockClear();
   try {
-    await updateDocumentation("src/example.ts", [table]);
+    await updateDoc("src/example.ts", [table]);
     expect(state.markdown).not.toMatch(/^#{2,3} Bugs$/m);
     const empty = state.markdown;
-    await updateDocumentation("src/example.ts", [table]);
+    await updateDoc("src/example.ts", [table]);
     expect(state.markdown).toBe(empty);
     state.source = "/** @bug File bug */\nconst value = 1;\n/** @bug Function bug */\nexport function run() {}";
-    await updateDocumentation("src/example.ts", [table]);
+    await updateDoc("src/example.ts", [table]);
     expect(state.markdown).toContain("## Bugs\n---");
     expect(state.markdown).toContain("### Bugs\n");
     expect(state.markdown).toContain("File bug");
     expect(state.markdown).toContain("Function bug");
     state.source = "export function run() {}";
-    await updateDocumentation("src/example.ts", [table]);
+    await updateDoc("src/example.ts", [table]);
     expect(state.markdown).not.toMatch(/^#{2,3} Bugs$/m);
-    await updateDocumentation("src/example.ts", [table]);
+    await updateDoc("src/example.ts", [table]);
     expect(state.markdown).not.toMatch(/^#{2,3} Bugs$/m);
     expect(state.choose).not.toHaveBeenCalled();
   } finally {
@@ -392,12 +414,12 @@ it("omits closed GitHub bugs at file, function, and called-function levels witho
   }, vi.fn(async () => {}));
   let service = initialize("open");
   try {
-    await updateDocumentation("src/example.ts", tables);
+    await updateDoc("src/example.ts", tables);
     expect(state.markdown).toContain("(GitHub: open)");
     expect(state.markdown).toContain("[[#leaf]]");
     service.dispose();
     service = initialize("closed");
-    await updateDocumentation("src/example.ts", tables);
+    await updateDoc("src/example.ts", tables);
     expect(state.markdown).not.toContain(url);
     expect(state.markdown).not.toContain("[[#leaf]]");
     expect(state.markdown).toContain("Manual file note.");
@@ -405,11 +427,11 @@ it("omits closed GitHub bugs at file, function, and called-function levels witho
     expect(getFunctionSections(state.markdown).find((section) => section.name === "leaf")?.content)
       .not.toMatch(/^### Bugs$/m);
     state.markdown = state.markdown.replace("Manual file note.\n", "").replace("Manual function note.\n", "");
-    await updateDocumentation("src/example.ts", tables);
+    await updateDoc("src/example.ts", tables);
     expect(state.markdown).not.toMatch(/^#{2,3} Bugs$/m);
     service.dispose();
     service = initialize("open");
-    await updateDocumentation("src/example.ts", tables);
+    await updateDoc("src/example.ts", tables);
     expect(state.markdown).toContain("(GitHub: open)");
     expect(state.markdown).toContain("[[#leaf]]");
   } finally {
@@ -426,20 +448,20 @@ it("changes caller-refresh state only for bugs, calls, or documented function he
     "\n## Bugs\n---\n<!-- component-type:generic -->\n<!-- DOC-BODY -->\ntemplate";
   state.prompt = false;
   try {
-    await updateDocumentation("src/example.ts", tables);
+    await updateDoc("src/example.ts", tables);
     const original = getFunctionBugState("src/example.ts");
     state.source = "/** Description changed */\nexport function run() {}\nexport function leaf() {}";
-    await updateDocumentation("src/example.ts", tables);
+    await updateDoc("src/example.ts", tables);
     expect(getFunctionBugState("src/example.ts")).toBe(original);
     state.source = "export function run() { leaf(); }\nexport function leaf() {}";
-    await updateDocumentation("src/example.ts", tables);
+    await updateDoc("src/example.ts", tables);
     const called = getFunctionBugState("src/example.ts");
     expect(called).not.toBe(original);
     state.source = "/** @bug New issue */\nexport function run() { leaf(); }\nexport function leaf() {}";
-    await updateDocumentation("src/example.ts", tables);
+    await updateDoc("src/example.ts", tables);
     const bug = getFunctionBugState("src/example.ts");
     expect(bug).not.toBe(called);
-    await updateDocumentation("src/example.ts", tables.slice(0, 1));
+    await updateDoc("src/example.ts", tables.slice(0, 1));
     expect(getFunctionBugState("src/example.ts")).not.toBe(bug);
   } finally {
     state.source = "";
@@ -450,7 +472,7 @@ it("omits empty bug sections in newly scaffolded documents", async () => {
   const table = metaToPropTable({ name: "run", arguments: [], return: "void" });
   state.source = "export function run() {}";
   try {
-    await scaffoldNewDocumentation("src/example.ts", [table]);
+    await scaffoldNewDoc("src/example.ts", [table]);
     expect(state.created).not.toMatch(/^#{2,3} Bugs$/m);
   } finally {
     state.source = "";
@@ -472,7 +494,7 @@ it("does not save bug data when the source changes during collision resolution",
     return new Set(conflicts.map((conflict) => conflict.key));
   });
   try {
-    const sync = updateDocumentation("src/example.ts", [table("Generated")]);
+    const sync = updateDoc("src/example.ts", [table("Generated")]);
     await expect(sync).rejects.toThrow("The source changed during sync");
     await expect(sync).rejects.toBeInstanceOf(FileKeptChangingError);
     expect(state.markdown).toBe(original);
@@ -501,7 +523,7 @@ it("retries when a called source changes during collision resolution", async () 
     return new Set(conflicts.map((conflict) => conflict.key));
   });
   try {
-    const sync = updateDocumentation("src/example.ts", [table("Generated")]);
+    const sync = updateDoc("src/example.ts", [table("Generated")]);
     await expect(sync).rejects.toThrow(`The source changed during sync: ${leafPath}`);
     await expect(sync).rejects.toBeInstanceOf(FileKeptChangingError);
     expect(state.markdown).toBe(original);
@@ -521,7 +543,7 @@ it("does not write a sync when saving its backup fails", async () => {
   const previous = state.markdown;
   state.saveBackup.mockRejectedValueOnce(new Error("Backup failed."));
 
-  await expect(updateDocumentation("src/example.ts", [table])).rejects.toThrow("Backup failed.");
+  await expect(updateDoc("src/example.ts", [table])).rejects.toThrow("Backup failed.");
   expect(state.markdown).toBe(previous);
 });
 
@@ -548,11 +570,11 @@ it.each([
     .replace(/\n/g, ending) +
     "\n<!-- DOC-BODY -->\ntemplate";
 
-  await updateDocumentation("src/example.ts", [table]);
+  await updateDoc("src/example.ts", [table]);
   expect(state.markdown).toContain(`# mdHeader${ending}${ending}---`);
   expect(state.markdown).toContain("Manual description.");
   expect(state.markdown).toContain("Manual bug.");
-  await updateDocumentation("src/example.ts", [table]);
+  await updateDoc("src/example.ts", [table]);
   expect(state.markdown).toContain(`# mdHeader${ending}${ending}---`);
   expect(state.markdown).toContain("Manual description.");
   expect(state.markdown).toContain("Manual bug.");
@@ -569,7 +591,7 @@ it("syncs a whitespace-only function heading change without prompting", async ()
   state.choose.mockClear();
 
   try {
-    await updateDocumentation("src/example.ts", [table]);
+    await updateDoc("src/example.ts", [table]);
     expect(state.choose).not.toHaveBeenCalled();
     expect(state.markdown).toContain("# mdHeader \n \t\n--- ");
   } finally {
@@ -595,16 +617,16 @@ it("preserves excluded edits across repeated syncs and restores them when re-ena
       .replace("internal();", "internal('edited');") +
     "\n## Bugs\n---\n<!-- component-type:generic -->\n<!-- DOC-BODY -->\nbody";
 
-  await updateDocumentation("src/example.ts", [exported]);
+  await updateDoc("src/example.ts", [exported]);
   expect(state.markdown).not.toContain("# internal\n");
   expect(state.markdown).toContain("<!-- odm:excluded-functions:");
-  await updateDocumentation("src/example.ts", [exported]);
-  await updateDocumentation("src/example.ts", [exported, internal]);
+  await updateDoc("src/example.ts", [exported]);
+  await updateDoc("src/example.ts", [exported, internal]);
   expect(state.markdown).toContain("# internal\n");
   expect(state.markdown).toContain("internal('edited');");
   expect(state.markdown).not.toContain("<!-- odm:excluded-functions:");
   expect(state.markdown.match(/^---\n<br>\n<br>$/gm)).toHaveLength(2);
-  await updateDocumentation("src/example.ts", [exported, internal]);
+  await updateDoc("src/example.ts", [exported, internal]);
   expect(state.markdown.match(/^---\n<br>\n<br>$/gm)).toHaveLength(2);
   expect(state.markdown).toContain("internal('edited');");
 });
@@ -627,7 +649,7 @@ it("preserves edited function details while removing the shared contract", async
     ) +
     "\n## Bugs\n---\n<!-- component-type:generic -->\n<!-- DOC-BODY -->\n## Behavior contract\nRemove shared content.\n";
 
-  await updateDocumentation("src/example.ts", [table]);
+  await updateDoc("src/example.ts", [table]);
   expect(state.markdown).toContain("Edited side effect.");
   expect(state.markdown).toContain("Node.js.");
   expect(state.markdown).not.toContain("Remove shared content.");
@@ -643,11 +665,11 @@ it("uses the collision selection during sync and does not prompt again for an un
     "---\n---" + renderPropsSection(table("Original")).replace("Original", "Manual") +
     "\n## Bugs\n---\n<!-- component-type:generic -->\n<!-- DOC-BODY -->\ntemplate";
   try {
-    await updateDocumentation("src/example.ts", [table("Generated")]);
+    await updateDoc("src/example.ts", [table("Generated")]);
     expect(state.choose).toHaveBeenCalledOnce();
     expect(state.markdown).toContain("Generated");
     expect(state.markdown).not.toContain("Manual");
-    await updateDocumentation("src/example.ts", [table("Generated")]);
+    await updateDoc("src/example.ts", [table("Generated")]);
     expect(state.choose).toHaveBeenCalledOnce();
   } finally {
     state.prompt = false;
@@ -670,7 +692,7 @@ it.each([
   state.markdown = addGeneratedBaseline(header).replace("<th>Name</th>", "<th>Manual name</th>") +
     "\n<!-- DOC-BODY -->\ntemplate";
   try {
-    await updateDocumentation("src/example.ts", [table]);
+    await updateDoc("src/example.ts", [table]);
     if (prompts) {
       expect(state.choose).toHaveBeenCalledOnce();
       expect(state.choose.mock.calls[0][1]).toEqual(expect.arrayContaining([
@@ -699,7 +721,7 @@ it("does not write when generated collision selection is cancelled", async () =>
     "\n## Bugs\n---\n<!-- component-type:generic -->\n<!-- DOC-BODY -->\nbody";
   const original = state.markdown;
   try {
-    expect(await updateDocumentation("src/example.ts", [table("Generated")])).toBe(false);
+    expect(await updateDoc("src/example.ts", [table("Generated")])).toBe(false);
     expect(state.markdown).toBe(original);
   } finally {
     state.prompt = false;
@@ -718,10 +740,10 @@ it("keeps the selected original through later syncs without prompting again", as
     "---\n---" + renderPropsSection(table("Original")).replace("Original", "Manual") +
     "\n## Bugs\n---\n<!-- component-type:generic -->\n<!-- DOC-BODY -->\ntemplate";
   try {
-    await updateDocumentation("src/example.ts", [table("Generated")]);
+    await updateDoc("src/example.ts", [table("Generated")]);
     expect(state.markdown).toContain("Manual");
     expect(state.choose).toHaveBeenCalledOnce();
-    await updateDocumentation("src/example.ts", [table("Generated")]);
+    await updateDoc("src/example.ts", [table("Generated")]);
     expect(state.markdown).toContain("Manual");
     expect(state.choose).toHaveBeenCalledOnce();
   } finally {
@@ -742,7 +764,7 @@ it("rechecks the source after a collision selection before writing", async () =>
   const original = state.markdown;
   const verify = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error("Source changed."));
   try {
-    await expect(updateDocumentation("src/example.ts", [table("Generated")], verify)).rejects.toThrow("Source changed.");
+    await expect(updateDoc("src/example.ts", [table("Generated")], verify)).rejects.toThrow("Source changed.");
     expect(verify).toHaveBeenCalledTimes(2);
     expect(state.markdown).toBe(original);
   } finally {
@@ -763,9 +785,9 @@ it("writes text edited in a selected collision and preserves it on later syncs",
     "---\n---" + renderPropsSection(table("Original")).replace("Original", "Manual") +
     "\n## Bugs\n---\n<!-- component-type:generic -->\n<!-- DOC-BODY -->\ntemplate";
   try {
-    await updateDocumentation("src/example.ts", [table("Generated")]);
+    await updateDoc("src/example.ts", [table("Generated")]);
     expect(state.markdown).toContain("Edited in the resolver.");
-    await updateDocumentation("src/example.ts", [table("Generated")]);
+    await updateDoc("src/example.ts", [table("Generated")]);
     expect(state.markdown).toContain("Edited in the resolver.");
     expect(state.choose).toHaveBeenCalledOnce();
   } finally {

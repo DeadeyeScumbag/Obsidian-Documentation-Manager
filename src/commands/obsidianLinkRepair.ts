@@ -6,15 +6,15 @@ import { getErrorMessage } from "../errorMessage";
 import { updateFile } from "../fileSync/fileSystem";
 import { markInternalWrite } from "../fileSync/scheduling";
 import {
-  DocumentationChangedError,
-  guardDocumentation,
+  DocChangedError,
+  guardDoc,
 } from "../fileSync/markdown/documentGuard";
 import {
   findVaultRoot,
   markdownFiles,
 } from "../fileSync/markdown/obsidianLinkUpdates";
 import {
-  linkTargetsDocument,
+  linkTargetsDoc,
   matchingTargets,
   obsidianAliases,
   obsidianLinks,
@@ -155,20 +155,23 @@ export async function repairExistingObsidianLinks(): Promise<
       addDestination(parts.slice(index).join("/"), note);
     for (const alias of note.aliases) addDestination(alias, note);
   }
-  const byPath = new Map(notes.map((note) => [note.path, note]));
+  const byPath = new Map<string, Note>();
+  for (const note of notes) byPath.set(note.path, note);
   const broken = new Map<string, BrokenLink[]>();
   const unresolved = new Set<string>();
+  const openDocs = new Map<string, vscode.TextDocument>();
+  for (const doc of vscode.workspace.textDocuments) {
+    if (doc.uri.scheme === "file" && !openDocs.has(doc.uri.fsPath))
+      openDocs.set(doc.uri.fsPath, doc);
+  }
 
   for (const source of notes) {
-    const open = vscode.workspace.textDocuments.find(
-      (document) =>
-        document.uri.scheme === "file" && document.uri.fsPath === source.path,
-    );
+    const open = openDocs.get(source.path);
     const inputs = open?.isDirty
       ? [source.content, open.getText()]
       : [source.content];
     for (const input of inputs) {
-      const headings = headingRanges(input);
+      let headings: ReturnType<typeof headingRanges> | undefined;
       for (const link of obsidianLinks(input)) {
         const key = link.destination
           .replace(/\.md$/i, "")
@@ -192,7 +195,7 @@ export async function repairExistingObsidianLinks(): Promise<
         const matches = candidates
           .map((note) => ({
             note,
-            kind: linkTargetsDocument(
+            kind: linkTargetsDoc(
               link,
               source.path,
               note.path,
@@ -215,30 +218,26 @@ export async function repairExistingObsidianLinks(): Promise<
           continue;
         }
         const target = exact[0].note;
-        const targetDocument = vscode.workspace.textDocuments.find(
-          (document) =>
-            document.uri.scheme === "file" &&
-            document.uri.fsPath === target.path,
-        );
+        const targetDoc = openDocs.get(target.path);
         const existing = matchingTargets(link.anchor, target.targets);
         if (
-          targetDocument?.isDirty &&
+          targetDoc?.isDirty &&
           existing.length &&
           matchingTargets(
             link.anchor,
-            obsidianTargets(targetDocument.getText()),
+            obsidianTargets(targetDoc.getText()),
           ).length
         )
           continue;
-        if (targetDocument?.isDirty) {
-          throw new DocumentationChangedError(
+        if (targetDoc?.isDirty) {
+          throw new DocChangedError(
             `Save or review the linked Markdown document before repairing links: ${target.path}`,
           );
         }
         if (existing.length) continue;
         if (
           link.frontmatter ||
-          headings.some(
+          (headings ??= headingRanges(input)).some(
             ([start, end]) => link.start >= start && link.end <= end,
           )
         ) {
@@ -246,7 +245,7 @@ export async function repairExistingObsidianLinks(): Promise<
           continue;
         }
         if (open?.isDirty) {
-          throw new DocumentationChangedError(
+          throw new DocChangedError(
             `Save or review the linked Markdown document before repairing links: ${source.path}`,
           );
         }
@@ -263,14 +262,19 @@ export async function repairExistingObsidianLinks(): Promise<
     Array<{ link: ObsidianLink; target: ObsidianTarget }>
   >();
   const targets = new Set<Note>();
+  const uniqueTargets = new Map<Note, ObsidianTarget[]>();
   let repairedLinks = 0;
   for (const group of broken.values()) {
     const { target, link } = group[0];
-    const candidates = target.targets
-      .filter(
+    let available = uniqueTargets.get(target);
+    if (!available) {
+      available = target.targets.filter(
         (candidate) =>
           matchingTargets(targetAnchor(candidate), target.targets).length === 1,
-      )
+      );
+      uniqueTargets.set(target, available);
+    }
+    const candidates = available
       .map((candidate) => ({
         candidate,
         score: similarity(link.anchor, candidate),
@@ -313,7 +317,7 @@ export async function repairExistingObsidianLinks(): Promise<
   const guards = new Map(
     [...protectedNotes].map((note) => [
       note,
-      guardDocumentation(note.path, note.content),
+      guardDoc(note.path, note.content),
     ]),
   );
   const written = new Map<Note, string>();
@@ -323,7 +327,7 @@ export async function repairExistingObsidianLinks(): Promise<
       workspace !== projectRoot ||
       templates !== templateRoot
     ) {
-      throw new DocumentationChangedError(
+      throw new DocChangedError(
         "The documentation workspace changed during link repair.",
       );
     }
@@ -341,7 +345,7 @@ export async function repairExistingObsidianLinks(): Promise<
               document.isDirty,
           )
         ) {
-          throw new DocumentationChangedError(
+          throw new DocChangedError(
             `A repaired Markdown document changed: ${note.path}`,
           );
         }

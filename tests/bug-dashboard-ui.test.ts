@@ -51,6 +51,19 @@ it("shows stale/error information without hiding cached bugs", () => {
   expect(screen.getByText("Broken cache")).toBeTruthy();
 });
 
+it("clears bug cards when the report has no bugs", () => {
+  const { rerender } = render(createElement(BugSummary, { report, onOpen: vi.fn() }));
+  expect(screen.getByText("Broken cache")).toBeTruthy();
+
+  rerender(createElement(BugSummary, {
+    report: { repository: "acme/app", label: "bug", checkedAt: 1234, stale: false, bugs: [] },
+    onOpen: vi.fn(),
+  }));
+  expect(screen.queryByText("Broken cache")).toBeNull();
+  expect(screen.queryByText("Local bug")).toBeNull();
+  expect(screen.getByRole("status").textContent).toBe("0 active bugs.");
+});
+
 it("renders Bugs as a dedicated panel and disables duplicate refreshes while loading", () => {
   const refresh = vi.fn();
   const state = {

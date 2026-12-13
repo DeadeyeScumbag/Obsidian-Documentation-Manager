@@ -3,8 +3,8 @@ import type { JSDocParameterTag } from "ts-morph";
 import type { ExtractedFunctionNode } from "../../types";
 import {
   getFunctionJsDocs,
-  getFunctionParameterNames,
-  getJsDocParameterName,
+  getFunctionParamNames,
+  getJsDocParamName,
 } from "./functionDeclarations";
 
 /**
@@ -22,7 +22,7 @@ function hasDescription(comment: string | undefined): boolean {
  * @returns Parameter names, status, and any corresponding tag.
  * @environment Needs review. Observed imports: `./functionDeclarations`, `ts-morph`.
  */
-export function getParameterDescriptionChecks(node: ExtractedFunctionNode) {
+export function getParamDescriptionChecks(node: ExtractedFunctionNode) {
   const docs = getFunctionJsDocs(node);
   const tags = docs.flatMap((doc) =>
     doc.getDescendantsOfKind(SyntaxKind.JSDocParameterTag),
@@ -30,7 +30,7 @@ export function getParameterDescriptionChecks(node: ExtractedFunctionNode) {
   const described = new Set(
     tags
       .filter((tag) => {
-        const name = getJsDocParameterName(tag);
+        const name = getJsDocParamName(tag);
         const suffix = name.startsWith(`${tag.getName()}[`)
           ? name.slice(tag.getName().length + 1)
           : "";
@@ -50,11 +50,11 @@ export function getParameterDescriptionChecks(node: ExtractedFunctionNode) {
           comment = comment.slice(defaultValue.length + 1);
         return hasDescription(comment);
       })
-      .map(getJsDocParameterName),
+      .map(getJsDocParamName),
   );
   const tagsByName = new Map<string, JSDocParameterTag>();
-  for (const tag of tags) tagsByName.set(getJsDocParameterName(tag), tag);
-  return getFunctionParameterNames(node, docs).map((name) => ({
+  for (const tag of tags) tagsByName.set(getJsDocParamName(tag), tag);
+  return getFunctionParamNames(node, docs).map((name) => ({
     name,
     passed: described.has(name),
     tag: tagsByName.get(name),

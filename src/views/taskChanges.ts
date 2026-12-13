@@ -38,14 +38,25 @@ export function applyPendingTask<
     };
   });
   if (!changed) return state;
-  const checked = tasks.filter((task) => task.checked).length;
+  let visibleTasks = tasks;
+  if (pending.checked) {
+    const todoTasks = visibleTasks.filter((task) =>
+      task.headings.some((heading) => /^to\s*do$/i.test(heading.label)),
+    );
+    if (todoTasks.length && todoTasks.every((task) => task.checked)) {
+      visibleTasks = visibleTasks.filter((task) => !todoTasks.includes(task));
+    }
+  }
+  const checked = visibleTasks.filter((task) => task.checked).length;
   return {
     ...state,
-    completionTasks: tasks,
+    completionTasks: visibleTasks,
     completionStats: {
       checked,
-      total: tasks.length,
-      percent: tasks.length ? Math.round((checked / tasks.length) * 100) : 0,
+      total: visibleTasks.length,
+      percent: visibleTasks.length
+        ? Math.round((checked / visibleTasks.length) * 100)
+        : 0,
     },
   };
 }

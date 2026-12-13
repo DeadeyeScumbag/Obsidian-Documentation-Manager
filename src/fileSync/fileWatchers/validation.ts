@@ -33,10 +33,9 @@ export function shouldIgnorePath(filePath: string): boolean {
 
   const fileName = getBaseName(filePath);
 
-  return (
-    IGNORED_FILES.has(fileName) ||
-    [...IGNORE_FILE_EXTENSIONS].some((extension) =>
-      fileName.endsWith(extension),
-    )
-  );
+  if (IGNORED_FILES.has(fileName)) return true;
+  for (const extension of IGNORE_FILE_EXTENSIONS) {
+    if (fileName.endsWith(extension)) return true;
+  }
+  return false;
 }

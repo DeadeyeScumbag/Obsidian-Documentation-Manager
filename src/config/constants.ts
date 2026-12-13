@@ -11,6 +11,7 @@ import { Project } from "ts-morph";
 import { BUILT_IN_DOC_PROPERTIES } from "./docProperties";
 import type { DocPropertyDefinition, DocPropertyValue } from "./docProperties";
 import type { FrameworkDefinition } from "./frameworkRegistry";
+import { workspaceRuntime } from "./workspaceRuntime";
 
 export let projectRoot!: string;
 export let docRoot!: string;
@@ -62,7 +63,7 @@ export const directImportsByFile = new Map<string, Set<string>>();
 export const FRONT_MATTER_REGEX = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---/;
 
 export let DOC_BODY_MARKER!: string;
-export let DOCUMENTATION_INDEX_MODE!: ReturnType<typeof getWatcherConfig>["indexMode"];
+export let DOC_INDEX_MODE!: ReturnType<typeof getWatcherConfig>["indexMode"];
 export let MAX_RETRIES!: number;
 export let BASE_RETRY_DELAY_MS!: number;
 export let CLEANUP_DEBOUNCE_MS!: number;
@@ -77,6 +78,7 @@ let initialized = false;
  */
 export function reloadComponentKinds(): void {
   COMPONENT_KINDS = refreshComponentKinds();
+  workspaceRuntime.setComponentKinds([...COMPONENT_KINDS]);
 }
 
 /**
@@ -110,7 +112,7 @@ export function reloadSchedulerConstants(resource?: vscode.Uri): void {
  * Updates document property constants from the watcher configuration.
  * @param config The watcher configuration to apply.
  */
-function setDocumentPropertyConstants(
+function setDocPropertyConstants(
   config: ReturnType<typeof getWatcherConfig>,
 ): void {
   DOC_STATUSES = new Set(
@@ -149,8 +151,8 @@ function setDocumentPropertyConstants(
  * @param resource The resource URI for which to reload the document property constants.
  * @environment Needs review. Observed imports: `.`.
  */
-export function reloadDocumentPropertyConstants(resource?: vscode.Uri): void {
-  setDocumentPropertyConstants(getWatcherConfig(resource));
+export function reloadDocPropertyConstants(resource?: vscode.Uri): void {
+  setDocPropertyConstants(getWatcherConfig(resource));
 }
 
 /**
@@ -160,6 +162,7 @@ export function reloadDocumentPropertyConstants(resource?: vscode.Uri): void {
  */
 export function reloadConstants(resource?: vscode.Uri): void {
   const config = getWatcherConfig(resource);
+  workspaceRuntime.update(config);
 
   projectRoot = getAbsPath(config.projectRoot);
   docRoot = getAbsPath(projectRoot, config.docRoot);
@@ -180,7 +183,7 @@ export function reloadConstants(resource?: vscode.Uri): void {
 
   reloadComponentKinds();
 
-  setDocumentPropertyConstants(config);
+  setDocPropertyConstants(config);
 
   HASH_ALGORITHM = config.hashAlgorithm;
   setSchedulerConstants(config);
@@ -189,7 +192,7 @@ export function reloadConstants(resource?: vscode.Uri): void {
   CELL_STYLE_CENTER = config.cellStyleCenter;
   PROPS_TABLE_HEADER = config.propsTableHeader;
   DOC_BODY_MARKER = config.docBodyMarker;
-  DOCUMENTATION_INDEX_MODE = config.indexMode;
+  DOC_INDEX_MODE = config.indexMode;
 }
 
 /**
@@ -212,7 +215,7 @@ export function setSourceFileExtensions(extensions: string[]): void {
  * @param ignoreFileExtensions The detected ignore file extensions.
  * @environment
  */
-export function setDetectedSourceConfiguration(
+export function setDetectedSourceConfig(
   languages: SourceLanguage[],
   sourceFileExtensions: string[],
   ignoreFileExtensions: string[],

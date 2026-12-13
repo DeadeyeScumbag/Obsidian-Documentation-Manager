@@ -51,8 +51,8 @@ vi.mock("../src/fileSync/tsParsing", async () => {
 });
 
 import {
-  auditCurrentDocument,
-  auditDocumentation,
+  auditCurrentDoc,
+  auditDoc,
   ProjectHealthCache,
 } from "../src/commands/documentationHealth";
 
@@ -60,7 +60,7 @@ function audit(source: string, markdown: string | null = "# Document") {
   const project = new Project({ useInMemoryFileSystem: true });
   mocks.sourceFile = project.createSourceFile("/workspace/src/file.ts", source);
   mocks.getSourceFile.mockReturnValue(mocks.sourceFile);
-  return auditCurrentDocument(
+  return auditCurrentDoc(
     "/workspace/src/file.ts",
     "/workspace/docs/file.md",
     markdown ?? undefined,
@@ -71,6 +71,59 @@ function audit(source: string, markdown: string | null = "# Document") {
 }
 
 describe("JSDoc description health", () => {
+  it.each([false, true])(
+    "updates changed source findings without changing the full result (shared link: %s)",
+    async (brokenLink) => {
+      const sourceA = "/workspace/src/a.ts";
+      const sourceB = "/workspace/src/b.ts";
+      const markdownA = "/workspace/docs/src/a.md";
+      const markdownB = "/workspace/docs/src/b.md";
+      const contents = new Map([
+        [sourceA, "export function a(): void {}"],
+        [sourceB, "export function b(): void {}"],
+        [markdownA, brokenLink ? "# a\n[missing](./missing.md)" : "# a"],
+        [markdownB, "# b"],
+      ]);
+      const project = new Project({ useInMemoryFileSystem: true });
+      project.createSourceFile(sourceA, contents.get(sourceA)!);
+      project.createSourceFile(sourceB, contents.get(sourceB)!);
+      mocks.getSourceFile.mockImplementation((file: string) => project.getSourceFile(file));
+      mocks.findFiles.mockImplementation(async ({ base }: { base: { fsPath: string } }) =>
+        (base.fsPath === "/workspace/src" ? [sourceA, sourceB] : [markdownA, markdownB])
+          .map((fsPath) => ({ fsPath })));
+      mocks.readFile.mockImplementation(async (file: string) => contents.get(file));
+      mocks.stat.mockImplementation(async (file: string) => ({
+        mtimeMs: contents.get(file)!.length,
+        ctimeMs: 1,
+        size: contents.get(file)!.length,
+        isFile: () => true,
+      }));
+
+      const cache = new ProjectHealthCache();
+      const first = await cache.audit();
+      const unaffected = first.files.find((file) => file.filePath === markdownB);
+      expect(unaffected).toBeDefined();
+      const updatedSource = "/** Describes a. */\nexport function a(): void {}";
+      contents.set(sourceA, updatedSource);
+      project.getSourceFileOrThrow(sourceA).replaceWithText(updatedSource);
+      cache.invalidateSource(sourceA);
+      const updated = await cache.audit();
+      expect(updated).toEqual(await new ProjectHealthCache().audit());
+      const updatedUnaffected = updated.files.find((file) => file.filePath === markdownB);
+      if (brokenLink) expect(updatedUnaffected).not.toBe(unaffected);
+      else expect(updatedUnaffected).toBe(unaffected);
+      expect(updated.score).not.toBe(first.score);
+
+      const originalSource = "export function a(): void {}";
+      contents.set(sourceA, originalSource);
+      project.getSourceFileOrThrow(sourceA).replaceWithText(originalSource);
+      cache.invalidateSource(sourceA);
+      const restored = await cache.audit();
+      expect(restored).toEqual(first);
+      expect(restored).toEqual(await new ProjectHealthCache().audit());
+    },
+  );
+
   it("identifies each affected function field and the missing document", () => {
     const source = [
       "export function first(value: string): string { return value; }",
@@ -195,7 +248,7 @@ export function save(): number { return 1; }`;
     mocks.stat.mockResolvedValue({ mtimeMs: 1, ctimeMs: 1, size: 1 });
     mocks.showQuickPick.mockClear().mockResolvedValue(undefined);
 
-    await auditDocumentation();
+    await auditDoc();
     const labels = mocks.showQuickPick.mock.calls[0][0].map((item: { label: string }) => item.label);
     expect(labels).toContain("Missing or unreviewed side effects for run");
     expect(labels).toContain("Missing or unreviewed environment for run");
@@ -263,7 +316,7 @@ export const separator = () => 3;
     mocks.stat.mockResolvedValue({ mtimeMs: 1, ctimeMs: 1, size: source.length });
     mocks.showQuickPick.mockResolvedValue(undefined);
 
-    await auditDocumentation();
+    await auditDoc();
     const labels = mocks.showQuickPick.mock.calls[0][0].map((item: { label: string }) => item.label);
     expect(labels).toContain("Missing JSDoc description for parameter value in run");
     expect(labels).toContain("Missing JSDoc return description for run");
@@ -300,7 +353,7 @@ export const separator = () => 3;
     mocks.findFiles.mockImplementation(async ({ base }: { base: { fsPath: string } }) =>
       (base.fsPath === "/workspace/src" ? [sourcePath] : [markdownPath]).map((fsPath) => ({ fsPath })));
     mocks.readFile.mockImplementation(async (file: string) => file === sourcePath ? source : markdown);
-    mocks.stat.mockResolvedValue({ mtimeMs: 1, ctimeMs: 1, size: 1 });
+    mocks.stat.mockResolvedValue({ mtimeMs: 1, ctimeMs: 1, size: 1, isFile: () => true });
     const cache = new ProjectHealthCache();
 
     expect((await cache.audit()).files.map((file) => file.filePath)).toEqual([sourcePath]);

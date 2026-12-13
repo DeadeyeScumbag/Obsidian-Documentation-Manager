@@ -226,11 +226,11 @@ export function mdYAMLHeader(
 export function extractDocProps(
   markdown: string | ParsedYamlHeader,
 ): Record<string, unknown> {
-  const document =
+  const doc =
     typeof markdown === "string"
       ? YAML.parseDocument(FRONT_MATTER_REGEX.exec(markdown)?.[1] ?? "")
       : markdown;
-  const parsed: unknown = document.toJS();
+  const parsed: unknown = doc.toJS();
   return parsed && typeof parsed === "object"
     ? (parsed as Record<string, unknown>)
     : {};

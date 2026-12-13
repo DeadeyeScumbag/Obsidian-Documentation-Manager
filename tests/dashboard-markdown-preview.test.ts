@@ -29,12 +29,12 @@ vi.mock("../src/config", () => ({
   COMPONENT_KINDS: new Set<string>(),
   getActiveWorkspaceFolder: () => mocks.folder,
   requireActiveWorkspaceFolder: () => mocks.folder,
-  getWorkspaceConfigurationTarget: () => 2,
+  getWorkspaceConfigTarget: () => 2,
 }));
 
 import {
   getSettingsState,
-  saveConfigurationSetting,
+  saveConfigSetting,
 } from "../src/views/dashboardSettings";
 
 const key = "workspaceMarkdownPreview";
@@ -50,7 +50,7 @@ describe("workspace Markdown preview setting", () => {
   it("reads the workspace association and saves without changing other associations", async () => {
     mocks.workspaceValue = { "*.txt": "other.editor" };
     expect(getSettingsState([]).settingGroups[0].settings[0].value).toBe(false);
-    await saveConfigurationSetting([], key, true);
+    await saveConfigSetting([], key, true);
     expect(mocks.update).toHaveBeenCalledWith(
       "editorAssociations",
       { "*.txt": "other.editor", "*.md": preview },
@@ -59,7 +59,7 @@ describe("workspace Markdown preview setting", () => {
 
     mocks.workspaceValue = { "*.txt": "other.editor", "*.md": preview };
     expect(getSettingsState([]).settingGroups[0].settings[0].value).toBe(true);
-    await saveConfigurationSetting([], key, false);
+    await saveConfigSetting([], key, false);
     expect(mocks.update).toHaveBeenLastCalledWith(
       "editorAssociations",
       { "*.txt": "other.editor" },
@@ -69,13 +69,13 @@ describe("workspace Markdown preview setting", () => {
 
   it("removes the workspace override when it is the only association", async () => {
     mocks.workspaceValue = { "*.md": preview };
-    await saveConfigurationSetting([], key, false);
+    await saveConfigSetting([], key, false);
     expect(mocks.update).toHaveBeenCalledWith("editorAssociations", undefined, 2);
   });
 
   it("does not copy or change user-level associations", async () => {
     mocks.globalValue = { "*.md": "other.editor", "*.txt": "other.editor" };
-    await saveConfigurationSetting([], key, true);
+    await saveConfigSetting([], key, true);
     expect(mocks.update).toHaveBeenCalledWith(
       "editorAssociations",
       { "*.md": preview },
@@ -89,19 +89,19 @@ describe("workspace Markdown preview setting", () => {
 
   it("does not overwrite a different Markdown editor association", async () => {
     mocks.workspaceValue = { "*.md": "other.editor" };
-    await expect(saveConfigurationSetting([], key, true)).rejects.toThrow(
+    await expect(saveConfigSetting([], key, true)).rejects.toThrow(
       "already has a Markdown editor association",
     );
-    await saveConfigurationSetting([], key, false);
+    await saveConfigSetting([], key, false);
     expect(mocks.update).not.toHaveBeenCalled();
   });
 
   it("surfaces invalid values and update failures", async () => {
-    await expect(saveConfigurationSetting([], key, "true")).rejects.toThrow(
+    await expect(saveConfigSetting([], key, "true")).rejects.toThrow(
       "Invalid value",
     );
     mocks.update.mockRejectedValue(new Error("Cannot write workspace settings"));
-    await expect(saveConfigurationSetting([], key, true)).rejects.toThrow(
+    await expect(saveConfigSetting([], key, true)).rejects.toThrow(
       "Cannot write workspace settings",
     );
   });

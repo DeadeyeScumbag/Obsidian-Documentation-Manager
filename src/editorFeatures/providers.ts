@@ -11,8 +11,8 @@ import { getObsidianUri } from "./obsidianUri";
 export function createHeaderCodeLensProvider(): vscode.CodeLensProvider {
   return {
     onDidChangeCodeLenses: codeLensChangeEmitter.event,
-    async provideCodeLenses(document) {
-      const markdownPath = getPairedMarkdownPath(document);
+    async provideCodeLenses(doc) {
+      const markdownPath = getPairedMarkdownPath(doc);
       if (!markdownPath) return [];
 
       const topRange = new vscode.Range(0, 0, 0, 0);

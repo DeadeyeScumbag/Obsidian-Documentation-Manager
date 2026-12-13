@@ -95,7 +95,7 @@ it("queues the current document and saves pending edits before syncing", async (
     screen.getByRole("combobox", { name: "componentType" }).closest("label"),
   );
   send({ type: "state", state });
-  fireEvent.click(screen.getByRole("tab", { name: "Doc Health" }));
+  fireEvent.click(screen.getByRole("tab", { name: "Health" }));
   const button = screen.getByRole("button", {
     name: "Sync document",
   }) as HTMLButtonElement;
@@ -198,7 +198,7 @@ it("queues the current document and saves pending edits before syncing", async (
   act(() => note.focus());
   fireEvent.change(note, { target: { value: "new" } });
   expect(restore.disabled).toBe(true);
-  fireEvent.click(screen.getByRole("tab", { name: "Doc Health" }));
+  fireEvent.click(screen.getByRole("tab", { name: "Health" }));
   postMessage.mockClear();
   fireEvent.click(button);
   const save = postMessage.mock.calls.find(
@@ -255,7 +255,7 @@ it("queues the current document and saves pending edits before syncing", async (
   const inFlight = postMessage.mock.calls.find(
     ([message]) => message.type === "saveProperties",
   )?.[0];
-  fireEvent.click(screen.getByRole("tab", { name: "Doc Health" }));
+  fireEvent.click(screen.getByRole("tab", { name: "Health" }));
   fireEvent.click(button);
   expect(
     postMessage.mock.calls.filter(
@@ -279,7 +279,7 @@ it("queues the current document and saves pending edits before syncing", async (
   fireEvent.click(screen.getByRole("tab", { name: /Props/ }));
   act(() => note.focus());
   fireEvent.change(note, { target: { value: "before all" } });
-  fireEvent.click(screen.getByRole("tab", { name: "Doc Health" }));
+  fireEvent.click(screen.getByRole("tab", { name: "Health" }));
   postMessage.mockClear();
   fireEvent.click(allButton);
   const allSave = postMessage.mock.calls.find(
@@ -337,4 +337,8 @@ it("queues the current document and saves pending edits before syncing", async (
   expect(screen.queryByText("Queued 3 source files for documentation sync.")).toBeNull();
   send({ type: "syncAllResult", success: true, count: 0 });
   expect(screen.queryByText("Queued 0 source files for documentation sync.")).toBeNull();
+  send({ type: "syncState", state: { pendingFiles: ["src/other.ts"], currentFile: undefined } });
+  send({ type: "syncAllResult", success: true, count: 0 });
+  expect(screen.queryByText("Queued 0 source files for documentation sync.")).toBeNull();
+  expect(screen.getByText("Pending syncs (1)")).toBeTruthy();
 });

@@ -1,9 +1,9 @@
 export {
-  updateDocumentation,
-  scaffoldNewDocumentation,
+  updateDoc,
+  scaffoldNewDoc,
   updateComponentTemplate,
 } from "./crud";
-export { refreshDocumentationRootIndexes } from "./rootIndex";
+export { refreshDocRootIndexes } from "./rootIndex";
 export { isTemplateFile } from "./validation";
 export * from "./blocks/docProps";
 export * from "./blocks/header";

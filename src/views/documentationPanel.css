@@ -870,6 +870,24 @@ progress::-webkit-progress-value {
   border-top-color: var(--vscode-panel-border);
 }
 
+.health-affected-files .health-findings-virtualized {
+  position: relative;
+  display: block;
+}
+
+.health-affected-files .health-findings-virtualized > li {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding-bottom: 4px;
+  border-top: 1px solid var(--vscode-panel-border);
+}
+
+.health-affected-files .health-findings-virtualized > li[data-index="0"] {
+  border-top: 0;
+}
+
 .health-affected-files .health-finding-link > .muted {
   text-align: right;
 }

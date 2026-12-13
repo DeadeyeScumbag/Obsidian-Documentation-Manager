@@ -1,0 +1,14 @@
+table.frontmatter.odm-frontmatter {
+  width: 100%;
+  table-layout: fixed;
+}
+
+table.frontmatter.odm-frontmatter th,
+table.frontmatter.odm-frontmatter td {
+  overflow-wrap: anywhere;
+}
+
+table.frontmatter.odm-frontmatter th {
+  white-space: normal;
+  width: 25%;
+}

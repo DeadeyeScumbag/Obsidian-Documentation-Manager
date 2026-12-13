@@ -67,6 +67,7 @@ vi.mock("../src/fileSync/markdown/obsidianLinks", async (importOriginal) => {
 
 import { prepareObsidianLinkUpdates } from "../src/fileSync/markdown/obsidianLinkUpdates";
 import { obsidianLinks } from "../src/fileSync/markdown/obsidianLinks";
+import * as linkHelpers from "../src/fileSync/markdown/obsidianLinks";
 
 const target = "/vault/docs/Target.md";
 const other = "/vault/docs/Other.md";
@@ -173,6 +174,22 @@ describe("Obsidian link updates", () => {
     );
   });
 
+  it("reuses unambiguous replacements for different removed targets", async () => {
+    const matches = vi.spyOn(linkHelpers, "matchingTargets");
+    try {
+      const next = "# New\n# Duplicate\n# Duplicate\nNew block ^new\n\n[[#Old]]\n";
+      const plan = await prepareObsidianLinkUpdates(target, original, next);
+      if (!plan) throw new Error("Unexpected cancellation.");
+      expect(mocks.showQuickPick).toHaveBeenCalledTimes(2);
+      for (const [items] of mocks.showQuickPick.mock.calls)
+        expect(items.map((item: { label: string }) => item.label)).not.toContain("Duplicate");
+      expect(matches.mock.calls.filter(([anchor]) => anchor === "^new")).toHaveLength(1);
+      expect(plan.markdown).toContain("[[#New]]");
+    } finally {
+      matches.mockRestore();
+    }
+  });
+
   it("does not rewrite generated function bug links during link repair", async () => {
     const entry = "- [ ] Bug - [[docs/Target#Old]]";
     const hash = createHash("sha256").update(entry).digest("hex");
@@ -185,6 +202,24 @@ describe("Obsidian link updates", () => {
     await plan.writeLinks();
     expect(mocks.files.get(other)).toBe(`${managed}\n[[docs/Target#New]]\n`);
     expect(mocks.showQuickPick).toHaveBeenCalledOnce();
+  });
+
+  it("preserves links in multiple generated bug blocks while updating links between them", async () => {
+    const managed = (text: string) => {
+      const entry = `- [ ] ${text} [[docs/Target#Old]]`;
+      const hash = createHash("sha256").update(entry).digest("hex");
+      return `<!-- odm:function-bugs:${hash} -->\n${entry}\n<!-- /odm:function-bugs -->`;
+    };
+    const first = managed("First");
+    const second = managed("Second");
+    mocks.files.set(other, `[[docs/Target#Old]]\n${first}\n[[docs/Target#Old]]\n${second}\n[[docs/Target#Old]]\n`);
+    mocks.files.set(third, "No links\n");
+
+    const plan = await prepareObsidianLinkUpdates(target, original, "# New\n");
+    if (!plan) throw new Error("Unexpected cancellation.");
+    mocks.files.set(target, plan.markdown);
+    await plan.writeLinks();
+    expect(mocks.files.get(other)).toBe(`[[docs/Target#New]]\n${first}\n[[docs/Target#New]]\n${second}\n[[docs/Target#New]]\n`);
   });
 
   it("cancels without writing when the replacement prompt is dismissed", async () => {

@@ -19,21 +19,22 @@ import {
 } from "../fileSync/paths";
 import { isMissingFileError } from "../fileSync/errorHandling";
 import { readFile } from "../fileSync/fileSystem";
+import { mapVaultFiles, VAULT_READ_BATCH_SIZE } from "../fileSync/markdown/vaultReads";
 import { getFenceMarker, updateFence } from "../fileSync/markdown/primitives/codeFence";
 import type { MarkdownFence } from "../fileSync/markdown/primitives/codeFence";
 
 /**
  * Maps a file-backed source document to its paired Markdown path.
- * @param document The source document.
+ * @param doc The source document.
  * @returns The paired Markdown path, or undefined if the document is outside the project.
  * @environment Needs review. Observed imports: `../fileSync/paths`, `../config`.
  */
 export function getPairedMarkdownPath(
-  document: vscode.TextDocument,
+  doc: vscode.TextDocument,
 ): string | undefined {
-  if (document.uri.scheme !== "file") return undefined;
+  if (doc.uri.scheme !== "file") return undefined;
 
-  const relativePath = getRelPath(projectRoot, document.uri.fsPath);
+  const relativePath = getRelPath(projectRoot, doc.uri.fsPath);
   if (
     !relativePath ||
     relativePath.startsWith("..") ||
@@ -63,6 +64,20 @@ export async function readCompletionStats(
   }
 }
 
+function* markdownLines(markdown: string): Generator<string> {
+  let start = 0;
+  while (start <= markdown.length) {
+    const newline = markdown.indexOf("\n", start);
+    const end = newline === -1 ? markdown.length : newline;
+    yield markdown.slice(
+      start,
+      newline !== -1 && markdown[end - 1] === "\r" ? end - 1 : end,
+    );
+    if (newline === -1) break;
+    start = newline + 1;
+  }
+}
+
 /**
  * Counts checked and total task checkboxes in Markdown.
  * @param markdown The Markdown content to inspect.
@@ -76,11 +91,12 @@ export function countCompletionStats(markdown: string): {
 } {
   let checked = 0;
   let total = 0;
-  for (const line of markdown.split(/\r?\n/)) {
+  for (const line of markdownLines(markdown)) {
     const match = TASK_CHECKBOX_REGEX.exec(line);
-    if (!match) continue;
-    total++;
-    if (match[1].toLowerCase() === "x") checked++;
+    if (match) {
+      total++;
+      if (match[1].toLowerCase() === "x") checked++;
+    }
   }
   return {
     checked,
@@ -104,6 +120,25 @@ export interface CompletionHeading {
 }
 
 /**
+ * Removes all To Do checklist lines when every todo is completed.
+ * @param markdown The Markdown content to inspect.
+ * @returns The Markdown with completed todo lines removed, if all todos were complete.
+ * @environment Needs review. Observed imports: `../config`.
+ */
+export function removeCompletedTodoTasks(markdown: string): string {
+  const tasks = getCompletionTasks(markdown).filter((task) =>
+    task.headings.some((heading) => /^to\s*do$/i.test(heading.label)),
+  );
+  if (!tasks.length || !tasks.every((task) => task.checked)) return markdown;
+  const completedLines = new Set(tasks.map((task) => task.line));
+  const lineEnding = markdown.match(/\r\n|\n|\r/)?.[0] ?? "\n";
+  return markdown
+    .split(/\r\n|\n|\r/)
+    .filter((_source, index) => !completedLines.has(index))
+    .join(lineEnding);
+}
+
+/**
  * Extracts task checkboxes and their surrounding heading hierarchy.
  * @param markdown The Markdown content to inspect.
  * @returns The task entries with source lines and heading context.
@@ -111,13 +146,17 @@ export interface CompletionHeading {
  */
 export function getCompletionTasks(markdown: string): CompletionTask[] {
   const tasks: CompletionTask[] = [];
-  const lines = markdown.split(/\r?\n/);
   const headings: CompletionHeading[] = [];
-  let frontmatter =
-    lines[0]?.trim() === "---" &&
-    lines.some(
-      (source, line) => line > 0 && /^(?:---|\.\.\.)\s*$/.test(source),
-    );
+  const initialLines = markdownLines(markdown);
+  let frontmatter = false;
+  if (initialLines.next().value?.trim() === "---") {
+    for (const source of initialLines) {
+      if (/^(?:---|\.\.\.)\s*$/.test(source)) {
+        frontmatter = true;
+        break;
+      }
+    }
+  }
   let fence: MarkdownFence | undefined;
   let comment = false;
   const addHeading = (heading: CompletionHeading) => {
@@ -129,7 +168,9 @@ export function getCompletionTasks(markdown: string): CompletionTask[] {
     }
     headings.push(heading);
   };
-  for (const [line, source] of lines.entries()) {
+  let line = 0;
+  let previous = "";
+  for (const source of markdownLines(markdown)) {
     if (frontmatter) {
       if (line > 0 && /^(?:---|\.\.\.)\s*$/.test(source)) frontmatter = false;
     } else {
@@ -150,28 +191,31 @@ export function getCompletionTasks(markdown: string): CompletionTask[] {
         } else if (
           setext &&
           line > 0 &&
-          lines[line - 1].trim() &&
+          previous.trim() &&
           !/^ {0,3}(?:#{1,6}(?:[ \t]|$)|[-*+][ \t]|`{3,}|~{3,}|[-*_]{3,}[ \t]*$)/.test(
-            lines[line - 1],
+            previous,
           )
         ) {
           addHeading({
             line: line - 1,
             level: setext[1][0] === "=" ? 1 : 2,
-            label: lines[line - 1].trim(),
+            label: previous.trim(),
           });
         }
       }
     }
     const match = TASK_CHECKBOX_REGEX.exec(source);
-    if (!match) continue;
-    tasks.push({
-      line,
-      source,
-      label: source.slice(match[0].length),
-      checked: match[1].toLowerCase() === "x",
-      headings: [...headings],
-    });
+    if (match) {
+      tasks.push({
+        line,
+        source,
+        label: source.slice(match[0].length),
+        checked: match[1].toLowerCase() === "x",
+        headings: [...headings],
+      });
+    }
+    previous = source;
+    line++;
   }
   return tasks;
 }
@@ -182,7 +226,7 @@ export function getCompletionTasks(markdown: string): CompletionTask[] {
  * @returns The documentation root, or undefined if no source root matches.
  * @environment Needs review. Observed imports: `../config`, `../fileSync/paths`.
  */
-export function getDocumentationRootForSourceFile(
+export function getDocRootForSourceFile(
   sourcePath: string,
 ): string | undefined {
   const sourceRoot = [...srcRoots]
@@ -197,6 +241,8 @@ export function getDocumentationRootForSourceFile(
 
 export class RootCompletionCache {
   private entries = new Map<string, { checked: number; total: number }>();
+  private checked = 0;
+  private total = 0;
   private loaded = false;
 
   constructor(private readonly root: string) {}
@@ -210,6 +256,13 @@ export class RootCompletionCache {
     this.loaded = false;
     const entries = new Map<string, { checked: number; total: number }>();
     const directories = [this.root];
+    const pending: string[] = [];
+    const readPending = async () => {
+      const results = await mapVaultFiles(pending, readCompletionStats);
+      for (const [index, stats] of results.entries())
+        if (stats) entries.set(pending[index], stats);
+      pending.length = 0;
+    };
     while (directories.length) {
       const directory = directories.pop()!;
       for (const entry of await fs.readdir(directory, {
@@ -220,12 +273,19 @@ export class RootCompletionCache {
         if (entry.isDirectory()) {
           directories.push(entryPath);
         } else if (entry.isFile() && entry.name.toLowerCase().endsWith(".md")) {
-          const stats = await readCompletionStats(entryPath);
-          if (stats) entries.set(entryPath, stats);
+          pending.push(entryPath);
+          if (pending.length === VAULT_READ_BATCH_SIZE) await readPending();
         }
       }
     }
+    if (pending.length) await readPending();
     this.entries = entries;
+    this.checked = 0;
+    this.total = 0;
+    for (const stats of entries.values()) {
+      this.checked += stats.checked;
+      this.total += stats.total;
+    }
     this.loaded = true;
     return this.summary();
   }
@@ -256,27 +316,46 @@ export class RootCompletionCache {
       }
       const stat = await fs.lstat(target);
       if (stat.isDirectory()) return this.load();
-      for (const file of this.entries.keys()) {
-        if (file !== target && isInsideRoot(target, file))
-          this.entries.delete(file);
+      if (!this.entries.has(target)) {
+        for (const file of this.entries.keys()) {
+          if (file !== target && isInsideRoot(target, file))
+            this.setEntry(file);
+        }
       }
       if (stat.isFile() && target.toLowerCase().endsWith(".md")) {
         const stats = await readCompletionStats(target);
-        if (stats) this.entries.set(target, stats);
-        else this.entries.delete(target);
+        this.setEntry(target, stats);
       } else {
-        this.entries.delete(target);
+        this.setEntry(target);
       }
     } catch (error) {
       if (!isMissingFileError(error)) {
         this.loaded = false;
         throw error;
       }
-      for (const file of this.entries.keys()) {
-        if (isInsideRoot(target, file)) this.entries.delete(file);
-      }
+      if (this.entries.has(target)) this.setEntry(target);
+      else
+        for (const file of this.entries.keys()) {
+          if (isInsideRoot(target, file)) this.setEntry(file);
+        }
     }
     return this.summary();
+  }
+
+  private setEntry(
+    file: string,
+    stats?: { checked: number; total: number },
+  ): void {
+    const previous = this.entries.get(file);
+    if (previous) {
+      this.checked -= previous.checked;
+      this.total -= previous.total;
+    }
+    if (stats) {
+      this.entries.set(file, stats);
+      this.checked += stats.checked;
+      this.total += stats.total;
+    } else this.entries.delete(file);
   }
 
   /**
@@ -284,16 +363,10 @@ export class RootCompletionCache {
    * @returns The checked and total task counts and completion percentage.
    */
   private summary(): { checked: number; total: number; percent: number } {
-    let checked = 0;
-    let total = 0;
-    for (const stats of this.entries.values()) {
-      checked += stats.checked;
-      total += stats.total;
-    }
     return {
-      checked,
-      total,
-      percent: total ? Math.round((checked / total) * 100) : 0,
+      checked: this.checked,
+      total: this.total,
+      percent: this.total ? Math.round((this.checked / this.total) * 100) : 0,
     };
   }
 }

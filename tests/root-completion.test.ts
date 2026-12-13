@@ -19,7 +19,7 @@ vi.mock("../src/config", () => ({
 }));
 vi.mock("../src/fileSync/paths", async () => {
   const { default: path } = await import("node:path");
-  const { mapSourcePathToDocumentationPath } =
+  const { mapSourcePathToDocPath: mapSourcePathToDocumentationPath } =
     await import("../src/fileSync/paths/docRelative");
   return {
     getDocRelativePath: (target: string) =>
@@ -49,11 +49,13 @@ vi.mock("../src/fileSync/errorHandling", () => ({
 vi.mock("../src/fileSync/fileSystem", () => ({ readFile: mocks.readFile }));
 
 import {
-  getDocumentationRootForSourceFile,
+  getDocRootForSourceFile,
   getCompletionTasks,
+  removeCompletedTodoTasks,
   countCompletionStats,
   RootCompletionCache,
 } from "../src/editorFeatures/helpers";
+import * as paths from "../src/fileSync/paths";
 
 function entry(name: string, type: "file" | "directory" | "symlink") {
   return {
@@ -83,6 +85,14 @@ describe("documentation root completion", () => {
     expect(mocks.readFile).toHaveBeenCalledOnce();
   });
 
+  it("removes completed todo lines only after every todo is complete", () => {
+    expect(removeCompletedTodoTasks("# To Do\r\n- [ ] First\r\n- [ ] Second\r\n"))
+      .toBe("# To Do\r\n- [ ] First\r\n- [ ] Second\r\n");
+    expect(removeCompletedTodoTasks("# To Do\r\n- [x] First\r\n- [x] Second\r\n"))
+      .toBe("# To Do\r\n");
+    expect(removeCompletedTodoTasks("- [x] Direct task\r\n")).toBe("- [x] Direct task\r\n");
+  });
+
   it("extracts the same task lines counted by completion, preserving line identity", () => {
     const markdown =
       "Text\r\n- [ ] first\r\n  * [X] second [link]\r\n+ [ ]\r\n- [-] skipped\r\n";
@@ -109,6 +119,56 @@ describe("documentation root completion", () => {
       total: 3,
       percent: 33,
     });
+  });
+
+  it("counts large mixed-ending documents without allocating a line array", () => {
+    const markdown = Array.from({ length: 10_000 }, () =>
+      "- [x] done\r\n- [ ] pending\n",
+    ).join("") + "- [x] one\r- [ ] same line";
+    const split = vi.spyOn(String.prototype, "split");
+    let stats;
+    let splitCalls;
+    try {
+      stats = countCompletionStats(markdown);
+      splitCalls = split.mock.calls.length;
+    } finally {
+      split.mockRestore();
+    }
+    expect(stats).toEqual({ checked: 10_001, total: 20_001, percent: 50 });
+    expect(splitCalls).toBe(0);
+  });
+
+  it("extracts tasks from large documents without allocating a line array", () => {
+    const markdown = "# Root\r\n" + "Filler\r\n".repeat(10_000) + "- [x] Last";
+    const split = vi.spyOn(String.prototype, "split");
+    let tasks;
+    let splitCalls;
+    try {
+      tasks = getCompletionTasks(markdown);
+      splitCalls = split.mock.calls.length;
+    } finally {
+      split.mockRestore();
+    }
+    expect(tasks).toEqual([{
+      line: 10_001,
+      source: "- [x] Last",
+      label: "Last",
+      checked: true,
+      headings: [{ line: 0, level: 1, label: "Root" }],
+    }]);
+    expect(splitCalls).toBe(0);
+  });
+
+  it("preserves heading behavior for closed and unclosed frontmatter", () => {
+    const closed = " --- \r\n# Hidden\r\n- [ ] Front\r\n...\r\nTitle\r\n=====\r\n- [x] Body";
+    expect(getCompletionTasks(closed).map((task) => task.headings)).toEqual([
+      [],
+      [{ line: 4, level: 1, label: "Title" }],
+    ]);
+    const unclosed = "---\n# Visible\n- [ ] Task";
+    expect(getCompletionTasks(unclosed)[0].headings).toEqual([
+      { line: 1, level: 1, label: "Visible" },
+    ]);
   });
 
   it("tracks task headings and parents without treating frontmatter or fenced code as headings", () => {
@@ -169,13 +229,13 @@ describe("documentation root completion", () => {
 
   it("maps the active file using its most specific configured source root", () => {
     expect(
-      getDocumentationRootForSourceFile("/workspace/admin/src/placeholder.tsx"),
+      getDocRootForSourceFile("/workspace/admin/src/placeholder.tsx"),
     ).toBe("/workspace/docs/admin");
-    expect(getDocumentationRootForSourceFile("/workspace/src/index.ts")).toBe(
+    expect(getDocRootForSourceFile("/workspace/src/index.ts")).toBe(
       "/workspace/docs/src",
     );
     expect(
-      getDocumentationRootForSourceFile("/workspace/other/file.ts"),
+      getDocRootForSourceFile("/workspace/other/file.ts"),
     ).toBeUndefined();
   });
 
@@ -206,6 +266,60 @@ describe("documentation root completion", () => {
     });
     expect(mocks.readdir).toHaveBeenCalledTimes(2);
     expect(mocks.readFile).toHaveBeenCalledTimes(2);
+  });
+
+  it("reads completion files concurrently in bounded batches", async () => {
+    mocks.readdir.mockResolvedValue(
+      Array.from({ length: 11 }, (_, index) => entry(`${index}.md`, "file")),
+    );
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    let active = 0;
+    let maximum = 0;
+    mocks.readFile.mockImplementation(async (file: string) => {
+      active++;
+      maximum = Math.max(maximum, active);
+      await gate;
+      active--;
+      const index = Number(file.match(/(\d+)\.md$/)?.[1]);
+      if (index === 9) throw Object.assign(new Error("Missing"), { code: "ENOENT" });
+      return index % 2 === 0 ? "- [x] done" : "- [ ] pending";
+    });
+    const cache = new RootCompletionCache("/docs/admin");
+    const scan = cache.load();
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    const firstBatch = mocks.readFile.mock.calls.length;
+    release();
+
+    await expect(scan).resolves.toEqual({ checked: 6, total: 10, percent: 60 });
+    expect(firstBatch).toBe(8);
+    expect(maximum).toBe(8);
+    expect(mocks.readFile).toHaveBeenCalledTimes(11);
+  });
+
+  it("waits for a failed batch to settle and retries without partial totals", async () => {
+    mocks.readdir.mockResolvedValue([entry("failed.md", "file"), entry("slow.md", "file")]);
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    mocks.readFile.mockImplementation(async (file: string) => {
+      if (file.endsWith("failed.md")) throw new Error("Cannot read document");
+      await gate;
+      return "- [x] done";
+    });
+    const cache = new RootCompletionCache("/docs/admin");
+    let settled = false;
+    const scan = cache.load().finally(() => { settled = true; });
+    void scan.catch(() => undefined);
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    const settledBeforeRelease = settled;
+    release();
+    await expect(scan).rejects.toThrow("Cannot read document");
+    expect(settledBeforeRelease).toBe(false);
+
+    mocks.readFile.mockResolvedValue("- [ ] pending");
+    await expect(cache.refresh("/docs/admin/failed.md")).resolves.toEqual({
+      checked: 0, total: 2, percent: 0,
+    });
   });
 
   it("reports directory read errors instead of presenting an empty summary", async () => {
@@ -293,6 +407,43 @@ describe("documentation root completion", () => {
     );
     await cache.refresh("/docs/admin/first.md");
     expect(mocks.readdir).toHaveBeenCalledTimes(3);
+  });
+
+  it("keeps totals correct across repeated file changes and deletions", async () => {
+    mocks.readdir.mockResolvedValue([entry("first.md", "file")]);
+    mocks.readFile.mockResolvedValue("- [ ] one\n- [x] two");
+    mocks.lstat.mockResolvedValue({ isFile: () => true, isDirectory: () => false });
+    const cache = new RootCompletionCache("/docs/admin");
+    await cache.load();
+    mocks.readFile.mockResolvedValue("- [x] one");
+    expect(await cache.refresh("/docs/admin/first.md")).toEqual({
+      checked: 1, total: 1, percent: 100,
+    });
+    expect(await cache.refresh("/docs/admin/first.md")).toEqual({
+      checked: 1, total: 1, percent: 100,
+    });
+    mocks.lstat.mockRejectedValue(Object.assign(new Error("Missing"), { code: "ENOENT" }));
+    expect(await cache.refresh("/docs/admin/first.md")).toEqual({
+      checked: 0, total: 0, percent: 0,
+    });
+    expect(await cache.refresh("/docs/admin/first.md")).toEqual({
+      checked: 0, total: 0, percent: 0,
+    });
+  });
+
+  it("does not scan unrelated cached paths for a known file change", async () => {
+    mocks.readdir.mockResolvedValue([entry("first.md", "file"), entry("second.md", "file")]);
+    mocks.readFile.mockResolvedValue("- [ ] task");
+    mocks.lstat.mockResolvedValue({ isFile: () => true, isDirectory: () => false });
+    const cache = new RootCompletionCache("/docs/admin");
+    await cache.load();
+    const inside = vi.spyOn(paths, "isInsideRoot");
+    try {
+      await cache.refresh("/docs/admin/first.md");
+      expect(inside).not.toHaveBeenCalledWith("/docs/admin/first.md", "/docs/admin/second.md");
+    } finally {
+      inside.mockRestore();
+    }
   });
 
   it("does not count files reached through a symlinked directory", async () => {

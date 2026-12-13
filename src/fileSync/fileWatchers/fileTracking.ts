@@ -52,9 +52,14 @@ export async function* walkWatchedFiles(
 
     if (!entry.isFile() || !WATCHED_FILE_PATTERN.test(entry.name)) continue;
     if (IGNORED_FILES.has(entry.name)) continue;
-    if ([...IGNORE_FILE_EXTENSIONS].some((ext) => entry.name.endsWith(ext))) {
-      continue;
+    let ignoredExtension = false;
+    for (const extension of IGNORE_FILE_EXTENSIONS) {
+      if (entry.name.endsWith(extension)) {
+        ignoredExtension = true;
+        break;
+      }
     }
+    if (ignoredExtension) continue;
 
     yield fullPath;
   }

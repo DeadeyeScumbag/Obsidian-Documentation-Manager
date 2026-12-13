@@ -22,7 +22,7 @@ import { updateFile } from "../fileSync/fileSystem";
 import { getCustomDocDefaults } from "../fileSync/markdown/blocks/docProps";
 import { YAML_HEADER_OPTIONS } from "../fileSync/markdown/blocks/yamlHeader";
 import { updateComponentTemplate } from "../fileSync/markdown/crud";
-import { guardDocumentation } from "../fileSync/markdown/documentGuard";
+import { guardDoc } from "../fileSync/markdown/documentGuard";
 import { prepareObsidianLinkUpdates } from "../fileSync/markdown/obsidianLinkUpdates";
 import { getRelPath } from "../fileSync/paths";
 import { markInternalWrite } from "../fileSync/scheduling";
@@ -496,7 +496,7 @@ export async function openPropsEditor(
           updatedFrontMatter +
           currentMarkdown.slice(currentFrontMatterMatch[0].length);
 
-        const verifyDocument = guardDocumentation(targetPath, currentMarkdown);
+        const verifyDoc = guardDoc(targetPath, currentMarkdown);
         const componentType = updatedProperties.componentType;
         if (
           typeof componentType === "string" &&
@@ -534,7 +534,7 @@ export async function openPropsEditor(
             if (root !== docRoot)
               throw new Error("The documentation workspace changed.");
             await regenerated.verifyTemplate();
-            await verifyDocument();
+            await verifyDoc();
             await links.verify();
           };
           await verify();

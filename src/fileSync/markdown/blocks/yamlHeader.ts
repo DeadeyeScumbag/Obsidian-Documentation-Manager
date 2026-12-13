@@ -16,9 +16,9 @@ export const YAML_HEADER_OPTIONS = { lineWidth: 0 };
  * @environment Needs review. Observed imports: `yaml`.
  */
 export function parseYamlHeader(existingYaml: string): ParsedYamlHeader {
-  const document = YAML.parseDocument(existingYaml);
-  if (document.errors.length) throw document.errors[0];
-  return document;
+  const doc = YAML.parseDocument(existingYaml);
+  if (doc.errors.length) throw doc.errors[0];
+  return doc;
 }
 
 /**

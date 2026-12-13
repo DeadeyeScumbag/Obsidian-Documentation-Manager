@@ -58,7 +58,7 @@ vi.mock("../src/fileSync/indexing", () => ({
 }));
 vi.mock("../src/fileSync/markdown", () => ({
   metaToPropTable: () => ({}),
-  updateDocumentation: mocks.updateDocumentation,
+  updateDoc: mocks.updateDocumentation,
 }));
 
 import { handleFile, updateFile } from "../src/fileSync/fileSystem/crud";

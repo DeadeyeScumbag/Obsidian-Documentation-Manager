@@ -1,19 +1,19 @@
 import { describe, expect, it } from "vitest";
 import {
-  mapSourcePathToDocumentationPath,
+  mapSourcePathToDocPath,
   remapSourceRootsForDirectoryRename,
 } from "../src/fileSync/paths/docRelative";
 
 describe("mapSourcePathToDocumentationPath", () => {
   it("maps workspace-root entry files alongside directory roots", () => {
-    expect(mapSourcePathToDocumentationPath("extension.ts", "/workspace", [
+    expect(mapSourcePathToDocPath("extension.ts", "/workspace", [
       "/workspace/src", "/workspace/extension.ts",
     ])).toBe("extension.ts");
   });
 
   it("maps nested conventional roots to their containing project directory", () => {
     expect(
-      mapSourcePathToDocumentationPath(
+      mapSourcePathToDocPath(
         "admin/src/components/Button.ts",
         "/workspace",
         ["/workspace/admin/src"],
@@ -23,12 +23,12 @@ describe("mapSourcePathToDocumentationPath", () => {
 
   it("preserves top-level source roots and maps nested packages", () => {
     expect(
-      mapSourcePathToDocumentationPath("src/index.ts", "/workspace", [
+      mapSourcePathToDocPath("src/index.ts", "/workspace", [
         "/workspace/src",
       ]),
     ).toBe("src/index.ts");
     expect(
-      mapSourcePathToDocumentationPath(
+      mapSourcePathToDocPath(
         "packages/ui/src/index.ts",
         "/workspace",
         ["/workspace/packages/ui/src"],
@@ -38,7 +38,7 @@ describe("mapSourcePathToDocumentationPath", () => {
 
   it("uses the most specific configured root", () => {
     expect(
-      mapSourcePathToDocumentationPath(
+      mapSourcePathToDocPath(
         "admin/src/components/Button.ts",
         "/workspace",
         ["/workspace/admin", "/workspace/admin/src"],
@@ -56,7 +56,7 @@ describe("mapSourcePathToDocumentationPath", () => {
 
     expect(sourceRoots).toEqual(["dashboard/src"]);
     expect(
-      mapSourcePathToDocumentationPath(
+      mapSourcePathToDocPath(
         "dashboard/src/components/Button.ts",
         "/workspace",
         ["/workspace/dashboard/src"],
@@ -74,7 +74,7 @@ describe("mapSourcePathToDocumentationPath", () => {
 
     expect(sourceRoots).toEqual(["admin/source", "mobile/src"]);
     expect(
-      mapSourcePathToDocumentationPath(
+      mapSourcePathToDocPath(
         "admin/source/components/Button.ts",
         "/workspace",
         ["/workspace/admin/source"],

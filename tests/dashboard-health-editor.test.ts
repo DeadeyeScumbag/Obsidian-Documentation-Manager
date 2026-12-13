@@ -12,11 +12,13 @@ vi.mock("../src/views/components/ActivityPanel", () => ({
     createElement("button", { onClick: () => onOpenBug(0, 1, "source") }, "Open bug")),
 }));
 vi.mock("../src/views/components/DocHealthPanel", () => ({
-  DocHealthPanel: ({ onOpenFinding, onOpenFile, actionStatus, hidden }: {
-    onOpenFinding: (index: number) => void; onOpenFile: (index: number) => void; actionStatus: string; hidden: boolean;
+  DocHealthPanel: ({ onOpenFinding, onOpenFile, onRefreshProjectHealth, actionStatus, hidden }: {
+    onOpenFinding: (index: number) => void; onOpenFile: (index: number) => void;
+    onRefreshProjectHealth: () => void; actionStatus: string; hidden: boolean;
   }) => createElement("div", { hidden },
     createElement("button", { onClick: () => onOpenFinding(0) }, "Issue"),
     createElement("button", { onClick: () => onOpenFile(0) }, "Health file"),
+    createElement("button", { onClick: onRefreshProjectHealth }, "Refresh project health"),
     createElement("span", { role: "status" }, actionStatus)),
 }));
 vi.mock("../src/views/components/SettingsPanel", () => ({ SettingsPanel: () => null }));
@@ -44,8 +46,8 @@ it("requests an editor tab and reports generation results", async () => {
   document.body.innerHTML = '<div id="root"></div>';
   await act(async () => { await import("../src/views/documentationPanelApp"); });
   expect(screen.getByRole("tab", { name: "Bugs" }).textContent).toBe("Bugs");
-  fireEvent.click(screen.getByRole("tab", { name: "Doc Health" }));
-  expect(screen.getByRole("tab", { name: "Doc Health" }).getAttribute("aria-selected")).toBe("true");
+  fireEvent.click(screen.getByRole("tab", { name: "Health" }));
+  expect(screen.getByRole("tab", { name: "Health" }).getAttribute("aria-selected")).toBe("true");
   const receive = (data: object) => act(() => {
     window.dispatchEvent(new MessageEvent("message", { data }));
   });
@@ -53,6 +55,8 @@ it("requests an editor tab and reports generation results", async () => {
     watcher: { status: "stopped" }, documentationWatcher: { status: "stopped" },
     pendingFiles: [], settingGroups: [], componentKinds: [], documentHealthRevision: 7, projectHealthRevision: 5,
   } });
+  fireEvent.click(screen.getByText("Refresh project health"));
+  expect(postMessage).toHaveBeenCalledWith({ type: "refreshProjectHealth" });
   fireEvent.click(screen.getByText("Health file"));
   expect(postMessage).toHaveBeenCalledWith({ type: "openProjectHealthFile", index: 0, revision: 5 });
   fireEvent.click(screen.getByText("Issue"));
@@ -100,11 +104,11 @@ it("requests an editor tab and reports generation results", async () => {
   const documentFinding = { ...projectFinding, category: "example", filePath: "/docs/file.md", message: "Missing example" };
   const projectHealth = { score: 50, sourceCount: 1, files: [{ filePath: "/docs/other.md", label: "other.md", line: 0, issueCount: 1, findings: [projectFinding] }] };
   receive({ type: "state", state: { ...state, projectHealth } });
-  expect(screen.getByRole("tab", { name: "Doc Health" }).querySelector(".health-count-badge")).toBeNull();
+  expect(screen.getByRole("tab", { name: "Health" }).querySelector(".health-count-badge")).toBeNull();
   receive({ type: "state", state: { ...state, projectHealth, documentHealth: { score: 50, pairedDocument: true, checks: [], findings: [documentFinding] } } });
-  const healthTab = screen.getByRole("tab", { name: "Doc Health, 1 issue, info severity" });
-  expect(healthTab.textContent).toBe("Doc Health1");
+  const healthTab = screen.getByRole("tab", { name: "Health, 1 issue, info severity" });
+  expect(healthTab.textContent).toBe("Health1");
   expect(healthTab.querySelector(".health-count-badge")?.getAttribute("data-health-tone")).toBe("info");
   receive({ type: "state", state: { ...state, projectHealth, documentHealth: { score: 100, pairedDocument: true, checks: [], findings: [] } } });
-  expect(screen.getByRole("tab", { name: "Doc Health" }).querySelector(".health-count-badge")).toBeNull();
+  expect(screen.getByRole("tab", { name: "Health" }).querySelector(".health-count-badge")).toBeNull();
 });

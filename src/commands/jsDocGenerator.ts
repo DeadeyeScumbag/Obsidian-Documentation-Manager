@@ -5,8 +5,8 @@ import { getLineEnding } from "../lineEnding";
 import {
   getExportedFunctions,
   getFunctionJsDocDeclaration,
-  getFunctionParameterNames,
-  getJsDocParameterName,
+  getFunctionParamNames,
+  getJsDocParamName,
 } from "../fileSync/tsParsing/functionDeclarations";
 
 const project = new Project({
@@ -163,9 +163,9 @@ export function getMissingJsDocInsertions(
           .flatMap((doc) =>
             doc.getDescendantsOfKind(SyntaxKind.JSDocParameterTag),
           )
-          .map(getJsDocParameterName),
+          .map(getJsDocParamName),
       );
-      const parameterTags = getFunctionParameterNames(node, docs)
+      const paramTags = getFunctionParamNames(node, docs)
         .filter((name) => !documented.has(name))
         .map((name) => ` * @param ${name}`);
       if (
@@ -177,7 +177,7 @@ export function getMissingJsDocInsertions(
       ) {
         const returnType = node.getReturnType();
         if (!returnType.isVoid() && !returnType.isNever()) {
-          parameterTags.push(" * @returns");
+          paramTags.push(" * @returns");
         }
       }
       if (
@@ -187,14 +187,14 @@ export function getMissingJsDocInsertions(
             .some((tag) => tag.getTagName().toLowerCase() === "environment"),
         )
       ) {
-        parameterTags.push(
+        paramTags.push(
           ` * @environment${getEnvironmentHint(node, imports)}`,
         );
       }
 
       const existing = docs.at(-1);
       if (existing) {
-        if (!parameterTags.length) return [];
+        if (!paramTags.length) return [];
         const end = existing.getEnd() - 2;
         const closingLine = sourceText.lastIndexOf("\n", end - 1) + 1;
         const closingPrefix = sourceText.slice(closingLine, end);
@@ -207,7 +207,7 @@ export function getMissingJsDocInsertions(
         return [
           {
             position: ownLine ? closingLine : end,
-            text: `${ownLine ? "" : lineEnding}${parameterTags.map((tag) => `${indentation}${tag}`).join(lineEnding)}${lineEnding}${ownLine ? "" : `${indentation} `}`,
+            text: `${ownLine ? "" : lineEnding}${paramTags.map((tag) => `${indentation}${tag}`).join(lineEnding)}${lineEnding}${ownLine ? "" : `${indentation} `}`,
           },
         ];
       }
@@ -215,7 +215,7 @@ export function getMissingJsDocInsertions(
       const comment = [
         `${indent}/**`,
         `${indent} *`,
-        ...parameterTags.map((tag) => `${indent}${tag}`),
+        ...paramTags.map((tag) => `${indent}${tag}`),
         `${indent} */`,
       ].join(lineEnding);
       const needsLeadingLineBreak = prefix.trim().length > 0;

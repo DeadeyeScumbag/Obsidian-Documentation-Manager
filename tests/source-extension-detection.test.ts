@@ -93,7 +93,7 @@ vi.mock("../src/config/sourceEntries", () => ({
 }));
 
 import {
-  detectSourceConfiguration,
+  detectSourceConfig,
   detectSourceRoots,
   initializeSourceRoots,
   persistDetectedSourceExtensions,
@@ -117,7 +117,7 @@ describe("detectSourceConfiguration", () => {
     vscode.packageEntries = ["extension.ts"];
     expect(getWatcherConfig().srcRoots).toEqual(["src", "extension.ts"]);
     vscode.files = [{ fsPath: "/workspace/extension.ts" }];
-    await detectSourceConfiguration();
+    await detectSourceConfig();
     expect(vscode.workspace.findFiles).toHaveBeenCalledWith(
       expect.objectContaining({ base: { fsPath: "/workspace" }, pattern: "extension.ts" }),
     );
@@ -141,7 +141,7 @@ describe("detectSourceConfiguration", () => {
       { fsPath: "/workspace/src/view.test.js" },
     );
 
-    await expect(detectSourceConfiguration()).resolves.toEqual({
+    await expect(detectSourceConfig()).resolves.toEqual({
       languages: ["typescript", "javascript"],
       sourceFileExtensions: [".ts", ".tsx", ".js", ".jsx"],
       detectedSourceFileExtensions: [".ts", ".tsx", ".js", ".jsx"],
@@ -167,7 +167,7 @@ describe("detectSourceConfiguration", () => {
     vscode.configuredExtensions = [".mjs"];
     vscode.files.push({ fsPath: "/workspace/src/component.ts" });
 
-    await expect(detectSourceConfiguration()).resolves.toMatchObject({
+    await expect(detectSourceConfig()).resolves.toMatchObject({
       languages: ["typescript"],
       sourceFileExtensions: [".mjs", ".ts", ".tsx"],
     });
@@ -179,7 +179,7 @@ describe("detectSourceConfiguration", () => {
       { fsPath: "/workspace/src/view.jsx" },
     );
 
-    await expect(detectSourceConfiguration()).resolves.toMatchObject({
+    await expect(detectSourceConfig()).resolves.toMatchObject({
       languages: ["javascript"],
       sourceFileExtensions: [".js", ".jsx"],
     });
@@ -210,7 +210,7 @@ describe("detectSourceConfiguration", () => {
       { fsPath: "/workspace/src/view.jsx" },
     );
 
-    await expect(detectSourceConfiguration()).resolves.toMatchObject({
+    await expect(detectSourceConfig()).resolves.toMatchObject({
       languages: ["javascript"],
       sourceFileExtensions: [".ts", ".tsx", ".js", ".jsx"],
       ignoreFileExtensions: [

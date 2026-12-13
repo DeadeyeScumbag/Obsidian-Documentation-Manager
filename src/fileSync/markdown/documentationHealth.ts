@@ -1,20 +1,30 @@
 import path from "node:path";
-import MarkdownIt from "markdown-it";
+import { toPosixPath } from "../paths/formatting";
+import { matchingTargets, obsidianTargets } from "./obsidianLinks";
+import type { FUNCTION_DETAIL_KEYS } from "./functionDetails";
 import {
-  matchingTargets,
-  obsidianAliases,
-  obsidianTargets,
-} from "./obsidianLinks";
-import type { ObsidianTarget } from "./obsidianLinks";
-import { extractIdBlock } from "./blocks/idBlocks";
-import { markdownEvents, maskMarkdownExamples } from "./templateSections";
-import { FUNCTION_DETAIL_KEYS, functionDetailId } from "./functionDetails";
-import { getFenceMarker, updateFence } from "./primitives/codeFence";
-import type { MarkdownFence } from "./primitives/codeFence";
+  DocLinkCache,
+  needsLinkContent,
+  populateLinkContent,
+  populateSelectedLinks,
+} from "./documentationLinkCache";
+import type { CachedLinkFile } from "./documentationLinkCache";
+import { createDocLinkResolver } from "./documentationLinkResolution";
+import type { LinkResolutionIndex } from "./documentationLinkResolution";
+import { mapVaultFiles, VAULT_READ_BATCH_SIZE } from "./vaultReads";
+
+export {
+  inspectFunctionSection,
+  inspectFunctionSections,
+} from "./functionSectionHealth";
+export { resolveDocLinkRange } from "./documentationLinkParsing";
+export { DocLinkCache } from "./documentationLinkCache";
 
 export interface MarkdownFileContent {
   path: string;
   content: string;
+  /** Hash of the bytes used to decode this content. */
+  hash?: string;
 }
 
 export interface DocumentationLinkIssue {
@@ -127,7 +137,7 @@ export function summarizeProjectHealth(
     } else {
       files.set(filePath, {
         filePath,
-        label: path.relative(projectRoot, filePath).split(path.sep).join("/"),
+        label: toPosixPath(path.relative(projectRoot, filePath)),
         line: finding.line,
         issueCount: 1,
         findings: [finding],
@@ -158,290 +168,26 @@ export interface FunctionSectionHealth {
   }[];
 }
 
-const markdown = new MarkdownIt();
+type LinkPathIndex = Map<string, string[]>;
 
-interface ParsedDocumentationLink {
-  kind: "markdown" | "wiki";
-  destination: string;
-  anchor?: string;
-  rawTarget: string;
-  occurrence: number;
-  line?: number;
-  range?: [number, number] | null;
-  sourceRange?: { start: number; end: number };
+function addIndexedPath(
+  index: LinkPathIndex,
+  key: string,
+  filePath: string,
+): void {
+  const matches = index.get(key);
+  if (matches) matches.push(filePath);
+  else index.set(key, [filePath]);
 }
 
-interface CachedLinkFile {
-  content: string;
-  aliases?: Set<string>;
-  targets?: ObsidianTarget[];
-  links?: ParsedDocumentationLink[];
-}
-
-export class DocumentationLinkCache {
-  private files = new Map<string, CachedLinkFile>();
-
-  /**
-   * Clears all cached link information.
-   * @environment
-   */
-  clear(): void {
-    this.files.clear();
-  }
-
-  /**
-   * Removes cached entries not present in the supplied paths.
-   * @param paths The file paths to retain.
-   * @environment
-   */
-  retain(paths: Iterable<string>): void {
-    const current = new Set(paths);
-    for (const filePath of this.files.keys()) {
-      if (!current.has(filePath)) this.files.delete(filePath);
-    }
-  }
-
-  /**
-   * Gets or replaces the cached entry for a file and its current content.
-   * @param filePath The file path used as the cache key.
-   * @param content The current Markdown content.
-   * @returns The cached or newly created entry.
-   * @environment
-   */
-  get(filePath: string, content: string): CachedLinkFile {
-    const cached = this.files.get(filePath);
-    if (cached?.content === content) return cached;
-    const entry: CachedLinkFile = { content };
-    this.files.set(filePath, entry);
-    return entry;
-  }
-}
-
-/**
- * Extracts local Markdown and wiki links for a documentation audit.
- * @param content The Markdown content.
- * @returns The parsed local links.
- */
-function parseMarkdownLinks(
-  content: string,
-  environment: Record<string, unknown> = {},
-): ParsedDocumentationLink[] {
-  const links: ParsedDocumentationLink[] = [];
-  for (const token of markdown.parse(content, environment)) {
-    if (token.type !== "inline" || !token.children) continue;
-    for (const child of token.children) {
-      if (child.type !== "link_open") continue;
-      const href = child.attrGet("href");
-      if (!href || isExternalLink(href)) continue;
-      const [rawPath, rawAnchor] = href.split("#", 2);
-      const destination = decodeDestination(rawPath.split("?", 1)[0]);
-      const anchor = rawAnchor ? decodeDestination(rawAnchor) : undefined;
-      if (!destination && !anchor) continue;
-      links.push({
-        kind: "markdown",
-        destination,
-        anchor,
-        rawTarget: href,
-        occurrence: links.length,
-        range: token.map,
-      });
-    }
-  }
-  return links;
-}
-
-function parseDocumentationLinks(content: string): ParsedDocumentationLink[] {
-  const links = parseMarkdownLinks(content);
-  const visible = maskMarkdownExamples(stripFrontmatter(content));
-  let wikiOccurrence = 0;
-  for (const match of visible.matchAll(/(?<!!)\[\[([^\]\r\n]+)\]\]/g)) {
-    const rawTarget = match[1].split("|", 1)[0].replace(/\\\|/g, "|");
-    const [destination = "", anchor] = rawTarget.split("#", 2);
-    if (isExternalLink(destination)) continue;
-    links.push({
-      kind: "wiki",
-      destination,
-      anchor,
-      rawTarget,
-      occurrence: wikiOccurrence++,
-      line: visible.slice(0, match.index).split(/\r?\n/).length - 1,
-      sourceRange: { start: match.index, end: match.index + match[0].length },
-    });
-  }
-  return links;
-}
-
-/**
- * Resolves a link finding to its exact source range in the audited Markdown.
- * Throws when the Markdown parsers cannot unambiguously agree on the link.
- * @param content The full Markdown document content.
- * @param target The specific link finding target to resolve.
- * @param destination The expected destination of the link.
- * @returns The resolved source range of the link in the Markdown content.
- * @environment Needs review. Observed imports: `./templateSections`.
- */
-export function resolveDocumentationLinkRange(
-  content: string,
-  target: LinkFindingTarget,
-  destination: string,
-): { start: number; end: number; requiresContext?: boolean } {
-  const links = parseDocumentationLinks(content).filter(
-    (link) => link.kind === target.format,
-  );
-  const selected = links[target.occurrence];
-  if (!selected || selected.rawTarget !== destination)
-    throw new Error("The link changed. Refresh the health report.");
-  if (selected.sourceRange) return selected.sourceRange;
-
-  const events = markdownEvents(content);
-  const environment: Record<string, unknown> = {};
-  markdown.parse(content, environment);
-  const candidates = events
-    .filter(([event, token]) => event === "enter" && token.type === "link")
-    .flatMap(([, token]) => {
-      const start = token.start.offset;
-      const end = token.end.offset;
-      const parsed = parseMarkdownLinks(content.slice(start, end), environment);
-      return parsed.length === 1
-        ? [{ start, end, destination: parsed[0].rawTarget }]
-        : [];
-    });
-  if (
-    candidates.length !== links.length ||
-    candidates.some(
-      (candidate, index) => candidate.destination !== links[index].rawTarget,
-    )
-  )
-    throw new Error(
-      "The link location is ambiguous. Open the file to edit it.",
-    );
-  const candidate = candidates[target.occurrence];
-  const standalone = parseMarkdownLinks(
-    content.slice(candidate.start, candidate.end),
-  );
-  return {
-    start: candidate.start,
-    end: candidate.end,
-    requiresContext: !standalone.some(
-      (link) => link.rawTarget === selected.rawTarget,
-    ),
-  };
-}
-
-/**
- * Finds a function section and its description, example, and contract blocks.
- * @param content The Markdown document content.
- * @param functionName The heading identifying the function.
- * @returns The section details, or undefined if the heading is absent.
- * @environment Needs review. Observed imports: `./functionDetails`, `./blocks/idBlocks`.
- */
-export function inspectFunctionSection(
-  content: string,
-  functionName: string,
-): FunctionSectionHealth | undefined {
-  const lines = content.split(/\r?\n/);
-  let start = -1;
-  let end = lines.length;
-  let fence: MarkdownFence | undefined;
-  let detailBlock: string | undefined;
-
-  for (let line = 0; line < lines.length; line++) {
-    if (detailBlock) {
-      if (lines[line].trim() === `<!-- /id:${detailBlock} -->`)
-        detailBlock = undefined;
-      continue;
-    }
-    const fenceMarker = getFenceMarker(lines[line]);
-    if (fenceMarker) {
-      fence = updateFence(fenceMarker, fence);
-      continue;
-    }
-    if (fence) continue;
-    if (start !== -1) {
-      const marker = FUNCTION_DETAIL_KEYS.map(functionDetailId).find(
-        (id) => lines[line].trim() === `<!-- id:${id} -->`,
-      );
-      if (
-        marker &&
-        lines
-          .slice(line + 1)
-          .some((candidate) => candidate.trim() === `<!-- /id:${marker} -->`)
-      )
-        detailBlock = marker;
-      if (detailBlock) continue;
-    }
-
-    const heading = /^# ([^\r\n]+?)\s*#*\s*$/.exec(lines[line]);
-    if (!heading) continue;
-    if (start !== -1) {
-      end = line;
-      break;
-    }
-    if (heading[1].trim() === functionName) start = line;
-  }
-
-  if (start === -1) return undefined;
-  const section = lines.slice(start, end).join("\n");
-  const sectionLines = lines.slice(start, end);
-  const description = extractIdBlock(section, "functionDescription");
-  const example = extractIdBlock(section, "example");
-  const markerLine = lines
-    .slice(start, end)
-    .findIndex((line) => line.trim() === "<!-- id:functionDescription -->");
-  const foundDetails = new Map<
-    (typeof FUNCTION_DETAIL_KEYS)[number],
-    { value?: string; line: number }
-  >();
-  let detailFence: MarkdownFence | undefined;
-  for (let index = 0; index < sectionLines.length; index++) {
-    const line = sectionLines[index];
-    const marker = getFenceMarker(line);
-    if (marker) {
-      detailFence = updateFence(marker, detailFence);
-      continue;
-    }
-    if (detailFence) continue;
-    const key = FUNCTION_DETAIL_KEYS.find(
-      (candidate) =>
-        line.trim() === `<!-- id:${functionDetailId(candidate)} -->`,
-    );
-    if (!key) continue;
-    const close = sectionLines
-      .slice(index + 1)
-      .findIndex(
-        (candidate) =>
-          candidate.trim() === `<!-- /id:${functionDetailId(key)} -->`,
-      );
-    if (!foundDetails.has(key)) {
-      foundDetails.set(key, {
-        value:
-          close === -1
-            ? undefined
-            : sectionLines.slice(index + 1, index + close + 1).join("\n"),
-        line: start + index,
-      });
-    }
-    if (close !== -1) index += close + 1;
-  }
-  const details = FUNCTION_DETAIL_KEYS.map((key) => ({
-    key,
-    ...foundDetails.get(key),
-    line: foundDetails.get(key)?.line ?? start,
-  }));
-
-  return {
-    line: start,
-    description,
-    descriptionLine: markerLine === -1 ? start : start + markerLine,
-    example,
-    details,
-  };
+function docName(filePath: string): string {
+  return path.basename(filePath, path.extname(filePath)).toLowerCase();
 }
 
 /**
  * Audits local links and counts checked links for each selected file.
  * @param files The Markdown files and content used for link resolution.
- * @param documentationRoot The root used to resolve documentation paths.
+ * @param docsRoot The root used to resolve documentation paths.
  * @param availableFiles The paths available as link destinations.
  * @param onlyFiles The optional subset of files to audit.
  * @param vaultRoot The vault root used to resolve vault-relative links.
@@ -449,127 +195,357 @@ export function inspectFunctionSection(
  * @returns The broken links and per-file check counts.
  * @environment Needs review. Observed imports: `node:path`, `./obsidianLinks`.
  */
-export function inspectDocumentationLinks(
+export function inspectDocLinks(
   files: MarkdownFileContent[],
-  documentationRoot: string,
+  docsRoot: string,
   availableFiles: string[] = files.map(({ path: filePath }) => filePath),
   onlyFiles?: string[],
-  vaultRoot = documentationRoot,
-  cache = new DocumentationLinkCache(),
+  vaultRoot = docsRoot,
+  cache = new DocLinkCache(),
 ): DocumentationLinkAudit {
-  const contents = new Map(
-    files.map(({ path: filePath, content }) => [
-      path.resolve(filePath),
-      content,
-    ]),
+  const contents = new Map<string, MarkdownFileContent>();
+  for (const file of files) contents.set(path.resolve(file.path), file);
+  const linkFiles = new Map<string, CachedLinkFile>();
+  for (const [filePath, file] of contents)
+    linkFiles.set(filePath, cache.get(filePath, file.content, file.hash));
+  cache.retain(linkFiles.keys());
+  const audit = inspectIndexedLinks(
+    linkFiles,
+    docsRoot,
+    availableFiles,
+    onlyFiles,
+    vaultRoot,
   );
-  const paths = [...contents.keys()];
-  cache.retain(paths);
-  const indexedFiles = new Map(
-    paths.map((filePath) => [
-      filePath,
-      cache.get(filePath, contents.get(filePath)!),
-    ]),
-  );
-  const knownPaths = availableFiles.map((filePath) => path.resolve(filePath));
+  let step = audit.next();
+  while (!step.done) {
+    const file = contents.get(step.value);
+    if (!file) throw new Error(`Missing Markdown content: ${step.value}`);
+    step = audit.next(file.content);
+  }
+  return step.value;
+}
+
+/**
+ * Audits local links and counts checked links for each selected file in a streamed manner.
+ * @param files The Markdown files with their paths and content hashes.
+ * @param docsRoot The root used to resolve documentation paths.
+ * @param availableFiles The paths available as link destinations.
+ * @param onlyFiles The optional subset of files to audit.
+ * @param vaultRoot The vault root used to resolve vault-relative links.
+ * @param readContent A function to read the content of a file given its path and hash.
+ * @param cache The cache for parsed links, aliases, and targets.
+ * @returns The broken links and per-file check counts.
+ * @environment Needs review. Observed imports: `node:path`, `./vaultReads`.
+ */
+export async function inspectDocLinksStreamed(
+  files: Iterable<{ path: string; hash: string }>,
+  docsRoot: string,
+  availableFiles: string[],
+  onlyFiles: string[] | undefined,
+  vaultRoot: string,
+  readContent: (filePath: string, hash: string) => Promise<string>,
+  cache = new DocLinkCache(),
+): Promise<DocumentationLinkAudit> {
+  const linkFiles = new Map<string, CachedLinkFile>();
+  for (const file of files) {
+    const filePath = path.resolve(file.path);
+    linkFiles.set(filePath, cache.getByHash(filePath, file.hash));
+  }
+  cache.retain(linkFiles.keys());
   const selectedFiles = onlyFiles
     ? new Set(onlyFiles.map((filePath) => path.resolve(filePath)))
     : undefined;
-  const aliases = new Map(
-    paths.map((filePath) => [
-      filePath,
-      (indexedFiles.get(filePath)!.aliases ??= new Set(
-        obsidianAliases(contents.get(filePath) ?? "").map((alias) =>
-          alias.toLowerCase(),
-        ),
-      )),
-    ]),
+  const pending: [string, CachedLinkFile, boolean][] = [];
+  const readPending = async () => {
+    await mapVaultFiles(pending, async ([filePath, file, selected]) => {
+      if (!needsLinkContent(file, selected)) return;
+      const content = await readContent(filePath, file.hash);
+      populateLinkContent(file, content, selected);
+    });
+    pending.length = 0;
+  };
+  for (const [filePath, file] of linkFiles) {
+    const selected = !selectedFiles || selectedFiles.has(filePath);
+    if (!needsLinkContent(file, selected)) continue;
+    pending.push([filePath, file, selected]);
+    if (pending.length === VAULT_READ_BATCH_SIZE) await readPending();
+  }
+  if (pending.length) await readPending();
+  const audit = inspectIndexedLinks(
+    linkFiles,
+    docsRoot,
+    availableFiles,
+    onlyFiles,
+    vaultRoot,
   );
+  let step = audit.next();
+  while (!step.done) {
+    const file = linkFiles.get(step.value);
+    if (!file) throw new Error(`Missing Markdown hash: ${step.value}`);
+    step = audit.next(await readContent(step.value, file.hash));
+  }
+  return step.value;
+}
+
+interface DocLinkVault {
+  entries: readonly { path: string; hash: string }[];
+  entrySequence?: Iterable<{ path: string; hash: string }>;
+  paths: readonly string[];
+}
+
+interface DocLinkIndex extends LinkResolutionIndex {
+  files: Map<string, CachedLinkFile>;
+  pendingAliases?: {
+    path: string;
+    file: CachedLinkFile;
+    loading?: Promise<void>;
+  };
+}
+
+export class DocLinkIndexCache {
+  private current?: {
+    vault: DocLinkVault;
+    index: Promise<DocLinkIndex>;
+  };
+
+  /**
+   * Clears the current cached index and vault.
+   * @environment Needs review. Observed imports: `node:path`, `./obsidianLinks`.
+   */
+  clear(): void {
+    this.current = undefined;
+  }
+
+  /**
+   * Inspects a single Markdown document for broken links and updates the link cache accordingly.
+   * @param vault The vault containing the document.
+   * @param docPath The path of the document to inspect.
+   * @param content The content of the document.
+   * @param contentHash The hash of the document content.
+   * @param docsRoot The root used to resolve documentation paths.
+   * @param vaultRoot The vault root used to resolve vault-relative links.
+   * @param readContent A function to read the content of a file given its path and hash.
+   * @param cache The cache for parsed links, aliases, and targets.
+   * @returns The audit result for the inspected document.
+   * @environment Needs review. Observed imports: `node:path`, `./obsidianLinks`.
+   */
+  async inspect(
+    vault: DocLinkVault,
+    docPath: string,
+    content: string,
+    contentHash: string,
+    docsRoot: string,
+    vaultRoot: string,
+    readContent: (filePath: string, hash: string) => Promise<string>,
+    cache: DocLinkCache,
+  ): Promise<DocumentationLinkAudit> {
+    const selected = path.resolve(docPath);
+    if (this.current?.vault !== vault) {
+      const index = this.createIndex(vault, selected, readContent, cache);
+      this.current = { vault, index };
+      void index.catch(() => {
+        if (this.current?.index === index) this.current = undefined;
+      });
+    }
+    const index = await this.current.index;
+    const file = cache.getByHash(selected, contentHash);
+    populateSelectedLinks(file, content);
+    if (!index.files.has(selected)) cache.forget(selected, file);
+    const pending = index.pendingAliases;
+    // The first selected document may differ from its indexed vault content.
+    if (
+      pending &&
+      pending.path !== selected &&
+      file.links?.some(
+        (link) =>
+          link.kind === "wiki" &&
+          !!link.destination &&
+          !link.destination.includes("/"),
+      )
+    ) {
+      const loading = (pending.loading ??= (async () => {
+        if (!pending.file.aliases) {
+          const markdown = await readContent(pending.path, pending.file.hash);
+          populateLinkContent(pending.file, markdown, false);
+        }
+        const name = docName(pending.path);
+        const aliases = new Set(
+          [...pending.file.aliases!].filter((alias) => alias !== name),
+        );
+        const preceding = new Map<string, number>();
+        if (aliases.size) {
+          // Insert deferred aliases in the original vault order.
+          for (const [filePath, file] of index.files) {
+            if (filePath === pending.path) break;
+            const fileName = docName(filePath);
+            if (aliases.has(fileName))
+              preceding.set(fileName, (preceding.get(fileName) ?? 0) + 1);
+            for (const alias of file.aliases ?? []) {
+              if (alias === fileName) continue;
+              if (aliases.has(alias))
+                preceding.set(alias, (preceding.get(alias) ?? 0) + 1);
+            }
+          }
+          for (const alias of aliases) {
+            const matches = index.wikiPathsByName.get(alias);
+            if (matches)
+              matches.splice(preceding.get(alias) ?? 0, 0, pending.path);
+            else index.wikiPathsByName.set(alias, [pending.path]);
+          }
+        }
+        if (index.pendingAliases === pending) index.pendingAliases = undefined;
+      })());
+      try {
+        await loading;
+      } catch (error) {
+        if (pending.loading === loading) pending.loading = undefined;
+        throw error;
+      }
+    }
+    const available =
+      index.pathsByLocation.get(selected.toLowerCase())?.includes(selected) ??
+      false;
+    const audit = inspectResolvedLinks(
+      [[selected, file]],
+      index.files,
+      index,
+      docsRoot,
+      vaultRoot,
+      undefined,
+      { path: selected, name: docName(selected), file, available },
+    );
+    let step = audit.next();
+    while (!step.done) {
+      if (step.value === selected) {
+        step = audit.next(content);
+      } else {
+        const target = index.files.get(step.value);
+        if (!target) throw new Error(`Missing Markdown hash: ${step.value}`);
+        step = audit.next(await readContent(step.value, target.hash));
+      }
+    }
+    return step.value;
+  }
+
+  private async createIndex(
+    vault: DocLinkVault,
+    selected: string,
+    readContent: (filePath: string, hash: string) => Promise<string>,
+    cache: DocLinkCache,
+  ): Promise<DocLinkIndex> {
+    const files = new Map<string, CachedLinkFile>();
+    for (const entry of vault.entrySequence ?? vault.entries) {
+      const filePath = path.resolve(entry.path);
+      files.set(filePath, cache.getByHash(filePath, entry.hash));
+    }
+    cache.retain(files.keys());
+    const index: DocLinkIndex = {
+      files,
+      pathsByName: new Map(),
+      wikiPathsByName: new Map(),
+      pathsByLocation: new Map(),
+    };
+    for (const filePath of vault.paths) {
+      const resolved = path.resolve(filePath);
+      addIndexedPath(index.pathsByLocation, resolved.toLowerCase(), resolved);
+    }
+    const pending: [string, CachedLinkFile][] = [];
+    const addPending = async () => {
+      await mapVaultFiles(pending, async ([filePath, file]) => {
+        if (filePath !== selected && !file.aliases) {
+          const content = await readContent(filePath, file.hash);
+          populateLinkContent(file, content, false);
+        }
+      });
+      for (const [filePath, file] of pending) {
+        const name = docName(filePath);
+        addIndexedPath(index.pathsByName, name, filePath);
+        addIndexedPath(index.wikiPathsByName, name, filePath);
+        if (filePath === selected) {
+          index.pendingAliases = { path: filePath, file };
+          continue;
+        }
+        for (const alias of file.aliases!)
+          if (alias !== name)
+            addIndexedPath(index.wikiPathsByName, alias, filePath);
+      }
+      pending.length = 0;
+    };
+    for (const entry of files) {
+      pending.push(entry);
+      if (pending.length === VAULT_READ_BATCH_SIZE) await addPending();
+    }
+    if (pending.length) await addPending();
+    return index;
+  }
+}
+
+function* inspectIndexedLinks(
+  linkFiles: Map<string, CachedLinkFile>,
+  docsRoot: string,
+  availableFiles: string[],
+  onlyFiles: string[] | undefined,
+  vaultRoot: string,
+): Generator<string, DocumentationLinkAudit, string> {
+  const paths = [...linkFiles.keys()];
+  const knownPaths = availableFiles.map((filePath) => path.resolve(filePath));
+  const pathsByName = new Map<string, string[]>();
+  const wikiPathsByName = new Map<string, string[]>();
+  const pathsByLocation = new Map<string, string[]>();
+  for (const filePath of knownPaths)
+    addIndexedPath(pathsByLocation, filePath.toLowerCase(), filePath);
+  const selectedFiles = onlyFiles ? new Set<string>() : undefined;
+  if (onlyFiles && selectedFiles)
+    for (const filePath of onlyFiles) selectedFiles.add(path.resolve(filePath));
+  for (const filePath of paths) {
+    const file = linkFiles.get(filePath)!;
+    const selected = !selectedFiles || selectedFiles.has(filePath);
+    if (needsLinkContent(file, selected)) {
+      const content = yield filePath;
+      populateLinkContent(file, content, selected);
+    }
+    const name = docName(filePath);
+    addIndexedPath(pathsByName, name, filePath);
+    for (const wikiName of new Set([name, ...file.aliases!]))
+      addIndexedPath(wikiPathsByName, wikiName, filePath);
+  }
+  return yield* inspectResolvedLinks(
+    linkFiles,
+    linkFiles,
+    { pathsByName, wikiPathsByName, pathsByLocation },
+    docsRoot,
+    vaultRoot,
+    selectedFiles,
+  );
+}
+
+function* inspectResolvedLinks(
+  files: Iterable<[string, CachedLinkFile]>,
+  linkFiles: Map<string, CachedLinkFile>,
+  index: LinkResolutionIndex,
+  docsRoot: string,
+  vaultRoot: string,
+  selectedFiles?: Set<string>,
+  overlay?: {
+    path: string;
+    name: string;
+    file: CachedLinkFile;
+    available: boolean;
+  },
+): Generator<string, DocumentationLinkAudit, string> {
   const issues: DocumentationLinkIssue[] = [];
   const checkedByFile = new Map<string, number>();
   const addCheck = (filePath: string) => {
     checkedByFile.set(filePath, (checkedByFile.get(filePath) ?? 0) + 1);
   };
 
-  const resolveFiles = (target: string): string[] => {
-    const absolute = path.resolve(target);
-    const candidates = path.extname(absolute)
-      ? [absolute]
-      : [
-          absolute,
-          `${absolute}.md`,
-          `${absolute}.markdown`,
-          path.join(absolute, "index.md"),
-        ];
-    return knownPaths.filter((candidate) =>
-      candidates.some(
-        (targetPath) => targetPath.toLowerCase() === candidate.toLowerCase(),
-      ),
-    );
-  };
+  const { resolveWikiTarget, resolveMarkdownTarget } =
+    createDocLinkResolver(index, docsRoot, vaultRoot, overlay);
 
-  const resolveWikiTarget = (
-    destination: string,
-    currentFile: string,
-  ): string[] => {
-    if (!destination) return [currentFile];
-    if (destination.includes("/")) {
-      const vaultRelative = resolveFiles(path.resolve(vaultRoot, destination));
-      return vaultRelative.length
-        ? vaultRelative
-        : resolveFiles(path.resolve(documentationRoot, destination));
-    }
-    const name = destination.replace(/\.(?:md|markdown)$/i, "").toLowerCase();
-    return paths.filter(
-      (filePath) =>
-        path.basename(filePath, path.extname(filePath)).toLowerCase() ===
-          name || aliases.get(filePath)?.has(name),
-    );
-  };
-
-  const resolveMarkdownTarget = (
-    destination: string,
-    currentFile: string,
-  ): string[] => {
-    const relative = resolveFiles(
-      path.resolve(path.dirname(currentFile), destination),
-    );
-    if (
-      relative.length ||
-      destination.startsWith("./") ||
-      destination.startsWith("../")
-    ) {
-      return relative;
-    }
-    const vaultRelative = resolveFiles(path.resolve(vaultRoot, destination));
-    if (vaultRelative.length) return vaultRelative;
-    const docsRelative = resolveFiles(
-      path.resolve(documentationRoot, destination),
-    );
-    if (docsRelative.length || destination.includes("/")) return docsRelative;
-    const name = destination.replace(/\.(?:md|markdown)$/i, "").toLowerCase();
-    return paths.filter(
-      (filePath) =>
-        path.basename(filePath, path.extname(filePath)).toLowerCase() === name,
-    );
-  };
-
-  const hasTarget = (targetFiles: string[], anchor?: string): boolean =>
-    targetFiles.some((targetFile) => {
-      if (!anchor) return true;
-      const file = indexedFiles.get(targetFile);
-      return (
-        file !== undefined &&
-        matchingTargets(
-          anchor,
-          (file.targets ??= obsidianTargets(file.content)),
-        ).length > 0
-      );
-    });
-
-  for (const [filePath, file] of indexedFiles) {
+  for (const [filePath, file] of files) {
     if (selectedFiles && !selectedFiles.has(filePath)) continue;
-    for (const link of (file.links ??= parseDocumentationLinks(file.content))) {
+    if (!file.links) throw new Error(`Missing parsed links for ${filePath}`);
+    for (const link of file.links) {
       addCheck(filePath);
       const targetFiles =
         link.kind === "wiki"
@@ -577,14 +553,30 @@ export function inspectDocumentationLinks(
           : link.destination
             ? resolveMarkdownTarget(link.destination, filePath)
             : [filePath];
-      if (hasTarget(targetFiles, link.anchor)) continue;
+      let found = false;
+      for (const targetFile of targetFiles) {
+        if (!link.anchor) {
+          found = true;
+          break;
+        }
+        const target =
+          targetFile === overlay?.path
+            ? overlay.file
+            : linkFiles.get(targetFile);
+        if (!target) continue;
+        if (!target.targets) {
+          const content = yield targetFile;
+          target.targets = obsidianTargets(content);
+        }
+        if (matchingTargets(link.anchor, target.targets).length > 0) {
+          found = true;
+          break;
+        }
+      }
+      if (found) continue;
       issues.push({
         filePath,
-        line: (link.line ??= findDestinationLine(
-          file.content,
-          link.rawTarget,
-          link.range ?? null,
-        )),
+        line: link.line!,
         destination: link.rawTarget,
         target: {
           kind: "link",
@@ -600,87 +592,23 @@ export function inspectDocumentationLinks(
 
 /**
  * Calculates a weighted documentation health percentage.
- * @param pairedDocument Whether the source has a paired document.
+ * @param pairedDoc Whether the source has a paired document.
  * @param checks The weighted health checks.
  * @returns The rounded score from zero to one hundred.
  * @environment
  */
-export function calculateDocumentationHealthScore(
-  pairedDocument: boolean,
+export function calculateDocHealthScore(
+  pairedDoc: boolean,
   checks: DocumentationHealthCheck[],
 ): number {
-  if (!pairedDocument) return 0;
+  if (!pairedDoc) return 0;
   const totalWeight = checks.reduce((total, check) => total + check.weight, 0);
   if (totalWeight === 0) return 100;
-  const weightedPassRate = checks.reduce(
+  const weightedRate = checks.reduce(
     (total, check) =>
       total +
       check.weight * (check.total === 0 ? 1 : check.passed / check.total),
     0,
   );
-  return Math.round((weightedPassRate / totalWeight) * 100);
-}
-
-/**
- * Finds the line containing a link destination within a parsed token range.
- * @param content The Markdown content.
- * @param destination The link destination text.
- * @param range The optional token line range.
- * @returns The zero-based line containing the destination, or the range start.
- */
-function findDestinationLine(
-  content: string,
-  destination: string,
-  range: [number, number] | null,
-): number {
-  const lines = content.split(/\r?\n/);
-  const start = range?.[0] ?? 0;
-  const end = range?.[1] ?? lines.length;
-  for (let line = start; line < end; line++) {
-    if (lines[line].includes(destination)) return line;
-  }
-  return start;
-}
-
-/**
- * Checks whether a link uses a URI scheme or protocol-relative URL.
- * @param value The link destination.
- * @returns Whether the destination is external.
- */
-function isExternalLink(value: string): boolean {
-  return value.startsWith("//") || /^[a-z][a-z\d+.-]*:/i.test(value);
-}
-
-/**
- * Decodes a percent-encoded link destination when valid.
- * @param value The destination to decode.
- * @returns The decoded destination, or the original if encoding is invalid.
- */
-function decodeDestination(value: string): string {
-  try {
-    return decodeURIComponent(value);
-  } catch (error) {
-    if (error instanceof URIError) return value;
-    throw error;
-  }
-}
-
-/**
- * Masks frontmatter text while preserving line positions.
- * @param content The Markdown content.
- * @returns The content with frontmatter masked.
- */
-function stripFrontmatter(content: string): string {
-  const lines = content.split(/\r?\n/);
-  if (lines[0]?.trim() !== "---") return content;
-  const closingLine = lines.findIndex(
-    (line, index) => index > 0 && /^(?:---|\.\.\.)\s*$/.test(line),
-  );
-  if (closingLine === -1) return content;
-  let end = 0;
-  for (let line = 0; line <= closingLine; line++) {
-    const newline = content.indexOf("\n", end);
-    end = newline === -1 ? content.length : newline + 1;
-  }
-  return content.slice(0, end).replace(/[^\r\n]/g, " ") + content.slice(end);
+  return Math.round((weightedRate / totalWeight) * 100);
 }

@@ -12,6 +12,7 @@ vi.mock("../src/fileSync/markdown", () => ({
 import {
   extractExistingPropDescriptions,
   getFunctionSections,
+  getUniqueFunctionSections,
   mergePropDescriptions,
   metaToPropTable,
   prepareFunctionSections,
@@ -50,6 +51,57 @@ describe("parameter descriptions", () => {
     expect(sections[0].content).toContain("Details.");
     expect(sections[1].content).toContain("Other.");
     expect(sections[1].content).not.toContain("Manual bug.");
+  });
+
+  it.each(["\n", "\r\n"])("keeps section boundaries and masked headings with %j line endings", (ending) => {
+    const markdown = [
+      "# first", "---",
+      "<!-- id:functionDescription -->", "## Notes", "---", "<!-- /id:functionDescription -->",
+      "first details", "## Bugs", "---", "excluded bug",
+      "# second", "---", "second details", "## Notes", "---", "excluded note",
+      "# third", "---", "third details",
+    ].join(ending);
+    const sections = getFunctionSections(markdown);
+    expect(sections.map(({ name }) => name)).toEqual(["first", "second", "third"]);
+    expect(sections[0].content).toContain("first details");
+    expect(sections[0].content).not.toContain("excluded bug");
+    expect(sections[1].content).toContain("second details");
+    expect(sections[1].content).not.toContain("excluded note");
+    expect(sections[2].content).toContain("third details");
+    for (const section of sections)
+      expect(markdown.slice(section.start, section.end)).toBe(section.content);
+  });
+
+  it("does not rescan the remaining document for every function without an end heading", () => {
+    const markdown = Array.from({ length: 500 }, (_, index) =>
+      `# function${index}\n---\nContent\n`,
+    ).join("");
+    const exec = RegExp.prototype.exec;
+    let boundarySearches = 0;
+    const spy = vi.spyOn(RegExp.prototype, "exec").mockImplementation(function (this: RegExp, value) {
+      if (this.source.startsWith("^## (?:Notes|Bugs)")) boundarySearches++;
+      return exec.call(this, value);
+    });
+    try {
+      expect(getFunctionSections(markdown)).toHaveLength(500);
+      expect(boundarySearches).toBeLessThanOrEqual(1);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("indexes unique function sections without linking repeated names", () => {
+    const markdown = [
+      "# repeated\n---\nFirst\n",
+      "# unique\n---\nUnique\n",
+      "# repeated\n---\nSecond\n",
+      "# repeated\n---\nThird\n",
+    ].join("");
+    const sections = getUniqueFunctionSections(markdown);
+    expect(sections.get("unique")?.content).toContain("Unique");
+    expect(sections.has("repeated")).toBe(true);
+    expect(sections.get("repeated")).toBeUndefined();
+    expect(sections.get("missing")).toBeUndefined();
   });
 
   it("extracts inline descriptions for positional parameters", () => {

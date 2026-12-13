@@ -68,7 +68,7 @@ vi.mock("../src/fileSync/markdown/crud", () => ({
   updateComponentTemplate: mocks.regenerate,
 }));
 vi.mock("../src/fileSync/markdown/documentGuard", () => ({
-  guardDocumentation: () => mocks.verifyDocument,
+  guardDoc: () => mocks.verifyDocument,
 }));
 vi.mock("../src/fileSync/markdown/obsidianLinkUpdates", () => ({
   prepareObsidianLinkUpdates: mocks.prepareLinks,

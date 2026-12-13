@@ -2,7 +2,7 @@ import * as vscode from "vscode";
 import {
   COMPONENT_KINDS,
   getActiveWorkspaceFolder,
-  getWorkspaceConfigurationTarget,
+  getWorkspaceConfigTarget,
   requireActiveWorkspaceFolder,
 } from "../config";
 import { validateDocProperties } from "../config/docProperties";
@@ -27,8 +27,8 @@ const markdownPattern = "*.md";
 const markdownPreviewEditor = "vscode.markdown.preview.editor";
 
 /**
- *
- * @returns
+ * Detects the frameworks used in the root directories of the active workspace.
+ * @returns A record mapping each root directory to its detected frameworks or an error message if detection failed.
  * @environment Needs review. Observed imports: `../config`, `vscode`, `../config/frameworks`, `../errorMessage`.
  */
 export async function getDetectedRootFrameworks(): Promise<
@@ -36,13 +36,13 @@ export async function getDetectedRootFrameworks(): Promise<
 > {
   const folder = getActiveWorkspaceFolder();
   if (!folder) return {};
-  const configuration = vscode.workspace.getConfiguration(
+  const config = vscode.workspace.getConfiguration(
     "source-doc-watcher",
     folder.uri,
   );
-  const roots = configuration.get<string[]>("sourceRoots", []);
+  const roots = config.get<string[]>("sourceRoots", []);
   const definitions = getFrameworkDefinitions(
-    configuration.get<unknown>("frameworkDefinitions", {}),
+    config.get<unknown>("frameworkDefinitions", {}),
   );
   return Object.fromEntries(
     await Promise.all(
@@ -70,12 +70,12 @@ export async function getDetectedRootFrameworks(): Promise<
 
 /**
  * Builds dashboard setting state from schemas and the active workspace configuration.
- * @param configurationGroups The parsed configuration groups.
+ * @param configGroups The parsed configuration groups.
  * @returns The setting groups and available component kinds.
  * @environment Needs review. Observed imports: `../config`, `vscode`, `./settingSchema`, `../config/schedulerDefaults`.
  */
 export function getSettingsState(
-  configurationGroups: ConfigurationGroup[],
+  configGroups: ConfigurationGroup[],
 ): Pick<PanelState, "settingGroups" | "componentKinds"> {
   const folder = getActiveWorkspaceFolder();
   const configuration = folder
@@ -84,7 +84,7 @@ export function getSettingsState(
 
   return {
     settingGroups: [
-      ...configurationGroups.map(({ title, settings }) => ({
+      ...configGroups.map(({ title, settings }) => ({
         title,
         settings: settings.map(({ key, label, schema }) => {
           const valueSchema = isSettingSchema(schema.additionalProperties)
@@ -195,7 +195,7 @@ function validateDocumentProperties(value: Record<string, unknown>): void {
  * @returns A promise that resolves after the configuration update.
  * @environment Needs review. Observed imports: `./settingSchema`, `../config`, `vscode`, `../config/frameworks`.
  */
-export async function saveConfigurationSetting(
+export async function saveConfigSetting(
   groups: ConfigurationGroup[],
   key: string,
   value: unknown,
@@ -262,7 +262,7 @@ export async function saveConfigurationSetting(
     );
   }
 
-  await settings.update(key, value, getWorkspaceConfigurationTarget());
+  await settings.update(key, value, getWorkspaceConfigTarget());
 }
 
 /**
@@ -346,10 +346,10 @@ export async function browseSettingDirectory(
       if (currentRoots.includes(relativePath)) return { alreadyAdded: true };
       updatedRoots.push(relativePath);
     }
-    await saveConfigurationSetting(groups, key, updatedRoots);
+    await saveConfigSetting(groups, key, updatedRoots);
     return {};
   }
 
-  await saveConfigurationSetting(groups, key, relativePath);
+  await saveConfigSetting(groups, key, relativePath);
   return {};
 }

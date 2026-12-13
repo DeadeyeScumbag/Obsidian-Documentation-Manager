@@ -32,7 +32,7 @@ describe("document property configuration", () => {
     expect(getWatcherConfig().indexMode).toBe("per-root");
     mocks.values = { indexMode: "project" };
     constants.reloadConstants();
-    expect(constants.DOCUMENTATION_INDEX_MODE).toBe("project");
+    expect(constants.DOC_INDEX_MODE).toBe("project");
     mocks.values = { indexMode: "invalid" };
     expect(() => getWatcherConfig()).toThrow("Invalid documentation index mode");
   });
@@ -101,7 +101,7 @@ describe("document property configuration", () => {
     expect(config.hashStreamChunkSize).toBe(16384);
     expect(config.writeStabilityMs).toBe(750);
     expect(config.maxRetries).toBe(7);
-    constants.setDetectedSourceConfiguration(
+    constants.setDetectedSourceConfig(
       ["typescript", "javascript"],
       [".ts", ".js"],
       [],
@@ -120,12 +120,12 @@ describe("document property configuration", () => {
         Status: { type: "text", default: "beta", validValues: ["beta"] },
       },
     };
-    constants.setDetectedSourceConfiguration(
+    constants.setDetectedSourceConfig(
       ["typescript", "javascript"],
       [".ts", ".js"],
       [],
     );
-    constants.reloadDocumentPropertyConstants();
+    constants.reloadDocPropertyConstants();
     expect(constants.DEFAULT_DOC_PROPS.Status).toBe("beta");
     expect(constants.INCLUDE_AUTHOR).toBe(false);
     expect(constants.SOURCE_LANGUAGE).toBe("mixed");

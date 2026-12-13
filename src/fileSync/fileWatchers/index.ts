@@ -3,11 +3,11 @@ export {
   computeFileHash,
 } from "./changeTracking";
 export {
-  reconfigureDocumentationWatcher,
-  startDocumentationWatcher,
-  getDocumentationWatcherStatus,
-  onDidChangeDocumentationWatcherStatus,
-  setDocumentationWatcherPaused,
+  reconfigureDocWatcher,
+  startDocWatcher,
+  getDocWatcherStatus,
+  onDidChangeDocWatcherStatus,
+  setDocWatcherPaused,
 } from "./docWatcher";
 export { collectWatchedFiles, walkWatchedFiles } from "./fileTracking";
 export {

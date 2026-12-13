@@ -48,6 +48,26 @@ import {
 import { parseFile } from "../src/fileSync/tsParsing/files";
 
 describe("function usage examples", () => {
+  it("discovers mixed exported declarations in one pass", () => {
+    const project = new Project({ useInMemoryFileSystem: true });
+    const sourceFile = project.createSourceFile("mixed.ts", `
+      export function run() {}
+      export const first = () => 1;
+      const hidden = () => 2;
+      export class Service {
+        public start() {}
+        private stop() {}
+        save = () => 3;
+      }
+    `);
+    expect(getExportedFunctions(sourceFile).map(({ name }) => name)).toEqual([
+      "run",
+      "first",
+      "Service.start",
+      "Service.save",
+    ]);
+  });
+
   it("refreshes generated descriptions and preserves manual changes across syncs", () => {
     const table = (description: string) => metaToPropTable({
       name: "example", arguments: [], return: "void", description,
@@ -258,9 +278,9 @@ describe("function usage examples", () => {
     const detailed = functions.map(({ name, node }) => getDetailedUsageExample(name, node));
     expect(detailed[0]).toContain("Read one record\n\n```ts\nconst record = await read(\"sample\");\n```");
     expect(detailed[0]).toContain("~~~ts\nawait read(\"other\");\n~~~");
-    expect(detailed[1]).toContain("// id: string (required)");
-    expect(detailed[1]).toContain("// count: number (optional; default: 2)");
-    expect(detailed[1]).toContain("// tags: string[] (rest)");
+    expect(detailed[1]).not.toContain("// id:");
+    expect(detailed[1]).not.toContain("// count:");
+    expect(detailed[1]).not.toContain("// tags:");
     expect(detailed[1]).toContain("const result = await load(id, count, ...tags);");
     expect(detailed[1]).toContain("// result: number");
     expect(detailed[2]).toContain("const result_ = result(result);");
@@ -307,7 +327,7 @@ describe("function usage examples", () => {
 
     const tables = parseFile("/project/src/Panel.tsx")!.map(metaToPropTable);
     const panel = renderPropsSection(tables.find((table) => table.name === "Panel")!);
-    expect(panel).toContain("// arg1: PanelProps (required)");
+    expect(panel).not.toContain("// arg1:");
     expect(panel).toContain("```tsx\n");
     expect(panel).toContain("<Panel items={items} />;");
     expect(panel).not.toContain("Panel(arg1)");

@@ -5,13 +5,13 @@ import {
   getFunctionJsDocDeclaration,
 } from "../fileSync/tsParsing/functionDeclarations";
 import { resolveJsDocFindingEdit } from "../fileSync/tsParsing/healthIssueJsDoc";
-import { resolveDocumentationLinkRange } from "../fileSync/markdown/documentationHealth";
+import { resolveDocLinkRange } from "../fileSync/markdown/documentationHealth";
 import type {
   DocumentationHealthFinding,
   DocumentationHealthReport,
 } from "../fileSync/markdown/documentationHealth";
 import { resolveMarkdownFindingRange } from "../fileSync/markdown/healthIssueRanges";
-import { getActiveDocumentPair } from "./documentActions";
+import { getActiveDocPair } from "./documentActions";
 import { prepareHealthIssueEdit } from "./healthIssueEdits";
 import type { HealthIssueEditSession } from "./healthIssueEdits";
 import { getLineEnding } from "../lineEnding";
@@ -121,7 +121,7 @@ export async function prepareHealthFinding(
     content: string | undefined,
   ) => Promise<DocumentationHealthReport>,
 ): Promise<PreparedHealthFinding> {
-  const pair = await getActiveDocumentPair();
+  const pair = await getActiveDocPair();
   if (!pair || pair.markdownPath !== expectedMarkdownPath)
     throw new Error("The active document changed. Refresh the health report.");
   if (finding.target.kind === "document")
@@ -199,7 +199,7 @@ export async function prepareHealthFinding(
         );
       };
     } else {
-      const resolved = resolveDocumentationLinkRange(
+      const resolved = resolveDocLinkRange(
         markdown,
         target,
         finding.destination,

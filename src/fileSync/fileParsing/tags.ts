@@ -11,7 +11,7 @@ import { sourceFileFilter } from "../../config/config";
 import path from "node:path";
 import YAML from "yaml";
 import { markInternalWrite } from "../scheduling";
-import { getDocumentName, getDirectDependencies } from ".";
+import { getDocName, getDirectDependencies } from ".";
 import {
   getRelPath,
   getDocRelativePath,
@@ -26,7 +26,7 @@ import { isPathInSubtree } from "../indexing";
 import { YAML_HEADER_OPTIONS } from "../markdown/blocks/yamlHeader";
 
 interface WhereUsedIndex {
-  programs: object[];
+  programs: WeakRef<object>[];
   filter: string;
   sourceOrder: Map<string, number>;
   reExports: Map<string, Set<string>>;
@@ -44,10 +44,10 @@ let whereUsedIndex: WhereUsedIndex | undefined;
 export async function refreshWhereUsedField(targetPath: string): Promise<void> {
   if (!INCLUDE_WHERE_USED) return;
 
-  const documentationPath = getDocRelativePath(targetPath);
+  const docPath = getDocRelativePath(targetPath);
   const markdownPath = await resInRoot(
     docRoot,
-    repExt(documentationPath, ".md"),
+    repExt(docPath, ".md"),
   );
 
   let existingContent: string;
@@ -77,7 +77,7 @@ export async function refreshWhereUsedField(targetPath: string): Promise<void> {
     updatedFrontMatter + existingContent.slice(frontMatterMatch[0].length);
 
   markInternalWrite(markdownPath);
-  await updateFile(docRoot, documentationPath, ".md", updatedContent);
+  await updateFile(docRoot, docPath, ".md", updatedContent);
 }
 
 /**
@@ -201,7 +201,7 @@ export function getWhereUsed(targetPath: string): string[] {
     whereUsedIndex.filter !== filter ||
     whereUsedIndex.programs.length !== programs.length ||
     programs.some(
-      (program, index) => program !== whereUsedIndex?.programs[index],
+      (program, index) => program !== whereUsedIndex?.programs[index].deref(),
     )
   ) {
     whereUsedIndex = buildWhereUsedIndex(projects, programs, filter);
@@ -225,9 +225,11 @@ export function getWhereUsed(targetPath: string): string[] {
   }
 
   const linksByPath = new Map<string, string>();
-  for (const sourcePath of [...consumers].sort(
-    (a, b) => sourceOrder.get(a)! - sourceOrder.get(b)!,
-  )) {
+  const orderedConsumers = [...consumers];
+  orderedConsumers.sort(
+    (a, b) => (sourceOrder.get(a) ?? 0) - (sourceOrder.get(b) ?? 0),
+  );
+  for (const sourcePath of orderedConsumers) {
     const sourceRelativePath = getRelPath(projectRoot, sourcePath);
     const relativeMarkdownPath = toPosixPath(
       repExt(getDocRelativePath(sourceRelativePath), ".md"),
@@ -236,7 +238,7 @@ export function getWhereUsed(targetPath: string): string[] {
 
     linksByPath.set(
       relativeMarkdownPath,
-      mdLink(getDocumentName(markdownPath), relativeMarkdownPath),
+      mdLink(getDocName(markdownPath), relativeMarkdownPath),
     );
   }
 
@@ -249,46 +251,46 @@ function buildWhereUsedIndex(
   filter: string,
 ): WhereUsedIndex {
   const isIncludedSourceFile = sourceFileFilter(getWatcherConfig());
-  const sourceFiles = projects.flatMap((project) =>
-    project.getSourceFiles().filter((sourceFile) => {
-      const filePath = sourceFile.getFilePath();
-      const segments = path.relative(projectRoot, filePath).split(path.sep);
-      return (
-        isIncludedSourceFile(filePath) &&
-        !segments
-          .slice(0, -1)
-          .some((segment) =>
-            ["test", "tests", "__tests__"].includes(segment.toLowerCase()),
-          ) &&
-        !/\.(?:test|spec)\.[cm]?[jt]sx?$/i.test(path.basename(filePath))
-      );
-    }),
-  );
   const reExports = new Map<string, Set<string>>();
   const imports = new Map<string, Set<string>>();
   const sourceOrder = new Map<string, number>();
-  for (const sourceFile of sourceFiles) {
-    const sourcePath = sourceFile.getFilePath();
-    if (!sourceOrder.has(sourcePath))
-      sourceOrder.set(sourcePath, sourceOrder.size);
-    for (const [declarations, reverse] of [
-      [sourceFile.getExportDeclarations(), reExports],
-      [sourceFile.getImportDeclarations(), imports],
-    ] as const) {
-      for (const declaration of declarations) {
-        const dependency = declaration
-          .getModuleSpecifierSourceFile()
-          ?.getFilePath();
-        if (!dependency) continue;
-        const dependents = reverse.get(dependency) ?? new Set<string>();
-        dependents.add(sourcePath);
-        reverse.set(dependency, dependents);
+  const seenProjects = new Set<object>();
+  for (const project of projects) {
+    if (seenProjects.has(project)) continue;
+    seenProjects.add(project);
+    for (const sourceFile of project.getSourceFiles()) {
+      const sourcePath = sourceFile.getFilePath();
+      const segments = path.relative(projectRoot, sourcePath).split(path.sep);
+      if (
+        !isIncludedSourceFile(sourcePath) ||
+        segments
+          .slice(0, -1)
+          .some((segment) =>
+            ["test", "tests", "__tests__"].includes(segment.toLowerCase()),
+          ) ||
+        /\.(?:test|spec)\.[cm]?[jt]sx?$/i.test(path.basename(sourcePath))
+      ) continue;
+      if (!sourceOrder.has(sourcePath))
+        sourceOrder.set(sourcePath, sourceOrder.size);
+      for (const [declarations, reverse] of [
+        [sourceFile.getExportDeclarations(), reExports],
+        [sourceFile.getImportDeclarations(), imports],
+      ] as const) {
+        for (const declaration of declarations) {
+          const dependency = declaration
+            .getModuleSpecifierSourceFile()
+            ?.getFilePath();
+          if (!dependency) continue;
+          const dependents = reverse.get(dependency) ?? new Set<string>();
+          dependents.add(sourcePath);
+          reverse.set(dependency, dependents);
+        }
       }
     }
   }
 
   return {
-    programs,
+    programs: programs.map((program) => new WeakRef(program)),
     filter,
     sourceOrder,
     reExports,

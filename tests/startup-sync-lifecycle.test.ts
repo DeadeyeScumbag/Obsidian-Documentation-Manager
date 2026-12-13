@@ -3,6 +3,7 @@ import type * as vscode from "vscode";
 
 const mocks = vi.hoisted(() => ({
   takeSnapshot: vi.fn(),
+  invalidateSnapshot: vi.fn(),
   fingerprint: vi.fn(),
   syncChanged: vi.fn(),
   repairLinks: vi.fn(),
@@ -123,7 +124,7 @@ vi.mock("../src/config", () => ({
   initConstants: vi.fn(),
   initializeSourceRoots: async () => [],
   reloadConstants: vi.fn(),
-  reloadDocumentPropertyConstants: vi.fn(),
+  reloadDocPropertyConstants: vi.fn(),
   reloadSchedulerConstants: vi.fn(),
   reloadComponentKinds: vi.fn(),
   resetSourceProjects: vi.fn(),
@@ -142,11 +143,12 @@ vi.mock("../src/commands/defaultTemplates", () => ({
 }));
 vi.mock("../src/commands", () => ({
   takeSyncSnapshot: mocks.takeSnapshot,
+  invalidateSyncSnapshot: mocks.invalidateSnapshot,
   getSyncFingerprint: mocks.fingerprint,
-  syncChangedDocumentation: mocks.syncChanged,
+  syncChangedDoc: mocks.syncChanged,
   saveSyncSnapshot: mocks.saveSnapshot,
-  syncAllDocumentation: mocks.syncAll,
-  deferDocumentPropertiesSync: mocks.deferProperties,
+  syncAllDoc: mocks.syncAll,
+  deferDocPropertiesSync: mocks.deferProperties,
   repairExistingObsidianLinks: mocks.repairLinks,
 }));
 vi.mock("../src/fileSync/indexing", () => ({ clearKnownHashes: vi.fn() }));
@@ -169,23 +171,23 @@ vi.mock("../src/fileSync/scheduling", () => ({
 }));
 vi.mock("../src/fileSync/fileWatchers", () => ({
   startSourceWatcher: async () => undefined,
-  startDocumentationWatcher: () => undefined,
+  startDocWatcher: () => undefined,
   refreshSourceDetection: mocks.refreshDetection,
   reconfigureSourceWatcher: mocks.reconfigureSource,
-  reconfigureDocumentationWatcher: mocks.reconfigureDocumentation,
+  reconfigureDocWatcher: mocks.reconfigureDocumentation,
 }));
 vi.mock("../src/editorFeatures", () => ({
   createHeaderCodeLensProvider: () => ({}),
 }));
 vi.mock("../src/views/documentationPanel", () => ({
-  DocumentationPanelProvider: class {},
+  DocPanelProvider: class {},
 }));
 
 import { activate, deactivate } from "../extension";
 import {
   initConstants,
   reloadConstants,
-  reloadDocumentPropertyConstants,
+  reloadDocPropertyConstants,
   reloadSchedulerConstants,
 } from "../src/config";
 import {
@@ -198,6 +200,7 @@ describe("startup sync lifecycle", () => {
   const context = {
     subscriptions: [],
     workspaceState: storage,
+    storageUri: { fsPath: "/workspace-storage" },
     globalState: {},
     extensionUri: { fsPath: "/extension" },
     extension: {
@@ -239,6 +242,7 @@ describe("startup sync lifecycle", () => {
     mocks.repairLinks.mockResolvedValue({ files: 1, links: 2, unresolved: 0 });
     mocks.shutdown.mockResolvedValue(undefined);
     mocks.saveSnapshot.mockResolvedValue(undefined);
+    mocks.invalidateSnapshot.mockReset().mockResolvedValue(undefined);
     mocks.beforeTask = undefined;
     mocks.onFinish = undefined;
     mocks.queueCheckpoint.mockImplementation(
@@ -350,11 +354,12 @@ describe("startup sync lifecycle", () => {
     expect(mocks.shutdown).not.toHaveBeenCalled();
     await deactivate();
 
-    expect(mocks.takeSnapshot).toHaveBeenCalledWith(storage, "/workspace");
+    expect(mocks.takeSnapshot).toHaveBeenCalledWith(storage, "/workspace", context.storageUri);
     expect(mocks.saveSnapshot).toHaveBeenCalledWith(
       storage,
       "/workspace",
       "same",
+      context.storageUri,
     );
     expect(mocks.shutdown.mock.invocationCallOrder[0]).toBeLessThan(
       mocks.saveSnapshot.mock.invocationCallOrder[1],
@@ -371,6 +376,44 @@ describe("startup sync lifecycle", () => {
     await repair();
     await repair();
     expect(mocks.repairLinks).toHaveBeenCalledTimes(2);
+    await deactivate();
+  });
+
+  it.each([0, 3])("only notifies about queued files when the count is positive (%i)", async (count) => {
+    mocks.takeSnapshot.mockResolvedValue(undefined);
+    mocks.syncChanged.mockResolvedValue(count);
+    mocks.syncAll.mockResolvedValue(count);
+    await activate(context);
+    await vi.waitFor(() => expect(mocks.saveSnapshot).toHaveBeenCalledOnce());
+    const expectNotification = (message: string) => {
+      if (count) expect(mocks.showInformationMessage).toHaveBeenCalledWith(message);
+      else expect(mocks.showInformationMessage).not.toHaveBeenCalledWith(message);
+    };
+    expectNotification(`Queued ${count} source files for initial documentation sync.`);
+
+    const sync = mocks.commands.get("source-doc-watcher.syncAll");
+    if (!sync) throw new Error("Sync all command was not registered.");
+    await sync();
+    expect(mocks.syncAll).toHaveBeenCalledWith(true);
+    expectNotification(`Queued ${count} source files for documentation sync.`);
+
+    for (const [section, message] of [
+      ["includeWhereUsed", `Queued ${count} source files to apply the whereUsed setting.`],
+      ["sourceRoots", `Queued ${count} source files after watcher paths changed.`],
+      ["retryDelayMs", `Queued ${count} source files after configuration changed.`],
+    ]) {
+      mocks.onConfigurationChange?.({
+        affectsConfiguration: (key) =>
+          key === "source-doc-watcher" || key === `source-doc-watcher.${section}`,
+      });
+      await vi.waitFor(() =>
+        expect(mocks.syncAll).toHaveBeenCalledTimes(
+          section === "includeWhereUsed" ? 2 : section === "sourceRoots" ? 3 : 4,
+        ),
+      );
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      expectNotification(message);
+    }
     await deactivate();
   });
 
@@ -455,7 +498,7 @@ describe("startup sync lifecycle", () => {
     if (!changeTab)
       throw new Error("Dashboard tab command was not registered.");
     await changeTab(true);
-    mocks.takeSnapshot.mockClear();
+    mocks.invalidateSnapshot.mockClear();
     mocks.onConfigurationChange?.({
       affectsConfiguration: (section) =>
         section === "source-doc-watcher" ||
@@ -464,7 +507,7 @@ describe("startup sync lifecycle", () => {
     await vi.waitFor(() =>
       expect(mocks.deferProperties).toHaveBeenCalledOnce(),
     );
-    expect(mocks.takeSnapshot).toHaveBeenCalledWith(storage, "/workspace");
+    expect(mocks.invalidateSnapshot).toHaveBeenCalledWith(storage, "/workspace", context.storageUri);
     mocks.onFinish?.(true);
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(mocks.saveSnapshot).toHaveBeenCalledOnce();
@@ -540,7 +583,7 @@ describe("startup sync lifecycle", () => {
       expect(mocks.deferProperties).toHaveBeenCalledOnce(),
     );
     const oldUri = mocks.editor.document.uri;
-    expect(reloadDocumentPropertyConstants).toHaveBeenCalledWith(oldUri);
+    expect(reloadDocPropertyConstants).toHaveBeenCalledWith(oldUri);
     mocks.activeFolder = { uri: { fsPath: "/other-workspace" } };
     mocks.editor = {
       document: { uri: { fsPath: "/other-workspace/src/b.ts" } },
@@ -870,7 +913,8 @@ describe("startup sync lifecycle", () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     await mocks.beforeTask?.();
-    expect(mocks.takeSnapshot).toHaveBeenCalledTimes(2);
+    expect(mocks.takeSnapshot).toHaveBeenCalledOnce();
+    expect(mocks.invalidateSnapshot).toHaveBeenCalledWith(storage, "/workspace", context.storageUri);
     expect(mocks.saveSnapshot).toHaveBeenCalledOnce();
     mocks.onFinish?.(true);
     await vi.waitFor(() => expect(mocks.saveSnapshot).toHaveBeenCalledTimes(2));
@@ -915,7 +959,8 @@ describe("startup sync lifecycle", () => {
     mocks.onFinish?.(false);
     await deactivate();
 
-    expect(mocks.takeSnapshot).toHaveBeenCalledTimes(2);
+    expect(mocks.takeSnapshot).toHaveBeenCalledOnce();
+    expect(mocks.invalidateSnapshot).toHaveBeenCalledWith(storage, "/workspace", context.storageUri);
     expect(mocks.saveSnapshot).toHaveBeenCalledOnce();
   });
 });

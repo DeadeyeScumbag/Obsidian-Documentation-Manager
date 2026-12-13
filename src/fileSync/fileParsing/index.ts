@@ -1,5 +1,5 @@
 export { getDirectDependencies } from "./dependencies";
-export { getDocumentName } from "./meta";
+export { getDocName } from "./meta";
 export {
   refreshWhereUsedField,
   syncDependentWhereUsed,

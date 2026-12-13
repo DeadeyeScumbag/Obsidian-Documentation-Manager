@@ -1,7 +1,7 @@
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import YAML from "yaml";
-import { readDocumentPropertyDefinitions } from "../src/views/documentPropertyMetadata";
+import { readDocPropertyDefinitions } from "../src/views/documentPropertyMetadata";
 
 const mocks = vi.hoisted(() => ({
   bugRefresh: vi.fn(async (..._args: unknown[]): Promise<import("../src/views/bugDashboard").BugDashboardReport> =>
@@ -20,6 +20,7 @@ const mocks = vi.hoisted(() => ({
   onTabGroupChange: undefined as (() => void) | undefined,
   onFileChange: undefined as ((uri: { fsPath: string }) => void) | undefined,
   onVaultChange: undefined as ((uri: { fsPath: string }) => void) | undefined,
+  onManifestChange: undefined as ((uri: { fsPath: string }) => void) | undefined,
   onSourceChange: undefined as ((uri: { fsPath: string }) => void) | undefined,
   onSave: undefined as
     | ((document: { uri: { scheme: string; fsPath: string } }) => void)
@@ -88,7 +89,7 @@ const mocks = vi.hoisted(() => ({
   setWatcherPaused: vi.fn(),
   setDocumentationWatcherPaused: vi.fn(),
   folder: undefined as { uri: { fsPath: string } } | undefined,
-  executeCommand: vi.fn(async () => true),
+  executeCommand: vi.fn(async (..._args: unknown[]) => true),
   openExternal: vi.fn(async () => true),
   updateConfiguration: vi.fn(),
   syncFileDocumentation: vi.fn(),
@@ -104,11 +105,77 @@ const mocks = vi.hoisted(() => ({
   isWatchedFile: vi.fn((_file: string) => true),
   shouldIgnorePath: vi.fn((_file: string) => false),
   configurationTarget: { Workspace: 2, WorkspaceFolder: 3 },
+  dashboardCacheSeconds: undefined as number | undefined,
+  bugCacheInterval: undefined as (() => number) | undefined,
+  healthCacheInterval: undefined as (() => number) | undefined,
+  healthStorageUri: undefined as unknown,
+  projectReconcileDue: false,
+  bugReconcileDue: false,
+  clearProjectHealth: vi.fn(),
 }));
 
 vi.mock("../src/views/bugDashboard", () => ({
   BugDashboardCache: class {
     async refresh(...args: unknown[]) { return mocks.bugRefresh(...args); }
+  },
+  BugDashboardController: class {
+    loading = false;
+    pending = false;
+    constructor(_storage?: unknown, interval?: () => number) {
+      mocks.bugCacheInterval = interval;
+    }
+    needsReconciliation() { return mocks.bugReconcileDue; }
+    private timer: ReturnType<typeof setTimeout> | undefined;
+    private force = false;
+    schedule(options: {
+      root: string;
+      sourceRoots: string[];
+      documentationRoot: string;
+      label: string;
+      force: boolean;
+      hasActiveFileEvents(): boolean;
+      onReport(report: unknown): void;
+      onError(error: unknown): void;
+    }) {
+      this.force ||= options.force;
+      this.loading = true;
+      this.pending = true;
+      if (this.timer) clearTimeout(this.timer);
+      this.timer = setTimeout(() => {
+        this.timer = undefined;
+        if (options.hasActiveFileEvents()) return;
+        this.pending = false;
+        void mocks.bugRefresh(
+          options.root,
+          options.sourceRoots,
+          options.documentationRoot,
+          options.label,
+          this.force,
+        ).then(
+          (report: unknown) => {
+            this.loading = false;
+            options.onReport(report);
+          },
+          (error: unknown) => {
+            this.loading = false;
+            options.onError(error);
+          },
+        );
+      }, 150);
+    }
+    invalidate() {
+      this.pending = true;
+      this.cancelTimer();
+    }
+    cancelTimer() {
+      if (this.timer) clearTimeout(this.timer);
+      this.timer = undefined;
+    }
+    dispose() {
+      this.loading = false;
+      this.pending = false;
+      this.cancelTimer();
+    }
   },
 }));
 
@@ -116,10 +183,10 @@ vi.mock("../src/views/healthFindingEditor", () => ({
   prepareHealthFinding: mocks.prepareHealthFinding,
 }));
 vi.mock("../src/views/restoreDocument", () => ({
-  restoreDocument: mocks.restoreDocument,
+  restoreDoc: mocks.restoreDocument,
 }));
 vi.mock("../src/views/createMissingHealthDocument", () => ({
-  createMissingHealthDocument: mocks.createMissingHealthDocument,
+  createMissingHealthDoc: mocks.createMissingHealthDocument,
 }));
 vi.mock("../src/views/healthIssueEdits", () => ({
   saveHealthIssueEdit: mocks.saveHealthIssueEdit,
@@ -135,12 +202,16 @@ vi.mock("../src/fileSync/tsParsing/componentInference", () => ({
   inferComponentType: mocks.inferComponentType,
 }));
 vi.mock("../src/commands/docSync", () => ({
-  syncFileDocumentation: mocks.syncFileDocumentation,
-  syncAllDocumentation: mocks.syncAllDocumentation,
+  syncFileDoc: mocks.syncFileDocumentation,
+  syncAllDoc: mocks.syncAllDocumentation,
 }));
 vi.mock("../src/commands/documentationHealth", () => ({
-  auditCurrentDocument: mocks.auditCurrentDocument,
+  auditCurrentDoc: mocks.auditCurrentDocument,
   ProjectHealthCache: class {
+    constructor(_storage?: unknown, _version?: string, _vault?: unknown, interval?: () => number, storageUri?: unknown) {
+      mocks.healthCacheInterval = interval;
+      mocks.healthStorageUri = storageUri;
+    }
     get vaultRoot() {
       return mocks.projectVaultRoot;
     }
@@ -148,6 +219,48 @@ vi.mock("../src/commands/documentationHealth", () => ({
     invalidateSource = mocks.invalidateProjectSource;
     invalidateLinks = mocks.invalidateProjectLinks;
     clear = vi.fn();
+  },
+  ProjectHealthController: class {
+    loading = false;
+    pending = false;
+    private timer: ReturnType<typeof setTimeout> | undefined;
+    private abortController: AbortController | undefined;
+    private cache = {
+      audit: mocks.auditProjectHealth,
+      invalidateSource: mocks.invalidateProjectSource,
+      invalidateLinks: mocks.invalidateProjectLinks,
+      clear: mocks.clearProjectHealth,
+    };
+    get vaultRoot() { return mocks.projectVaultRoot; }
+    needsReconciliation() { return mocks.projectReconcileDue; }
+    invalidateSource(target: string) { this.cache.invalidateSource(target); }
+    invalidateLinks(target: string) { this.cache.invalidateLinks(target); }
+    clear() { this.cache.clear(); }
+    schedule(
+      _revision: number,
+      hasActiveFileEvents: () => boolean,
+      onReport: (report: unknown) => void,
+      onError: (error: unknown) => void,
+    ) {
+      this.loading = true;
+      this.pending = true;
+      this.cancelTimer();
+      if (hasActiveFileEvents()) return;
+      this.timer = setTimeout(() => {
+        this.timer = undefined;
+        if (hasActiveFileEvents()) return;
+        this.pending = false;
+        const controller = new AbortController();
+        this.abortController = controller;
+        void this.cache.audit(controller.signal).then(
+          (report: unknown) => { this.loading = false; onReport(report); },
+          (error: unknown) => { this.loading = false; onError(error); },
+        );
+      }, 150);
+    }
+    cancelTimer() { if (this.timer) clearTimeout(this.timer); this.timer = undefined; }
+    abort() { this.abortController?.abort(); }
+    dispose() { this.pending = false; this.loading = false; this.cancelTimer(); }
   },
 }));
 vi.mock(
@@ -251,7 +364,10 @@ vi.mock("vscode", () => {
     workspace: {
       textDocuments: [],
       getConfiguration: () => ({
-        get: (_key: string, fallback: unknown) => fallback,
+        get: (key: string, fallback: unknown) =>
+          key === "dashboardCacheRefreshSeconds" && mocks.dashboardCacheSeconds !== undefined
+            ? mocks.dashboardCacheSeconds
+            : fallback,
         inspect: () => undefined,
         update: mocks.updateConfiguration,
       }),
@@ -268,6 +384,13 @@ vi.mock("vscode", () => {
           onDidChange: (callback: (uri: { fsPath: string }) => void) => {
             mocks.onFileChange = callback;
             if (
+              typeof pattern === "object" &&
+              pattern &&
+              "pattern" in pattern &&
+              pattern.pattern === "package.json"
+            ) {
+              mocks.onManifestChange = callback;
+            } else if (
               typeof pattern === "object" &&
               pattern &&
               "base" in pattern &&
@@ -315,7 +438,7 @@ vi.mock("../src/config", () => ({
   SOURCE_FILE_EXTENSIONS: new Set([".ts", ".tsx", ".js", ".jsx"]),
   templateRoot: "/workspace/docs/templates",
   getActiveWorkspaceFolder: () => mocks.folder,
-  getWorkspaceConfigurationTarget: () => mocks.configurationTarget.Workspace,
+  getWorkspaceConfigTarget: () => mocks.configurationTarget.Workspace,
   requireActiveWorkspaceFolder: (message: string) => {
     if (!mocks.folder) throw new Error(message);
     return mocks.folder;
@@ -327,7 +450,7 @@ vi.mock("../src/editorFeatures", () => ({
     document.uri.fsPath.includes("/admin/")
       ? "/workspace/docs/admin/file.md"
       : "/workspace/docs/mobile/file.md",
-  getDocumentationRootForSourceFile: (file: string) =>
+  getDocRootForSourceFile: (file: string) =>
     file.includes("/admin/")
       ? "/workspace/docs/admin"
       : "/workspace/docs/mobile",
@@ -348,6 +471,18 @@ vi.mock("../src/editorFeatures", () => ({
           ]
         : [];
     }),
+  removeCompletedTodoTasks: (markdown: string) => {
+    if (!/^#+\s*to\s*do\s*$/im.test(markdown)) return markdown;
+    const lines = markdown.split(/\r?\n/);
+    const taskLines = lines
+      .map((source, line) => ({ source, line }))
+      .filter(({ source }) => /^\s*[-*+]\s+\[([ x])\](?:\s|$)/i.test(source));
+    if (!taskLines.length || taskLines.some(({ source }) =>
+      !/\[\s*[x]\s*\]/i.test(source))) return markdown;
+    const completed = new Set(taskLines.map(({ line }) => line));
+    const ending = markdown.match(/\r\n|\n|\r/)?.[0] ?? "\n";
+    return lines.filter((_source, line) => !completed.has(line)).join(ending);
+  },
   RootCompletionCache: class {
     constructor(private root: string) {}
     load() {
@@ -366,7 +501,7 @@ vi.mock("../src/fileSync/markdown", () => ({
 }));
 vi.mock("../src/fileSync/paths", async () => {
   const { default: path } = await import("node:path");
-  const { mapSourcePathToDocumentationPath } = await import("../src/fileSync/paths/docRelative");
+  const { mapSourcePathToDocPath: mapSourcePathToDocumentationPath } = await import("../src/fileSync/paths/docRelative");
   return {
     getBaseName: path.basename,
     getExt: path.extname,
@@ -402,12 +537,12 @@ vi.mock("../src/fileSync/scheduling", () => ({
 vi.mock("../src/fileSync/fileWatchers", () => ({
   getSourceWatcherStatus: () => ({ status: "watching" }),
   setSourceWatcherPaused: mocks.setWatcherPaused,
-  getDocumentationWatcherStatus: () => ({ status: "watching" }),
-  onDidChangeDocumentationWatcherStatus: (callback: typeof mocks.onDocumentationWatcherChange) => {
+  getDocWatcherStatus: () => ({ status: "watching" }),
+  onDidChangeDocWatcherStatus: (callback: typeof mocks.onDocumentationWatcherChange) => {
     mocks.onDocumentationWatcherChange = callback;
     return () => { mocks.onDocumentationWatcherChange = undefined; };
   },
-  setDocumentationWatcherPaused: mocks.setDocumentationWatcherPaused,
+  setDocWatcherPaused: mocks.setDocumentationWatcherPaused,
   isWatchedFile: mocks.isWatchedFile,
   shouldIgnorePath: mocks.shouldIgnorePath,
 }));
@@ -415,8 +550,9 @@ vi.mock("../src/config/sourceEntries", () => ({
   isSourceEntryRoot: (root: string) => path.extname(root) !== "",
 }));
 
-import { DocumentationPanelProvider } from "../src/views/documentationPanel";
-import { getActiveDocumentPair, getDashboardDocumentPair, resolveDocumentPair, saveTask } from "../src/views/documentActions";
+import { DocPanelProvider } from "../src/views/documentationPanel";
+import * as dashboardSettings from "../src/views/dashboardSettings";
+import { getActiveDocPair, getDashboardDocPair, resolveDocPair, saveTask } from "../src/views/documentActions";
 import { initializeSchedulerDefaults } from "../src/config/schedulerDefaults";
 import type { PanelState } from "../src/views/documentationPanel";
 import type * as vscode from "vscode";
@@ -444,7 +580,9 @@ describe("root completion refresh", () => {
     mocks.openTextDocument.mockReset().mockResolvedValue({ lineCount: 10 });
     mocks.showTextDocument.mockReset().mockResolvedValue(undefined);
     mocks.openExternal.mockReset().mockResolvedValue(true);
-    const postMessage = vi.fn(async (_message: { type: string; state?: PanelState; success?: boolean }) => true);
+    mocks.executeCommand.mockClear();
+    mocks.showWarningMessage.mockClear();
+    const postMessage = vi.fn(async (_message: { type: string; state?: PanelState; success?: boolean; error?: string }) => true);
     const view = {
       visible: true,
       webview: {
@@ -457,22 +595,51 @@ describe("root completion refresh", () => {
       onDidDispose: (callback: () => void) => { mocks.onDispose = callback; },
     };
     const logged = vi.spyOn(console, "error").mockImplementation(() => {});
-    new DocumentationPanelProvider([], {} as vscode.Uri).attachWebviewView(view as unknown as vscode.WebviewView, true);
+    new DocPanelProvider([], {} as vscode.Uri).attachWebviewView(view as unknown as vscode.WebviewView, true);
     try {
       await vi.waitFor(() => expect(postMessage.mock.calls.some(([message]) => message.state?.bugs === report)).toBe(true));
+      const stringify = vi.spyOn(JSON, "stringify");
+      try {
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(stringify.mock.calls.filter(([value]) =>
+          value === report ||
+          (typeof value === "object" && value !== null && "bugs" in value && value.bugs === report),
+        )).toHaveLength(0);
+      } finally {
+        stringify.mockRestore();
+      }
       const revision = postMessage.mock.calls.at(-1)?.[0].state?.bugsRevision;
       mocks.onMessage?.({ type: "openBug", index: 0, location: 0, target: "source", revision });
       await vi.waitFor(() => expect(mocks.openTextDocument).toHaveBeenCalledWith(
         expect.objectContaining({ fsPath: "/workspace/admin/src/other.ts" })));
       mocks.onMessage?.({ type: "openBug", index: 0, location: 0, target: "documentation", revision });
-      await vi.waitFor(() => expect(mocks.openTextDocument).toHaveBeenCalledWith(
-        expect.objectContaining({ fsPath: "/workspace/docs/admin/other.md" })));
+      const obsidianUri = "obsidian://open?path=%2Fworkspace%2Fdocs%2Fadmin%2Fother.md";
+      await vi.waitFor(() => expect(mocks.openExternal).toHaveBeenCalledWith(obsidianUri));
+      expect(mocks.showTextDocument).toHaveBeenCalledTimes(1);
+      expect(mocks.executeCommand).not.toHaveBeenCalledWith("markdown.showPreview", expect.anything());
+      mocks.openExternal.mockResolvedValueOnce(false);
+      mocks.onMessage?.({ type: "openBug", index: 0, location: 0, target: "documentation", revision });
+      await vi.waitFor(() => expect(mocks.executeCommand).toHaveBeenCalledWith(
+        "markdown.showPreview", expect.objectContaining({ fsPath: "/workspace/docs/admin/other.md" })));
+      expect(mocks.showWarningMessage).toHaveBeenCalledWith(
+        "Obsidian could not be opened. Opened the Markdown preview instead.");
+      mocks.openExternal.mockRejectedValueOnce(new Error("No handler"));
+      mocks.onMessage?.({ type: "openBug", index: 0, location: 0, target: "documentation", revision });
+      await vi.waitFor(() => expect(mocks.executeCommand.mock.calls.filter(([command]) =>
+        command === "markdown.showPreview")).toHaveLength(2));
+      expect(logged).toHaveBeenCalledWith("Failed to open bug documentation in Obsidian:", expect.any(Error));
+      mocks.openExternal.mockResolvedValueOnce(false);
+      mocks.executeCommand.mockRejectedValueOnce(new Error("Preview unavailable"));
+      mocks.onMessage?.({ type: "openBug", index: 0, location: 0, target: "documentation", revision });
+      await vi.waitFor(() => expect(postMessage.mock.calls.some(([message]) =>
+        message.type === "openResult" && message.success === false && message.error === "Preview unavailable")).toBe(true));
       mocks.onMessage?.({ type: "openBug", index: 0, location: 0, target: "github", revision });
-      await vi.waitFor(() => expect(mocks.openExternal).toHaveBeenCalled());
+      await vi.waitFor(() => expect(mocks.openExternal).toHaveBeenCalledWith("https://github.com/acme/app/issues/12"));
       const opened = mocks.openTextDocument.mock.calls.length;
       mocks.onMessage?.({ type: "openBug", index: 0, location: 0, target: "source", revision: -1 });
       await vi.waitFor(() => expect(postMessage.mock.calls.some(([message]) =>
-        message.type === "openResult" && message.success === false)).toBe(true));
+        message.type === "openResult" && message.success === false &&
+        message.error === "This bug is no longer available. Refresh the dashboard and try again.")).toBe(true));
       expect(mocks.openTextDocument).toHaveBeenCalledTimes(opened);
       mocks.onMessage?.({ type: "refreshBugs" });
       await vi.waitFor(() => expect(mocks.bugRefresh).toHaveBeenLastCalledWith(
@@ -541,7 +708,7 @@ describe("root completion refresh", () => {
       onDidChangeVisibility: () => ({ dispose: () => undefined }),
       onDidDispose: (callback: () => void) => { mocks.onDispose = callback; },
     };
-    new DocumentationPanelProvider([], {} as vscode.Uri).attachWebviewView(view as unknown as vscode.WebviewView, true);
+    new DocPanelProvider([], {} as vscode.Uri).attachWebviewView(view as unknown as vscode.WebviewView, true);
     try {
       await vi.waitFor(() => expect(postMessage.mock.calls.some(
         ([message]) => message.state?.documentHealth?.pairedDocument === false,
@@ -603,7 +770,7 @@ describe("root completion refresh", () => {
       onDidChangeVisibility: () => ({ dispose: () => undefined }),
       onDidDispose: (callback: () => void) => { mocks.onDispose = callback; },
     };
-    new DocumentationPanelProvider([], {} as vscode.Uri).attachWebviewView(
+    new DocPanelProvider([], {} as vscode.Uri).attachWebviewView(
       view as unknown as vscode.WebviewView,
       true,
     );
@@ -706,7 +873,7 @@ describe("root completion refresh", () => {
       onDidChangeVisibility: () => ({ dispose: () => undefined }),
       onDidDispose: (callback: () => void) => { mocks.onDispose = callback; },
     };
-    new DocumentationPanelProvider([], {} as vscode.Uri).attachWebviewView(
+    new DocPanelProvider([], {} as vscode.Uri).attachWebviewView(
       view as unknown as vscode.WebviewView,
       true,
     );
@@ -740,22 +907,22 @@ describe("root completion refresh", () => {
 
       mocks.activeTabInput = new vscodeModule.TabInputText(vscodeModule.Uri.file("/workspace/docs/mobile/file.md"));
       mocks.onTabChange?.();
-      expect(await getActiveDocumentPair()).toEqual({
+      expect(await getActiveDocPair()).toEqual({
         sourcePath: "/workspace/mobile/src/file.ts",
         markdownPath: "/workspace/docs/mobile/file.md",
       });
       mocks.activeTabInput = new vscodeModule.TabInputText(vscodeModule.Uri.file("/workspace/notes.txt"));
-      expect(await getActiveDocumentPair()).toBeUndefined();
+      expect(await getActiveDocPair()).toBeUndefined();
       mocks.activeTabInput = new vscodeModule.TabInputText(vscodeModule.Uri.file("/workspace/mobile/src/file.ts"));
       mocks.editorActive = false;
       mocks.onEditorChange?.();
-      expect(await getActiveDocumentPair()).toEqual({
+      expect(await getActiveDocPair()).toEqual({
         sourcePath: "/workspace/mobile/src/file.ts",
         markdownPath: "/workspace/docs/mobile/file.md",
       });
       mocks.activeTabInput = undefined;
       mocks.onTabChange?.();
-      expect(await getActiveDocumentPair()).toBeUndefined();
+      expect(await getActiveDocPair()).toBeUndefined();
     } finally {
       mocks.onDispose?.();
       mocks.editorActive = true;
@@ -768,7 +935,7 @@ describe("root completion refresh", () => {
 
   it("shows each active issue or collision editor's document without enabling document writes", async () => {
     const vscodeModule = await import("vscode");
-    const { registerEditorDocument } = await import("../src/fileSync/editorDocumentContext");
+    const { registerEditorDoc: registerEditorDocument } = await import("../src/fileSync/editorDocumentContext");
     const source = mocks.editor.document;
     mocks.editor.document = {
       uri: { scheme: "file", fsPath: "/workspace/admin/src/file.ts" },
@@ -817,7 +984,7 @@ describe("root completion refresh", () => {
     };
     const issue = makePanel("source-doc-watcher.healthIssueEditor");
     const collision = makePanel("templateConflict");
-    new DocumentationPanelProvider([], {} as vscode.Uri).attachWebviewView(
+    new DocPanelProvider([], {} as vscode.Uri).attachWebviewView(
       view as unknown as vscode.WebviewView,
       true,
     );
@@ -838,7 +1005,7 @@ describe("root completion refresh", () => {
           message.state.properties?.some((property) => property.key === "title" && property.value === "Admin") &&
           message.state.readOnlyNotice?.includes("issue or collision editor"),
       )).toBe(true));
-      expect(await getActiveDocumentPair()).toBeUndefined();
+      expect(await getActiveDocPair()).toBeUndefined();
 
       postMessage.mockClear();
       issue.active = false;
@@ -860,7 +1027,7 @@ describe("root completion refresh", () => {
           message.state.propertiesFile === "/workspace/docs/mobile/file.md" &&
           message.state.properties?.some((property) => property.key === "title" && property.value === "Mobile"),
       )).toBe(true));
-      expect(await getActiveDocumentPair()).toBeUndefined();
+      expect(await getActiveDocPair()).toBeUndefined();
 
       postMessage.mockClear();
       collision.active = false;
@@ -870,7 +1037,7 @@ describe("root completion refresh", () => {
           message.state.propertiesFile === "/workspace/docs/mobile/file.md" &&
           message.state.properties?.some((property) => property.key === "title" && property.value === "Mobile"),
       )).toBe(true));
-      expect(await getDashboardDocumentPair()).toEqual({
+      expect(await getDashboardDocPair()).toEqual({
         sourcePath: "/workspace/mobile/src/file.ts",
         markdownPath: "/workspace/docs/mobile/file.md",
       });
@@ -903,7 +1070,7 @@ describe("root completion refresh", () => {
     let release!: (document: { uri: vscode.Uri; languageId: string }) => void;
     mocks.openTextDocument.mockImplementation(() => new Promise((resolve) => { release = resolve; }));
     try {
-      const resolving = getActiveDocumentPair();
+      const resolving = getActiveDocPair();
       mocks.activeTabInput = new vscodeModule.TabInputWebview("markdown.preview");
       release({ uri, languageId: "markdown" });
       await expect(resolving).rejects.toThrow("The active file changed");
@@ -924,7 +1091,7 @@ describe("root completion refresh", () => {
     let release!: (document: { uri: typeof uri; languageId: string }) => void;
     mocks.openTextDocument.mockImplementation(() => new Promise((resolve) => { release = resolve; }));
     try {
-      const resolving = getActiveDocumentPair();
+      const resolving = getActiveDocPair();
       mocks.activeTabInput = new vscodeModule.TabInputText(vscodeModule.Uri.file("/workspace/mobile/src/file.ts"));
       release({ uri, languageId: "typescript" });
       await expect(resolving).rejects.toThrow("The active file changed");
@@ -937,7 +1104,7 @@ describe("root completion refresh", () => {
 
   it("rejects an editor document that loses focus during pair resolution", async () => {
     const vscodeModule = await import("vscode");
-    const { registerEditorDocument } = await import("../src/fileSync/editorDocumentContext");
+    const { registerEditorDoc: registerEditorDocument } = await import("../src/fileSync/editorDocumentContext");
     let dispose: (() => void) | undefined;
     const panel = {
       viewType: "templateConflict",
@@ -953,7 +1120,7 @@ describe("root completion refresh", () => {
     mocks.openTextDocument.mockImplementation(() => new Promise((resolve) => { release = resolve; }));
     registerEditorDocument(panel as unknown as vscode.WebviewPanel, uri.fsPath);
     try {
-      const resolving = getDashboardDocumentPair();
+      const resolving = getDashboardDocPair();
       panel.active = false;
       release({ uri, languageId: "markdown" });
       await expect(resolving).rejects.toThrow("The active file changed");
@@ -967,7 +1134,7 @@ describe("root completion refresh", () => {
 
   it("resolves the selected visible collision panel by editor group and rejects group changes", async () => {
     const vscodeModule = await import("vscode");
-    const { registerEditorDocument } = await import("../src/fileSync/editorDocumentContext");
+    const { registerEditorDoc: registerEditorDocument } = await import("../src/fileSync/editorDocumentContext");
     const createPanel = (viewColumn: number) => {
       let dispose: (() => void) | undefined;
       return {
@@ -989,13 +1156,13 @@ describe("root completion refresh", () => {
       uri, languageId: "markdown",
     }));
     try {
-      expect(await getDashboardDocumentPair()).toEqual({
+      expect(await getDashboardDocPair()).toEqual({
         sourcePath: "/workspace/mobile/src/file.ts",
         markdownPath: "/workspace/docs/mobile/file.md",
       });
       let release!: (document: { uri: vscode.Uri; languageId: string }) => void;
       mocks.openTextDocument.mockImplementation(() => new Promise((resolve) => { release = resolve; }));
-      const resolving = getDashboardDocumentPair();
+      const resolving = getDashboardDocPair();
       mocks.activeViewColumn = 1;
       release({ uri: vscodeModule.Uri.file("/workspace/docs/mobile/file.md"), languageId: "markdown" });
       await expect(resolving).rejects.toThrow("The active file changed");
@@ -1061,27 +1228,27 @@ describe("root completion refresh", () => {
       return { mtimeMs: 1, size: 1, isFile: () => true };
     });
     try {
-      expect(await resolveDocumentPair(markdown("/workspace/docs/src/admin/file.md"))).toEqual({
+      expect(await resolveDocPair(markdown("/workspace/docs/src/admin/file.md"))).toEqual({
         sourcePath: "/workspace/src/admin/src/file.TSX",
         markdownPath: "/workspace/docs/src/admin/file.md",
       });
-      expect(await resolveDocumentPair(markdown("/workspace/docs/index.md"))).toEqual({
+      expect(await resolveDocPair(markdown("/workspace/docs/index.md"))).toEqual({
         sourcePath: "/workspace/index.ts",
         markdownPath: "/workspace/docs/index.md",
       });
-      await expect(resolveDocumentPair(markdown("/workspace/docs/src/admin/src/file.md")))
+      await expect(resolveDocPair(markdown("/workspace/docs/src/admin/src/file.md")))
         .rejects.toThrow("No watched source file");
       files.add("/workspace/src/admin/file.ts");
-      await expect(resolveDocumentPair(markdown("/workspace/docs/src/admin/file.md")))
+      await expect(resolveDocPair(markdown("/workspace/docs/src/admin/file.md")))
         .rejects.toThrow("Multiple watched source files");
       mocks.shouldIgnorePath.mockImplementation((file: string) => file === "/workspace/src/admin/file.ts");
-      expect((await resolveDocumentPair(markdown("/workspace/docs/src/admin/file.md")))?.sourcePath)
+      expect((await resolveDocPair(markdown("/workspace/docs/src/admin/file.md")))?.sourcePath)
         .toBe("/workspace/src/admin/src/file.TSX");
       files.clear();
-      await expect(resolveDocumentPair(markdown("/workspace/docs/src/admin/file.md")))
+      await expect(resolveDocPair(markdown("/workspace/docs/src/admin/file.md")))
         .rejects.toThrow("No watched source file");
       mocks.readdir.mockRejectedValueOnce(Object.assign(new Error("Access denied"), { code: "EACCES" }));
-      await expect(resolveDocumentPair(markdown("/workspace/docs/src/admin/file.md")))
+      await expect(resolveDocPair(markdown("/workspace/docs/src/admin/file.md")))
         .rejects.toThrow("Access denied");
     } finally {
       mocks.sourceRoots = [];
@@ -1102,7 +1269,7 @@ describe("root completion refresh", () => {
     mocks.readdir.mockImplementation(() => new Promise((resolve) => { release = resolve; }));
     mocks.stat.mockResolvedValue({ mtimeMs: 1, size: 1, isFile: () => true });
     try {
-      const resolving = getActiveDocumentPair();
+      const resolving = getActiveDocPair();
       mocks.editor.document = previous;
       release(["file.ts"]);
       await expect(resolving).rejects.toThrow("The active file changed");
@@ -1198,7 +1365,7 @@ describe("root completion refresh", () => {
     const vscodeModule = await import("vscode");
     const openDocuments = vscodeModule.workspace.textDocuments as vscode.TextDocument[];
     openDocuments.push(markdown as unknown as vscode.TextDocument);
-    new DocumentationPanelProvider([], {} as vscode.Uri, () => undefined, storage)
+    new DocPanelProvider([], {} as vscode.Uri, () => undefined, storage)
       .attachWebviewView(view as unknown as vscode.WebviewView, true);
     try {
       await vi.waitFor(() => expect(postMessage.mock.calls.some(
@@ -1347,7 +1514,7 @@ describe("root completion refresh", () => {
       onDidChangeVisibility: () => ({ dispose: () => undefined }),
       onDidDispose: (callback: () => void) => { mocks.onDispose = callback; },
     };
-    new DocumentationPanelProvider([], {} as vscode.Uri).attachWebviewView(
+    new DocPanelProvider([], {} as vscode.Uri).attachWebviewView(
       view as unknown as vscode.WebviewView,
       true,
     );
@@ -1405,7 +1572,7 @@ describe("root completion refresh", () => {
       onDidChangeVisibility: () => ({ dispose: () => undefined }),
       onDidDispose: (callback: () => void) => { mocks.onDispose = callback; },
     };
-    new DocumentationPanelProvider([], {} as vscode.Uri).attachWebviewView(
+    new DocPanelProvider([], {} as vscode.Uri).attachWebviewView(
       view as unknown as vscode.WebviewView,
       true,
     );
@@ -1468,7 +1635,7 @@ describe("root completion refresh", () => {
         mocks.onDispose = callback;
       },
     };
-    new DocumentationPanelProvider([], {} as vscode.Uri).attachWebviewView(
+    new DocPanelProvider([], {} as vscode.Uri).attachWebviewView(
       view as unknown as vscode.WebviewView,
       true,
     );
@@ -1514,6 +1681,134 @@ describe("root completion refresh", () => {
     }
   });
 
+  it("uses the configured cache interval for both dashboard scans", () => {
+    vi.useFakeTimers();
+    mocks.dashboardCacheSeconds = 300;
+    const view = {
+      visible: true,
+      webview: {
+        postMessage: vi.fn(async () => true),
+        onDidReceiveMessage: () => ({ dispose: () => undefined }),
+      },
+      onDidChangeVisibility: () => ({ dispose: () => undefined }),
+      onDidDispose: (callback: () => void) => { mocks.onDispose = callback; },
+    };
+    const storageUri = { fsPath: "/workspace-storage" } as vscode.Uri;
+    new DocPanelProvider([], {} as vscode.Uri, undefined, undefined, "", storageUri).attachWebviewView(
+      view as unknown as vscode.WebviewView,
+      true,
+    );
+    try {
+      expect(mocks.bugCacheInterval?.()).toBe(300_000);
+      expect(mocks.healthCacheInterval?.()).toBe(300_000);
+      expect(mocks.healthStorageUri).toBe(storageUri);
+      mocks.dashboardCacheSeconds = 5;
+      expect(mocks.bugCacheInterval?.()).toBe(5_000);
+      expect(mocks.healthCacheInterval?.()).toBe(5_000);
+    } finally {
+      mocks.onDispose?.();
+      mocks.dashboardCacheSeconds = undefined;
+      vi.useRealTimers();
+    }
+  });
+
+  it("reconciles expired dashboard scans when idle and supports manual project refresh", async () => {
+    vi.useFakeTimers();
+    mocks.activeFileEvents = false;
+    mocks.projectReconcileDue = false;
+    mocks.bugReconcileDue = false;
+    mocks.auditProjectHealth.mockReset().mockResolvedValue({ score: 100, sourceCount: 0, files: [] });
+    mocks.bugRefresh.mockClear();
+    mocks.clearProjectHealth.mockClear();
+    const view = {
+      visible: true,
+      webview: {
+        postMessage: vi.fn(async () => true),
+        onDidReceiveMessage: (callback: typeof mocks.onMessage) => {
+          mocks.onMessage = callback;
+          return { dispose: () => undefined };
+        },
+      },
+      onDidChangeVisibility: () => ({ dispose: () => undefined }),
+      onDidDispose: (callback: () => void) => { mocks.onDispose = callback; },
+    };
+    new DocPanelProvider([], {} as vscode.Uri).attachWebviewView(
+      view as unknown as vscode.WebviewView,
+      true,
+    );
+    try {
+      await vi.advanceTimersByTimeAsync(200);
+      mocks.auditProjectHealth.mockClear();
+      mocks.bugRefresh.mockClear();
+      mocks.clearProjectHealth.mockClear();
+      mocks.projectReconcileDue = true;
+      mocks.bugReconcileDue = true;
+      mocks.activeFileEvents = true;
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(mocks.auditProjectHealth).not.toHaveBeenCalled();
+      expect(mocks.bugRefresh).not.toHaveBeenCalled();
+      mocks.activeFileEvents = false;
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(mocks.auditProjectHealth).toHaveBeenCalledOnce();
+      expect(mocks.bugRefresh).toHaveBeenCalledOnce();
+      mocks.projectReconcileDue = false;
+      mocks.bugReconcileDue = false;
+      mocks.onMessage?.({ type: "refreshProjectHealth" });
+      expect(mocks.clearProjectHealth).toHaveBeenCalledOnce();
+      await vi.advanceTimersByTimeAsync(200);
+      expect(mocks.auditProjectHealth).toHaveBeenCalledTimes(2);
+    } finally {
+      mocks.onDispose?.();
+      mocks.activeFileEvents = false;
+      mocks.projectReconcileDue = false;
+      mocks.bugReconcileDue = false;
+      vi.useRealTimers();
+    }
+  });
+
+  it("rechecks detected frameworks on manifest changes and interval expiry", async () => {
+    vi.useFakeTimers();
+    mocks.sourceRoots = ["/workspace/admin/src"];
+    mocks.dashboardCacheSeconds = 5;
+    const detect = vi.spyOn(dashboardSettings, "getDetectedRootFrameworks")
+      .mockResolvedValue({ src: { frameworks: ["react"] } });
+    const view = {
+      visible: true,
+      webview: {
+        postMessage: vi.fn(async () => true),
+        onDidReceiveMessage: (callback: typeof mocks.onMessage) => {
+          mocks.onMessage = callback;
+          return { dispose: () => undefined };
+        },
+      },
+      onDidChangeVisibility: () => ({ dispose: () => undefined }),
+      onDidDispose: (callback: () => void) => { mocks.onDispose = callback; },
+    };
+    new DocPanelProvider([], {} as vscode.Uri).attachWebviewView(
+      view as unknown as vscode.WebviewView,
+      true,
+    );
+    try {
+      await vi.advanceTimersByTimeAsync(0);
+      mocks.onMessage?.({ type: "setDashboardTab", settings: true });
+      await vi.advanceTimersByTimeAsync(0);
+      expect(detect).toHaveBeenCalledOnce();
+      await vi.advanceTimersByTimeAsync(4000);
+      expect(detect).toHaveBeenCalledOnce();
+      mocks.onManifestChange?.({ fsPath: "/workspace/package.json" });
+      await vi.advanceTimersByTimeAsync(0);
+      expect(detect).toHaveBeenCalledTimes(2);
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(detect).toHaveBeenCalledTimes(3);
+    } finally {
+      mocks.onDispose?.();
+      detect.mockRestore();
+      mocks.sourceRoots = [];
+      mocks.dashboardCacheSeconds = undefined;
+      vi.useRealTimers();
+    }
+  });
+
   it("reuses unchanged dashboard data while polling and refreshes changed inputs", async () => {
     vi.useFakeTimers();
     mocks.editor.document.uri.fsPath = "/workspace/admin/src/file.ts";
@@ -1542,7 +1837,7 @@ describe("root completion refresh", () => {
     const view = {
       visible: true,
       webview: {
-        postMessage: vi.fn(async () => true),
+        postMessage: vi.fn(async (_message: unknown) => true),
         onDidReceiveMessage: () => ({ dispose: () => undefined }),
       },
       onDidChangeVisibility: () => ({ dispose: () => undefined }),
@@ -1550,7 +1845,7 @@ describe("root completion refresh", () => {
         mocks.onDispose = callback;
       },
     };
-    new DocumentationPanelProvider(
+    new DocPanelProvider(
       [],
       {} as vscode.Uri,
       () => undefined,
@@ -1565,6 +1860,28 @@ describe("root completion refresh", () => {
       await vi.advanceTimersByTimeAsync(2000);
       expect(mocks.inferComponentType).toHaveBeenCalledTimes(2);
       expect(mocks.readFile).toHaveBeenCalledTimes(reads);
+      const messages = view.webview.postMessage.mock.calls.length;
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(view.webview.postMessage).toHaveBeenCalledTimes(messages);
+
+      const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
+      try {
+        mocks.pendingFiles = ["src/pending.ts"];
+        mocks.onSyncChange?.();
+        await vi.advanceTimersByTimeAsync(0);
+        mocks.pendingFiles = [];
+        view.webview.postMessage.mockRejectedValueOnce(new Error("Delivery failed"));
+        mocks.onSyncChange?.();
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(view.webview.postMessage.mock.calls.at(-1)?.[0]).toMatchObject({
+          type: "state",
+          state: { pendingFiles: [] },
+        });
+        expect(errorLog).toHaveBeenCalled();
+      } finally {
+        errorLog.mockRestore();
+        mocks.pendingFiles = [];
+      }
 
       manifestVersion++;
       await vi.advanceTimersByTimeAsync(1000);
@@ -1608,7 +1925,7 @@ describe("root completion refresh", () => {
         mocks.onDispose = callback;
       },
     };
-    new DocumentationPanelProvider([], {} as vscode.Uri).attachWebviewView(
+    new DocPanelProvider([], {} as vscode.Uri).attachWebviewView(
       view as unknown as vscode.WebviewView,
       true,
     );
@@ -1690,7 +2007,7 @@ describe("root completion refresh", () => {
         mocks.onDispose = callback;
       },
     };
-    new DocumentationPanelProvider([], {} as vscode.Uri).attachWebviewView(
+    new DocPanelProvider([], {} as vscode.Uri).attachWebviewView(
       view as unknown as vscode.WebviewView,
       true,
     );
@@ -1779,7 +2096,7 @@ describe("root completion refresh", () => {
     }
   });
 
-  it("indexes and watches the vault for document health", async () => {
+  it("watches the vault without indexing it for link-free document health", async () => {
     mocks.editor.document.uri.fsPath = "/workspace/admin/src/file.ts";
     mocks.editor.document.languageId = "typescript";
     mocks.readFile.mockReset().mockResolvedValue("---\ntitle: Guide\n---\n");
@@ -1800,7 +2117,7 @@ describe("root completion refresh", () => {
         mocks.onDispose = callback;
       },
     };
-    new DocumentationPanelProvider([], {} as vscode.Uri).attachWebviewView(
+    new DocPanelProvider([], {} as vscode.Uri).attachWebviewView(
       view as unknown as vscode.WebviewView,
       true,
     );
@@ -1814,15 +2131,11 @@ describe("root completion refresh", () => {
           expect.any(Array),
           expect.any(Array),
           "/workspace",
-          undefined,
+          expect.objectContaining({ issues: [], checkedByFile: expect.any(Map) }),
           expect.any(Object),
         ),
       );
-      expect(mocks.findFiles).toHaveBeenCalledWith(
-        expect.objectContaining({
-          base: expect.objectContaining({ fsPath: "/workspace" }),
-        }),
-      );
+      expect(mocks.findFiles).not.toHaveBeenCalled();
       await vi.waitFor(() =>
         expect(mocks.watcherRoots).toHaveBeenCalledWith(
           expect.objectContaining({ base: "/workspace" }),
@@ -1869,7 +2182,7 @@ describe("root completion refresh", () => {
         mocks.onDispose = callback;
       },
     };
-    new DocumentationPanelProvider([], {} as vscode.Uri).attachWebviewView(
+    new DocPanelProvider([], {} as vscode.Uri).attachWebviewView(
       view as unknown as vscode.WebviewView,
       true,
     );
@@ -1936,7 +2249,7 @@ describe("root completion refresh", () => {
         mocks.onDispose = callback;
       },
     };
-    new DocumentationPanelProvider(
+    new DocPanelProvider(
       [],
       {} as vscode.Uri,
       () => undefined,
@@ -2021,7 +2334,7 @@ describe("root completion refresh", () => {
       },
     };
     const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    new DocumentationPanelProvider([], {} as vscode.Uri).attachWebviewView(
+    new DocPanelProvider([], {} as vscode.Uri).attachWebviewView(
       view as unknown as vscode.WebviewView,
       true,
     );
@@ -2098,7 +2411,7 @@ describe("root completion refresh", () => {
       },
     };
     const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    new DocumentationPanelProvider([], {} as vscode.Uri).attachWebviewView(
+    new DocPanelProvider([], {} as vscode.Uri).attachWebviewView(
       view as unknown as vscode.WebviewView,
       true,
     );
@@ -2164,7 +2477,7 @@ describe("root completion refresh", () => {
         },
       },
     ];
-    new DocumentationPanelProvider(
+    new DocPanelProvider(
       configuration,
       {} as vscode.Uri,
     ).attachWebviewView(view as unknown as vscode.WebviewView, true);
@@ -2200,6 +2513,78 @@ describe("root completion refresh", () => {
     }
   });
 
+  it("serializes document actions after pending settings saves", async () => {
+    const previousFolder = mocks.folder;
+    const previousSource = mocks.editor.document.uri.fsPath;
+    const previousUpdate = mocks.updateConfiguration.getMockImplementation();
+    const previousSync = mocks.syncFileDocumentation.getMockImplementation();
+    const previousAccount = mocks.getAccount.getMockImplementation();
+    const previousReadFile = mocks.readFile.getMockImplementation();
+    const previousReadRoot = mocks.readRoot.getMockImplementation();
+    mocks.folder = { uri: { fsPath: "/workspace" } };
+    mocks.editor.document.uri.fsPath = "/workspace/admin/src/file.ts";
+    let finish!: () => void;
+    mocks.updateConfiguration.mockReset().mockImplementation(
+      () => new Promise<void>((resolve) => { finish = resolve; }),
+    );
+    mocks.syncFileDocumentation.mockReset().mockResolvedValue("admin/src/file.ts");
+    mocks.getAccount.mockResolvedValue("User");
+    mocks.readFile.mockResolvedValue("---\n{}\n---\n");
+    mocks.readRoot.mockResolvedValue({ checked: 0, total: 0, percent: 0 });
+    const view = {
+      visible: true,
+      webview: {
+        postMessage: vi.fn(async () => true),
+        onDidReceiveMessage: (callback: typeof mocks.onMessage) => {
+          mocks.onMessage = callback;
+          return { dispose: () => undefined };
+        },
+      },
+      onDidChangeVisibility: () => ({ dispose: () => undefined }),
+      onDidDispose: (callback: () => void) => { mocks.onDispose = callback; },
+    };
+    new DocPanelProvider(
+      [{
+        title: "Document Properties",
+        properties: {
+          "source-doc-watcher.includeAuthor": { type: "boolean", default: true },
+        },
+      }],
+      {} as vscode.Uri,
+    ).attachWebviewView(view as unknown as vscode.WebviewView, true);
+    try {
+      mocks.onMessage?.({ type: "saveSetting", key: "includeAuthor", value: false });
+      mocks.onMessage?.({ type: "syncDocument", filePath: "/workspace/docs/admin/file.md" });
+      await vi.waitFor(() => expect(mocks.updateConfiguration).toHaveBeenCalledOnce());
+      expect(mocks.syncFileDocumentation).not.toHaveBeenCalled();
+      finish();
+      await vi.waitFor(() =>
+        expect(view.webview.postMessage).toHaveBeenCalledWith(
+          expect.objectContaining({ type: "syncDocumentResult", success: true }),
+        ),
+      );
+      expect(mocks.syncFileDocumentation).toHaveBeenCalledOnce();
+      expect(view.webview.postMessage).toHaveBeenCalledWith(
+        expect.objectContaining({ type: "settingSaveResult", success: true }),
+      );
+    } finally {
+      finish?.();
+      mocks.onDispose?.();
+      mocks.folder = previousFolder;
+      mocks.editor.document.uri.fsPath = previousSource;
+      mocks.updateConfiguration.mockReset();
+      if (previousUpdate) mocks.updateConfiguration.mockImplementation(previousUpdate);
+      mocks.syncFileDocumentation.mockReset();
+      if (previousSync) mocks.syncFileDocumentation.mockImplementation(previousSync);
+      mocks.getAccount.mockReset();
+      if (previousAccount) mocks.getAccount.mockImplementation(previousAccount);
+      mocks.readFile.mockReset();
+      if (previousReadFile) mocks.readFile.mockImplementation(previousReadFile);
+      mocks.readRoot.mockReset();
+      if (previousReadRoot) mocks.readRoot.mockImplementation(previousReadRoot);
+    }
+  });
+
   it("runs scheduler analysis from the dashboard and returns its result", async () => {
     mocks.executeCommand.mockClear();
     const postMessage = vi.fn(async () => true);
@@ -2217,7 +2602,7 @@ describe("root completion refresh", () => {
         mocks.onDispose = callback;
       },
     };
-    new DocumentationPanelProvider([], {} as vscode.Uri).attachWebviewView(
+    new DocPanelProvider([], {} as vscode.Uri).attachWebviewView(
       view as unknown as vscode.WebviewView,
       true,
     );
@@ -2266,7 +2651,7 @@ describe("root completion refresh", () => {
         mocks.onDispose = callback;
       },
     };
-    new DocumentationPanelProvider(
+    new DocPanelProvider(
       [
         {
           title: "Document Properties",
@@ -2332,7 +2717,7 @@ describe("root completion refresh", () => {
         mocks.onDispose = callback;
       },
     };
-    new DocumentationPanelProvider([], {} as vscode.Uri).attachWebviewView(
+    new DocPanelProvider([], {} as vscode.Uri).attachWebviewView(
       view as unknown as vscode.WebviewView,
       true,
     );
@@ -2430,7 +2815,7 @@ describe("root completion refresh", () => {
         mocks.onDispose = callback;
       },
     };
-    new DocumentationPanelProvider([], {} as vscode.Uri).attachWebviewView(
+    new DocPanelProvider([], {} as vscode.Uri).attachWebviewView(
       view as unknown as vscode.WebviewView,
       true,
     );
@@ -2548,7 +2933,7 @@ describe("root completion refresh", () => {
         mocks.onDispose = callback;
       },
     };
-    new DocumentationPanelProvider([], {} as vscode.Uri).attachWebviewView(
+    new DocPanelProvider([], {} as vscode.Uri).attachWebviewView(
       view as unknown as vscode.WebviewView,
       true,
     );
@@ -2599,7 +2984,7 @@ describe("root completion refresh", () => {
       });
       const frontmatter = /^---\n[\s\S]*?\n---\n/.exec(markdown)![0];
       expect(
-        readDocumentPropertyDefinitions(markdown.slice(frontmatter.length)),
+        readDocPropertyDefinitions(markdown.slice(frontmatter.length)),
       ).toEqual({
         count: countField,
       });
@@ -2654,7 +3039,7 @@ describe("root completion refresh", () => {
         count: 3,
       });
       expect(
-        readDocumentPropertyDefinitions(markdown.slice(frontmatter.length)),
+        readDocPropertyDefinitions(markdown.slice(frontmatter.length)),
       ).toEqual({
         count: countField,
       });
@@ -2711,7 +3096,7 @@ describe("root completion refresh", () => {
         empty: null,
       });
       expect(
-        readDocumentPropertyDefinitions(
+        readDocPropertyDefinitions(
           markdown.slice(/^---\n[\s\S]*?\n---\n/.exec(markdown)![0].length),
         ),
       ).toEqual({});
@@ -2757,7 +3142,7 @@ describe("root completion refresh", () => {
         mocks.onDispose = callback;
       },
     };
-    new DocumentationPanelProvider([], {} as vscode.Uri).attachWebviewView(
+    new DocPanelProvider([], {} as vscode.Uri).attachWebviewView(
       view as unknown as vscode.WebviewView,
       true,
     );
@@ -2809,7 +3194,7 @@ describe("root completion refresh", () => {
         mocks.onDispose = callback;
       },
     };
-    new DocumentationPanelProvider([], {} as vscode.Uri).attachWebviewView(
+    new DocPanelProvider([], {} as vscode.Uri).attachWebviewView(
       view as unknown as vscode.WebviewView,
       true,
     );
@@ -2861,7 +3246,7 @@ describe("root completion refresh", () => {
         mocks.onDispose = callback;
       },
     };
-    new DocumentationPanelProvider(
+    new DocPanelProvider(
       manifest.contributes.configuration,
       {} as vscode.Uri,
     ).attachWebviewView(view as unknown as vscode.WebviewView, true);
@@ -2924,7 +3309,7 @@ describe("root completion refresh", () => {
         mocks.onDispose = callback;
       },
     };
-    new DocumentationPanelProvider(
+    new DocPanelProvider(
       manifest.contributes.configuration,
       {} as vscode.Uri,
     ).attachWebviewView(view as unknown as vscode.WebviewView, true);
@@ -3007,7 +3392,7 @@ describe("root completion refresh", () => {
         mocks.onDispose = callback;
       },
     };
-    const provider = new DocumentationPanelProvider([], {} as vscode.Uri);
+    const provider = new DocPanelProvider([], {} as vscode.Uri);
     provider.resolveWebviewView(
       view as unknown as vscode.WebviewView,
       {} as vscode.WebviewViewResolveContext,
@@ -3127,7 +3512,7 @@ describe("root completion refresh", () => {
         mocks.onDispose = callback;
       },
     };
-    new DocumentationPanelProvider([], {} as vscode.Uri).attachWebviewView(
+    new DocPanelProvider([], {} as vscode.Uri).attachWebviewView(
       view as unknown as vscode.WebviewView,
       true,
     );
@@ -3181,7 +3566,7 @@ describe("root completion refresh", () => {
         mocks.onDispose = callback;
       },
     };
-    new DocumentationPanelProvider([], {} as vscode.Uri).attachWebviewView(
+    new DocPanelProvider([], {} as vscode.Uri).attachWebviewView(
       view as unknown as vscode.WebviewView,
       true,
     );
@@ -3319,7 +3704,7 @@ describe("root completion refresh", () => {
         mocks.onDispose = callback;
       },
     };
-    new DocumentationPanelProvider([], {} as vscode.Uri).attachWebviewView(
+    new DocPanelProvider([], {} as vscode.Uri).attachWebviewView(
       view as unknown as vscode.WebviewView,
       true,
     );
@@ -3510,7 +3895,7 @@ describe("root completion refresh", () => {
         mocks.onDispose = callback;
       },
     };
-    new DocumentationPanelProvider([], {} as vscode.Uri).attachWebviewView(
+    new DocPanelProvider([], {} as vscode.Uri).attachWebviewView(
       view as unknown as vscode.WebviewView,
       true,
     );
@@ -3563,7 +3948,7 @@ describe("root completion refresh", () => {
         mocks.onDispose = callback;
       },
     };
-    new DocumentationPanelProvider([], {} as vscode.Uri).attachWebviewView(
+    new DocPanelProvider([], {} as vscode.Uri).attachWebviewView(
       view as unknown as vscode.WebviewView,
       true,
     );

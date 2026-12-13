@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  inspectDocumentationLinks,
-  resolveDocumentationLinkRange,
+  inspectDocLinks,
+  resolveDocLinkRange,
 } from "../src/fileSync/markdown/documentationHealth";
 import { resolveMarkdownFindingRange } from "../src/fileSync/markdown/healthIssueRanges";
 
@@ -89,12 +89,12 @@ describe("health issue ranges", () => {
       "",
       "[ref]: ./missing.md",
     ].join("\n");
-    const issues = inspectDocumentationLinks([
+    const issues = inspectDocLinks([
       { path, content },
       { path: "/docs/exists.md", content: "" },
     ], "/docs").issues;
     expect(issues.map((issue) => {
-      const range = resolveDocumentationLinkRange(content, issue.target, issue.destination);
+      const range = resolveDocLinkRange(content, issue.target, issue.destination);
       return content.slice(range.start, range.end);
     })).toEqual(["[one](./missing.md)", "[two](./missing.md)", "[reference][ref]"]);
   });
@@ -110,25 +110,25 @@ describe("health issue ranges", () => {
       "```",
       "[[Missing|first]] [[Missing|second]]",
     ].join("\r\n");
-    const issues = inspectDocumentationLinks([{ path, content }], "/docs").issues;
+    const issues = inspectDocLinks([{ path, content }], "/docs").issues;
     expect(issues.map((issue) => {
-      const range = resolveDocumentationLinkRange(content, issue.target, issue.destination);
+      const range = resolveDocLinkRange(content, issue.target, issue.destination);
       return content.slice(range.start, range.end);
     })).toEqual(["[[Missing|first]]", "[[Missing|second]]"]);
   });
 
   it("locates Markdown links in CRLF documents without counting fenced examples", () => {
     const content = "---\r\ntitle: Test\r\n---\r\n```\r\n[fake](missing.md)\r\n```\r\n[real](missing.md)";
-    const [issue] = inspectDocumentationLinks([{ path: "/docs/file.md", content }], "/docs").issues;
-    const range = resolveDocumentationLinkRange(content, issue.target, issue.destination);
+    const [issue] = inspectDocLinks([{ path: "/docs/file.md", content }], "/docs").issues;
+    const range = resolveDocLinkRange(content, issue.target, issue.destination);
     expect(content.slice(range.start, range.end)).toBe("[real](missing.md)");
   });
 
   it("rejects changed or ambiguous links instead of selecting another occurrence", () => {
     const target = { kind: "link", format: "markdown", occurrence: 0 } as const;
-    expect(() => resolveDocumentationLinkRange("[one](new.md)", target, "old.md"))
+    expect(() => resolveDocLinkRange("[one](new.md)", target, "old.md"))
       .toThrow("changed");
-    expect(() => resolveDocumentationLinkRange(
+    expect(() => resolveDocLinkRange(
       "<div>\n[one](missing.md)\n</div>",
       target,
       "missing.md",

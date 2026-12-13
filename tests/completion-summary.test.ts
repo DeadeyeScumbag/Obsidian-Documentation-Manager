@@ -378,4 +378,42 @@ describe("completion summaries", () => {
       applyPendingTask(state, { filePath: "/other.md", task, checked: true }),
     ).toBe(state);
   });
+
+  it("removes To Do tasks from the card when the final todo is completed", () => {
+    const todo = { line: 0, level: 1, label: "To Do" };
+    const first = {
+      line: 1,
+      source: "- [ ] First",
+      label: "First",
+      checked: false,
+      headings: [todo],
+    };
+    const second = {
+      line: 2,
+      source: "- [ ] Second",
+      label: "Second",
+      checked: false,
+      headings: [todo],
+    };
+    const state = {
+      propertiesFile: "/doc.md",
+      completionTasks: [first, second],
+      completionStats: { checked: 0, total: 2, percent: 0 },
+    };
+    const firstChecked = applyPendingTask(state, {
+      filePath: "/doc.md",
+      task: first,
+      checked: true,
+    });
+    expect(firstChecked.completionTasks).toHaveLength(2);
+    expect(firstChecked.completionStats).toEqual({ checked: 1, total: 2, percent: 50 });
+
+    const allChecked = applyPendingTask(firstChecked, {
+      filePath: "/doc.md",
+      task: second,
+      checked: true,
+    });
+    expect(allChecked.completionTasks).toEqual([]);
+    expect(allChecked.completionStats).toEqual({ checked: 0, total: 0, percent: 0 });
+  });
 });

@@ -26,6 +26,6 @@ export {
   isSrcFileType,
 } from "./validation";
 export {
-  mapSourcePathToDocumentationPath,
+  mapSourcePathToDocPath,
   remapSourceRootsForDirectoryRename,
 } from "./docRelative";

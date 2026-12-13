@@ -53,6 +53,8 @@ vi.mock("../src/fileSync/fileSystem", () => ({ updateFile: mocks.update }));
 vi.mock("../src/fileSync/scheduling", () => ({ markInternalWrite: vi.fn() }));
 
 import { repairExistingObsidianLinks } from "../src/commands/obsidianLinkRepair";
+import * as templateSections from "../src/fileSync/markdown/templateSections";
+import * as obsidianLinks from "../src/fileSync/markdown/obsidianLinks";
 
 const target = "/vault/docs/Target.md";
 const first = "/vault/docs/First.md";
@@ -118,6 +120,20 @@ describe("existing Obsidian link repair", () => {
     ).toBeUndefined();
   });
 
+  it("reuses unambiguous candidates for different broken anchors in the same note", async () => {
+    mocks.files.set(target, "# Overview and Notes\n# Duplicate\n# Duplicate\n\nBlock ^new\n");
+    const matches = vi.spyOn(obsidianLinks, "matchingTargets");
+    try {
+      expect(await repairExistingObsidianLinks()).toEqual({ files: 2, links: 3, unresolved: 1 });
+      expect(mocks.quickPick).toHaveBeenCalledTimes(2);
+      for (const [items] of mocks.quickPick.mock.calls)
+        expect(items.map((item: { label: string }) => item.label)).not.toContain("Duplicate");
+      expect(matches.mock.calls.filter(([anchor]) => anchor === "^new")).toHaveLength(1);
+    } finally {
+      matches.mockRestore();
+    }
+  });
+
   it("leaves all files unchanged on cancellation", async () => {
     mocks.quickPick.mockResolvedValue(undefined);
     expect(await repairExistingObsidianLinks()).toBeUndefined();
@@ -152,6 +168,28 @@ describe("existing Obsidian link repair", () => {
     expect(mocks.files.get(first)).toBe(content);
   });
 
+  it("only scans heading ranges for broken links that may be repaired", async () => {
+    const broken = "# [[docs/Target#Overview Notes]]\n[[docs/Target#Overview Notes]]\n";
+    const healthy = "[[docs/Target#Overview and Notes]]\n";
+    mocks.files.set(first, broken);
+    mocks.files.set(second, healthy);
+    const events = vi.spyOn(templateSections, "markdownEvents");
+    try {
+      expect(await repairExistingObsidianLinks()).toEqual({
+        files: 1,
+        links: 1,
+        unresolved: 1,
+      });
+      expect(mocks.files.get(first)).toBe(
+        "# [[docs/Target#Overview Notes]]\n[[docs/Target#Overview and Notes]]\n",
+      );
+      expect(events.mock.calls.filter(([input]) => input === healthy)).toHaveLength(1);
+      expect(events.mock.calls.filter(([input]) => input === broken)).toHaveLength(2);
+    } finally {
+      events.mockRestore();
+    }
+  });
+
   it.each([first, target])(
     "refuses to overwrite after %s changes during selection",
     async (changed) => {
@@ -182,6 +220,19 @@ describe("existing Obsidian link repair", () => {
     await expect(repairExistingObsidianLinks()).rejects.toThrow(
       "Save or review",
     );
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
+
+  it("uses the first open file document for a target", async () => {
+    mocks.files.set(first, "[[docs/Target#Overview and Notes]]\n");
+    mocks.files.delete(second);
+    mocks.documents = [
+      { uri: { scheme: "other", fsPath: target }, isDirty: true, version: 1, getText: () => "" },
+      { uri: { scheme: "file", fsPath: target }, isDirty: false, version: 1, getText: () => "" },
+      { uri: { scheme: "file", fsPath: target }, isDirty: true, version: 1, getText: () => "" },
+    ];
+
+    expect(await repairExistingObsidianLinks()).toEqual({ files: 0, links: 0, unresolved: 0 });
     expect(mocks.update).not.toHaveBeenCalled();
   });
 

@@ -57,12 +57,12 @@ export function PanelTabs({
         id="doc-health-tab"
         type="button"
         role="tab"
-        aria-label={healthCount ? `Doc Health, ${healthCount} ${healthCount === 1 ? "issue" : "issues"}, ${healthSeverity} severity` : undefined}
+        aria-label={healthCount ? `Health, ${healthCount} ${healthCount === 1 ? "issue" : "issues"}, ${healthSeverity} severity` : undefined}
         aria-selected={activeTab === "doc-health"}
         aria-controls="doc-health-panel"
         onClick={() => onChange("doc-health")}
       >
-        <span>Doc Health</span>
+        <span>Health</span>
         {healthCount > 0 && (
           <span className="tab-count-badge health-count-badge" data-health-tone={healthSeverity} aria-hidden="true">
             {healthCount}

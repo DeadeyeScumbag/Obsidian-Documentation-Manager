@@ -63,7 +63,7 @@ export function mergeTemplateSections(
     });
   }
 
-  let result = "";
+  const result: string[] = [];
   let previousEnd = 0;
   for (const section of parseMarkedSections(template)) {
     if (section.start < previousEnd) continue;
@@ -74,14 +74,16 @@ export function mergeTemplateSections(
     )) continue;
     const preserved = preservedSections.get(section.id);
     if (preserved === undefined) continue;
-    result +=
+    result.push(
       template.slice(previousEnd, section.contentStart) +
       moveMarkedContent(
         preserved.content,
         preserved.prefix,
         quotePrefix(template, section.start),
-      );
+      ),
+    );
     previousEnd = section.contentEnd;
   }
-  return result + template.slice(previousEnd);
+  result.push(template.slice(previousEnd));
+  return result.join("");
 }

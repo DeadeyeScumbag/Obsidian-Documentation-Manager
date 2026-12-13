@@ -13,14 +13,14 @@ import {
 import { getErrorMessage } from "../../errorMessage";
 import { refreshHeaderCodeLenses } from "../../editorFeatures";
 import { getBaseName, getExt } from "../paths";
-import { isTemplateFile, refreshDocumentationRootIndexes } from "../markdown";
+import { isTemplateFile, refreshDocRootIndexes } from "../markdown";
 import { fsStat } from "../fileSystem";
 import { WriteStability } from "./writeStability";
 import { initialize } from "../scheduling";
 import { TEMPLATE_FRAGMENTS_DIRECTORY } from "../templateFiles";
 
-let documentationWatcher: FSWatcher | undefined;
-let watchedDocumentationPaths: string[] = [];
+let docWatcher: FSWatcher | undefined;
+let watchedDocPaths: string[] = [];
 let watchedProjectRoot = "";
 let clearPendingWrites: (() => void) | undefined;
 type DocumentationWatcherStatus =
@@ -29,8 +29,8 @@ type DocumentationWatcherStatus =
   | "watching"
   | "paused"
   | "error";
-let documentationWatcherStatus: DocumentationWatcherStatus = "stopped";
-let documentationWatcherError: string | undefined;
+let docWatcherStatus: DocumentationWatcherStatus = "stopped";
+let docWatcherError: string | undefined;
 const statusEvents = new EventEmitter();
 let paused = false;
 let resuming = false;
@@ -75,7 +75,7 @@ function requestRootIndexRefresh(): void {
     try {
       while (rootIndexRefreshRequested) {
         rootIndexRefreshRequested = false;
-        await refreshDocumentationRootIndexes();
+        await refreshDocRootIndexes();
         lastRootIndexError = undefined;
       }
     } catch (error) {
@@ -99,13 +99,13 @@ function requestRootIndexRefresh(): void {
  * @returns The status and optional error.
  * @environment
  */
-export function getDocumentationWatcherStatus(): {
+export function getDocWatcherStatus(): {
   status: DocumentationWatcherStatus;
   error?: string;
 } {
   return {
-    status: documentationWatcherStatus,
-    error: documentationWatcherError,
+    status: docWatcherStatus,
+    error: docWatcherError,
   };
 }
 
@@ -115,20 +115,20 @@ export function getDocumentationWatcherStatus(): {
  * @returns
  * @environment
  */
-export function onDidChangeDocumentationWatcherStatus(
-  listener: (status: ReturnType<typeof getDocumentationWatcherStatus>) => void,
+export function onDidChangeDocWatcherStatus(
+  listener: (status: ReturnType<typeof getDocWatcherStatus>) => void,
 ): () => void {
   statusEvents.on("change", listener);
   return () => statusEvents.off("change", listener);
 }
 
-function updateDocumentationWatcherStatus(
+function updateDocWatcherStatus(
   status: DocumentationWatcherStatus,
   error?: string,
 ): void {
-  documentationWatcherStatus = status;
-  documentationWatcherError = error;
-  statusEvents.emit("change", getDocumentationWatcherStatus());
+  docWatcherStatus = status;
+  docWatcherError = error;
+  statusEvents.emit("change", getDocWatcherStatus());
 }
 
 /**
@@ -137,13 +137,13 @@ function updateDocumentationWatcherStatus(
  * @returns A promise that resolves after the state change and any replay.
  * @environment Needs review. Observed imports: `../../config`, `../markdown`, `../fileSystem`.
  */
-export async function setDocumentationWatcherPaused(
+export async function setDocWatcherPaused(
   value: boolean,
 ): Promise<void> {
   if (
-    !documentationWatcher ||
-    (documentationWatcherStatus !== "watching" &&
-      documentationWatcherStatus !== "paused")
+    !docWatcher ||
+    (docWatcherStatus !== "watching" &&
+      docWatcherStatus !== "paused")
   ) {
     throw new Error("The documentation watcher is not available.");
   }
@@ -151,12 +151,12 @@ export async function setDocumentationWatcherPaused(
     throw new Error("The documentation watcher is already resuming.");
   if (value) {
     paused = true;
-    updateDocumentationWatcherStatus("paused");
+    updateDocWatcherStatus("paused");
     return;
   }
   if (!paused) return;
 
-  const watcher = documentationWatcher;
+  const watcher = docWatcher;
   resuming = true;
   let processed = 0;
   try {
@@ -176,8 +176,8 @@ export async function setDocumentationWatcherPaused(
           );
         }
         if (
-          documentationWatcher !== watcher ||
-          getDocumentationWatcherStatus().status === "error"
+          docWatcher !== watcher ||
+          getDocWatcherStatus().status === "error"
         ) {
           throw new Error("The documentation watcher stopped while resuming.");
         }
@@ -192,7 +192,7 @@ export async function setDocumentationWatcherPaused(
       processed++;
     }
     paused = false;
-    updateDocumentationWatcherStatus("watching");
+    updateDocWatcherStatus("watching");
   } finally {
     pausedEvents.splice(0, processed);
     resuming = false;
@@ -203,8 +203,8 @@ export async function setDocumentationWatcherPaused(
  * Collects the distinct documentation and template watch paths.
  * @returns The paths to watch.
  */
-function getDocumentationWatchPaths(): string[] {
-  return [...new Set([docRoot, templateRoot])];
+function getDocWatchPaths(): string[] {
+  return docRoot === templateRoot ? [docRoot] : [docRoot, templateRoot];
 }
 
 /**
@@ -212,11 +212,11 @@ function getDocumentationWatchPaths(): string[] {
  * @param context The extension context used to register cleanup.
  * @environment Needs review. Observed imports: `chokidar`, `../paths`, `../markdown`, `node:path`, `../../config`, `../templateFiles`, `vscode`, `../../editorFeatures`, `./writeStability`.
  */
-export function startDocumentationWatcher(
+export function startDocWatcher(
   context: vscode.ExtensionContext,
 ): void {
-  const watchPaths = getDocumentationWatchPaths();
-  updateDocumentationWatcherStatus("starting");
+  const watchPaths = getDocWatchPaths();
+  updateDocWatcherStatus("starting");
   let watcher: FSWatcher;
   let ready = false;
   try {
@@ -226,7 +226,7 @@ export function startDocumentationWatcher(
       awaitWriteFinish: false,
     });
   } catch (error) {
-    updateDocumentationWatcherStatus("error", String(error));
+    updateDocWatcherStatus("error", String(error));
     throw error;
   }
 
@@ -324,7 +324,7 @@ export function startDocumentationWatcher(
   };
 
   const reportError = (error: unknown) => {
-    updateDocumentationWatcherStatus("error", String(error));
+    updateDocWatcherStatus("error", String(error));
     console.error("Documentation watcher error:", error);
   };
   const writes = new WriteStability(
@@ -340,8 +340,8 @@ export function startDocumentationWatcher(
   watcher
     .on("ready", () => {
       ready = true;
-      if (documentationWatcherStatus === "starting")
-        updateDocumentationWatcherStatus("watching");
+      if (docWatcherStatus === "starting")
+        updateDocWatcherStatus("watching");
       requestRootIndexRefresh();
     })
     .on("add", (filePath) => queueWrite("add", filePath))
@@ -358,16 +358,16 @@ export function startDocumentationWatcher(
     })
     .on("error", reportError);
 
-  documentationWatcher = watcher;
-  watchedDocumentationPaths = watchPaths;
+  docWatcher = watcher;
+  watchedDocPaths = watchPaths;
   watchedProjectRoot = projectRoot;
   context.subscriptions.push(
     new vscode.Disposable(() => {
-      if (documentationWatcher === watcher) {
-        documentationWatcher = undefined;
-        watchedDocumentationPaths = [];
+      if (docWatcher === watcher) {
+        docWatcher = undefined;
+        watchedDocPaths = [];
         watchedProjectRoot = "";
-        updateDocumentationWatcherStatus("stopped");
+        updateDocWatcherStatus("stopped");
         paused = false;
         pausedEvents.length = 0;
         clearPendingWrites = undefined;
@@ -385,19 +385,19 @@ export function startDocumentationWatcher(
  * @returns A promise that resolves after watch paths are updated.
  * @environment Needs review. Observed imports: `../scheduling`, `../../config`.
  */
-export async function reconfigureDocumentationWatcher(): Promise<void> {
-  if (!documentationWatcher) return;
+export async function reconfigureDocWatcher(): Promise<void> {
+  if (!docWatcher) return;
 
   await initialize();
 
-  const watchPaths = getDocumentationWatchPaths();
-  if (watchedDocumentationPaths.length) {
+  const watchPaths = getDocWatchPaths();
+  if (watchedDocPaths.length) {
     clearPendingWrites?.();
-    await documentationWatcher.unwatch(watchedDocumentationPaths);
+    await docWatcher.unwatch(watchedDocPaths);
   }
   watchedProjectRoot = projectRoot;
   if (watchPaths.length) {
-    await documentationWatcher.add(watchPaths);
+    await docWatcher.add(watchPaths);
   }
-  watchedDocumentationPaths = watchPaths;
+  watchedDocPaths = watchPaths;
 }

@@ -51,14 +51,14 @@ vi.mock("../src/config", () => ({
   get WRITE_POLL_INTERVAL_MS() {
     return mocks.poll;
   },
-  detectSourceConfiguration: vi.fn(async () => ({
+  detectSourceConfig: vi.fn(async () => ({
     detectedSourceFileExtensions: [],
     languages: [],
     sourceFileExtensions: [],
     ignoreFileExtensions: [],
   })),
   persistDetectedSourceExtensions: vi.fn(async () => undefined),
-  setDetectedSourceConfiguration: vi.fn(),
+  setDetectedSourceConfig: vi.fn(),
   reloadComponentKinds: vi.fn(),
 }));
 vi.mock("../src/fileSync/paths", () => ({
@@ -87,12 +87,12 @@ vi.mock("../src/editorFeatures", () => ({
 }));
 vi.mock("../src/fileSync/markdown", () => ({
   isTemplateFile: (value: string) => value.startsWith("/workspace/templates/"),
-  refreshDocumentationRootIndexes: vi.fn(async () => undefined),
+  refreshDocRootIndexes: vi.fn(async () => undefined),
 }));
 
 import { startSourceWatcher } from "../src/fileSync/fileWatchers/srcWatcher";
-import { startDocumentationWatcher } from "../src/fileSync/fileWatchers/docWatcher";
-import { refreshDocumentationRootIndexes } from "../src/fileSync/markdown";
+import { startDocWatcher } from "../src/fileSync/fileWatchers/docWatcher";
+import { refreshDocRootIndexes } from "../src/fileSync/markdown";
 
 describe("live watcher timing", () => {
   const subscriptions: vscode.Disposable[] = [];
@@ -117,7 +117,7 @@ describe("live watcher timing", () => {
 
   it("uses changed timing for new events without mutating frozen options or losing pending events", async () => {
     await startSourceWatcher(context);
-    startDocumentationWatcher(context);
+    startDocWatcher(context);
     const [source, docs] = mocks.watchers;
     expect(Object.isFrozen(source.options)).toBe(true);
     expect(Object.isFrozen(docs.options)).toBe(true);
@@ -166,7 +166,7 @@ describe("live watcher timing", () => {
   });
 
   it("waits for an externally replaced template to stabilize before scheduling sync", async () => {
-    startDocumentationWatcher(context);
+    startDocWatcher(context);
     const [docs] = mocks.watchers;
     docs.emit("add", "/workspace/templates/view.md");
     docs.emit("ready");
@@ -183,35 +183,35 @@ describe("live watcher timing", () => {
   });
 
   it("coalesces initial and bursty Markdown additions into index refreshes", async () => {
-    startDocumentationWatcher(context);
+    startDocWatcher(context);
     const [docs] = mocks.watchers;
     for (let index = 0; index < 100; index++) {
       docs.emit("add", `/workspace/docs/old-${index}.md`);
       await Promise.resolve();
     }
-    expect(refreshDocumentationRootIndexes).not.toHaveBeenCalled();
+    expect(refreshDocRootIndexes).not.toHaveBeenCalled();
     docs.emit("ready");
     await Promise.resolve();
-    expect(refreshDocumentationRootIndexes).toHaveBeenCalledTimes(1);
+    expect(refreshDocRootIndexes).toHaveBeenCalledTimes(1);
 
     for (let index = 0; index < 100; index++) {
       docs.emit("unlink", `/workspace/docs/old-${index}.md`);
       await vi.advanceTimersByTimeAsync(1);
     }
-    expect(refreshDocumentationRootIndexes).toHaveBeenCalledTimes(1);
+    expect(refreshDocRootIndexes).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(500);
-    expect(refreshDocumentationRootIndexes).toHaveBeenCalledTimes(2);
+    expect(refreshDocRootIndexes).toHaveBeenCalledTimes(2);
   });
 
   it("cancels a pending index refresh when the watcher is disposed", async () => {
-    startDocumentationWatcher(context);
+    startDocWatcher(context);
     const [docs] = mocks.watchers;
     docs.emit("ready");
     await Promise.resolve();
     docs.emit("unlink", "/workspace/docs/old.md");
     subscriptions.pop()?.dispose();
     await vi.advanceTimersByTimeAsync(500);
-    expect(refreshDocumentationRootIndexes).toHaveBeenCalledTimes(1);
+    expect(refreshDocRootIndexes).toHaveBeenCalledTimes(1);
   });
 
   it("extends stability when a file grows without a second watcher event", async () => {

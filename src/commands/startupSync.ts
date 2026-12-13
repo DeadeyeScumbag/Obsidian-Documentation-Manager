@@ -9,10 +9,12 @@ import {
   templateRoot,
 } from "../config";
 import { readStableHash, resolveTsConfigPath } from "../fileSync/fileSystem";
+import { isMissingFileError } from "../fileSync/errorHandling/checks";
 import { knownHashes } from "../fileSync/indexing";
 import { scanTemplateFilesAsync } from "../fileSync/templateFiles";
 import { getFrameworkManifestPaths } from "../config/frameworks";
 import { getFunctionBugDependencySnapshot } from "../fileSync/fileParsing/functionBugDependencies";
+import { SyncSnapshotStorage } from "./syncSnapshotStorage";
 
 // Bump when existing documents require a sync despite unchanged settings and templates.
 const SYNC_BEHAVIOR_REVISION = 6;
@@ -23,6 +25,30 @@ export interface SyncSnapshot {
   hashes: [string, string][];
   dependencies: [string, string[]][];
   functionBugDependencies?: [string, string[]][];
+}
+
+const snapshotStores = new WeakMap<
+  vscode.Memento,
+  Map<string, SyncSnapshotStorage>
+>();
+
+function getSnapshotStore(
+  storage: vscode.Memento,
+  root: string,
+  storageUri: vscode.Uri,
+): SyncSnapshotStorage {
+  let stores = snapshotStores.get(storage);
+  if (!stores) {
+    stores = new Map();
+    snapshotStores.set(storage, stores);
+  }
+  const key = JSON.stringify([root, storageUri.toString()]);
+  let store = stores.get(key);
+  if (!store) {
+    store = new SyncSnapshotStorage(storageUri, root);
+    stores.set(key, store);
+  }
+  return store;
 }
 /** Returns a unique fingerprint for the current sync state based on the provided version, watcher config, and relevant files.
  * @param version The version string to include in the fingerprint.
@@ -48,25 +74,25 @@ export async function getSyncFingerprint(
     index < files.length;
     index += FINGERPRINT_HASH_CONCURRENCY
   ) {
-    const batch = files.slice(index, index + FINGERPRINT_HASH_CONCURRENCY);
-    hashes.push(
-      ...(await Promise.all(
-        batch.map(async (file): Promise<[string, string]> => {
+    const batchSize = Math.min(
+      FINGERPRINT_HASH_CONCURRENCY,
+      files.length - index,
+    );
+    const batch: Array<Promise<[string, string]>> = [];
+    for (let offset = 0; offset < batchSize; offset++) {
+      const file = files[index + offset];
+      batch.push(
+        (async (): Promise<[string, string]> => {
           try {
             return [file, await readStableHash(file)];
           } catch (error) {
-            if (
-              !manifests.has(file) ||
-              !["ENOENT", "ENOTDIR"].includes(
-                (error as NodeJS.ErrnoException).code ?? "",
-              )
-            )
-              throw error;
+            if (!manifests.has(file) || !isMissingFileError(error)) throw error;
             return [file, "missing"];
           }
-        }),
-      )),
-    );
+        })(),
+      );
+    }
+    for (const result of await Promise.all(batch)) hashes.push(result);
   }
 
   return createHash("sha256")
@@ -83,9 +109,10 @@ export async function getSyncFingerprint(
 
 /**
  * Takes a snapshot of the current sync state for the given root directory.
- * This will read the stored sync snapshot from the provided VS Code Memento storage and validate it.
+ * Consumes and validates the stored checkpoint.
  * @param storage The VS Code Memento storage to use for retrieving the sync snapshot.
  * @param root The root directory for which to take the sync snapshot.
+ * @param storageUri The workspace storage directory, if available.
  * @returns A promise that resolves to the sync snapshot if it exists and is valid, or undefined otherwise.
  * @environment
  */
@@ -94,12 +121,16 @@ export async function takeSyncSnapshot(
   storage: vscode.Memento,
   /** The root directory for which to take the sync snapshot. */
   root: string,
+  storageUri?: vscode.Uri,
 ): Promise<SyncSnapshot | undefined> {
   const key = `syncSnapshot:${root}`;
   const stored = storage.get<unknown>(key);
+  if (stored !== undefined) await storage.update(key, undefined);
+  if (storageUri) {
+    const result = await getSnapshotStore(storage, root, storageUri).take();
+    if (result.present) return result.snapshot;
+  }
   if (stored === undefined) return undefined;
-  await storage.update(key, undefined);
-  /** Clears the stored sync snapshot for the given root before validating it. */
   if (!isSyncSnapshot(stored)) {
     console.warn("Ignoring an invalid source sync snapshot.");
     return undefined;
@@ -108,10 +139,30 @@ export async function takeSyncSnapshot(
 }
 
 /**
+ * Invalidates a checkpoint before filesystem work begins.
+ * @param storage The workspace state containing legacy snapshots.
+ * @param root The workspace root.
+ * @param storageUri The workspace storage directory, if available.
+ * @returns
+ * @environment
+ */
+export async function invalidateSyncSnapshot(
+  storage: vscode.Memento,
+  root: string,
+  storageUri?: vscode.Uri,
+): Promise<void> {
+  const key = `syncSnapshot:${root}`;
+  if (storage.get(key) !== undefined) await storage.update(key, undefined);
+  if (storageUri)
+    await getSnapshotStore(storage, root, storageUri).invalidate();
+}
+
+/**
  * Saves the current sync snapshot to the provided storage.
  * @param storage The VS Code Memento storage to use for saving the sync snapshot.
  * @param root The root directory for which to save the sync snapshot.
  * @param fingerprint The fingerprint representing the current sync state.
+ * @param storageUri The workspace storage directory, if available.
  * @returns A promise that resolves when the sync snapshot has been saved.
  * @environment Needs review. Observed imports: `../fileSync/indexing`, `../config`.
  */
@@ -119,17 +170,24 @@ export async function saveSyncSnapshot(
   storage: vscode.Memento,
   root: string,
   fingerprint: string,
+  storageUri?: vscode.Uri,
 ): Promise<void> {
+  const dependencies: [string, string[]][] = [];
+  for (const [file, imports] of directImportsByFile)
+    dependencies.push([file, [...imports]]);
   const snapshot: SyncSnapshot = {
     fingerprint,
     hashes: [...knownHashes],
-    dependencies: [...directImportsByFile].map(([file, dependencies]) => [
-      file,
-      [...dependencies],
-    ]),
+    dependencies,
     functionBugDependencies: getFunctionBugDependencySnapshot(),
   };
-  await storage.update(`syncSnapshot:${root}`, snapshot);
+  if (!storageUri) {
+    await storage.update(`syncSnapshot:${root}`, snapshot);
+    return;
+  }
+  const key = `syncSnapshot:${root}`;
+  if (storage.get(key) !== undefined) await storage.update(key, undefined);
+  await getSnapshotStore(storage, root, storageUri).save(snapshot);
 }
 
 /**
@@ -146,10 +204,18 @@ function isSyncSnapshot(value: unknown): value is SyncSnapshot {
   if (!("dependencies" in value) || !Array.isArray(value.dependencies)) {
     return false;
   }
-  if ("functionBugDependencies" in value && (!Array.isArray(value.functionBugDependencies) ||
-    !value.functionBugDependencies.every((entry: unknown) =>
-      Array.isArray(entry) && entry.length === 2 && typeof entry[0] === "string" &&
-      Array.isArray(entry[1]) && entry[1].every((item: unknown) => typeof item === "string"))))
+  if (
+    "functionBugDependencies" in value &&
+    (!Array.isArray(value.functionBugDependencies) ||
+      !value.functionBugDependencies.every(
+        (entry: unknown) =>
+          Array.isArray(entry) &&
+          entry.length === 2 &&
+          typeof entry[0] === "string" &&
+          Array.isArray(entry[1]) &&
+          entry[1].every((item: unknown) => typeof item === "string"),
+      ))
+  )
     return false;
   return (
     value.hashes.every(isStringPair) &&

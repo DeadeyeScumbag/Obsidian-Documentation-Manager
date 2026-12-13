@@ -10,10 +10,12 @@ function SyncButton({
   label,
   disabled,
   onClick,
+  icon = "sync",
 }: {
   label: string;
   disabled: boolean;
   onClick(): void;
+  icon?: "sync" | "medical";
 }) {
   return (
     <button
@@ -36,8 +38,18 @@ function SyncButton({
         aria-hidden="true"
         focusable="false"
       >
-        <path d="M20 7v5h-5M4 17v-5h5" />
-        <path d="M5.5 9A7 7 0 0 1 18 6l2 1M4 17l2 1a7 7 0 0 0 12.5-3" />
+        {icon === "medical" ? (
+          <path
+            d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"
+            fill="currentColor"
+            stroke="none"
+          />
+        ) : (
+          <>
+            <path d="M20 7v5h-5M4 17v-5h5" />
+            <path d="M5.5 9A7 7 0 0 1 18 6l2 1M4 17l2 1a7 7 0 0 0 12.5-3" />
+          </>
+        )}
       </svg>
     </button>
   );
@@ -65,6 +77,7 @@ function SyncButton({
  * @param param1.onSyncDocument Callback to sync the current document.
  * @param param1.onRestoreDocument Callback to restore the current document.
  * @param param1.onSyncAll Callback to sync all documents.
+ * @param param1.onRefreshProjectHealth Callback to refresh project health.
  * @param param1.onOpenFinding Callback to open a specific finding.
  * @param param1.onOpenFile Callback to open a specific file.
  * @returns The rendered documentation health panel component.
@@ -90,6 +103,7 @@ export function DocHealthPanel({
   onSyncDocument,
   onRestoreDocument,
   onSyncAll,
+  onRefreshProjectHealth,
   onOpenFinding,
   onOpenFile,
 }: {
@@ -112,6 +126,7 @@ export function DocHealthPanel({
   onSyncDocument?(): void;
   onRestoreDocument?(): void;
   onSyncAll?(): void;
+  onRefreshProjectHealth?(): void;
   onOpenFinding(index: number): void;
   onOpenFile(index: number): void;
 }) {
@@ -152,13 +167,23 @@ export function DocHealthPanel({
           </>
         )}
         actions={
-          onSyncAll && (
-            <SyncButton
-              label="Sync all documentation"
-              disabled={!!syncAllBusy || !!restoreBusy}
-              onClick={onSyncAll}
-            />
-          )
+          <>
+            {onRefreshProjectHealth && (
+              <SyncButton
+                label="Refresh project health"
+                disabled={!!state.projectHealthLoading}
+                onClick={onRefreshProjectHealth}
+                icon="medical"
+              />
+            )}
+            {onSyncAll && (
+              <SyncButton
+                label="Sync all documentation"
+                disabled={!!syncAllBusy || !!restoreBusy}
+                onClick={onSyncAll}
+              />
+            )}
+          </>
         }
       />
       <ExpandableCompletionCard

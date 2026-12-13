@@ -52,7 +52,7 @@ vi.mock("vscode", () => ({
   },
 }));
 vi.mock("../src/views/documentActions", () => ({
-  getActiveDocumentPair: mocks.getPair,
+  getActiveDocPair: mocks.getPair,
 }));
 
 import { prepareHealthIssueEdit, saveHealthIssueEdit } from "../src/views/healthIssueEdits";

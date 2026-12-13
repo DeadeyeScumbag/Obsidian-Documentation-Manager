@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import { getErrorMessage } from "../errorMessage";
-import { registerEditorDocument } from "../fileSync/editorDocumentContext";
+import { registerEditorDoc } from "../fileSync/editorDocumentContext";
 import type { PreparedHealthFinding } from "./healthFindingEditor";
 import { createWebviewHtml } from "./webviewHtml";
 
@@ -30,7 +30,7 @@ export function openHealthIssueEditorPanel(
       retainContextWhenHidden: true,
     },
   );
-  registerEditorDocument(panel, prepared.session.pair.sourcePath);
+  registerEditorDoc(panel, prepared.session.pair.sourcePath);
   let disposed = false;
   let saving = false;
   const post = async (message: object) => {

@@ -1,12 +1,16 @@
 import { hashNormalizedMarkdown as hash } from "./normalizedHash";
 import { Project, SyntaxKind, ts } from "ts-morph";
+import type { SourceFile } from "ts-morph";
 import { mdCheckboxString } from "../../config";
 import {
   getExportedFunctions,
   getFunctionJsDocs,
 } from "../tsParsing/functionDeclarations";
 import { markdownHtmlComments } from "./templateSections";
-import { getGitHubBugIssueState, getGitHubBugIssueUrl } from "./githubBugIssues";
+import {
+  getGitHubBugIssueState,
+  getGitHubBugIssueUrl,
+} from "./githubBugIssues";
 import { getLineEnding } from "../../lineEnding";
 
 const opening = "<!-- odm:jsdoc-bugs:";
@@ -62,10 +66,27 @@ export function ensureFileBugSection(header: string): string {
  * @environment Needs review. Observed imports: `./templateSections`.
  */
 export function removeEmptyFileBugSection(header: string): string {
-  return header.replace(
-    /(?:^|\r?\n)## Bugs\r?\n(?:[ \t]*\r?\n)*---(?:[ \t]*\r?\n[ \t]*<!-- id:bugs -->(?:[ \t]*\r?\n)+[ \t]*<!-- \/id:bugs -->)?(?=(?:[ \t]*\r?\n)*(?:<!-- (?:component-type:|odm:(?:generated-baseline|template-baseline|excluded-functions):)|$))/,
-    "",
-  );
+  const heading =
+    /(?:^|\r?\n)## Bugs[ \t]*\r?\n(?:[ \t]*\r?\n)*---[ \t]*(?=\r?\n|$)/;
+  const boundary =
+    /(?:^|\r?\n)(?:#{1,2} [^\r\n]+|[ \t]*<!-- (?:component-type:|odm:(?:generated-baseline|template-baseline|excluded-functions):))/;
+  const match = heading.exec(header);
+  if (!match) return header;
+
+  const contentStart = match.index + match[0].length;
+  const remainder = header.slice(contentStart);
+  const boundaryMatch = boundary.exec(remainder);
+  const contentEnd = boundaryMatch
+    ? contentStart + boundaryMatch.index
+    : header.length;
+  const content = header.slice(contentStart, contentEnd);
+  const withoutIdMarkers = content
+    .replace(/^[ \t]*<!-- id:bugs -->[ \t]*(?:\r?\n)?/gm, "")
+    .replace(/^[ \t]*<!-- \/id:bugs -->[ \t]*(?:\r?\n)?/gm, "")
+    .replace(/\r?\n/g, "");
+  if (withoutIdMarkers.trim()) return header;
+
+  return `${header.slice(0, match.index)}${header.slice(contentEnd)}`;
 }
 
 /**
@@ -84,16 +105,39 @@ export function extractJsDocBugs(
   if (!content.includes("@bug")) return [];
   const project = new Project({ useInMemoryFileSystem: true });
   const source = project.createSourceFile(`/source/${fileName}`, content);
-  const tokens = source
-    .getDescendants()
-    .filter(
-      (node) =>
-        ts.isToken(node.compilerNode) &&
-        node.getKind() !== SyntaxKind.SingleLineCommentTrivia &&
-        node.getKind() !== SyntaxKind.MultiLineCommentTrivia,
-    );
+  return extractJsDocBugsFromSource(source, excludeFunctionComments);
+}
+
+/**
+ * Extracts bug descriptions from an already parsed source file.
+ * @param source The parsed source file.
+ * @param excludeFunctionComments Whether to exclude function JSDoc blocks.
+ * @returns The bug descriptions in source order.
+ * @environment Needs review. Observed imports: `ts-morph`, `../tsParsing/functionDeclarations`.
+ */
+export function extractJsDocBugsFromSource(
+  source: SourceFile,
+  excludeFunctionComments = false,
+): string[] {
+  const content = source.getFullText();
+  if (!content.includes("@bug")) return [];
+  let project: Project | undefined;
+  const compilerSource = source.compilerNode;
+  const pending = [...compilerSource.getChildren(compilerSource)].reverse();
+  const tokens: ts.Node[] = [];
+  while (pending.length) {
+    const node = pending.pop()!;
+    if (
+      ts.isToken(node) &&
+      node.kind !== SyntaxKind.SingleLineCommentTrivia &&
+      node.kind !== SyntaxKind.MultiLineCommentTrivia
+    ) tokens.push(node);
+    const children = node.getChildren(compilerSource);
+    for (let index = children.length - 1; index >= 0; index--)
+      pending.push(children[index]);
+  }
   const spans = tokens
-    .map((token) => ({ start: token.getStart(), end: token.getEnd() }))
+    .map((token) => ({ start: token.getStart(compilerSource), end: token.getEnd() }))
     .sort((a, b) => a.start - b.start);
   const insideToken = (position: number) => {
     let low = 0;
@@ -114,26 +158,32 @@ export function extractJsDocBugs(
       )
     : new Set<number>();
   for (const token of tokens) {
-    for (const position of [token.getPos(), token.getEnd()]) {
+    for (const position of [token.getFullStart(), token.getEnd()]) {
       for (const range of [
         ...(ts.getLeadingCommentRanges(content, position) ?? []),
         ...(ts.getTrailingCommentRanges(content, position) ?? []),
       ]) {
-        if (content.startsWith("/**", range.pos) && !insideToken(range.pos))
-          comments.set(range.pos, content.slice(range.pos, range.end));
+        if (
+          content.startsWith("/**", range.pos) &&
+          !functionComments.has(range.pos) &&
+          !insideToken(range.pos)
+        ) {
+          const comment = content.slice(range.pos, range.end);
+          if (comment.includes("@bug")) comments.set(range.pos, comment);
+        }
       }
     }
   }
   return [...comments]
     .sort(([a], [b]) => a - b)
     .flatMap(([position, comment]) => {
-      if (!comment.includes("@bug") || functionComments.has(position))
-        return [];
-      const file = project.createSourceFile(
+      const file = (project ??= new Project({
+        useInMemoryFileSystem: true,
+      })).createSourceFile(
         `/comments/bug-comment-${position}.ts`,
         `${comment}\nconst entry = 0;`,
       );
-      return file
+      const descriptions = file
         .getDescendantsOfKind(SyntaxKind.JSDocTag)
         .filter((tag) => tag.getTagName() === "bug")
         .map(
@@ -146,6 +196,8 @@ export function extractJsDocBugs(
               .replace(/\s+/g, " ")
               .trim() || "Needs description.",
         );
+      project.removeSourceFile(file);
+      return descriptions;
     });
 }
 
@@ -165,7 +217,9 @@ function escapeText(value: string): string {
  */
 export function renderJsDocBug(description: string): string {
   const issueUrl = getGitHubBugIssueUrl(description);
-  const issue = issueUrl ? { index: description.indexOf(issueUrl), 0: issueUrl } : undefined;
+  const issue = issueUrl
+    ? { index: description.indexOf(issueUrl), 0: issueUrl }
+    : undefined;
   const text = issue
     ? `${escapeText(description.slice(0, issue.index))}<${issue[0]}>${escapeText(description.slice(issue.index + issue[0].length))}`
     : escapeText(description);

@@ -403,6 +403,34 @@ describe("text settings", () => {
     expect(onSave).toHaveBeenCalledWith("retryDelayMs", 2);
   });
 
+  it("allows configuring dashboard cache rechecks to five minutes", () => {
+    const manifest = require("../package.json") as {
+      contributes: {
+        configuration: Array<{
+          title: string;
+          properties: Record<string, { type: string; default: number; minimum: number; maximum: number; description: string }>;
+        }>;
+      };
+    };
+    const schema = manifest.contributes.configuration.find((group) => group.title === "Dashboard")
+      ?.properties["source-doc-watcher.dashboardCacheRefreshSeconds"];
+    if (!schema) throw new Error("Dashboard cache setting is missing");
+    const { onSave } = renderSetting({
+      key: "dashboardCacheRefreshSeconds",
+      label: "Dashboard cache refresh seconds",
+      type: schema.type,
+      description: schema.description,
+      value: schema.default,
+      minimum: schema.minimum,
+      maximum: schema.maximum,
+    });
+    const input = screen.getByRole("spinbutton");
+    act(() => input.focus());
+    fireEvent.change(input, { target: { value: "300" } });
+    act(() => input.blur());
+    expect(onSave).toHaveBeenCalledWith("dashboardCacheRefreshSeconds", 300);
+  });
+
   it("applies a number button to the current draft without saving the old value first", () => {
     const { onSave } = renderSetting({
       key: "retryDelayMs",

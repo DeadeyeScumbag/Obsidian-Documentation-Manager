@@ -114,9 +114,9 @@ export function getActiveWorkspaceFolder(
     return vscode.workspace.getWorkspaceFolder(resource);
   }
 
-  const activeDocument = vscode.window.activeTextEditor?.document.uri;
-  if (activeDocument) {
-    return vscode.workspace.getWorkspaceFolder(activeDocument);
+  const activeDoc = vscode.window.activeTextEditor?.document.uri;
+  if (activeDoc) {
+    return vscode.workspace.getWorkspaceFolder(activeDoc);
   }
 
   return vscode.workspace.workspaceFolders?.[0];
@@ -144,7 +144,7 @@ export function requireActiveWorkspaceFolder(
  * @returns The appropriate workspace configuration target based on the number of workspace folders.
  * @environment Needs review. Observed imports: `vscode`.
  */
-export function getWorkspaceConfigurationTarget(): vscode.ConfigurationTarget {
+export function getWorkspaceConfigTarget(): vscode.ConfigurationTarget {
   return (vscode.workspace.workspaceFolders?.length ?? 0) > 1
     ? vscode.ConfigurationTarget.WorkspaceFolder
     : vscode.ConfigurationTarget.Workspace;
@@ -394,13 +394,17 @@ export function sourceFileFilter(
 ): (filePath: string) => boolean {
   const directories = new Set(config.ignoredDirectories);
   const files = new Set(config.ignoredFiles);
-  const suffixes = (
-    config.ignoreFileExtensionsConfigured
-      ? config.ignoreFileExtensions
-      : Object.values(LANGUAGE_PROFILES).flatMap(
-          (profile) => profile.ignoreFileExtensions,
-        )
-  ).map((extension) => extension.toLowerCase());
+  const suffixes = [
+    ...new Set(
+      (
+        config.ignoreFileExtensionsConfigured
+          ? config.ignoreFileExtensions
+          : Object.values(LANGUAGE_PROFILES).flatMap(
+              (profile) => profile.ignoreFileExtensions,
+            )
+      ).map((extension) => extension.toLowerCase()),
+    ),
+  ];
   return (filePath) => {
     const segments = path
       .relative(config.projectRoot, filePath)
@@ -420,7 +424,7 @@ export function sourceFileFilter(
  * @returns A promise that resolves to the detected source configuration.
  * @environment Needs review. Observed imports: `node:path`, `vscode`, `./sourceEntries`.
  */
-export async function detectSourceConfiguration(
+export async function detectSourceConfig(
   resource?: vscode.Uri,
 ): Promise<DetectedSourceConfiguration> {
   const config = getWatcherConfig(resource);
@@ -428,6 +432,10 @@ export async function detectSourceConfiguration(
   const includeFile = sourceFileFilter(config);
   const projectRoot = config.projectRoot;
   const roots = config.srcRoots.map((root) => path.resolve(projectRoot, root));
+  const languageByExtension = new Map<string, SourceLanguage>();
+  for (const [language, profile] of Object.entries(LANGUAGE_PROFILES) as [SourceLanguage, LanguageProfile][])
+    for (const extension of profile.sourceFileExtensions)
+      languageByExtension.set(extension, language);
   const files = await Promise.all(
     roots.map((root) =>
       vscode.workspace.findFiles(
@@ -445,11 +453,9 @@ export async function detectSourceConfiguration(
     if (!includeFile(file.fsPath)) continue;
     const extension = path.extname(file.fsPath).toLowerCase();
 
-    const detectedLanguage = (
-      Object.entries(LANGUAGE_PROFILES) as [SourceLanguage, LanguageProfile][]
-    ).find(([, profile]) => profile.sourceFileExtensions.includes(extension));
+    const detectedLanguage = languageByExtension.get(extension);
     if (detectedLanguage) {
-      detectedLanguages.add(detectedLanguage[0]);
+      detectedLanguages.add(detectedLanguage);
     }
   }
 
@@ -528,7 +534,7 @@ export async function persistDetectedSourceExtensions(
     await settings.update(
       "sourceFileExtensions",
       mergedExtensions,
-      getWorkspaceConfigurationTarget(),
+      getWorkspaceConfigTarget(),
     );
   }
 
@@ -646,5 +652,5 @@ export async function updateSourceRoots(
 
   await vscode.workspace
     .getConfiguration("source-doc-watcher", folder.uri)
-    .update("sourceRoots", roots, getWorkspaceConfigurationTarget());
+    .update("sourceRoots", roots, getWorkspaceConfigTarget());
 }

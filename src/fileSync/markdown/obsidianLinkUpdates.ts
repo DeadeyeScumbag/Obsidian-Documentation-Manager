@@ -6,9 +6,9 @@ import { getErrorMessage } from "../../errorMessage";
 import { isMissingPathError } from "../errorHandling/checks";
 import { updateFile } from "../fileSystem";
 import { markInternalWrite } from "../scheduling";
-import { DocumentationChangedError, guardDocumentation } from "./documentGuard";
+import { DocChangedError, guardDoc } from "./documentGuard";
 import {
-  linkTargetsDocument,
+  linkTargetsDoc,
   matchingTargets,
   obsidianAliases,
   obsidianLinks,
@@ -35,12 +35,12 @@ const parsedLinks = new Map<
 >();
 let parsedLinksRoot: string | undefined;
 
-function mayReferenceDocument(
+function mayReferenceDoc(
   content: string,
-  documentPath: string,
+  docPath: string,
   aliases: readonly string[],
 ): boolean {
-  const names = [path.basename(documentPath).replace(/\.md$/i, ""), ...aliases]
+  const names = [path.basename(docPath).replace(/\.md$/i, ""), ...aliases]
     .map((name) => name.toLowerCase());
   const lower = content.toLowerCase();
   if (names.some((name) => lower.includes(name))) return true;
@@ -185,8 +185,8 @@ export async function prepareObsidianLinkUpdates(
     const content =
       file === documentPath ? updated : await fs.readFile(file, "utf8");
     const open = vscode.workspace.textDocuments.find(
-      (document) =>
-        document.uri.scheme === "file" && document.uri.fsPath === file,
+      (doc) =>
+        doc.uri.scheme === "file" && doc.uri.fsPath === file,
     );
     const inputs =
       open?.isDirty && file !== documentPath
@@ -200,7 +200,7 @@ export async function prepareObsidianLinkUpdates(
       if (
         file !== documentPath &&
         cached?.content !== input &&
-        !mayReferenceDocument(input, documentPath, aliases)
+        !mayReferenceDoc(input, documentPath, aliases)
       )
         continue;
       const inputLinks =
@@ -213,16 +213,22 @@ export async function prepareObsidianLinkUpdates(
           /<!-- odm:function-bugs:[a-f0-9]{64} -->[\s\S]*?<!-- \/odm:function-bugs -->/g,
         ),
       ];
+      // Links and generated blocks are ordered by their source offsets.
+      let blockIndex = 0;
       for (const link of inputLinks) {
+        while (
+          blockIndex < generatedBugBlocks.length &&
+          generatedBugBlocks[blockIndex].index + generatedBugBlocks[blockIndex][0].length < link.start
+        )
+          blockIndex++;
+        const block = generatedBugBlocks[blockIndex];
         if (
-          generatedBugBlocks.some(
-            (block) =>
-              link.start >= block.index &&
-              link.end <= block.index + block[0].length,
-          )
+          block &&
+          link.start >= block.index &&
+          link.end <= block.index + block[0].length
         )
           continue;
-        const destination = linkTargetsDocument(
+        const destination = linkTargetsDoc(
           link,
           file,
           documentPath,
@@ -246,7 +252,7 @@ export async function prepareObsidianLinkUpdates(
           continue;
         }
         if (open?.isDirty && file !== documentPath) {
-          throw new DocumentationChangedError(
+          throw new DocChangedError(
             `Save or review the linked Markdown document before syncing: ${file}`,
           );
         }
@@ -254,9 +260,9 @@ export async function prepareObsidianLinkUpdates(
         const group = affected.get(key) ?? [];
         group.push({ file, link });
         affected.set(key, group);
+        originals.set(file, content);
       }
     }
-    originals.set(file, content);
   }
 
   const replacements = new Map<
@@ -264,8 +270,9 @@ export async function prepareObsidianLinkUpdates(
     Array<{ link: ObsidianLink; target: ObsidianTarget }>
   >();
   const unresolved = new Set(ambiguous);
+  let candidates: ObsidianTarget[] | undefined;
   for (const links of affected.values()) {
-    const candidates = newTargets.filter(
+    candidates ??= newTargets.filter(
       (target) =>
         matchingTargets(
           target.kind === "block"
@@ -311,7 +318,7 @@ export async function prepareObsidianLinkUpdates(
       writes.push({
         path: file,
         content: replacement,
-        verify: guardDocumentation(file, content),
+        verify: guardDoc(file, content),
       });
     }
   }
@@ -322,7 +329,7 @@ export async function prepareObsidianLinkUpdates(
       workspace !== projectRoot ||
       templates !== templateRoot
     ) {
-      throw new DocumentationChangedError(
+      throw new DocChangedError(
         "The documentation workspace changed during link updates.",
       );
     }
@@ -330,7 +337,7 @@ export async function prepareObsidianLinkUpdates(
   };
   const verifyTarget = async () => {
     if ((await fs.readFile(documentPath, "utf8")) !== markdown) {
-      throw new DocumentationChangedError(
+      throw new DocChangedError(
         `The link target changed during sync: ${documentPath}`,
       );
     }
@@ -342,7 +349,7 @@ export async function prepareObsidianLinkUpdates(
           document.isDirty,
       )
     ) {
-      throw new DocumentationChangedError(
+      throw new DocChangedError(
         `The link target has unsaved changes: ${documentPath}`,
       );
     }

@@ -188,14 +188,17 @@ export function forcePendingFileEvent(targetPath: string): boolean {
  * @environment
  */
 export function getPendingFileEvents(): string[] {
-  const queued = [...queuedFileEvents]
-    .filter((event) => event.stats.isFile())
-    .map((event) => event.targetPath);
-  const queuedPaths = new Set(queued);
-  return [
-    ...queued,
-    ...[...deferredFileEvents].filter((file) => !queuedPaths.has(file)),
-  ];
+  const pending: string[] = [];
+  const queuedPaths = new Set<string>();
+  for (const event of queuedFileEvents) {
+    if (!event.stats.isFile()) continue;
+    pending.push(event.targetPath);
+    queuedPaths.add(event.targetPath);
+  }
+  for (const file of deferredFileEvents) {
+    if (!queuedPaths.has(file)) pending.push(file);
+  }
+  return pending;
 }
 
 /**

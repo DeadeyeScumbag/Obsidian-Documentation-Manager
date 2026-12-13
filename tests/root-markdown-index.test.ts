@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -25,13 +25,14 @@ vi.mock("../src/config", () => ({
   get templateRoot() {
     return state.templateRoot;
   },
-  get DOCUMENTATION_INDEX_MODE() {
+  get DOC_INDEX_MODE() {
     return state.indexMode;
   },
 }));
 
 vi.mock("../src/fileSync/paths", async () => {
   const { default: pathModule } = await import("node:path");
+  const { repExt } = await import("../src/fileSync/paths/mutations");
   return {
     getBaseName: (target: string) => pathModule.basename(target),
     getDocRelativePath: (sourceRoot: string) =>
@@ -47,6 +48,7 @@ vi.mock("../src/fileSync/paths", async () => {
       );
     },
     joinPath: (...parts: string[]) => pathModule.join(...parts),
+    repExt,
     resInRoot: async (root: string, relative: string) => {
       const resolved = pathModule.resolve(root, relative);
       const withinRoot = pathModule.relative(root, resolved);
@@ -68,14 +70,14 @@ vi.mock("../src/fileSync/fileSystem", async () => {
   const pathModule = await import("node:path");
   const { repExt } = await import("../src/fileSync/paths/mutations");
   return {
-    readDir: async (target: string) => {
+    readDir: vi.fn(async (target: string) => {
       try {
         return await fs.readdir(target, { withFileTypes: true });
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
         throw error;
       }
-    },
+    }),
     fsStat: async (target: string) => {
       try {
         return await fs.stat(target);
@@ -125,8 +127,8 @@ vi.mock("../src/fileSync/errorHandling", () => ({
     error.code === "ENOENT" || error.code === "ENOTDIR",
 }));
 
-import { refreshDocumentationRootIndexes } from "../src/fileSync/markdown/rootIndex";
-import { readFile as readManagedFile } from "../src/fileSync/fileSystem";
+import { refreshDocRootIndexes } from "../src/fileSync/markdown/rootIndex";
+import { readDir as readManagedDirectory, readFile as readManagedFile } from "../src/fileSync/fileSystem";
 
 let workspace: string;
 
@@ -167,9 +169,9 @@ describe("documentation root indexes", () => {
       return content;
     });
 
-    const first = refreshDocumentationRootIndexes();
+    const first = refreshDocRootIndexes();
     await reading;
-    const second = refreshDocumentationRootIndexes();
+    const second = refreshDocRootIndexes();
     await new Promise<void>((resolve) => setImmediate(resolve));
     const readsBeforeRelease = vi.mocked(readManagedFile).mock.calls.length;
     release();
@@ -187,12 +189,12 @@ describe("documentation root indexes", () => {
       await rm(file);
       throw Object.assign(new Error("File removed"), { code: "ENOENT" });
     });
-    await expect(refreshDocumentationRootIndexes()).resolves.toBeUndefined();
+    await expect(refreshDocRootIndexes()).resolves.toBeUndefined();
 
     const error = Object.assign(new Error("Permission denied"), { code: "EACCES" });
     vi.mocked(readManagedFile).mockRejectedValueOnce(error);
-    await expect(refreshDocumentationRootIndexes()).rejects.toBe(error);
-    await expect(refreshDocumentationRootIndexes()).resolves.toBeUndefined();
+    await expect(refreshDocRootIndexes()).rejects.toBe(error);
+    await expect(refreshDocRootIndexes()).resolves.toBeUndefined();
   });
 
   it("retains user notes in obsolete indexes and includes root entries", async () => {
@@ -209,7 +211,7 @@ describe("documentation root indexes", () => {
       "<!-- ODM root index:end:src -->",
       "",
     ].join("\n"));
-    await refreshDocumentationRootIndexes();
+    await refreshDocRootIndexes();
     const index = await readFile(path.join(state.docRoot, "projectIndex.md"), "utf8");
     expect(index).toContain("[extension](extension.md)");
     expect(index).toContain("[File](src/File.md)");
@@ -225,7 +227,7 @@ describe("documentation root indexes", () => {
     await writeFile(path.join(state.docRoot, "src", "nested", "A note.md"), "");
     await writeFile(path.join(state.docRoot, "src", "nested", "skip.txt"), "");
 
-    await refreshDocumentationRootIndexes();
+    await refreshDocRootIndexes();
 
     const index = await readFile(path.join(state.docRoot, "projectIndex.md"), "utf8");
     expect(index).toContain(`# ${path.basename(workspace)}`);
@@ -236,6 +238,32 @@ describe("documentation root indexes", () => {
     expect(index).not.toContain("skip");
   });
 
+  it("indexes a nested directory larger than the array argument limit", async () => {
+    const directory = path.join(state.docRoot, "src", "nested");
+    await writeFile(path.join(directory, "sample.md"), "");
+    const [template] = await readdir(directory, { withFileTypes: true });
+    const entries = Array.from({ length: 130_000 }, (_, index) => {
+      const entry: typeof template = Object.create(template);
+      entry.name = `note-${index}.md`;
+      return entry;
+    });
+    const readDirectory = vi.mocked(readManagedDirectory);
+    const original = readDirectory.getMockImplementation();
+    if (!original) throw new Error("Missing directory reader");
+    readDirectory.mockImplementation(async (target, options) =>
+      target === directory ? entries : original(target, options),
+    );
+    try {
+      await refreshDocRootIndexes();
+      const index = await readFile(path.join(state.docRoot, "projectIndex.md"), "utf8");
+      expect((index.match(/^- \[/gm) ?? [])).toHaveLength(entries.length);
+      expect(index).toContain("[note-0](src/nested/note-0.md)");
+      expect(index).toContain("[note-129999](src/nested/note-129999.md)");
+    } finally {
+      readDirectory.mockImplementation(original);
+    }
+  }, 30_000);
+
   it("combines all configured source roots in one index", async () => {
     const mobileRoot = path.join(workspace, "mobile");
     state.sourceRoots.push(mobileRoot);
@@ -243,7 +271,7 @@ describe("documentation root indexes", () => {
     await mkdir(path.join(state.docRoot, "mobile"));
     await writeFile(path.join(state.docRoot, "mobile", "Screen.md"), "");
 
-    await refreshDocumentationRootIndexes();
+    await refreshDocRootIndexes();
 
     await expect(
       readFile(path.join(state.docRoot, "projectIndex.md"), "utf8"),
@@ -256,7 +284,7 @@ describe("documentation root indexes", () => {
   it("refreshes links after file changes and preserves text outside the generated section", async () => {
     const document = path.join(state.docRoot, "src", "First.md");
     await writeFile(document, "");
-    await refreshDocumentationRootIndexes();
+    await refreshDocRootIndexes();
 
     const indexPath = path.join(state.docRoot, "projectIndex.md");
     await writeFile(
@@ -265,7 +293,7 @@ describe("documentation root indexes", () => {
     );
     await rm(document);
     await writeFile(path.join(state.docRoot, "src", "Second.md"), "");
-    await refreshDocumentationRootIndexes();
+    await refreshDocRootIndexes();
 
     const index = await readFile(indexPath, "utf8");
     expect(index).not.toContain("[First]");
@@ -277,7 +305,7 @@ describe("documentation root indexes", () => {
     const existing = path.join(state.docRoot, "projectIndex.md");
     await writeFile(existing, "# My document\n");
 
-    await expect(refreshDocumentationRootIndexes()).rejects.toThrow(
+    await expect(refreshDocRootIndexes()).rejects.toThrow(
       "already contains a file not generated by ODM",
     );
     await expect(readFile(existing, "utf8")).resolves.toBe("# My document\n");
@@ -301,7 +329,7 @@ describe("documentation root indexes", () => {
       "",
     );
 
-    await refreshDocumentationRootIndexes();
+    await refreshDocRootIndexes();
 
     await expect(
       readFile(path.join(state.docRoot, "projectIndex.md"), "utf8"),
@@ -315,7 +343,7 @@ describe("documentation root indexes", () => {
   });
 
   it("removes an obsolete generated index but retains user-authored text", async () => {
-    await refreshDocumentationRootIndexes();
+    await refreshDocRootIndexes();
     const indexPath = path.join(state.docRoot, "projectIndex.md");
     await writeFile(
       indexPath,
@@ -323,7 +351,7 @@ describe("documentation root indexes", () => {
     );
     state.sourceRoots = [];
 
-    await refreshDocumentationRootIndexes();
+    await refreshDocRootIndexes();
 
     const retired = await readFile(indexPath, "utf8");
     expect(retired).toContain("Keep this note.");
@@ -331,11 +359,11 @@ describe("documentation root indexes", () => {
   });
 
   it("deletes an obsolete index when it has no user-authored text", async () => {
-    await refreshDocumentationRootIndexes();
+    await refreshDocRootIndexes();
     const indexPath = path.join(state.docRoot, "projectIndex.md");
     state.sourceRoots = [];
 
-    await refreshDocumentationRootIndexes();
+    await refreshDocRootIndexes();
 
     await expect(readFile(indexPath, "utf8")).rejects.toMatchObject({
       code: "ENOENT",
@@ -355,7 +383,7 @@ describe("documentation root indexes", () => {
     await writeFile(path.join(state.docRoot, "src", "First.md"), "");
     await writeFile(path.join(state.docRoot, "apps", "web", "Page.md"), "");
 
-    await refreshDocumentationRootIndexes();
+    await refreshDocRootIndexes();
 
     const sourceIndex = await readFile(path.join(state.docRoot, "src.md"), "utf8");
     expect(sourceIndex).toContain("# src");
@@ -374,7 +402,7 @@ describe("documentation root indexes", () => {
   it("switches index modes in both directions while preserving user notes", async () => {
     state.indexMode = "per-root";
     await writeFile(path.join(state.docRoot, "src", "First.md"), "");
-    await refreshDocumentationRootIndexes();
+    await refreshDocRootIndexes();
     const sourceIndex = path.join(state.docRoot, "src.md");
     const projectIndex = path.join(state.docRoot, "projectIndex.md");
     await expect(readFile(projectIndex, "utf8"))
@@ -382,13 +410,13 @@ describe("documentation root indexes", () => {
     await writeFile(sourceIndex, `${await readFile(sourceIndex, "utf8")}Root notes.\n`);
 
     state.indexMode = "project";
-    await refreshDocumentationRootIndexes();
+    await refreshDocRootIndexes();
     expect(await readFile(sourceIndex, "utf8")).toContain("Root notes.");
     expect(await readFile(sourceIndex, "utf8")).not.toContain("[First]");
     await writeFile(projectIndex, `${await readFile(projectIndex, "utf8")}Project notes.\n`);
 
     state.indexMode = "per-root";
-    await refreshDocumentationRootIndexes();
+    await refreshDocRootIndexes();
     const restored = await readFile(sourceIndex, "utf8");
     expect(restored).toContain("[First](src/First.md)");
     expect(restored).toContain("Root notes.");
@@ -396,7 +424,7 @@ describe("documentation root indexes", () => {
     expect(await readFile(projectIndex, "utf8")).not.toContain("[First]");
 
     state.indexMode = "project";
-    await refreshDocumentationRootIndexes();
+    await refreshDocRootIndexes();
     const project = await readFile(projectIndex, "utf8");
     expect(project).toContain("[First](src/First.md)");
     expect(project).toContain("Project notes.");
@@ -410,7 +438,7 @@ describe("documentation root indexes", () => {
     state.sourceRoots = [first, second];
     state.documentationPaths = new Map([[first, "apps/web"], [second, "apps-web"]]);
 
-    await expect(refreshDocumentationRootIndexes()).rejects.toThrow("index names collide");
+    await expect(refreshDocRootIndexes()).rejects.toThrow("index names collide");
     await expect(readFile(path.join(state.docRoot, "apps-web.md"), "utf8"))
       .rejects.toMatchObject({ code: "ENOENT" });
   });
@@ -422,7 +450,7 @@ describe("documentation root indexes", () => {
       return readFile(file, "utf8");
     });
 
-    await expect(refreshDocumentationRootIndexes()).rejects.toThrow(
+    await expect(refreshDocRootIndexes()).rejects.toThrow(
       "changed during documentation index refresh",
     );
     await expect(readFile(path.join(state.docRoot, "projectIndex.md"), "utf8"))

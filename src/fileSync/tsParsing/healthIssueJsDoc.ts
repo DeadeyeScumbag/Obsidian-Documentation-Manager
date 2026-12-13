@@ -6,10 +6,10 @@ import {
   getFunctionAtOffset,
   getFunctionJsDocDeclaration,
   getFunctionJsDocs,
-  getJsDocParameterName,
+  getJsDocParamName,
 } from "./functionDeclarations";
 import {
-  getParameterDescriptionChecks,
+  getParamDescriptionChecks,
   hasReturnDescription,
 } from "./jsDocHealth";
 
@@ -55,7 +55,7 @@ export function resolveJsDocFindingEdit(
         "The JSDoc description changed. Refresh the health report.",
       );
   } else if (target.field === "parameter") {
-    const check = getParameterDescriptionChecks(node).find(
+    const check = getParamDescriptionChecks(node).find(
       (item) => item.name === target.parameterName,
     );
     if (!check || check.passed)
@@ -64,7 +64,7 @@ export function resolveJsDocFindingEdit(
       );
     const tags = docs
       .flatMap((doc) => doc.getDescendantsOfKind(SyntaxKind.JSDocParameterTag))
-      .filter((item) => getJsDocParameterName(item) === target.parameterName);
+      .filter((item) => getJsDocParamName(item) === target.parameterName);
     if (tags.length > 1)
       throw new Error("The JSDoc parameter tags are ambiguous.");
     tag = tags[0];

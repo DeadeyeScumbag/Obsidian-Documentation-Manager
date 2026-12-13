@@ -117,7 +117,8 @@ export function isSupportedExt(ext: string): boolean {
  * @environment Needs review. Observed imports: `../../config`.
  */
 export function isSrcFileType(fileName: string): fileName is FileName {
-  return SOURCE_FILE_EXTENSIONS.entries().some(([, extension]) =>
-    fileName.endsWith(extension),
-  );
+  for (const extension of SOURCE_FILE_EXTENSIONS) {
+    if (fileName.endsWith(extension)) return true;
+  }
+  return false;
 }

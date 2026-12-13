@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import * as templateSections from "../src/fileSync/markdown/templateSections";
 import {
-  linkTargetsDocument,
+  linkTargetsDoc,
   matchingTargets,
   obsidianAliases,
   obsidianLinks,
@@ -9,6 +10,24 @@ import {
 } from "../src/fileSync/markdown/obsidianLinks";
 
 describe("Obsidian links", () => {
+  it("only scans for block targets when the document body contains a caret", () => {
+    const mask = vi.spyOn(templateSections, "maskMarkdownExamples");
+    try {
+      expect(obsidianTargets("---\ntitle: ^hidden\n---\n# Heading\n")).toEqual([
+        { kind: "heading", parts: ["Heading"] },
+      ]);
+      expect(mask).not.toHaveBeenCalled();
+
+      expect(obsidianTargets("# Heading\n```\nText ^example\n```\nText ^real\n")).toEqual([
+        { kind: "heading", parts: ["Heading"] },
+        { kind: "block", parts: ["real"] },
+      ]);
+      expect(mask).toHaveBeenCalledOnce();
+    } finally {
+      mask.mockRestore();
+    }
+  });
+
   it("finds heading and block targets outside comments, code and frontmatter", () => {
     const markdown = [
       "---",
@@ -49,6 +68,20 @@ describe("Obsidian links", () => {
     const listed = obsidianTargets("- First\n\tSecond\n\t---\n");
     expect(matchingTargets("First\n\tSecond", quoted)).toEqual(quoted);
     expect(matchingTargets("First\n\tSecond", listed)).toEqual(listed);
+  });
+
+  it("skips anchor-link parsing when a link opener or anchor delimiter is absent", () => {
+    const mask = vi.spyOn(templateSections, "maskMarkdownExamples");
+    try {
+      expect(obsidianLinks("# Heading\n<https://example.com/#anchor>")).toEqual([]);
+      expect(obsidianLinks("[[Note]] [Link](Note.md) [encoded](Note%23anchor)")).toEqual([]);
+      expect(mask).not.toHaveBeenCalled();
+
+      expect(obsidianLinks("`[[#example]]`\n[[Note#real]]").map((link) => link.anchor)).toEqual(["real"]);
+      expect(mask).toHaveBeenCalledOnce();
+    } finally {
+      mask.mockRestore();
+    }
   });
 
   it("finds real links but not examples, preserving aliases and encoded destinations", () => {
@@ -96,10 +129,10 @@ describe("Obsidian links", () => {
     const aliases = obsidianAliases("---\naliases: [Alias]\n---\n# Old\n");
     expect(
       links.map((link) =>
-        linkTargetsDocument(link, source, target, "/vault", aliases),
+        linkTargetsDoc(link, source, target, "/vault", aliases),
       ),
     ).toEqual(["no", "ambiguous", "yes", "yes", "ambiguous"]);
-    expect(linkTargetsDocument(links[0], target, target, undefined)).toBe(
+    expect(linkTargetsDoc(links[0], target, target, undefined)).toBe(
       "yes",
     );
   });

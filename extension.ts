@@ -12,7 +12,7 @@ import {
   initializeDefaultTemplates,
 } from "./src/commands/defaultTemplates";
 import { getErrorMessage } from "./src/errorMessage";
-import { initializeDocumentBackups } from "./src/fileSync/markdown/documentBackups";
+import { initializeDocBackups } from "./src/fileSync/markdown/documentBackups";
 import { initializeGitHubBugIssues, refreshGitHubBugIssues } from "./src/fileSync/markdown/githubBugIssues";
 
 const COMMENT_PATTERN = /\/\/[^\r\n]*|\/\*[\s\S]*?\*\//g;
@@ -29,7 +29,7 @@ let saveSyncState: (() => Promise<void>) | undefined;
  * @param document The source document to inspect.
  * @returns The document links.
  */
-function createDocumentLinks(
+function createDocLinks(
   document: vscode.TextDocument,
 ): vscode.DocumentLink[] {
   const links: vscode.DocumentLink[] = [];
@@ -67,7 +67,7 @@ function createDocumentLinks(
 export async function activate(
   context: vscode.ExtensionContext,
 ): Promise<void> {
-  initializeDocumentBackups(context.workspaceState);
+  initializeDocBackups(context.workspaceState);
   const started = performance.now();
   const profile = (phase: string) => {
     if (context.extensionMode === vscode.ExtensionMode.Development) {
@@ -80,13 +80,13 @@ export async function activate(
   let workspaceReady: Promise<void> | undefined;
   let analyzingSchedulerDefaults = false;
   let applyingSchedulerDefaults = false;
-  const deferredConfigurationChanges: vscode.ConfigurationChangeEvent[] = [];
+  const deferredConfigChanges: vscode.ConfigurationChangeEvent[] = [];
   let settingsTabActive = false;
-  let pendingDocumentPropertiesSync = false;
-  let configurationWork: Promise<void> = Promise.resolve();
+  let pendingDocPropertiesSync = false;
+  let configWork: Promise<void> = Promise.resolve();
   let propertiesSync: Promise<boolean> | undefined;
   let dashboardProvider:
-    | import("./src/views/documentationPanel").DocumentationPanelProvider
+    | import("./src/views/documentationPanel").DocPanelProvider
     | undefined;
   let schedulerOutput: vscode.OutputChannel | undefined;
   const defaultTemplatePath = path.join(
@@ -140,7 +140,7 @@ export async function activate(
     }
     return runtime;
   };
-  const configurationGroups: {
+  const configGroups: {
     title: string;
     properties: Record<string, unknown>;
   }[] = context.extension.packageJSON.contributes.configuration;
@@ -171,38 +171,39 @@ export async function activate(
       }
     }),
   );
-  const documentPropertyKeys = Object.keys(
-    configurationGroups.find((group) => group.title === "Document Properties")
+  const docPropertyKeys = Object.keys(
+    configGroups.find((group) => group.title === "Document Properties")
       ?.properties ?? {},
   );
-  const otherSettingKeys = configurationGroups
+  const otherSettingKeys = configGroups
     .filter((group) => group.title !== "Document Properties")
     .flatMap((group) => Object.keys(group.properties));
-  const handleConfigurationChange = (
+  const handleConfigChange = (
     event: vscode.ConfigurationChangeEvent,
   ) => {
     if (applyingSchedulerDefaults) {
-      deferredConfigurationChanges.push(event);
+      deferredConfigChanges.push(event);
       return;
     }
     if (!event.affectsConfiguration("source-doc-watcher")) return;
     if (!vscode.workspace.workspaceFolders?.length) return;
-    const documentPropertiesChanged = documentPropertyKeys.some((key) =>
+    const docPropertiesChanged = docPropertyKeys.some((key) =>
       event.affectsConfiguration(key),
     );
-    const deferProperties = settingsTabActive && documentPropertiesChanged;
+    const deferProperties = settingsTabActive && docPropertiesChanged;
     const otherSettingsChanged = otherSettingKeys.some((key) =>
       event.affectsConfiguration(key),
     );
     const resource = vscode.window.activeTextEditor?.document.uri;
-    if (deferProperties) pendingDocumentPropertiesSync = true;
-    configurationWork = configurationWork
+    if (deferProperties) pendingDocPropertiesSync = true;
+    configWork = configWork
       .then(() => getRuntime())
       .then(async (runtime) => {
         if (deferProperties) {
-          await runtime.commands.takeSyncSnapshot(
+          await runtime.commands.invalidateSyncSnapshot(
             context.workspaceState,
             runtime.config.projectRoot,
+            context.storageUri,
           );
         }
         const includeWhereUsedChanged = event.affectsConfiguration(
@@ -211,14 +212,14 @@ export async function activate(
         const sourceRootsChanged = event.affectsConfiguration(
           "source-doc-watcher.sourceRoots",
         );
-        const documentationPathsChanged =
+        const docPathsChanged =
           event.affectsConfiguration("source-doc-watcher.docRoot") ||
           event.affectsConfiguration("source-doc-watcher.templateRoot");
 
         try {
           if (deferProperties && !otherSettingsChanged) {
-            runtime.config.reloadDocumentPropertyConstants(resource);
-            await runtime.commands.deferDocumentPropertiesSync();
+            runtime.config.reloadDocPropertyConstants(resource);
+            await runtime.commands.deferDocPropertiesSync();
             return;
           }
           if (sourceRootsChanged) {
@@ -238,19 +239,20 @@ export async function activate(
         } else {
           await runtime.watchers.refreshSourceDetection(resource);
         }
-        if (documentationPathsChanged) {
-          await runtime.watchers.reconfigureDocumentationWatcher();
+        if (docPathsChanged) {
+          await runtime.watchers.reconfigureDocWatcher();
         }
         if (deferProperties) {
-          await runtime.commands.deferDocumentPropertiesSync();
+          await runtime.commands.deferDocPropertiesSync();
           if (!otherSettingsChanged) return;
         }
-        const count = await runtime.commands.syncAllDocumentation();
+        const count = await runtime.commands.syncAllDoc();
+        if (count === 0) return;
         if (includeWhereUsedChanged) {
           void vscode.window.showInformationMessage(
             `Queued ${count} source files to apply the whereUsed setting.`,
           );
-        } else if (sourceRootsChanged || documentationPathsChanged) {
+        } else if (sourceRootsChanged || docPathsChanged) {
           void vscode.window.showInformationMessage(
             `Queued ${count} source files after watcher paths changed.`,
           );
@@ -270,27 +272,27 @@ export async function activate(
         );
       });
   };
-  const flushDocumentPropertiesSync = (): Promise<boolean> => {
+  const flushDocPropertiesSync = (): Promise<boolean> => {
     if (propertiesSync) return propertiesSync;
     const request = (async () => {
       let flushed = false;
       do {
         let work: Promise<void>;
         do {
-          work = configurationWork;
+          work = configWork;
           await work;
-        } while (work !== configurationWork);
-        if (!pendingDocumentPropertiesSync) return flushed;
+        } while (work !== configWork);
+        if (!pendingDocPropertiesSync) return flushed;
         const runtime = await getRuntime();
-        pendingDocumentPropertiesSync = false;
+        pendingDocPropertiesSync = false;
         runtime.scheduling.setDeferredFileEvents([]);
         try {
-          await runtime.commands.syncAllDocumentation();
+          await runtime.commands.syncAllDoc();
           flushed = true;
         } catch (error) {
-          pendingDocumentPropertiesSync = true;
+          pendingDocPropertiesSync = true;
           try {
-            await runtime.commands.deferDocumentPropertiesSync();
+            await runtime.commands.deferDocPropertiesSync();
           } catch (queueError) {
             console.error(
               "Failed to restore pending document property syncs:",
@@ -315,12 +317,13 @@ export async function activate(
         context.extensionUri,
         async () => {
           const runtime = await getRuntime();
-          dashboardProvider = new runtime.views.DocumentationPanelProvider(
+          dashboardProvider = new runtime.views.DocPanelProvider(
             context.extension.packageJSON.contributes.configuration,
             context.extensionUri,
             profile,
             context.workspaceState,
             context.extension.packageJSON.version,
+            context.storageUri,
           );
           return dashboardProvider;
         },
@@ -342,7 +345,7 @@ export async function activate(
       "source-doc-watcher.dashboardTabChanged",
       async (settingsActive: boolean) => {
         settingsTabActive = settingsActive;
-        if (!settingsActive) await flushDocumentPropertiesSync();
+        if (!settingsActive) await flushDocPropertiesSync();
       },
     ),
     vscode.commands.registerCommand(
@@ -437,9 +440,9 @@ export async function activate(
             );
           } finally {
             applyingSchedulerDefaults = false;
-            const events = deferredConfigurationChanges.splice(0);
+            const events = deferredConfigChanges.splice(0);
             if (events.length) {
-              handleConfigurationChange({
+              handleConfigChange({
                 affectsConfiguration: (section, scope) =>
                   events.some((event) =>
                     event.affectsConfiguration(section, scope),
@@ -476,26 +479,26 @@ export async function activate(
       },
     ),
     vscode.languages.registerDocumentLinkProvider(LANGUAGE_SELECTORS, {
-      provideDocumentLinks: createDocumentLinks,
+      provideDocumentLinks: createDocLinks,
     }),
     vscode.commands.registerCommand(
       "source-doc-watcher.syncComponentDocumentation",
       async (componentType: string) => {
         const { commands } = await getRuntime();
-        return commands.syncDocumentationForComponentType(componentType);
+        return commands.syncDocForComponentType(componentType);
       },
     ),
     vscode.commands.registerCommand(
       "source-doc-watcher.openPropEditor",
       async (markdownPath?: string) => {
         const { commands, editorFeatures } = await getRuntime();
-        const activeDocument = vscode.window.activeTextEditor?.document;
+        const activeDoc = vscode.window.activeTextEditor?.document;
         const pairedPath =
           markdownPath ??
-          (activeDocument &&
-          (activeDocument.languageId === "typescript" ||
-            activeDocument.languageId === "typescriptreact")
-            ? editorFeatures.getPairedMarkdownPath(activeDocument)
+          (activeDoc &&
+          (activeDoc.languageId === "typescript" ||
+            activeDoc.languageId === "typescriptreact")
+            ? editorFeatures.getPairedMarkdownPath(activeDoc)
             : undefined);
         if (!pairedPath) {
           void vscode.window.showErrorMessage(
@@ -504,11 +507,11 @@ export async function activate(
           return;
         }
         const sourcePath =
-          activeDocument &&
-          (activeDocument.languageId === "typescript" ||
-            activeDocument.languageId === "typescriptreact") &&
-          editorFeatures.getPairedMarkdownPath(activeDocument) === pairedPath
-            ? activeDocument.uri.fsPath
+          activeDoc &&
+          (activeDoc.languageId === "typescript" ||
+            activeDoc.languageId === "typescriptreact") &&
+          editorFeatures.getPairedMarkdownPath(activeDoc) === pairedPath
+            ? activeDoc.uri.fsPath
             : undefined;
         return commands.openPropsEditor(pairedPath, sourcePath);
       },
@@ -518,7 +521,7 @@ export async function activate(
       async () => {
         try {
           await getRuntime();
-          const { auditDocumentation } =
+          const { auditDoc: auditDocumentation } =
             await import("./src/commands/documentationHealth");
           await auditDocumentation();
         } catch (error) {
@@ -593,8 +596,8 @@ export async function activate(
     ),
     vscode.commands.registerCommand("source-doc-watcher.sync", async () => {
       const { commands } = await getRuntime();
-      const document = vscode.window.activeTextEditor?.document;
-      if (!document) {
+      const doc = vscode.window.activeTextEditor?.document;
+      if (!doc) {
         void vscode.window.showErrorMessage(
           "Open a source file to generate or update its documentation.",
         );
@@ -602,7 +605,7 @@ export async function activate(
       }
 
       try {
-        const relativePath = await commands.syncFileDocumentation(document);
+        const relativePath = await commands.syncFileDoc(doc);
         void vscode.window.showInformationMessage(
           `Queued documentation sync for ${relativePath}.`,
         );
@@ -699,7 +702,7 @@ export async function activate(
           }),
       );
     }),
-    vscode.workspace.onDidChangeConfiguration(handleConfigurationChange),
+    vscode.workspace.onDidChangeConfiguration(handleConfigChange),
   );
   profile("dashboard provider registered");
 
@@ -726,8 +729,8 @@ export async function activate(
           context,
           runtime,
           initializeTemplates,
-          flushDocumentPropertiesSync,
-          () => pendingDocumentPropertiesSync,
+          flushDocPropertiesSync,
+          () => pendingDocPropertiesSync,
           async () => {
             settingsTabActive = false;
             await dashboardProvider?.waitForPendingSaves();
@@ -812,10 +815,12 @@ async function runFullSync(
   if (!vscode.workspace.workspaceFolders?.length) return;
   try {
     const { commands } = await getRuntime();
-    const count = await commands.syncAllDocumentation(true);
-    void vscode.window.showInformationMessage(
-      `Queued ${count} source files for documentation sync.`,
-    );
+    const count = await commands.syncAllDoc(true);
+    if (count > 0) {
+      void vscode.window.showInformationMessage(
+        `Queued ${count} source files for documentation sync.`,
+      );
+    }
   } catch (error) {
     console.error("Failed to queue full documentation sync:", error);
     void vscode.window.showErrorMessage(
@@ -830,7 +835,7 @@ async function runFullSync(
  * @param runtime The loaded extension runtime.
  * @param initializeTemplates Initializes workspace templates.
  * @param flushDocumentPropertiesSync Flushes pending property synchronization.
- * @param isDocumentPropertiesSyncPending Checks for deferred property synchronization.
+ * @param isDocPropertiesSyncPending Checks for deferred property synchronization.
  * @param waitForDashboardSaves Waits for pending dashboard saves.
  * @returns A promise that resolves after runtime initialization.
  */
@@ -841,7 +846,7 @@ async function initializeRuntime(
     runtime: Awaited<ReturnType<typeof loadRuntime>>,
   ) => Promise<void>,
   flushDocumentPropertiesSync: () => Promise<boolean>,
-  isDocumentPropertiesSyncPending: () => boolean,
+  isDocPropertiesSyncPending: () => boolean,
   waitForDashboardSaves: () => Promise<void>,
 ): Promise<void> {
   context.subscriptions.push(
@@ -861,6 +866,7 @@ async function initializeRuntime(
       snapshot = await runtime.commands.takeSyncSnapshot(
         context.workspaceState,
         root,
+        context.storageUri,
       );
     } catch (error) {
       snapshotAvailable = false;
@@ -877,21 +883,21 @@ async function initializeRuntime(
     let checkpointUnsafe = false;
     runtime.scheduling.setBeforeFilesystemTask(async () => {
       if (!checkpointAvailable) return;
-      await runtime.commands.takeSyncSnapshot(context.workspaceState, root);
+      await runtime.commands.invalidateSyncSnapshot(context.workspaceState, root, context.storageUri);
       checkpointAvailable = false;
     });
 
     const writeCheckpoint = async () => {
       if (
         checkpointUnsafe ||
-        isDocumentPropertiesSyncPending() ||
+        isDocPropertiesSyncPending() ||
         !fingerprint ||
         root !== runtime.config.projectRoot ||
         fingerprint !==
           (await runtime.commands.getSyncFingerprint(
             context.extension.packageJSON.version,
           )) ||
-        isDocumentPropertiesSyncPending() ||
+        isDocPropertiesSyncPending() ||
         root !== runtime.config.projectRoot
       ) {
         return;
@@ -900,6 +906,7 @@ async function initializeRuntime(
         context.workspaceState,
         root,
         fingerprint,
+        context.storageUri,
       );
       checkpointAvailable = true;
     };
@@ -908,7 +915,7 @@ async function initializeRuntime(
         !checkpointEnabled ||
         checkpointQueued ||
         checkpointUnsafe ||
-        isDocumentPropertiesSyncPending() ||
+        isDocPropertiesSyncPending() ||
         !fingerprint ||
         !runtime.scheduling.isAcceptingEvents
       ) {
@@ -943,7 +950,7 @@ async function initializeRuntime(
       await import("./src/editorFeatures/jsDocDiagnostics");
     context.subscriptions.push(registerJsDocDiagnostics());
     await runtime.watchers.startSourceWatcher(context);
-    runtime.watchers.startDocumentationWatcher(context);
+    runtime.watchers.startDocWatcher(context);
     if (snapshotAvailable && root === runtime.config.projectRoot) {
       try {
         fingerprint = await runtime.commands.getSyncFingerprint(
@@ -958,15 +965,17 @@ async function initializeRuntime(
     }
 
     const initialSync = runtime.commands
-      .syncChangedDocumentation(
+      .syncChangedDoc(
         fingerprint && snapshot?.fingerprint === fingerprint
           ? snapshot
           : undefined,
       )
       .then((count) => {
-        void vscode.window.showInformationMessage(
-          `Queued ${count} source files for initial documentation sync.`,
-        );
+        if (count > 0) {
+          void vscode.window.showInformationMessage(
+            `Queued ${count} source files for initial documentation sync.`,
+          );
+        }
       })
       .catch((error: unknown) => {
         checkpointUnsafe = true;
@@ -1021,8 +1030,8 @@ async function initializeRuntime(
         runtime.reloadWorkspaceState(editor?.document.uri);
         await initializeTemplates(runtime);
         await runtime.watchers.reconfigureSourceWatcher();
-        await runtime.watchers.reconfigureDocumentationWatcher();
-        await runtime.commands.syncAllDocumentation();
+        await runtime.watchers.reconfigureDocWatcher();
+        await runtime.commands.syncAllDoc();
       })().catch((error: unknown) => {
         console.error(
           "Failed to switch documentation workspace folder:",
@@ -1073,7 +1082,7 @@ async function handleSourceRootRenames(
   runtime: Awaited<ReturnType<typeof loadRuntime>>,
 ): Promise<void> {
   const {
-    mapSourcePathToDocumentationPath,
+    mapSourcePathToDocPath: mapSourcePathToDocumentationPath,
     remapSourceRootsForDirectoryRename,
   } = await import("./src/fileSync/paths");
   const { rename } = await import("./src/fileSync/fileSystem");
@@ -1096,23 +1105,23 @@ async function handleSourceRootRenames(
     const newAbsoluteRoots = nextRoots.map((root) =>
       path.resolve(config.projectRoot, root),
     );
-    const documentationMoves = new Map<string, string>();
+    const docMoves = new Map<string, string>();
 
     for (let index = 0; index < config.srcRoots.length; index++) {
       if (config.srcRoots[index] === nextRoots[index]) continue;
 
-      const oldDocumentationPath = mapSourcePathToDocumentationPath(
+      const oldDocPath = mapSourcePathToDocumentationPath(
         config.srcRoots[index],
         config.projectRoot,
         oldAbsoluteRoots,
       );
-      const newDocumentationPath = mapSourcePathToDocumentationPath(
+      const newDocPath = mapSourcePathToDocumentationPath(
         nextRoots[index],
         config.projectRoot,
         newAbsoluteRoots,
       );
-      if (oldDocumentationPath !== newDocumentationPath) {
-        documentationMoves.set(oldDocumentationPath, newDocumentationPath);
+      if (oldDocPath !== newDocPath) {
+        docMoves.set(oldDocPath, newDocPath);
       }
     }
 
@@ -1145,7 +1154,7 @@ async function handleSourceRootRenames(
       frameworksChanged = true;
     }
 
-    for (const [oldPath, newPath] of documentationMoves) {
+    for (const [oldPath, newPath] of docMoves) {
       await rename(
         path.resolve(config.projectRoot, config.docRoot),
         oldPath,

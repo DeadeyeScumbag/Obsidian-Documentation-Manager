@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import * as vscode from "vscode";
 import { isMissingPathError } from "../errorHandling/checks";
 
-export class DocumentationChangedError extends Error {}
+export class DocChangedError extends Error {}
 
 /**
  * Guards a Markdown document against editor or disk changes during sync.
@@ -11,46 +11,46 @@ export class DocumentationChangedError extends Error {}
  * @returns An asynchronous verification function to call before writing.
  * @environment Needs review. Observed imports: `vscode`, `node:fs/promises`, `../errorHandling/checks`.
  */
-export function guardDocumentation(
+export function guardDoc(
   path: string,
   original: string,
 ): () => Promise<void> {
-  const findDocument = () =>
+  const findDoc = () =>
     vscode.workspace.textDocuments.find(
       (document) =>
         document.uri.scheme === "file" && document.uri.fsPath === path,
     );
-  const document = findDocument();
-  const version = document?.version;
-  const checkDocument = () => {
-    const current = findDocument();
+  const doc = findDoc();
+  const version = doc?.version;
+  const checkDoc = () => {
+    const current = findDoc();
     if (
       current?.isDirty ||
       (current && current.getText() !== original) ||
-      (current === document && current?.version !== version)
+      (current === doc && current?.version !== version)
     ) {
-      throw new DocumentationChangedError(
+      throw new DocChangedError(
         `Save or review the changed Markdown document before syncing: ${path}`,
       );
     }
   };
-  checkDocument();
+  checkDoc();
   return async () => {
-    checkDocument();
+    checkDoc();
     let current: string;
     try {
       current = await fs.readFile(path, "utf8");
     } catch (error) {
       if (!isMissingPathError(error)) throw error;
-      throw new DocumentationChangedError(
+      throw new DocChangedError(
         `The Markdown document disappeared during sync: ${path}`,
       );
     }
     if (current !== original) {
-      throw new DocumentationChangedError(
+      throw new DocChangedError(
         `The Markdown document changed during sync: ${path}`,
       );
     }
-    checkDocument();
+    checkDoc();
   };
 }

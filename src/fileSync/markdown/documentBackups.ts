@@ -11,7 +11,7 @@ function backupKey(filePath: string): string {
  * @param workspaceStorage
  * @environment
  */
-export function initializeDocumentBackups(
+export function initializeDocBackups(
   workspaceStorage: vscode.Memento,
 ): void {
   storage = workspaceStorage;
@@ -24,7 +24,7 @@ export function initializeDocumentBackups(
  * @returns
  * @environment
  */
-export function getDocumentBackup(
+export function getDocBackup(
   workspaceStorage: vscode.Memento,
   filePath: string,
 ): string | undefined {
@@ -41,7 +41,7 @@ export function getDocumentBackup(
  * @returns
  * @environment
  */
-export async function saveDocumentBackup(
+export async function saveDocBackup(
   filePath: string,
   content: string,
 ): Promise<void> {

@@ -50,7 +50,7 @@ vi.mock("../src/fileSync/markdown/templateConflictPrompt", () => ({
   chooseTemplateSections: mocks.chooseTemplateSections,
 }));
 vi.mock("../src/fileSync/markdown/documentBackups", () => ({
-  saveDocumentBackup: mocks.saveBackup,
+  saveDocBackup: mocks.saveBackup,
 }));
 vi.mock("node:fs/promises", () => ({
   default: { readFile: vi.fn(async (file: string) =>
@@ -114,9 +114,9 @@ vi.mock("../src/fileSync/markdown/blocks/yamlHeader", async (importOriginal) => 
 }));
 
 import {
-  scaffoldNewDocumentation,
+  scaffoldNewDoc,
   updateComponentTemplate,
-  updateDocumentation,
+  updateDoc,
 } from "../src/fileSync/markdown/crud";
 import { getFunctionBugState, setFunctionBugState } from "../src/fileSync/fileParsing/functionBugDependencies";
 import {
@@ -171,9 +171,9 @@ describe("documentation component fallback", () => {
     setFunctionBugState("src/example.ts", "previous");
     mocks.updateFile.mockRejectedValueOnce(new Error("Save failed"));
     try {
-      await expect(updateDocumentation("src/example.ts", [])).rejects.toThrow("Save failed");
+      await expect(updateDoc("src/example.ts", [])).rejects.toThrow("Save failed");
       expect(getFunctionBugState("src/example.ts")).toBe("previous");
-      await updateDocumentation("src/example.ts", []);
+      await updateDoc("src/example.ts", []);
       expect(getFunctionBugState("src/example.ts")).not.toBe("previous");
     } finally {
       setFunctionBugState("src/example.ts", undefined);
@@ -183,7 +183,7 @@ describe("documentation component fallback", () => {
   it("includes JSDoc bugs in new documents and component regeneration", async () => {
     mocks.source = "/** @bug Local issue */\nconst x = 1;";
     mocks.mdHeader.mockReturnValue("---\n---\n## Bugs\n---");
-    await scaffoldNewDocumentation("src/example.ts", []);
+    await scaffoldNewDoc("src/example.ts", []);
     expect(mocks.createMDFile.mock.calls[0][2]).toContain("- [ ] Local issue");
     const regenerated = await updateComponentTemplate("view", "/docs/src/example.md", "src/example.ts", []);
     expect(regenerated?.markdown).toContain("- [ ] Local issue");
@@ -199,7 +199,7 @@ describe("documentation component fallback", () => {
       await verify();
       return "/docs/src/example.md";
     });
-    await expect(scaffoldNewDocumentation("src/example.ts", []))
+    await expect(scaffoldNewDoc("src/example.ts", []))
       .rejects.toThrow("The source changed during sync");
   });
 
@@ -232,20 +232,20 @@ describe("documentation component fallback", () => {
       mocks.markdown = `${addTemplateBaseline("---\n---", createTemplateBaseline("view", placeholder))}\n<!-- DOC-BODY -->\n${body}`;
     };
 
-    await scaffoldNewDocumentation("src/example.ts", [{ ...table, example: "" }]);
+    await scaffoldNewDoc("src/example.ts", [{ ...table, example: "" }]);
     expect(mocks.createMDFile.mock.calls.at(-1)?.[2]).not.toContain("## Example");
 
     reset(placeholder);
-    await updateDocumentation("src/example.ts", [{ ...table, example: "" }]);
+    await updateDoc("src/example.ts", [{ ...table, example: "" }]);
     expect(mocks.markdown).toContain("[Add a representative usage example.]");
-    await updateDocumentation("src/example.ts", [table]);
+    await updateDoc("src/example.ts", [table]);
     expect(mocks.markdown).not.toContain("[Add a representative usage example.]");
     expect(mocks.markdown).toContain("# To Do");
-    await updateDocumentation("src/example.ts", [{ ...table, example: "" }]);
+    await updateDoc("src/example.ts", [{ ...table, example: "" }]);
     expect(mocks.markdown).not.toContain("## Example");
 
     reset(placeholder.replace("[Add a representative usage example.]", "Shared custom notes."));
-    await updateDocumentation("src/example.ts", [table]);
+    await updateDoc("src/example.ts", [table]);
     expect(mocks.markdown).toContain("Shared custom notes.");
 
     const textInput = `## Example
@@ -261,10 +261,10 @@ describe("documentation component fallback", () => {
 - [ ] Check the result.
 `;
     mocks.readTemplate.mockResolvedValue(textInput);
-    await scaffoldNewDocumentation("src/example.ts", [table]);
+    await scaffoldNewDoc("src/example.ts", [table]);
     expect(mocks.createMDFile.mock.calls.at(-1)?.[2]).not.toContain("<TextInput");
     mocks.markdown = `${addTemplateBaseline("---\n---", createTemplateBaseline("view", textInput))}\n<!-- DOC-BODY -->\n${textInput}`;
-    await updateDocumentation("src/example.ts", [table]);
+    await updateDoc("src/example.ts", [table]);
     expect(mocks.markdown).toContain("<TextInput");
   });
 
@@ -317,7 +317,7 @@ Example content.
     ).toString("base64url");
     mocks.markdown = `${addTemplateBaseline("---\n---", createTemplateBaseline("view", template))}\n<!-- odm:excluded-functions:${excluded} -->\n<!-- DOC-BODY -->\n${body}`;
     mocks.chooseTemplateSections.mockClear();
-    await updateDocumentation("src/example.ts", [incomplete]);
+    await updateDoc("src/example.ts", [incomplete]);
     expect(mocks.markdown).not.toContain("## Behavior contract");
     expect(mocks.markdown).not.toContain("shared content");
     expect(mocks.markdown).not.toContain("Another shared contract");
@@ -325,7 +325,7 @@ Example content.
     expect(mocks.markdown).toContain("Keep this task.");
     expect(mocks.markdown).toContain("odm:excluded-functions:");
     expect(mocks.chooseTemplateSections).not.toHaveBeenCalled();
-    await updateDocumentation("src/example.ts", [incomplete]);
+    await updateDoc("src/example.ts", [incomplete]);
     expect(mocks.markdown).not.toContain("## Behavior contract");
   });
 
@@ -363,7 +363,7 @@ Remove this too.
     mocks.existingComponent = "view";
     mocks.readTemplate.mockResolvedValue(body);
     mocks.markdown = `${addTemplateBaseline("---\n---", createTemplateBaseline("view", body))}\n<!-- DOC-BODY -->\n${body}`;
-    await updateDocumentation("src/example.ts", []);
+    await updateDoc("src/example.ts", []);
     const updated = mocks.updateFile.mock.calls[0][3] as string;
     expect(updated).not.toContain("Remove this");
     expect(updated).toContain("Keep after.");
@@ -377,7 +377,7 @@ Remove this too.
     mocks.readTemplate.mockResolvedValue(
       "## Behavior contract\nCustom instructions.\n### Notes\nNested text.\n\n## Platform behavior\nPlatform notes.\n\n```md\n## Behavior contract\nExample heading.\n```\n\n# Function notes\n## Behavior contract\nFunction-specific notes.\n",
     );
-    await scaffoldNewDocumentation("src/example.ts", []);
+    await scaffoldNewDoc("src/example.ts", []);
     const created = mocks.createMDFile.mock.calls.at(-1)?.[2] as string;
     expect(created).not.toContain("Custom instructions.");
     expect(created).not.toContain("Nested text.");
@@ -398,13 +398,13 @@ Remove this too.
       await beforeCreate();
       return "/docs/src/example.md";
     });
-    await scaffoldNewDocumentation("src/example.ts", [], verify);
+    await scaffoldNewDoc("src/example.ts", [], verify);
     expect(verify).toHaveBeenCalledOnce();
   });
 
   it("uses each source file's detected frameworks when composing its template", async () => {
     mocks.detectFrameworks.mockResolvedValue(["react", "react-native"]);
-    await scaffoldNewDocumentation("src/example.ts", []);
+    await scaffoldNewDoc("src/example.ts", []);
     expect(mocks.detectFrameworks).toHaveBeenCalledWith(
       "src/example.ts",
       "/workspace",
@@ -421,7 +421,7 @@ Remove this too.
   });
 
   it("uses the source-specific property default when a document has no component", async () => {
-    await updateDocumentation("src/example.ts", []);
+    await updateDoc("src/example.ts", []);
     expect(mocks.getDefault).toHaveBeenCalledWith("src/example.ts");
     expect(mocks.readTemplate).toHaveBeenCalledWith(
       "/templates/service.md",
@@ -431,7 +431,7 @@ Remove this too.
 
   it("preserves an existing component instead of applying a default", async () => {
     mocks.existingComponent = "view";
-    await updateDocumentation("src/example.ts", []);
+    await updateDoc("src/example.ts", []);
     expect(mocks.getDefault).not.toHaveBeenCalled();
     expect(mocks.readTemplate).toHaveBeenCalledWith(
       "/templates/view.md",
@@ -440,7 +440,7 @@ Remove this too.
   });
 
   it("records the applied template on newly scaffolded documents and retains it on sync", async () => {
-    await scaffoldNewDocumentation("src/example.ts", []);
+    await scaffoldNewDoc("src/example.ts", []);
     const created = mocks.createMDFile.mock.calls[0][2] as string;
     const markerIndex = created.indexOf("\n<!-- DOC-BODY -->\n");
     const baseline = readTemplateBaseline(
@@ -451,12 +451,12 @@ Remove this too.
 
     mocks.markdown = created;
     mocks.existingComponent = "view";
-    await updateDocumentation("src/example.ts", []);
+    await updateDoc("src/example.ts", []);
     expect(mocks.updateFile).not.toHaveBeenCalled();
   });
 
   it("records a baseline after resolving an existing document without one", async () => {
-    await updateDocumentation("src/example.ts", []);
+    await updateDoc("src/example.ts", []);
     const updated = mocks.updateFile.mock.calls[0][3] as string;
     expect(
       readTemplateBaseline(
@@ -511,7 +511,7 @@ Remove this too.
       },
     );
 
-    await expect(updateDocumentation("src/example.ts", [])).resolves.toBe(true);
+    await expect(updateDoc("src/example.ts", [])).resolves.toBe(true);
     expect(mocks.markdown).toContain("# Parent\nDocument parent\n");
     expect(mocks.markdown).toContain("## First\nDocument first\n");
     expect(mocks.markdown).toContain("## Second\nTemplate second\n");
@@ -525,7 +525,7 @@ Remove this too.
     );
 
     mocks.chooseTemplateSections.mockClear();
-    await expect(updateDocumentation("src/example.ts", [])).resolves.toBe(true);
+    await expect(updateDoc("src/example.ts", [])).resolves.toBe(true);
     expect(mocks.chooseTemplateSections).not.toHaveBeenCalled();
 
     mocks.readTemplate.mockResolvedValue(
@@ -533,7 +533,7 @@ Remove this too.
         .replace("Template first", "Revised first")
         .replace("Template second", "Revised second"),
     );
-    await expect(updateDocumentation("src/example.ts", [])).resolves.toBe(true);
+    await expect(updateDoc("src/example.ts", [])).resolves.toBe(true);
     expect(mocks.chooseTemplateSections).toHaveBeenCalledOnce();
     const conflicts: TemplateConflict[] =
       mocks.chooseTemplateSections.mock.calls[0][1];
@@ -562,7 +562,7 @@ Remove this too.
       },
     );
 
-    await expect(updateDocumentation("src/example.ts", [])).resolves.toBe(true);
+    await expect(updateDoc("src/example.ts", [])).resolves.toBe(true);
     expect(mocks.chooseTemplateSections).toHaveBeenCalledOnce();
     expect(mocks.chooseTemplateSections.mock.calls[0][1][0]).toMatchObject({
       path: [{ title: "Notes" }],
@@ -578,7 +578,7 @@ Remove this too.
     );
 
     mocks.chooseTemplateSections.mockClear();
-    await expect(updateDocumentation("src/example.ts", [])).resolves.toBe(true);
+    await expect(updateDoc("src/example.ts", [])).resolves.toBe(true);
     expect(mocks.chooseTemplateSections).not.toHaveBeenCalled();
     expect(mocks.markdown).toContain(body);
   });
@@ -599,7 +599,7 @@ Remove this too.
       },
     );
 
-    await expect(updateDocumentation("src/example.ts", [])).resolves.toBe(true);
+    await expect(updateDoc("src/example.ts", [])).resolves.toBe(true);
     expect(mocks.markdown).toContain(
       "> <!-- section:notes -->\n> User notes\n> <!-- /section:notes -->",
     );
@@ -611,13 +611,13 @@ Remove this too.
       createTemplateBaseline("view", template),
     );
     mocks.chooseTemplateSections.mockClear();
-    await expect(updateDocumentation("src/example.ts", [])).resolves.toBe(true);
+    await expect(updateDoc("src/example.ts", [])).resolves.toBe(true);
     expect(mocks.chooseTemplateSections).not.toHaveBeenCalled();
   });
 
   it("does not write when the conflict prompt is cancelled", async () => {
     mocks.chooseTemplateSections.mockResolvedValueOnce(undefined);
-    await expect(updateDocumentation("src/example.ts", [])).resolves.toBe(
+    await expect(updateDoc("src/example.ts", [])).resolves.toBe(
       false,
     );
     expect(mocks.updateFile).not.toHaveBeenCalled();
@@ -630,7 +630,7 @@ Remove this too.
         expect(mocks.writeLinks).not.toHaveBeenCalled();
       },
     );
-    await expect(updateDocumentation("src/example.ts", [])).resolves.toBe(true);
+    await expect(updateDoc("src/example.ts", [])).resolves.toBe(true);
     expect(mocks.prepareLinks).toHaveBeenCalledOnce();
     expect(mocks.verifyLinks).toHaveBeenCalled();
     expect(mocks.writeLinks).toHaveBeenCalledOnce();
@@ -638,7 +638,7 @@ Remove this too.
 
   it("does not write when link replacement is cancelled", async () => {
     mocks.prepareLinks.mockResolvedValueOnce(undefined);
-    await expect(updateDocumentation("src/example.ts", [])).resolves.toBe(
+    await expect(updateDoc("src/example.ts", [])).resolves.toBe(
       false,
     );
     expect(mocks.updateFile).not.toHaveBeenCalled();
@@ -651,7 +651,7 @@ Remove this too.
         return new Set(conflicts.map((conflict) => conflict.key));
       },
     );
-    await expect(updateDocumentation("src/example.ts", [])).rejects.toThrow(
+    await expect(updateDoc("src/example.ts", [])).rejects.toThrow(
       "changed during sync",
     );
     expect(mocks.updateFile).not.toHaveBeenCalled();
@@ -665,7 +665,7 @@ Remove this too.
       getText: () => mocks.markdown,
     };
     mocks.documents = [document];
-    await expect(updateDocumentation("src/example.ts", [])).rejects.toThrow(
+    await expect(updateDoc("src/example.ts", [])).rejects.toThrow(
       "Save or review",
     );
     document.isDirty = false;
@@ -675,7 +675,7 @@ Remove this too.
         return new Set(conflicts.map((conflict) => conflict.key));
       },
     );
-    await expect(updateDocumentation("src/example.ts", [])).rejects.toThrow(
+    await expect(updateDoc("src/example.ts", [])).rejects.toThrow(
       "Save or review",
     );
     expect(mocks.updateFile).not.toHaveBeenCalled();
@@ -685,7 +685,7 @@ Remove this too.
     mocks.readTemplate
       .mockResolvedValueOnce("template")
       .mockResolvedValueOnce("changed template");
-    await expect(updateDocumentation("src/example.ts", [])).rejects.toThrow(
+    await expect(updateDoc("src/example.ts", [])).rejects.toThrow(
       "template or workspace changed",
     );
     expect(mocks.updateFile).not.toHaveBeenCalled();
@@ -700,7 +700,7 @@ Remove this too.
         replaced = true;
       },
     );
-    await expect(updateDocumentation("src/example.ts", [])).rejects.toThrow(
+    await expect(updateDoc("src/example.ts", [])).rejects.toThrow(
       "changed during sync",
     );
     expect(replaced).toBe(false);
@@ -715,19 +715,19 @@ Remove this too.
         replaced = true;
       },
     );
-    await expect(updateDocumentation("src/example.ts", [])).rejects.toThrow(
+    await expect(updateDoc("src/example.ts", [])).rejects.toThrow(
       "template or workspace changed",
     );
     expect(replaced).toBe(false);
   });
 
   it("records the new template baseline when an existing document is synced", async () => {
-    await scaffoldNewDocumentation("src/example.ts", []);
+    await scaffoldNewDoc("src/example.ts", []);
     mocks.markdown = mocks.createMDFile.mock.calls[0][2] as string;
     mocks.existingComponent = "view";
     mocks.readTemplate.mockResolvedValue("# Updated\n");
 
-    await updateDocumentation("src/example.ts", []);
+    await updateDoc("src/example.ts", []);
     const updated = mocks.updateFile.mock.calls[0][3] as string;
     expect(
       readTemplateBaseline(
@@ -789,7 +789,7 @@ Remove this too.
         "# New\n<!-- section:notes -->Default notes<!-- /section:notes -->\n",
       );
       mocks.showWarningMessage.mockResolvedValue(response);
-      await expect(updateDocumentation("src/example.ts", [])).resolves.toBe(
+      await expect(updateDoc("src/example.ts", [])).resolves.toBe(
         response === "Overwrite",
       );
       expect(mocks.showWarningMessage).toHaveBeenCalledOnce();
@@ -827,7 +827,7 @@ Remove this too.
     mocks.markdown =
       "---\ncomponentType: text\n---\n<!-- component-type:view -->\n<!-- DOC-BODY -->\nUser content";
     mocks.showWarningMessage.mockResolvedValue(undefined);
-    await expect(updateDocumentation("src/example.ts", [])).resolves.toBe(
+    await expect(updateDoc("src/example.ts", [])).resolves.toBe(
       false,
     );
     expect(mocks.showWarningMessage).toHaveBeenCalledOnce();
@@ -843,7 +843,7 @@ Remove this too.
       mocks.markdown = "changed elsewhere";
       return undefined;
     });
-    await expect(updateDocumentation("src/example.ts", [])).rejects.toThrow(
+    await expect(updateDoc("src/example.ts", [])).rejects.toThrow(
       "changed during sync",
     );
     expect(mocks.updateFile).not.toHaveBeenCalled();

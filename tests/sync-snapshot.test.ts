@@ -9,9 +9,32 @@ const mocks = vi.hoisted(() => ({
   config: { docRoot: "docs" },
   readdir: vi.fn(),
   readHash: vi.fn(),
+  storageRead: vi.fn(),
+  storageWrite: vi.fn(),
+  storageRename: vi.fn(),
+  storageDelete: vi.fn(),
+  storageCreateDirectory: vi.fn(),
+  FileSystemError: class extends Error {
+    constructor(public readonly code: string) { super(code); }
+  },
 }));
 
-vi.mock("vscode", () => ({ Uri: { file: (path: string) => path } }));
+vi.mock("vscode", () => ({
+  Uri: {
+    file: (path: string) => path,
+    joinPath: (base: { fsPath: string }, ...parts: string[]) => ({
+      fsPath: [base.fsPath, ...parts].join("/"),
+    }),
+  },
+  FileSystemError: mocks.FileSystemError,
+  workspace: { fs: {
+    readFile: mocks.storageRead,
+    writeFile: mocks.storageWrite,
+    rename: mocks.storageRename,
+    delete: mocks.storageDelete,
+    createDirectory: mocks.storageCreateDirectory,
+  } },
+}));
 vi.mock("node:fs/promises", () => ({
   default: {
     readdir: mocks.readdir,
@@ -36,6 +59,7 @@ vi.mock("../src/fileSync/paths", async () => {
 
 import {
   getSyncFingerprint,
+  invalidateSyncSnapshot,
   saveSyncSnapshot,
   takeSyncSnapshot,
 } from "../src/commands/startupSync";
@@ -62,6 +86,37 @@ class MemoryMemento implements vscode.Memento {
     else this.values.set(key, value);
   }
 }
+
+function mockSnapshotFiles() {
+  const files = new Map<string, Uint8Array>();
+  mocks.storageRead.mockReset().mockImplementation(async ({ fsPath }: { fsPath: string }) => {
+    const data = files.get(fsPath);
+    if (!data) throw new mocks.FileSystemError("FileNotFound");
+    return data;
+  });
+  mocks.storageWrite.mockReset().mockImplementation(async ({ fsPath }: { fsPath: string }, data: Uint8Array) => {
+    files.set(fsPath, data);
+  });
+  mocks.storageRename.mockReset().mockImplementation(async (
+    from: { fsPath: string },
+    to: { fsPath: string },
+  ) => {
+    const data = files.get(from.fsPath);
+    if (!data) throw new mocks.FileSystemError("FileNotFound");
+    files.set(to.fsPath, data);
+    files.delete(from.fsPath);
+  });
+  mocks.storageDelete.mockReset().mockImplementation(async ({ fsPath }: { fsPath: string }) => {
+    if (!files.delete(fsPath)) throw new mocks.FileSystemError("FileNotFound");
+  });
+  mocks.storageCreateDirectory.mockReset().mockResolvedValue(undefined);
+  return files;
+}
+
+const storageUri = {
+  fsPath: "/workspace-storage",
+  toString: () => "file:///workspace-storage",
+} as vscode.Uri;
 
 describe("source sync snapshots", () => {
   beforeEach(() => {
@@ -111,6 +166,229 @@ describe("source sync snapshots", () => {
     ]);
   });
 
+  it("migrates a consumed legacy snapshot to workspace storage", async () => {
+    const files = mockSnapshotFiles();
+    const storage = new MemoryMemento();
+    const legacy = {
+      fingerprint: "fingerprint",
+      hashes: [["src/file.ts", "hash"]],
+      dependencies: [["src/file.ts", ["src/target.ts"]]],
+      functionBugDependencies: [["src/file.ts", ["src/target.ts"]]],
+    };
+    await storage.update("syncSnapshot:/workspace", legacy);
+    expect(await takeSyncSnapshot(storage, "/workspace", storageUri)).toEqual(legacy);
+    expect(storage.keys()).toEqual([]);
+    mocks.hashes.set("src/file.ts", "hash");
+    mocks.imports.set("src/file.ts", new Set(["src/target.ts"]));
+    setFunctionBugDependencies("src/file.ts", ["src/target.ts"]);
+    await saveSyncSnapshot(storage, "/workspace", "fingerprint", storageUri);
+    expect(storage.keys()).toEqual([]);
+    expect([...files.keys()].some((file) => file.endsWith("/index.json"))).toBe(true);
+    expect(await takeSyncSnapshot(new MemoryMemento(), "/workspace", storageUri)).toEqual(legacy);
+    expect(await takeSyncSnapshot(storage, "/workspace", storageUri)).toBeUndefined();
+  });
+
+  it("rewrites only the changed bucket and preserves graph order", async () => {
+    mockSnapshotFiles();
+    const storage = new MemoryMemento();
+    const sources = Array.from({ length: 60 }, (_, index) => `src/${index}.ts`);
+    for (const file of sources) {
+      mocks.hashes.set(file, "saved");
+      mocks.imports.set(file, new Set(["src/shared.ts"]));
+      setFunctionBugDependencies(file, ["src/shared.ts"]);
+    }
+    await saveSyncSnapshot(storage, "/workspace", "fingerprint", storageUri);
+    mocks.storageRead.mockClear();
+    await invalidateSyncSnapshot(storage, "/workspace", storageUri);
+    expect(mocks.storageRead).not.toHaveBeenCalled();
+    mocks.storageWrite.mockClear();
+    await saveSyncSnapshot(storage, "/workspace", "fingerprint", storageUri);
+    expect(mocks.storageWrite).toHaveBeenCalledOnce();
+    expect(mocks.storageWrite.mock.calls[0][0].fsPath).toContain("/.index.json.");
+    await invalidateSyncSnapshot(storage, "/workspace", storageUri);
+    mocks.hashes.set(sources[31], "changed");
+    mocks.storageWrite.mockClear();
+    await saveSyncSnapshot(storage, "/workspace", "fingerprint", storageUri);
+    const written = mocks.storageWrite.mock.calls.map(([uri]) => uri.fsPath as string);
+    expect(written.filter((file) => /\/\.[0-9a-f]{2}\.json\./.test(file))).toHaveLength(1);
+    expect(written.filter((file) => file.includes("/.index.json."))).toHaveLength(1);
+    const snapshot = await takeSyncSnapshot(new MemoryMemento(), "/workspace", storageUri);
+    expect(snapshot?.hashes).toEqual(sources.map((file) => [
+      file,
+      file === sources[31] ? "changed" : "saved",
+    ]));
+    expect(snapshot?.dependencies).toEqual(sources.map((file) => [file, ["src/shared.ts"]]));
+    expect(snapshot?.functionBugDependencies).toEqual(sources.map((file) => [file, ["src/shared.ts"]]));
+  });
+
+  it("reuses unchanged buckets after loading a checkpoint in a new session", async () => {
+    mockSnapshotFiles();
+    const previous = new MemoryMemento();
+    mocks.hashes.set("src/file.ts", "saved");
+    await saveSyncSnapshot(previous, "/workspace", "fingerprint", storageUri);
+
+    const current = new MemoryMemento();
+    expect((await takeSyncSnapshot(current, "/workspace", storageUri))?.hashes)
+      .toEqual([["src/file.ts", "saved"]]);
+    mocks.storageWrite.mockClear();
+    await saveSyncSnapshot(current, "/workspace", "fingerprint", storageUri);
+    expect(mocks.storageWrite).toHaveBeenCalledOnce();
+    expect(mocks.storageWrite.mock.calls[0][0].fsPath).toContain("/.index.json.");
+  });
+
+  it("retains ordering and removes deleted entries across buckets", async () => {
+    mockSnapshotFiles();
+    const storage = new MemoryMemento();
+    for (const file of ["src/a.ts", "src/b.ts", "src/c.ts"]) {
+      mocks.hashes.set(file, file);
+      mocks.imports.set(file, new Set([file]));
+      setFunctionBugDependencies(file, [file]);
+    }
+    await saveSyncSnapshot(storage, "/workspace", "fingerprint", storageUri);
+    await invalidateSyncSnapshot(storage, "/workspace", storageUri);
+    mocks.hashes.delete("src/b.ts");
+    mocks.imports.delete("src/b.ts");
+    restoreFunctionBugDependencies([
+      ["src/a.ts", ["src/a.ts"]],
+      ["src/c.ts", ["src/c.ts"]],
+    ]);
+    await saveSyncSnapshot(storage, "/workspace", "fingerprint", storageUri);
+    expect(await takeSyncSnapshot(new MemoryMemento(), "/workspace", storageUri)).toEqual({
+      fingerprint: "fingerprint",
+      hashes: [["src/a.ts", "src/a.ts"], ["src/c.ts", "src/c.ts"]],
+      dependencies: [["src/a.ts", ["src/a.ts"]], ["src/c.ts", ["src/c.ts"]]],
+      functionBugDependencies: [["src/a.ts", ["src/a.ts"]], ["src/c.ts", ["src/c.ts"]]],
+    });
+  });
+
+  it("discards a checkpoint interrupted during an incremental write", async () => {
+    mockSnapshotFiles();
+    const storage = new MemoryMemento();
+    mocks.hashes.set("src/file.ts", "old");
+    await saveSyncSnapshot(storage, "/workspace", "fingerprint", storageUri);
+    mocks.hashes.set("src/file.ts", "new");
+    mocks.storageRename.mockRejectedValueOnce(new Error("Write failed"));
+    await expect(saveSyncSnapshot(storage, "/workspace", "fingerprint", storageUri))
+      .rejects.toThrow("Write failed");
+    expect(await takeSyncSnapshot(new MemoryMemento(), "/workspace", storageUri)).toBeUndefined();
+    await saveSyncSnapshot(storage, "/workspace", "fingerprint", storageUri);
+    expect((await takeSyncSnapshot(new MemoryMemento(), "/workspace", storageUri))?.hashes)
+      .toEqual([["src/file.ts", "new"]]);
+  });
+
+  it("rejects a corrupt bucket after consuming the checkpoint", async () => {
+    const files = mockSnapshotFiles();
+    const storage = new MemoryMemento();
+    mocks.hashes.set("src/file.ts", "saved");
+    await saveSyncSnapshot(storage, "/workspace", "fingerprint", storageUri);
+    const bucket = [...files.keys()].find((file) => /\/[0-9a-f]{2}\.json$/.test(file));
+    if (!bucket) throw new Error("Missing bucket");
+    files.set(bucket, Buffer.from("{}"));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      expect(await takeSyncSnapshot(new MemoryMemento(), "/workspace", storageUri)).toBeUndefined();
+      expect(await takeSyncSnapshot(new MemoryMemento(), "/workspace", storageUri)).toBeUndefined();
+      expect(warn).toHaveBeenCalledOnce();
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it("rejects checkpoints with missing bucket files", async () => {
+    const files = mockSnapshotFiles();
+    mocks.hashes.set("src/file.ts", "saved");
+    await saveSyncSnapshot(new MemoryMemento(), "/workspace", "fingerprint", storageUri);
+    const bucket = [...files.keys()].find((file) => /\/[0-9a-f]{2}\.json$/.test(file));
+    if (!bucket) throw new Error("Missing bucket");
+    files.delete(bucket);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      expect(await takeSyncSnapshot(new MemoryMemento(), "/workspace", storageUri)).toBeUndefined();
+      expect(warn).toHaveBeenCalledOnce();
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it("does not fall back to a legacy snapshot when the stored index is corrupt", async () => {
+    const files = mockSnapshotFiles();
+    const storage = new MemoryMemento();
+    await saveSyncSnapshot(storage, "/workspace", "fingerprint", storageUri);
+    const index = [...files.keys()].find((file) => file.endsWith("/index.json"));
+    if (!index) throw new Error("Missing index");
+    files.set(index, Buffer.from("{"));
+    await storage.update("syncSnapshot:/workspace", {
+      fingerprint: "old",
+      hashes: [],
+      dependencies: [],
+    });
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      expect(await takeSyncSnapshot(storage, "/workspace", storageUri)).toBeUndefined();
+      expect(storage.keys()).toEqual([]);
+      expect(warn).toHaveBeenCalledOnce();
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it("propagates checkpoint invalidation failures before work starts", async () => {
+    mockSnapshotFiles();
+    const storage = new MemoryMemento();
+    await saveSyncSnapshot(storage, "/workspace", "fingerprint", storageUri);
+    mocks.storageDelete.mockRejectedValueOnce(new Error("Cannot invalidate"));
+    await expect(invalidateSyncSnapshot(storage, "/workspace", storageUri))
+      .rejects.toThrow("Cannot invalidate");
+    expect(await takeSyncSnapshot(new MemoryMemento(), "/workspace", storageUri))
+      .toMatchObject({ fingerprint: "fingerprint" });
+  });
+
+  it("waits for other bucket writes before reporting a failed checkpoint", async () => {
+    mockSnapshotFiles();
+    const storage = new MemoryMemento();
+    const sources = ["src/a.ts", "src/b.ts"];
+    expect(createHash("sha256").update(sources[0]).digest("hex").slice(0, 2))
+      .not.toBe(createHash("sha256").update(sources[1]).digest("hex").slice(0, 2));
+    sources.forEach((file) => mocks.hashes.set(file, "saved"));
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const write = mocks.storageWrite.getMockImplementation()!;
+    mocks.storageWrite.mockImplementationOnce(async () => { throw new Error("Write failed"); });
+    mocks.storageWrite.mockImplementationOnce(async (...args) => {
+      await gate;
+      return write(...args);
+    });
+    const save = saveSyncSnapshot(storage, "/workspace", "fingerprint", storageUri);
+    const result = expect(save).rejects.toThrow("Write failed");
+    let settled = false;
+    void save.then(() => { settled = true; }, () => { settled = true; });
+    await vi.waitFor(() => expect(mocks.storageWrite).toHaveBeenCalledTimes(2));
+    expect(settled).toBe(false);
+    release();
+    await result;
+    expect(await takeSyncSnapshot(new MemoryMemento(), "/workspace", storageUri)).toBeUndefined();
+  });
+
+  it("serializes invalidation behind an in-flight checkpoint", async () => {
+    const files = mockSnapshotFiles();
+    const storage = new MemoryMemento();
+    mocks.hashes.set("src/file.ts", "saved");
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const write = mocks.storageWrite.getMockImplementation()!;
+    mocks.storageWrite.mockImplementationOnce(async (...args) => {
+      await gate;
+      return write(...args);
+    });
+    const save = saveSyncSnapshot(storage, "/workspace", "fingerprint", storageUri);
+    await vi.waitFor(() => expect(mocks.storageWrite).toHaveBeenCalledOnce());
+    const invalidation = invalidateSyncSnapshot(storage, "/workspace", storageUri);
+    release();
+    await Promise.all([save, invalidation]);
+    expect([...files.keys()].some((file) => file.endsWith("/index.json"))).toBe(false);
+    expect(await takeSyncSnapshot(new MemoryMemento(), "/workspace", storageUri)).toBeUndefined();
+  });
+
   it("invalidates the fingerprint when templates or settings change", async () => {
     const initial = await getSyncFingerprint("1.0.0");
     mocks.templateHash = "template-v2";
@@ -145,22 +423,34 @@ describe("source sync snapshots", () => {
     expect(await getSyncFingerprint("1.0.0")).not.toBe(initial);
   });
 
-  it("invalidates the fingerprint when a source-root manifest changes or appears", async () => {
-    let manifest = "missing";
+  it.each(["ENOENT", "ENOTDIR"])(
+    "invalidates the fingerprint when a manifest reports %s and then appears",
+    async (missingCode) => {
+      let manifest = "missing";
+      mocks.readHash.mockImplementation(async (file: string) => {
+        if (file === "/workspace/src/package.json") {
+          if (manifest === "missing")
+            throw Object.assign(new Error("Missing"), { code: missingCode });
+          return manifest;
+        }
+        return "other";
+      });
+      const initial = await getSyncFingerprint("1.0.0");
+      manifest = "manifest-v1";
+      const created = await getSyncFingerprint("1.0.0");
+      expect(created).not.toBe(initial);
+      manifest = "manifest-v2";
+      expect(await getSyncFingerprint("1.0.0")).not.toBe(created);
+    },
+  );
+
+  it("reports missing non-manifest fingerprint inputs", async () => {
+    const error = Object.assign(new Error("Missing template"), { code: "ENOENT" });
     mocks.readHash.mockImplementation(async (file: string) => {
-      if (file === "/workspace/src/package.json") {
-        if (manifest === "missing")
-          throw Object.assign(new Error("Missing"), { code: "ENOENT" });
-        return manifest;
-      }
+      if (file.endsWith("generic.md")) throw error;
       return "other";
     });
-    const initial = await getSyncFingerprint("1.0.0");
-    manifest = "manifest-v1";
-    const created = await getSyncFingerprint("1.0.0");
-    expect(created).not.toBe(initial);
-    manifest = "manifest-v2";
-    expect(await getSyncFingerprint("1.0.0")).not.toBe(created);
+    await expect(getSyncFingerprint("1.0.0")).rejects.toBe(error);
   });
 
   it("includes shared fragments in the fingerprint", async () => {

@@ -1,8 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
+import * as micromark from "micromark";
 import { mergeTemplateSections } from "../src/fileSync/markdown/templateBody";
 import {
   addTemplateBaseline,
   createTemplateBaseline,
+  maskMarkdownRanges,
+  parseMarkedSections,
   parseTemplateSections,
   readTemplateBaseline,
 } from "../src/fileSync/markdown/templateSections";
@@ -10,8 +13,57 @@ import {
   mergeTemplateBody,
   type TemplateConflict,
 } from "../src/fileSync/markdown/templateMerge";
+import { encodeMetadata } from "../src/fileSync/markdown/encodedMetadata";
+
+vi.mock("micromark", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("micromark")>();
+  return { ...actual, parse: vi.fn(actual.parse) };
+});
+
+describe("Markdown range masking", () => {
+  it("rejects metadata values with no JSON representation", () => {
+    expect(() => encodeMetadata(undefined)).toThrow("cannot be encoded");
+  });
+
+  it("preserves line endings and handles overlapping or unordered ranges", () => {
+    const markdown = "aB\r\ncDe\nfG";
+    expect(maskMarkdownRanges(markdown, [[1, 6], [4, 9]])).toBe("a \r\n   \n G");
+    expect(maskMarkdownRanges(markdown, [[1, 2], [4, 6]], false)).toBe("a\r\ne\nfG");
+    expect(maskMarkdownRanges(markdown, [[4, 6], [1, 2]], false)).toBe("a\r\nc\nfG");
+    expect(maskMarkdownRanges("abcdef", [[1, 4], [2, 5]], false)).toBe("a");
+  });
+
+  it("masks many ordered ranges without changing unmasked content", () => {
+    const ranges: Array<[number, number]> = Array.from({ length: 5000 }, (_, index) => [index * 2 + 1, index * 2 + 2]);
+    expect(maskMarkdownRanges("ax".repeat(ranges.length), ranges)).toBe("a ".repeat(ranges.length));
+    expect(maskMarkdownRanges("ax".repeat(ranges.length), ranges, false)).toBe("a".repeat(ranges.length));
+  });
+});
 
 describe("baseline-aware template merge", () => {
+  it("reuses baseline decisions for repeated identical section content", async () => {
+    const template = "# Repeated\nsame\n# Repeated\nsame\n";
+    const baseline = createTemplateBaseline("view", template);
+    const existing = template;
+    const choose = vi.fn();
+    const result = await mergeTemplateBody(existing, template, "view", baseline, choose);
+    expect(result?.body).toBe(template);
+    expect(choose).not.toHaveBeenCalled();
+  });
+
+  it("merges 5000 siblings without changing section order", async () => {
+    const template = ["# Items", ...Array.from({ length: 5000 }, (_, index) => `## Item ${index}\ntext ${index}`)].join("\n");
+    const result = await mergeTemplateBody("", template, "view", undefined, async () => new Set());
+    expect(result?.body).toBe(template);
+  });
+
+  it("assembles a large template body in order", async () => {
+    const template = ["# Notes", ...Array.from({ length: 20000 }, (_, index) => `line ${index}`)].join("\n");
+    const existing = template;
+    const result = await mergeTemplateBody(existing, template, "view", undefined, async () => new Set());
+    expect(result?.body).toBe(template);
+  });
+
   it("keeps edits made to the selected template section instead of restoring marked content over them", async () => {
     const previous = "# Notes\n<!-- section:notes -->\nDefault\n<!-- /section:notes -->\n";
     const existing = previous.replace("Default", "Existing");
@@ -57,6 +109,79 @@ describe("baseline-aware template merge", () => {
       },
     );
     expect(changed?.body).toBe(existing);
+  });
+
+  it("does not restore removed To Do checklist items during resync", async () => {
+    const previous = "# To Do\n- [ ] Shared check\n";
+    const removed = "# To Do\n";
+    const result = await mergeTemplateBody(
+      removed,
+      previous,
+      "view",
+      createTemplateBaseline("view", previous),
+      async () => {
+        throw new Error("Unexpected conflict");
+      },
+    );
+    expect(result?.body).toBe(removed);
+  });
+
+  it("treats a remaining checked item without a label as a checklist item", async () => {
+    const previous = "# To Do\n- [ ] Existing\n";
+    const existing = "# To Do\n- [X]\n";
+    const template = "# To Do\n- [ ] Existing\n- [ ] New\n";
+    const choose = vi.fn(async (conflicts: TemplateConflict[]) => new Set(conflicts.map((item) => item.key)));
+    const result = await mergeTemplateBody(existing, template, "view", createTemplateBaseline("view", previous), choose);
+    expect(choose).toHaveBeenCalledOnce();
+    expect(result?.body).toBe(existing);
+  });
+
+  it("allows new To Do items while keeping removed old items absent", async () => {
+    const previous = "# To Do\n- [ ] Old check\n";
+    const removed = "# To Do\n";
+    const next = "# To Do\n- [ ] Old check\n- [ ] New check\n";
+    const result = await mergeTemplateBody(
+      removed,
+      next,
+      "view",
+      createTemplateBaseline("view", previous),
+      async () => {
+        throw new Error("Unexpected conflict");
+      },
+    );
+    expect(result?.body).toBe("# To Do\n- [ ] New check\n");
+  });
+
+  it("removes recorded To Do lines incrementally across mixed line endings", async () => {
+    const previous = "# To Do\r\n- [ ] Old check\r\n- [ ] Another";
+    const removed = "# To Do\n";
+    const next = "# To Do\r\n- [ ] Old check\r\nKeep\n- [ ] Another\r\n- [ ] New check";
+    const result = await mergeTemplateBody(
+      removed,
+      next,
+      "view",
+      createTemplateBaseline("view", previous),
+      async () => {
+        throw new Error("Unexpected conflict");
+      },
+    );
+    expect(result?.body).toBe("# To Do\r\nKeep\n- [ ] New check");
+  });
+
+  it("preserves a new duplicate when an old To Do item has the same text", async () => {
+    const previous = "# To Do\n- [ ] Duplicate\n";
+    const removed = "# To Do\n";
+    const next = "# To Do\n- [ ] Duplicate\n- [ ] Duplicate\n";
+    const result = await mergeTemplateBody(
+      removed,
+      next,
+      "view",
+      createTemplateBaseline("view", previous),
+      async () => {
+        throw new Error("Unexpected conflict");
+      },
+    );
+    expect(result?.body).toBe("# To Do\n- [ ] Duplicate\n");
   });
 
   it("reuses existing baselines for formatted, multiline, and Unicode headings", async () => {
@@ -691,6 +816,72 @@ describe("baseline-aware template merge", () => {
 });
 
 describe("template sections and baseline", () => {
+  it("finds section markers in deeply nested HTML", () => {
+    const opening = "<div>".repeat(12000);
+    const marker = "<!-- section:notes -->Text<!-- /section:notes -->";
+    const markdown = opening + marker + "</div>".repeat(12000);
+    const sections = parseMarkedSections(markdown);
+    expect(sections).toHaveLength(1);
+    expect(sections[0].start).toBe(opening.length);
+    expect(markdown.slice(sections[0].contentStart, sections[0].contentEnd)).toBe("Text");
+  });
+
+  it("finds section markers inside HTML template content", () => {
+    const markdown = "<template><!-- section:notes -->Text<!-- /section:notes --></template>";
+    const sections = parseMarkedSections(markdown);
+    expect(sections.map((section) => section.id)).toEqual(["notes"]);
+    expect(markdown.slice(sections[0].contentStart, sections[0].contentEnd)).toBe("Text");
+  });
+
+  it("skips marker parsing when comments cannot contain section markers", () => {
+    const parse = vi.spyOn(micromark, "parse");
+    try {
+      expect(parseMarkedSections("<!-- id:example -->\nExample\n<!-- /id:example -->")).toEqual([]);
+      expect(parse).not.toHaveBeenCalled();
+
+      expect(parseMarkedSections("<!-- section:notes -->Text<!-- /section:notes -->").map((section) => section.id))
+        .toEqual(["notes"]);
+      expect(() => parseMarkedSections("<!-- /section:notes -->")).toThrow("Unmatched template section marker");
+      expect(parse).toHaveBeenCalledTimes(2);
+    } finally {
+      parse.mockRestore();
+    }
+  });
+
+  it("only parses math events when the content could contain a math block", () => {
+    const parse = vi.spyOn(micromark, "parse");
+    try {
+      expect(parseTemplateSections("# Visible\n$inline$ and $100\n").map((section) => section.path.map((part) => part.title)))
+        .toEqual([[], ["Visible"]]);
+      expect(parse).not.toHaveBeenCalled();
+
+      expect(parseTemplateSections("# Visible\n$$\n# Hidden\n$$\n# Next\n").map((section) => section.path.map((part) => part.title)))
+        .toEqual([[], ["Visible"], ["Next"]]);
+      expect(parse).toHaveBeenCalledOnce();
+    } finally {
+      parse.mockRestore();
+    }
+  });
+
+  it("collects checklist items across mixed line endings", () => {
+    const markdown = "# Tasks\r\nplain\r- [x] Done\n  + [X] Also\r\n* [ ] Open\r- [x]Suffix\n- [x]\u2028wrapped\n";
+    const baseline = createTemplateBaseline("view", markdown);
+    expect(baseline.sections[0].todoTasks).toBeUndefined();
+    expect(baseline.sections[1].todoTasks).toEqual([
+      "- [ ] Done",
+      "+ [ ] Also",
+      "* [ ] Open",
+      "- [ ]\u2028wrapped",
+    ]);
+  });
+
+  it("creates large baselines incrementally without splitting section content", () => {
+    const markdown = ["# Tasks", ...Array.from({ length: 20000 }, (_, index) => `- [ ] Task ${index}`)].join("\n");
+    const baseline = createTemplateBaseline("view", markdown);
+    expect(baseline.sections[1].todoTasks).toHaveLength(20000);
+    expect(baseline.sections[1].todoTasks?.at(-1)).toBe("- [ ] Task 19999");
+  });
+
   it("parses independent hierarchical sections without treating code or comments as headings", () => {
     const markdown = [
       "Introduction",
@@ -726,6 +917,15 @@ describe("template sections and baseline", () => {
     expect(sections[1].content).not.toContain("Child text");
   });
 
+  it("preserves section offsets across mixed line endings and masked comments", () => {
+    const markdown = "Intro\r%% hidden\r\nstill hidden %%\n# First\rtext\r\n> ## Child\n> body\r\n\rTitle\r---\nEnd";
+    const sections = parseTemplateSections(markdown, true);
+    const starts = [0, markdown.indexOf("# First"), markdown.indexOf("> ## Child"), markdown.indexOf("Title")];
+    expect(sections.map((section) => section.start)).toEqual(starts);
+    expect(sections.map((section) => section.end)).toEqual([...starts.slice(1), markdown.length]);
+    expect(sections.map((section) => section.content).join("")).toBe(markdown);
+  });
+
   it("marks repeated headings and their descendants ambiguous", () => {
     const sections = parseTemplateSections(
       "# Same\n## Child\n# Same\n## Child\n# Unique\n",
@@ -753,6 +953,12 @@ describe("template sections and baseline", () => {
     expect(sections[1].content).toContain("- ## List heading");
   });
 
+  it("appends baseline metadata after trailing line breaks only", () => {
+    const baseline = createTemplateBaseline("view", "# Notes\n");
+    expect(addTemplateBaseline("# Notes  \n\n", baseline))
+      .toContain("# Notes  \n<!-- odm:template-baseline:");
+  });
+
   it("round-trips baseline metadata and rejects malformed or duplicate metadata", () => {
     const baseline = createTemplateBaseline(
       "view",
@@ -771,6 +977,22 @@ describe("template sections and baseline", () => {
     expect(() => readTemplateBaseline(withBaseline + withBaseline)).toThrow(
       "Duplicate",
     );
+    expect(() => readTemplateBaseline("\n<!-- odm:template-baseline:bad! -->")).toThrow(
+      "Invalid template baseline metadata",
+    );
+  });
+
+  it("rejects malformed todo task entry arrays without accepting partial baselines", () => {
+    const baseline = createTemplateBaseline("view", "# To Do\n- [ ] Task\n");
+    const encoded = encodeMetadata({
+      ...baseline,
+      sections: baseline.sections.map((section, index) =>
+        index === 1 ? { ...section, todoTasks: ["- [ ] Task", 42] } : section,
+      ),
+    });
+    expect(() =>
+      readTemplateBaseline(`<!-- component-type:view -->\n<!-- odm:template-baseline:${encoded} -->`),
+    ).toThrow("Invalid template baseline metadata");
   });
 });
 

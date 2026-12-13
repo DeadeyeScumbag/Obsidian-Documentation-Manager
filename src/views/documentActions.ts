@@ -12,6 +12,7 @@ import { isSourceEntryRoot } from "../config/sourceEntries";
 import {
   getCompletionTasks,
   getPairedMarkdownPath,
+  removeCompletedTodoTasks,
   readCompletionStats,
 } from "../editorFeatures";
 import { getObsidianUri } from "../editorFeatures/obsidianUri";
@@ -24,12 +25,100 @@ import {
 } from "../fileSync/paths";
 import { isWatchedFile, shouldIgnorePath } from "../fileSync/fileWatchers";
 import { isMissingFileError } from "../fileSync/errorHandling";
-import { getEditorDocument } from "../fileSync/editorDocumentContext";
-import { matchesDocumentPair } from "./documentPair";
+import { getEditorDoc } from "../fileSync/editorDocumentContext";
+import { matchesDocPair } from "./documentPair";
+import type { DashboardBug } from "./bugDashboard";
 
 export interface DocumentPair {
   sourcePath: string;
   markdownPath: string;
+}
+
+export type BugLinkTarget = "source" | "documentation" | "github";
+
+/**
+ * Opens a dashboard bug target.
+ * @param bug The selected bug.
+ * @param locationIndex The selected location index.
+ * @param target The target to open.
+ * @param projectRoot The workspace project root.
+ * @param documentationRoot The documentation root.
+ * @environment Needs review. Observed imports: `vscode`, `./bugDashboard`, `../fileSync/paths`.
+ * @returns
+ */
+export async function openBugLink(
+  bug: DashboardBug,
+  locationIndex: number,
+  target: BugLinkTarget,
+  projectRoot: string,
+  documentationRoot: string,
+): Promise<void> {
+  const location = bug.locations[locationIndex];
+  if (target === "github") {
+    if (!bug.issueUrl)
+      throw new Error("The GitHub issue is no longer available.");
+    if (!(await vscode.env.openExternal(vscode.Uri.parse(bug.issueUrl))))
+      throw new Error("The GitHub issue could not be opened.");
+    return;
+  }
+  const file =
+    target === "source" ? location?.sourcePath : location?.documentationPath;
+  const root = target === "source" ? projectRoot : documentationRoot;
+  if (!file || !isInsideRoot(root, file))
+    throw new Error("The bug location is no longer available.");
+  const doc = await vscode.workspace.openTextDocument(
+    vscode.Uri.file(file),
+  );
+  if (target === "documentation") {
+    let opened = false;
+    try {
+      opened = await vscode.env.openExternal(
+        vscode.Uri.parse(getObsidianUri(file)),
+      );
+    } catch (error) {
+      console.error("Failed to open bug documentation in Obsidian:", error);
+    }
+    if (!opened) {
+      await vscode.commands.executeCommand(
+        "markdown.showPreview",
+        vscode.Uri.file(file),
+      );
+      void vscode.window.showWarningMessage(
+        "Obsidian could not be opened. Opened the Markdown preview instead.",
+      );
+    }
+    return;
+  }
+  const position = new vscode.Position(
+    Math.max(0, Math.min(location?.sourceLine ?? 0, doc.lineCount - 1)),
+    0,
+  );
+  await vscode.window.showTextDocument(doc, {
+    selection: new vscode.Range(position, position),
+  });
+}
+
+/**
+ * Opens a project health file at the reported line.
+ * @param filePath The project file to open.
+ * @param line The source line.
+ * @environment Needs review. Observed imports: `vscode`.
+ * @returns
+ */
+export async function openProjectHealthFile(
+  filePath: string,
+  line: number,
+): Promise<void> {
+  const document = await vscode.workspace.openTextDocument(
+    vscode.Uri.file(filePath),
+  );
+  const position = new vscode.Position(
+    Math.max(0, Math.min(line, document.lineCount - 1)),
+    0,
+  );
+  await vscode.window.showTextDocument(document, {
+    selection: new vscode.Range(position, position),
+  });
 }
 
 /**
@@ -37,7 +126,7 @@ export interface DocumentPair {
  * @returns The active document or tab input.
  * @environment Needs review. Observed imports: `vscode`.
  */
-export function getActiveDocumentIdentity():
+export function getActiveDocIdentity():
   | vscode.TextDocument
   | vscode.TabInputText
   | vscode.TabInputCustom
@@ -66,7 +155,7 @@ export function getActiveDocumentIdentity():
  * @environment Needs review. Observed imports: `vscode`.
  */
 export function isMarkdownWebviewPreviewActive(): boolean {
-  const input = getActiveDocumentIdentity();
+  const input = getActiveDocIdentity();
   return (
     !!input &&
     input instanceof vscode.TabInputWebview &&
@@ -80,7 +169,7 @@ export function isMarkdownWebviewPreviewActive(): boolean {
  * @returns The pair, or undefined for an unsupported document.
  * @environment Needs review. Observed imports: `../fileSync/fileWatchers`, `../editorFeatures`, `../fileSync/paths`, `../config`, `node:path`, `../config/sourceEntries`, `node:fs/promises`, `../fileSync/errorHandling`.
  */
-export async function resolveDocumentPair(
+export async function resolveDocPair(
   document: vscode.TextDocument | undefined,
 ): Promise<DocumentPair | undefined> {
   if (!document || document.uri.scheme !== "file") return undefined;
@@ -134,11 +223,17 @@ export async function resolveDocumentPair(
     }
     for (const entry of entries) {
       const extension = path.extname(entry);
+      const lowerEntry = entry.toLowerCase();
+      let supported = false;
+      for (const item of SOURCE_FILE_EXTENSIONS) {
+        if (lowerEntry.endsWith(item.toLowerCase())) {
+          supported = true;
+          break;
+        }
+      }
       if (
         path.basename(entry, extension) === name &&
-        [...SOURCE_FILE_EXTENSIONS].some((item) =>
-          entry.toLowerCase().endsWith(item.toLowerCase()),
-        )
+        supported
       )
         candidates.add(path.join(directory, entry));
     }
@@ -177,10 +272,10 @@ export async function resolveDocumentPair(
  * @returns The active pair, if available.
  * @environment Needs review. Observed imports: `vscode`.
  */
-export async function getActiveDocumentPair(): Promise<
+export async function getActiveDocPair(): Promise<
   DocumentPair | undefined
 > {
-  const identity = getActiveDocumentIdentity();
+  const identity = getActiveDocIdentity();
   if (isMarkdownWebviewPreviewActive())
     throw new Error(
       "The Markdown preview file cannot be verified. Open its source to make changes.",
@@ -195,8 +290,8 @@ export async function getActiveDocumentPair(): Promise<
   } else if (identity && "languageId" in identity) {
     document = identity;
   }
-  const pair = await resolveDocumentPair(document);
-  if (getActiveDocumentIdentity() !== identity)
+  const pair = await resolveDocPair(document);
+  if (getActiveDocIdentity() !== identity)
     throw new Error("The active file changed. Refresh the panel.");
   return pair;
 }
@@ -207,10 +302,13 @@ export async function getActiveDocumentPair(): Promise<
  * @environment Needs review. Observed imports: `vscode`, `../fileSync/editorDocumentContext`.
  */
 export function isDocumentEditorActive(): boolean {
-  const identity = getActiveDocumentIdentity();
+  const identity = getActiveDocIdentity();
   return (
     identity instanceof vscode.TabInputWebview &&
-    getEditorDocument(identity.viewType, vscode.window.tabGroups.activeTabGroup.viewColumn) !== undefined
+    getEditorDoc(
+      identity.viewType,
+      vscode.window.tabGroups.activeTabGroup.viewColumn,
+    ) !== undefined
   );
 }
 
@@ -219,23 +317,23 @@ export function isDocumentEditorActive(): boolean {
  * @returns The resolved document pair, if available.
  * @environment Needs review. Observed imports: `vscode`, `../fileSync/editorDocumentContext`.
  */
-export async function getDashboardDocumentPair(): Promise<
+export async function getDashboardDocPair(): Promise<
   DocumentPair | undefined
 > {
-  const identity = getActiveDocumentIdentity();
+  const identity = getActiveDocIdentity();
   if (!(identity instanceof vscode.TabInputWebview))
-    return getActiveDocumentPair();
+    return getActiveDocPair();
   const viewColumn = vscode.window.tabGroups.activeTabGroup.viewColumn;
-  const filePath = getEditorDocument(identity.viewType, viewColumn);
-  if (!filePath) return getActiveDocumentPair();
+  const filePath = getEditorDoc(identity.viewType, viewColumn);
+  if (!filePath) return getActiveDocPair();
   const document = await vscode.workspace.openTextDocument(
     vscode.Uri.file(filePath),
   );
-  const pair = await resolveDocumentPair(document);
+  const pair = await resolveDocPair(document);
   if (
-    getActiveDocumentIdentity() !== identity ||
+    getActiveDocIdentity() !== identity ||
     vscode.window.tabGroups.activeTabGroup.viewColumn !== viewColumn ||
-    getEditorDocument(identity.viewType, viewColumn) !== filePath
+    getEditorDoc(identity.viewType, viewColumn) !== filePath
   )
     throw new Error("The active file changed. Refresh the panel.");
   return pair;
@@ -265,16 +363,28 @@ async function applyTaskEdit(
     original.slice(0, offset) +
     (checked ? "x" : " ") +
     original.slice(offset + 1);
+  const final = checked ? removeCompletedTodoTasks(expected) : expected;
   const edit = new vscode.WorkspaceEdit();
-  edit.replace(
-    document.uri,
-    new vscode.Range(line, marker + 1, line, marker + 2),
-    checked ? "x" : " ",
-  );
+  if (final === expected) {
+    edit.replace(
+      document.uri,
+      new vscode.Range(line, marker + 1, line, marker + 2),
+      checked ? "x" : " ",
+    );
+  } else {
+    edit.replace(
+      document.uri,
+      new vscode.Range(
+        document.positionAt(0),
+        document.positionAt(original.length),
+      ),
+      final,
+    );
+  }
   if (!(await vscode.workspace.applyEdit(edit))) {
     throw new Error("Could not update the Markdown task.");
   }
-  if (!matchesAppliedDocumentEdit(document, version, expected)) {
+  if (!matchesAppliedDocumentEdit(document, version, final)) {
     throw new Error(
       "The Markdown file changed while updating the task. Review it in VS Code before saving.",
     );
@@ -299,7 +409,7 @@ export async function saveTask(
   source: string,
   checked: boolean,
 ): Promise<void> {
-  const pair = await getActiveDocumentPair();
+  const pair = await getActiveDocPair();
   if (!pair || pair.markdownPath !== targetPath) {
     throw new Error("The active file changed. Reload the task list.");
   }
@@ -336,18 +446,18 @@ export async function saveTask(
       "The task changed in the Markdown file. Refresh and try again.",
     );
   }
-  const currentPair = await getActiveDocumentPair();
-  if (!matchesDocumentPair(currentPair, pair.sourcePath, targetPath)) {
+  const currentPair = await getActiveDocPair();
+  if (!matchesDocPair(currentPair, pair.sourcePath, targetPath)) {
     throw new Error("The active file changed. Reload the task list.");
   }
-  const activeDocument = getActiveDocumentIdentity();
+  const activeDoc = getActiveDocIdentity();
   const version = document.version;
   const original = document.getText();
   if (
     (await fs.readFile(resolvedPath, "utf8")) !== original ||
     document.version !== version ||
     document.isDirty ||
-    getActiveDocumentIdentity() !== activeDocument
+    getActiveDocIdentity() !== activeDoc
   ) {
     throw new Error("The Markdown file changed. Refresh and try again.");
   }
@@ -361,7 +471,7 @@ export async function saveTask(
  * @environment Needs review. Observed imports: `vscode`, `../editorFeatures`, `../editorFeatures/obsidianUri`.
  */
 export async function openInObsidian(targetPath: string): Promise<void> {
-  const pair = await getActiveDocumentPair();
+  const pair = await getActiveDocPair();
   if (!pair || pair.markdownPath !== targetPath) {
     throw new Error("The active file changed. Refresh the panel.");
   }
@@ -370,8 +480,8 @@ export async function openInObsidian(targetPath: string): Promise<void> {
   if (!stats) {
     throw new Error("The paired Markdown file is not available.");
   }
-  const currentPair = await getActiveDocumentPair();
-  if (!matchesDocumentPair(currentPair, pair.sourcePath, targetPath))
+  const currentPair = await getActiveDocPair();
+  if (!matchesDocPair(currentPair, pair.sourcePath, targetPath))
     throw new Error("The active file changed. Refresh the panel.");
 
   if (

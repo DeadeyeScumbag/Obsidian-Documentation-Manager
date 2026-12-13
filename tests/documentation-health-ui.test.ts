@@ -8,7 +8,7 @@ import type { DocumentationFindingTarget, DocumentationHealthReport } from "../s
 import {
   HealthSummary,
   ProjectHealthSummary,
-  summarizeDocumentHealthIssues,
+  summarizeDocHealthIssues,
 } from "../src/views/components/display/HealthSummary";
 import { DocHealthPanel } from "../src/views/components/DocHealthPanel";
 import { PanelTabs } from "../src/views/components/layout/PanelTabs";
@@ -36,12 +36,12 @@ it("summarizes the current document's findings using the highest severity", () =
   const warning = finding("jsdoc", 2);
   const document = { score: 50, pairedDocument: true, checks: [], findings: [info, warning] };
   const error = finding("link", 3);
-  expect(summarizeDocumentHealthIssues({ ...document, findings: [info, warning, error] }))
+  expect(summarizeDocHealthIssues({ ...document, findings: [info, warning, error] }))
     .toEqual({ count: 3, severity: "error" });
-  expect(summarizeDocumentHealthIssues(document)).toEqual({ count: 2, severity: "warning" });
-  expect(summarizeDocumentHealthIssues({ ...document, findings: [info] }))
+  expect(summarizeDocHealthIssues(document)).toEqual({ count: 2, severity: "warning" });
+  expect(summarizeDocHealthIssues({ ...document, findings: [info] }))
     .toEqual({ count: 1, severity: "info" });
-  expect(summarizeDocumentHealthIssues()).toEqual({ count: 0, severity: undefined });
+  expect(summarizeDocHealthIssues()).toEqual({ count: 0, severity: undefined });
 });
 
 it.each([
@@ -57,7 +57,7 @@ it.each([
       activeTab: "dashboard", healthCount: 2, healthSeverity: severity,
       saveStatus: "", saveError: false, onChange: vi.fn(),
     }));
-    const tab = screen.getByRole("tab", { name: `Doc Health, 2 issues, ${severity} severity` });
+    const tab = screen.getByRole("tab", { name: `Health, 2 issues, ${severity} severity` });
     const badge = tab.querySelector(".health-count-badge")!;
     expect(badge.getAttribute("data-health-tone")).toBe(severity);
     expect(getComputedStyle(badge).backgroundColor).toBe(color);
@@ -66,7 +66,7 @@ it.each([
   }
 });
 
-it("keeps health navigation and read-only protection in the Doc Health panel", () => {
+it("keeps health navigation and read-only protection in the Health panel", () => {
   const onOpenFinding = vi.fn();
   const onOpenFile = vi.fn();
   const finding = {
@@ -137,7 +137,45 @@ it("keeps moved document controls and tasks usable and respects read-only mode",
   expect(screen.getByRole("checkbox", { name: "Task" })).toHaveProperty("disabled", true);
 });
 
+it("refreshes project health and disables the action while loading", () => {
+  const onRefreshProjectHealth = vi.fn();
+  const state = {
+    watcher: { status: "stopped" as const }, documentationWatcher: { status: "stopped" as const },
+    pendingFiles: [], settingGroups: [], componentKinds: [],
+  };
+  const props = {
+    state, hidden: false, readOnly: false, actionStatus: "", actionError: false,
+    onOpenFinding: vi.fn(), onOpenFile: vi.fn(), onRefreshProjectHealth,
+  };
+  const { rerender } = render(createElement(DocHealthPanel, props));
+  const refreshButton = screen.getByRole("button", { name: "Refresh project health" });
+  expect(refreshButton.querySelector("path")?.getAttribute("fill")).toBe("currentColor");
+  fireEvent.click(refreshButton);
+  expect(onRefreshProjectHealth).toHaveBeenCalledOnce();
+  rerender(createElement(DocHealthPanel, { ...props, state: { ...state, projectHealthLoading: true } }));
+  expect(screen.getByRole("button", { name: "Refresh project health" })).toHaveProperty("disabled", true);
+});
+
 describe("document health summary", () => {
+  it("only mounts affected files while the project list is expanded", () => {
+    const report = {
+      score: 0,
+      sourceCount: 1,
+      files: [{
+        filePath: "/workspace/src/file.ts", label: "src/file.ts", line: 0,
+        issueCount: 1, findings: [],
+      }],
+    };
+    const { container } = render(createElement(ProjectHealthSummary, {
+      report, onOpenFile: vi.fn(),
+    }));
+    expect(container.querySelector(".health-affected-files")).toBeNull();
+    fireEvent.click(screen.getByText("View affected files"));
+    expect(screen.getByRole("button", { name: /src\/file.ts/ })).toBeTruthy();
+    fireEvent.click(screen.getByText("View affected files"));
+    expect(container.querySelector(".health-affected-files")).toBeNull();
+  });
+
   it("keeps health heading parentheticals together when wrapping", () => {
     const style = document.createElement("style");
     style.textContent = readFileSync(
@@ -357,6 +395,89 @@ describe("document health summary", () => {
   });
 
   describe("project health summary", () => {
+    it("virtualizes long lists while preserving scrolling, focus, and navigation", () => {
+      const scrollBy = vi.spyOn(window, "scrollBy").mockImplementation(() => {});
+      const clientHeight = vi.spyOn(HTMLElement.prototype, "clientHeight", "get")
+        .mockImplementation(function (this: HTMLElement) {
+          return this.classList.contains("health-affected-files") ? 160 : 0;
+        });
+      const offsetHeight = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get")
+        .mockImplementation(function (this: HTMLElement) {
+          return this.dataset.index === "1" ? 96 : 48;
+        });
+      try {
+        const files = Array.from({ length: 5000 }, (_, index) => ({
+          filePath: `/workspace/src/file-${index}.ts`,
+          label: `src/file-${index}.ts`,
+          line: 0,
+          issueCount: 1,
+          findings: [],
+        }));
+        const onOpenFile = vi.fn();
+        const { container, rerender } = render(createElement(ProjectHealthSummary, {
+          report: { score: 0, sourceCount: files.length, files },
+          onOpenFile,
+        }));
+        fireEvent.click(screen.getByText("View affected files"));
+        const scroll = container.querySelector<HTMLElement>(".health-affected-files")!;
+        Object.defineProperty(scroll, "scrollHeight", { value: 48 * files.length + 48 });
+        Object.defineProperty(scroll, "scrollTo", {
+          value: ({ top }: ScrollToOptions) => {
+            scroll.scrollTop = top ?? 0;
+            fireEvent.scroll(scroll);
+          },
+        });
+        const rows = () => [...container.querySelectorAll<HTMLElement>("li[data-index]")];
+        expect(rows().length).toBeLessThan(30);
+        expect(rows()[0].getAttribute("aria-setsize")).toBe("5000");
+        expect(rows()[0].getAttribute("aria-posinset")).toBe("1");
+        expect(container.querySelector<HTMLElement>('li[data-index="2"]')?.style.transform)
+          .toBe("translateY(144px)");
+
+        const first = screen.getByRole("button", { name: /src\/file-0\.ts/ });
+        first.focus();
+        scroll.scrollTop = 48 * 500;
+        fireEvent.scroll(scroll);
+        expect(document.activeElement).toBe(first);
+        expect(rows().length).toBeLessThan(30);
+        const middle = screen.getByRole("button", { name: /src\/file-499\.ts/ });
+        fireEvent.click(middle);
+        expect(onOpenFile).toHaveBeenCalledWith(499);
+
+        const lastRendered = rows().at(-1)!;
+        const lastIndex = Number(lastRendered.dataset.index);
+        const lastButton = within(lastRendered).getByRole("button");
+        lastButton.focus();
+        fireEvent.keyDown(lastButton, { key: "Tab" });
+        expect(document.activeElement?.closest("li")?.getAttribute("data-index"))
+          .toBe(String(lastIndex + 1));
+
+        const firstRendered = rows()[0];
+        const firstIndex = Number(firstRendered.dataset.index);
+        expect(firstIndex).toBeGreaterThan(0);
+        const firstButton = within(firstRendered).getByRole("button");
+        firstButton.focus();
+        fireEvent.keyDown(firstButton, { key: "Tab", shiftKey: true });
+        const focused = document.activeElement as HTMLElement;
+        expect(focused.closest("li")?.getAttribute("data-index"))
+          .toBe(String(firstIndex - 1));
+
+        const remaining = files.slice(100);
+        rerender(createElement(ProjectHealthSummary, {
+          report: { score: 0, sourceCount: remaining.length, files: remaining },
+          onOpenFile,
+        }));
+        expect(document.activeElement).toBe(focused);
+        expect(focused.closest("li")?.getAttribute("data-index"))
+          .toBe(String(firstIndex - 101));
+      } finally {
+        cleanup();
+        scrollBy.mockRestore();
+        clientHeight.mockRestore();
+        offsetHeight.mockRestore();
+      }
+    });
+
     it("limits the affected files list height and allows scrolling", () => {
       const style = document.createElement("style");
       style.textContent = readFileSync(

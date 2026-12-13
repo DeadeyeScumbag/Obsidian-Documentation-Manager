@@ -7,7 +7,7 @@ import type {
   TemplateConflict,
 } from "./templateMerge";
 import { templateConflictSession } from "./templateConflictSession";
-import { registerEditorDocument } from "../editorDocumentContext";
+import { registerEditorDoc } from "../editorDocumentContext";
 import {
   getEditorScrollbarTrack,
   getScrollbarMetrics,
@@ -18,7 +18,7 @@ import { escapeHtml } from "../../views/escapeHtml";
 
 /**
  * Prompts for which existing sections to retain during a template update.
- * @param documentPath The affected document path.
+ * @param docPath The affected document path.
  * @param conflicts The conflicting sections to choose between.
  * @param additions The new sections to preview.
  * @returns The selected versions and edits, or undefined if the update is skipped.
@@ -26,7 +26,7 @@ import { escapeHtml } from "../../views/escapeHtml";
  * @param generatedSections Whether to allow merging of generated sections with existing ones.
  */
 export async function chooseTemplateSections(
-  documentPath: string,
+  docPath: string,
   conflicts: TemplateConflict[],
   additions: AddedTemplateSection[] = [],
   generatedSections = false,
@@ -109,7 +109,7 @@ export async function chooseTemplateSections(
     vscode.ViewColumn.Active,
     { enableScripts: true },
   );
-  registerEditorDocument(panel, documentPath);
+  registerEditorDoc(panel, docPath);
   return new Promise((resolve) => {
     let settled = false;
     const finish = (selection: ConflictSelection | undefined) => {
@@ -301,7 +301,7 @@ export async function chooseTemplateSections(
 </head>
 <body>
   <h1>${generatedSections ? "Resolve Markdown collisions" : "Resolve template changes"}</h1>
-  <p>${escapeHtml(documentPath)}</p>
+  <p>${escapeHtml(docPath)}</p>
   <p>Choose the original or generated text for each section${generatedSections ? ", or merge both when available" : ""}, edit it if needed, then select Accept. Original text is selected initially.</p>
   ${
     additions.length

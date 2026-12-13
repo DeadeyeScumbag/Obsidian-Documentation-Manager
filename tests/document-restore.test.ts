@@ -34,15 +34,15 @@ vi.mock("../src/fileSync/scheduling", () => ({
   queueFilesystemCheckpoint: mocks.checkpoint,
 }));
 vi.mock("../src/views/documentActions", () => ({
-  getActiveDocumentPair: mocks.getPair,
+  getActiveDocPair: mocks.getPair,
 }));
 
 import {
-  getDocumentBackup,
-  initializeDocumentBackups,
-  saveDocumentBackup,
+  getDocBackup,
+  initializeDocBackups,
+  saveDocBackup,
 } from "../src/fileSync/markdown/documentBackups";
-import { restoreDocument } from "../src/views/restoreDocument";
+import { restoreDoc } from "../src/views/restoreDocument";
 
 const values = new Map<string, unknown>();
 const storage: vscode.Memento = {
@@ -63,12 +63,12 @@ beforeEach(async () => {
     await verify();
     mocks.content = content;
   });
-  initializeDocumentBackups(storage);
-  await saveDocumentBackup(mocks.pair.markdownPath, "Previous entire document");
+  initializeDocBackups(storage);
+  await saveDocBackup(mocks.pair.markdownPath, "Previous entire document");
 });
 
 it("restores the complete backup after confirmation and retains it", async () => {
-  expect(await restoreDocument(mocks.pair.markdownPath, storage)).toEqual(mocks.pair);
+  expect(await restoreDoc(mocks.pair.markdownPath, storage)).toEqual(mocks.pair);
   expect(mocks.warning).toHaveBeenCalledWith(
     expect.stringContaining("entire document"),
     { modal: true },
@@ -79,15 +79,15 @@ it("restores the complete backup after confirmation and retains it", async () =>
     "/workspace/docs", "file.md", ".md", "Previous entire document", expect.any(Function),
   );
   expect(mocks.content).toBe("Previous entire document");
-  expect(getDocumentBackup(storage, mocks.pair.markdownPath)).toBe("Previous entire document");
+  expect(getDocBackup(storage, mocks.pair.markdownPath)).toBe("Previous entire document");
 });
 
 it("does not restore when cancelled or when a backup is unavailable", async () => {
   mocks.warning.mockResolvedValueOnce(undefined);
-  expect(await restoreDocument(mocks.pair.markdownPath, storage)).toBeUndefined();
+  expect(await restoreDoc(mocks.pair.markdownPath, storage)).toBeUndefined();
   expect(mocks.updateFile).not.toHaveBeenCalled();
   values.clear();
-  await expect(restoreDocument(mocks.pair.markdownPath, storage)).rejects.toThrow("No previous document backup");
+  await expect(restoreDoc(mocks.pair.markdownPath, storage)).rejects.toThrow("No previous document backup");
   expect(mocks.updateFile).not.toHaveBeenCalled();
 });
 
@@ -98,23 +98,23 @@ it("does not overwrite dirty or concurrently changed documents", async () => {
     version: 1,
     getText: () => mocks.content,
   }];
-  await expect(restoreDocument(mocks.pair.markdownPath, storage)).rejects.toThrow("Save or review");
+  await expect(restoreDoc(mocks.pair.markdownPath, storage)).rejects.toThrow("Save or review");
   mocks.documents = [];
   mocks.warning.mockImplementationOnce(async () => {
     mocks.content = "Changed while confirming";
     return "Restore";
   });
-  await expect(restoreDocument(mocks.pair.markdownPath, storage)).rejects.toThrow("changed during sync");
+  await expect(restoreDoc(mocks.pair.markdownPath, storage)).rejects.toThrow("changed during sync");
   expect(mocks.updateFile).not.toHaveBeenCalled();
 });
 
 it("rejects a changed pair or backup before writing", async () => {
   mocks.warning.mockImplementationOnce(async () => {
-    await saveDocumentBackup(mocks.pair.markdownPath, "Newer backup");
+    await saveDocBackup(mocks.pair.markdownPath, "Newer backup");
     return "Restore";
   });
-  await expect(restoreDocument(mocks.pair.markdownPath, storage)).rejects.toThrow("backup changed");
+  await expect(restoreDoc(mocks.pair.markdownPath, storage)).rejects.toThrow("backup changed");
   mocks.getPair.mockResolvedValueOnce(mocks.pair).mockResolvedValueOnce(undefined);
-  await expect(restoreDocument(mocks.pair.markdownPath, storage)).rejects.toThrow("document or its backup changed");
+  await expect(restoreDoc(mocks.pair.markdownPath, storage)).rejects.toThrow("document or its backup changed");
   expect(mocks.updateFile).not.toHaveBeenCalled();
 });

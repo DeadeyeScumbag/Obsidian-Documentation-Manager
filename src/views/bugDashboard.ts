@@ -4,30 +4,82 @@ import path from "node:path";
 import { promisify } from "node:util";
 import type { Memento } from "vscode";
 import { Project } from "ts-morph";
+import {
+  IGNORE_FILE_EXTENSIONS,
+  IGNORED_DIRECTORIES,
+  IGNORED_FILES,
+  WATCHED_FILE_PATTERN,
+} from "../config";
+import { DEFAULT_DASHBOARD_CACHE_REFRESH_SECONDS } from "../config/dashboardCache";
 import { getErrorMessage } from "../errorMessage";
 import { collectWatchedFiles } from "../fileSync/fileWatchers";
+import { SourceInventoryCache } from "../fileSync/fileWatchers/sourceInventory";
 import { isMissingFileError } from "../fileSync/errorHandling/checks";
 import {
   isInsideRoot,
-  mapSourcePathToDocumentationPath,
+  mapSourcePathToDocPath,
+  repExt,
 } from "../fileSync/paths";
 import { getExportedFunctions } from "../fileSync/tsParsing/functionDeclarations";
 import { getFunctionBugDescriptions } from "../fileSync/tsParsing/functionBugs";
-import { extractJsDocBugs } from "../fileSync/markdown/jsDocBugs";
-import { getFunctionSections } from "../fileSync/markdown/blocks/propTables";
+import { extractJsDocBugsFromSource } from "../fileSync/markdown/jsDocBugs";
+import { getUniqueFunctionSections } from "../fileSync/markdown/blocks/propTables";
 import {
-  fetchGitHubBugResponse,
-  getGitHubBugAuthentication,
   getGitHubBugIssueState,
   getGitHubBugIssueUrl,
   GITHUB_BUG_CACHE_DURATION_MS,
   trackGitHubBugIssues,
   recordOpenGitHubBugIssues,
+  refreshGitHubBugIssues,
 } from "../fileSync/markdown/githubBugIssues";
+import {
+  fetchOpenRepoBugs,
+  isRepoBug,
+  parseGitHubRemoteRepo,
+} from "./githubRepositoryBugs";
+import type { RepositoryBug } from "./githubRepositoryBugs";
+
+export {
+  fetchOpenRepoBugs,
+  parseGitHubRemoteRepo,
+} from "./githubRepositoryBugs";
 
 const runGit = promisify(execFile);
 const SOURCE_READ_BATCH_SIZE = 8;
-const GITHUB_PAGE_SIZE = 100;
+
+interface FileVersion {
+  mtimeMs: number;
+  ctimeMs: number;
+  size: number;
+}
+
+function sameVersion(
+  first: FileVersion | undefined,
+  second: FileVersion,
+): boolean {
+  return (
+    !!first &&
+    first.mtimeMs === second.mtimeMs &&
+    first.ctimeMs === second.ctimeMs &&
+    first.size === second.size
+  );
+}
+
+function lineNumbersAtOffsets(text: string, offsets: number[]): Map<number, number> {
+  const lines = new Map<number, number>();
+  if (!offsets.length) return lines;
+  const ordered = [...new Set(offsets)].sort((a, b) => a - b);
+  let line = 0;
+  let nextNewline = text.indexOf("\n");
+  for (const offset of ordered) {
+    while (nextNewline !== -1 && nextNewline < offset) {
+      line++;
+      nextNewline = text.indexOf("\n", nextNewline + 1);
+    }
+    lines.set(offset, line);
+  }
+  return lines;
+}
 
 export interface BugLocation {
   sourcePath: string;
@@ -62,139 +114,9 @@ interface LocalBug {
   location: BugLocation;
 }
 
-interface RepositoryBug {
-  title: string;
-  issueUrl: string;
-  issueNumber: number;
-}
-
 interface RepositorySnapshot {
   issues: RepositoryBug[];
   checkedAt: number;
-}
-
-/**
- * Parses the GitHub remote repository information from the given remotes string.
- * @param remotes The string containing Git remote configurations.
- * @returns The GitHub repository in the format `owner/repository`.
- * @environment Needs review. Observed imports: none.
- */
-export function parseGitHubRemoteRepository(remotes: string): string {
-  const candidates = remotes
-    .trim()
-    .split(/\r?\n/)
-    .flatMap((line) => {
-      const remote = /^remote\.(.+)\.url\s+(.+)$/.exec(line);
-      if (!remote) return [];
-      const match =
-        /^(?:https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)([A-Za-z0-9-]+)\/([A-Za-z0-9_.-]+?)(?:\.git)?\/?$/i.exec(
-          remote[2],
-        );
-      if (!match || [".", ".."].includes(match[2])) return [];
-      return [{ name: remote[1], repository: `${match[1]}/${match[2]}` }];
-    });
-  const origins = candidates.filter((remote) => remote.name === "origin");
-  const repositories = [
-    ...new Map(
-      (origins.length ? origins : candidates).map(({ repository }) => [
-        repository.toLowerCase(),
-        repository,
-      ]),
-    ).values(),
-  ];
-  if (repositories.length === 1) return repositories[0];
-  throw new Error(
-    repositories.length
-      ? "Multiple GitHub repositories were found. Set a GitHub origin remote to choose one."
-      : "No GitHub Git remote was found. Configure a GitHub remote to list repository bugs.",
-  );
-}
-
-function isRepositoryBug(value: unknown): value is RepositoryBug {
-  return (
-    !!value &&
-    typeof value === "object" &&
-    "title" in value &&
-    typeof value.title === "string" &&
-    "issueUrl" in value &&
-    typeof value.issueUrl === "string" &&
-    getGitHubBugIssueUrl(value.issueUrl) === value.issueUrl &&
-    "issueNumber" in value &&
-    typeof value.issueNumber === "number" &&
-    Number.isSafeInteger(value.issueNumber) &&
-    value.issueNumber > 0
-  );
-}
-
-/**
- * Fetches the open issues labeled with the specified label from the given GitHub repository.
- * @param repository The GitHub repository in the format `owner/repository`.
- * @param label The label to filter open issues by.
- * @param authenticate Whether to authenticate the request using GitHub credentials.
- * @returns A promise that resolves to an array of repository bugs.
- * @environment Needs review. Observed imports: `../fileSync/markdown/githubBugIssues`.
- */
-export async function fetchOpenRepositoryBugs(
-  repository: string,
-  label: string,
-  authenticate: boolean,
-): Promise<RepositoryBug[]> {
-  const session = await getGitHubBugAuthentication(authenticate);
-  const issues = new Map<string, RepositoryBug>();
-  for (let page = 1; ; page++) {
-    const query = new URLSearchParams({
-      state: "open",
-      labels: label,
-      per_page: String(GITHUB_PAGE_SIZE),
-      page: String(page),
-    });
-    const response = await fetchGitHubBugResponse(
-      `https://api.github.com/repos/${repository}/issues?${query}`,
-      session?.accessToken,
-    );
-    const body: unknown = await response.json();
-    if (!Array.isArray(body))
-      throw new Error("GitHub returned an invalid repository issue list.");
-    const entries: unknown[] = body;
-    for (const issue of entries) {
-      if (
-        !issue ||
-        typeof issue !== "object" ||
-        !("state" in issue) ||
-        (issue.state !== "open" && issue.state !== "closed")
-      )
-        throw new Error("GitHub returned an invalid repository issue.");
-      if ("pull_request" in issue || issue.state === "closed") continue;
-      if (!("title" in issue) || !("html_url" in issue) || !("number" in issue))
-        throw new Error("GitHub returned an invalid repository issue.");
-      const bug = {
-        title: issue.title,
-        issueUrl: issue.html_url,
-        issueNumber: issue.number,
-      };
-      if (
-        !isRepositoryBug(bug) ||
-        new URL(bug.issueUrl).pathname.toLowerCase() !==
-          `/${repository}/issues/${bug.issueNumber}`.toLowerCase()
-      )
-        throw new Error("GitHub returned an invalid repository issue.");
-      issues.set(bug.issueUrl.toLowerCase(), bug);
-    }
-    const next = /<([^>]+)>;\s*rel="next"/.exec(
-      response.headers.get("link") ?? "",
-    );
-    if (!next) break;
-    const nextPage = new URL(next[1]);
-    if (
-      !body.length ||
-      nextPage.origin !== "https://api.github.com" ||
-      nextPage.pathname.toLowerCase() !==
-        `/repos/${repository}/issues`.toLowerCase() ||
-      Number(nextPage.searchParams.get("page")) !== page + 1
-    )
-      throw new Error("GitHub returned invalid issue pagination.");
-  }
-  return [...issues.values()];
 }
 
 function mergeBugs(
@@ -202,22 +124,32 @@ function mergeBugs(
   local: LocalBug[],
   issues: RepositoryBug[],
 ): DashboardBug[] {
-  issues = issues.filter(
-    (issue) => getGitHubBugIssueState(issue.issueUrl, root) !== "closed",
-  );
+  const issueStates = new Map<string, "open" | "closed" | "unverified">();
+  const openIssues: RepositoryBug[] = [];
+  for (const issue of issues) {
+    const key = issue.issueUrl.toLowerCase();
+    const state = getGitHubBugIssueState(issue.issueUrl, root) ?? "unverified";
+    issueStates.set(key, state);
+    if (state !== "closed") openIssues.push(issue);
+  }
+  issues = openIssues;
   const bugs = new Map<string, DashboardBug>();
+  const descriptionsByBug = new Map<string, Set<string>>();
+  const locationsByBug = new Map<string, Set<string>>();
   const openUrls = new Set(issues.map((issue) => issue.issueUrl.toLowerCase()));
   for (const { description, location } of local) {
     const issueUrl = getGitHubBugIssueUrl(description);
-    const state = getGitHubBugIssueState(description, root);
+    const key = issueUrl?.toLowerCase() ??
+      JSON.stringify([location.sourcePath, location.functionName, description]);
+    const state: "open" | "closed" | "unverified" =
+      issueStates.get(key) ??
+      getGitHubBugIssueState(description, root) ??
+      "unverified";
     if (
       state === "closed" &&
       (!issueUrl || !openUrls.has(issueUrl.toLowerCase()))
     )
       continue;
-    const key =
-      issueUrl?.toLowerCase() ??
-      JSON.stringify([location.sourcePath, location.functionName, description]);
     let bug = bugs.get(key);
     const text = issueUrl
       ? description.replace(issueUrl, "").trim()
@@ -237,15 +169,31 @@ function mergeBugs(
       };
       bugs.set(key, bug);
     }
-    if (text && !bug.descriptions.includes(text)) bug.descriptions.push(text);
-    if (
-      !bug.locations.some(
-        (existing) =>
-          existing.sourcePath === location.sourcePath &&
-          existing.functionName === location.functionName,
-      )
-    )
+    if (text) {
+      let descriptions = descriptionsByBug.get(key);
+      if (!descriptions) {
+        descriptions = new Set(bug.descriptions);
+        descriptionsByBug.set(key, descriptions);
+      }
+      if (!descriptions.has(text)) {
+        descriptions.add(text);
+        bug.descriptions.push(text);
+      }
+    }
+    const locationKey = JSON.stringify([location.sourcePath, location.functionName]);
+    let locations = locationsByBug.get(key);
+    if (!locations) {
+      locations = new Set(
+        bug.locations.map((existing) =>
+          JSON.stringify([existing.sourcePath, existing.functionName]),
+        ),
+      );
+      locationsByBug.set(key, locations);
+    }
+    if (!locations.has(locationKey)) {
+      locations.add(locationKey);
       bug.locations.push(location);
+    }
   }
   for (const issue of issues) {
     const key = issue.issueUrl.toLowerCase();
@@ -261,30 +209,224 @@ function mergeBugs(
   return [...bugs.values()];
 }
 
+export interface BugDashboardRefreshOptions {
+  root: string;
+  sourceRoots: string[];
+  documentationRoot: string;
+  label: string;
+  revision: number;
+  force: boolean;
+  hasActiveFileEvents(): boolean;
+  onReport(report: BugDashboardReport): void;
+  onError(error: unknown): void;
+}
+
+/**
+ * Coordinates delayed bug dashboard refreshes and serializes refresh work.
+ */
+export class BugDashboardController {
+  private timer: ReturnType<typeof setTimeout> | undefined;
+  private queue: Promise<void> = Promise.resolve();
+  private force = false;
+  private cache: BugDashboardCache;
+  private options: BugDashboardRefreshOptions | undefined;
+
+  loading = false;
+  pending = false;
+
+  constructor(storage?: Memento, getCacheRefreshMs?: () => number) {
+    this.cache = new BugDashboardCache(storage, getCacheRefreshMs);
+  }
+
+  /**
+   *
+   * @param now
+   * @param intervalMs
+   * @returns
+   * @environment
+   */
+  needsReconciliation(now: number, intervalMs: number): boolean {
+    return this.cache.needsReconciliation(now, intervalMs);
+  }
+
+  /**
+   *
+   * @param options
+   * @environment
+   */
+  schedule(options: BugDashboardRefreshOptions): void {
+    this.force ||= options.force;
+    this.pending = true;
+    this.loading = true;
+    this.optionsRevision = options.revision;
+    this.options = options;
+    this.cancelTimer();
+    if (!options.hasActiveFileEvents()) this.startTimer();
+  }
+
+  /**
+   *
+   * @param target
+   * @environment
+   */
+  invalidate(target?: string): void {
+    this.cache.invalidate(target);
+    this.pending = true;
+    this.cancelTimer();
+  }
+
+  /**
+   *
+   * @environment
+   */
+  cancelTimer(): void {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = undefined;
+  }
+
+  /**
+   *
+   * @environment
+   */
+  dispose(): void {
+    this.pending = false;
+    this.loading = false;
+    this.cancelTimer();
+  }
+
+  private startTimer(): void {
+    this.timer = setTimeout(() => {
+      this.timer = undefined;
+      const options = this.options;
+      this.options = undefined;
+      if (!options || options.hasActiveFileEvents()) return;
+      this.pending = false;
+      this.queue = this.queue
+        .then(async () => {
+          if (options.revision !== this.optionsRevision) return;
+          const force = this.force;
+          this.force = false;
+          if (force) await refreshGitHubBugIssues(false);
+          const report = await this.cache.refresh(
+            options.root,
+            options.sourceRoots,
+            options.documentationRoot,
+            options.label,
+            force,
+          );
+          this.loading = false;
+          options.onReport(report);
+        })
+        .catch((error: unknown) => {
+          this.loading = false;
+          options.onError(error);
+        });
+    }, 150);
+  }
+
+  private optionsRevision = 0;
+}
+
 export class BugDashboardCache {
   private readonly local = new Map<string, LocalBug[]>();
+  private revision = 0;
+  private readonly sourceInventory = new SourceInventoryCache();
+  private reconciledAt?: number;
+  private reconciledKey?: string;
+  private remoteRevision = 0;
+  private readonly remotes = new Map<
+    string,
+    { repository: string; checkedAt: number }
+  >();
+  private readonly sourceVersions = new Map<
+    string,
+    { version: FileVersion; hasBugs: boolean }
+  >();
   private readonly files = new Map<
     string,
     {
       source: string;
       markdown?: string;
+      markdownVersion?: FileVersion;
       documentationPath: string;
       bugs: LocalBug[];
     }
   >();
+  private readonly documentationSources = new Map<string, Set<string>>();
   private readonly repositories = new Map<string, RepositorySnapshot>();
   private readonly failures = new Map<
     string,
     { error: string; attemptedAt: number }
   >();
 
-  constructor(private readonly storage?: Memento) {}
+  constructor(
+    private readonly storage?: Memento,
+    private readonly getCacheRefreshMs = () =>
+      DEFAULT_DASHBOARD_CACHE_REFRESH_SECONDS * 1000,
+  ) {}
+
+  /**
+   *
+   * @param now
+   * @param intervalMs
+   * @returns
+   * @environment
+   */
+  needsReconciliation(now: number, intervalMs: number): boolean {
+    return (
+      this.reconciledAt === undefined ||
+      now < this.reconciledAt ||
+      now - this.reconciledAt >= intervalMs
+    );
+  }
+
+  /**
+   *
+   * @param target
+   * @environment Needs review. Observed imports: `../fileSync/paths`.
+   */
+  invalidate(target?: string): void {
+    this.revision++;
+    this.sourceInventory.invalidate(target);
+    if (!target) {
+      this.sourceVersions.clear();
+      this.files.clear();
+      this.documentationSources.clear();
+      this.reconciledAt = undefined;
+      this.reconciledKey = undefined;
+      return;
+    }
+    const knownSource = this.sourceVersions.has(target);
+    const docSources = this.documentationSources.get(target);
+    if (knownSource || docSources) {
+      this.sourceVersions.delete(target);
+      if (docSources)
+        for (const file of docSources) this.deleteFile(file);
+      return;
+    }
+    for (const file of this.sourceVersions.keys()) {
+      if (isInsideRoot(target, file)) this.sourceVersions.delete(file);
+    }
+    for (const [file, cached] of this.files) {
+      if (isInsideRoot(target, cached.documentationPath)) this.deleteFile(file);
+    }
+  }
+
+  private deleteFile(file: string): void {
+    const cached = this.files.get(file);
+    if (!cached) return;
+    this.files.delete(file);
+    const sources = this.documentationSources.get(cached.documentationPath);
+    sources?.delete(file);
+    if (!sources?.size)
+      this.documentationSources.delete(cached.documentationPath);
+  }
 
   /**
    * Refreshes the bug dashboard report by collecting local and GitHub repository bugs.
    * @param root The root directory of the repository.
    * @param sourceRoots The source directories to analyze for local bugs.
-   * @param documentationRoot The root directory of the documentation.
+   * @param docRoot The root directory of the documentation.
    * @param label The GitHub label to filter issues by.
    * @param force Whether to force refresh the report, ignoring cached data.
    * @returns The bug dashboard report containing local and repository bugs.
@@ -293,7 +435,7 @@ export class BugDashboardCache {
   async refresh(
     root: string,
     sourceRoots: string[],
-    documentationRoot: string,
+    docRoot: string,
     label: string,
     force = false,
   ): Promise<BugDashboardReport> {
@@ -302,9 +444,10 @@ export class BugDashboardCache {
     try {
       this.local.set(
         root,
-        await this.readLocalBugs(root, sourceRoots, documentationRoot),
+        await this.readLocalBugs(root, sourceRoots, docRoot, force),
       );
     } catch (error) {
+      this.invalidate();
       console.error("Failed to collect JSDoc bugs:", error);
       report.localError = getErrorMessage(error);
       report.stale = true;
@@ -314,12 +457,30 @@ export class BugDashboardCache {
     try {
       if (!label.trim())
         throw new Error("The GitHub bug label cannot be empty.");
-      const { stdout } = await runGit(
-        "git",
-        ["-C", root, "config", "--get-regexp", "^remote\\..*\\.url$"],
-        { timeout: 10_000 },
-      );
-      report.repository = parseGitHubRemoteRepository(stdout);
+      const cachedRemote = this.remotes.get(root);
+      const now = Date.now();
+      if (
+        !force &&
+        cachedRemote &&
+        now >= cachedRemote.checkedAt &&
+        now - cachedRemote.checkedAt < this.getCacheRefreshMs()
+      ) {
+        report.repository = cachedRemote.repository;
+      } else {
+        this.remotes.delete(root);
+        const revision = ++this.remoteRevision;
+        const { stdout } = await runGit(
+          "git",
+          ["-C", root, "config", "--get-regexp", "^remote\\..*\\.url$"],
+          { timeout: 10_000 },
+        );
+        report.repository = parseGitHubRemoteRepo(stdout);
+        if (revision === this.remoteRevision)
+          this.remotes.set(root, {
+            repository: report.repository,
+            checkedAt: Date.now(),
+          });
+      }
       key = `githubBugRepository:${root}:${report.repository.toLowerCase()}:${label}`;
       let cached = this.repositories.get(key);
       if (!cached) {
@@ -333,7 +494,7 @@ export class BugDashboardCache {
             !Number.isFinite(saved.checkedAt) ||
             !("issues" in saved) ||
             !Array.isArray(saved.issues) ||
-            !saved.issues.every(isRepositoryBug)
+            !saved.issues.every(isRepoBug)
           )
             throw new Error("The cached GitHub repository bugs are invalid.");
           cached = { issues: saved.issues, checkedAt: saved.checkedAt };
@@ -354,7 +515,7 @@ export class BugDashboardCache {
         Date.now() - cached.checkedAt >= GITHUB_BUG_CACHE_DURATION_MS
       ) {
         cached = {
-          issues: await fetchOpenRepositoryBugs(
+          issues: await fetchOpenRepoBugs(
             report.repository,
             label,
             force,
@@ -399,102 +560,232 @@ export class BugDashboardCache {
     root: string,
     sourceRoots: string[],
     documentationRoot: string,
+    force: boolean,
   ): Promise<LocalBug[]> {
-    const files = [
-      ...new Set(
-        (await Promise.all(sourceRoots.map(collectWatchedFiles))).flat(),
-      ),
-    ];
+    const revision = this.revision;
+    const key = JSON.stringify([
+      root,
+      sourceRoots,
+      documentationRoot,
+      [...IGNORE_FILE_EXTENSIONS],
+      [...IGNORED_DIRECTORIES],
+      [...IGNORED_FILES],
+      WATCHED_FILE_PATTERN.source,
+      WATCHED_FILE_PATTERN.flags,
+    ]);
+    const now = Date.now();
+    const reconcile =
+      force ||
+      this.reconciledKey !== key ||
+      this.needsReconciliation(now, this.getCacheRefreshMs());
+    const files = await this.sourceInventory.load(
+      sourceRoots,
+      JSON.stringify([
+        root,
+        sourceRoots,
+        [...IGNORE_FILE_EXTENSIONS],
+        [...IGNORED_DIRECTORIES],
+        [...IGNORED_FILES],
+        WATCHED_FILE_PATTERN.source,
+        WATCHED_FILE_PATTERN.flags,
+      ]),
+      this.getCacheRefreshMs(),
+      async () => {
+        const found = await Promise.all(sourceRoots.map(collectWatchedFiles));
+        const unique = new Set<string>();
+        for (const files of found) for (const file of files) unique.add(file);
+        return [...unique];
+      },
+      reconcile,
+    );
     const project = new Project({ useInMemoryFileSystem: true });
-    const results: LocalBug[] = [];
-    for (let index = 0; index < files.length; index += SOURCE_READ_BATCH_SIZE) {
+    const filesToCheck = reconcile
+      ? files
+      : files.filter((file) => {
+          const previous = this.sourceVersions.get(file);
+          if (!previous) return true;
+          if (!previous.hasBugs) return false;
+          const cached = this.files.get(file);
+          return !cached || !cached.markdownVersion;
+        });
+    const updated = new Map<string, LocalBug[]>();
+    for (
+      let index = 0;
+      index < filesToCheck.length;
+      index += SOURCE_READ_BATCH_SIZE
+    ) {
+      const batchFiles = filesToCheck.slice(
+        index,
+        index + SOURCE_READ_BATCH_SIZE,
+      );
       const batch = await Promise.all(
-        files.slice(index, index + SOURCE_READ_BATCH_SIZE).map(async (file) => {
-          const source = await fs.readFile(file, "utf8");
+        batchFiles.map(async (file) => {
+          const previousVersion = this.sourceVersions.get(file);
+          let version = previousVersion?.version;
+          if (reconcile || !version) {
+            const stat = await fs.stat(file);
+            version = {
+              mtimeMs: stat.mtimeMs,
+              ctimeMs: stat.ctimeMs,
+              size: stat.size,
+            };
+          }
+          const cached = this.files.get(file);
+          const unchanged =
+            !force && sameVersion(previousVersion?.version, version);
+          const source =
+            unchanged && !previousVersion?.hasBugs
+              ? undefined
+              : unchanged && cached
+                ? cached.source
+                : await fs.readFile(file, "utf8");
           const relative = path.relative(root, file);
-          if (!source.includes("@bug")) {
-            trackGitHubBugIssues(relative, [], root);
-            this.files.delete(file);
+          if (!source?.includes("@bug")) {
+            if (revision === this.revision) {
+              if (!unchanged) trackGitHubBugIssues(relative, [], root);
+              this.deleteFile(file);
+              this.sourceVersions.set(file, { version, hasBugs: false });
+            }
             return [];
           }
-          const documentRelative = mapSourcePathToDocumentationPath(
+          const docRelative = mapSourcePathToDocPath(
             file,
             root,
             sourceRoots,
           );
-          const documentationPath = path.join(
+          const docPath = path.join(
             documentationRoot,
-            documentRelative.slice(0, -path.extname(documentRelative).length) +
-              ".md",
+            path.extname(docRelative)
+              ? repExt(docRelative, ".md")
+              : ".md",
           );
           let markdown: string | undefined;
-          try {
-            markdown = await fs.readFile(documentationPath, "utf8");
-          } catch (error) {
-            if (!isMissingFileError(error)) throw error;
+          let markdownVersion: FileVersion | undefined;
+          if (
+            !reconcile &&
+            cached?.documentationPath === docPath &&
+            cached.markdownVersion
+          ) {
+            markdown = cached.markdown;
+            markdownVersion = cached.markdownVersion;
+          } else {
+            try {
+              const stat = await fs.stat(docPath);
+              markdownVersion = {
+                mtimeMs: stat.mtimeMs,
+                ctimeMs: stat.ctimeMs,
+                size: stat.size,
+              };
+              markdown =
+                !force &&
+                cached?.documentationPath === docPath &&
+                sameVersion(cached.markdownVersion, markdownVersion)
+                  ? cached.markdown
+                  : await fs.readFile(docPath, "utf8");
+            } catch (error) {
+              if (!isMissingFileError(error)) throw error;
+              markdownVersion = undefined;
+            }
           }
-          const cached = this.files.get(file);
+          if (revision === this.revision)
+            this.sourceVersions.set(file, { version, hasBugs: true });
           if (
             cached?.source === source &&
             cached.markdown === markdown &&
-            cached.documentationPath === documentationPath
-          )
+            cached.documentationPath === docPath
+          ) {
+            if (revision === this.revision)
+              cached.markdownVersion = markdownVersion;
             return cached.bugs;
+          }
           const parsed = project.createSourceFile(file, source, {
             overwrite: true,
           });
           const sections =
-            markdown === undefined ? [] : getFunctionSections(markdown);
-          const bugs: LocalBug[] = extractJsDocBugs(
-            source,
-            path.basename(file),
-            true,
-          ).map((description) => ({
-            description,
-            location: {
-              sourcePath: file,
-              sourceLine: 0,
-              documentationPath:
-                markdown === undefined ? undefined : documentationPath,
-            },
-          }));
-          for (const { name, node } of getExportedFunctions(parsed, true)) {
-            const matching = sections.filter(
-              (section) => section.name === name,
-            );
-            const section = matching.length === 1 ? matching[0] : undefined;
-            for (const description of getFunctionBugDescriptions(node)) {
+            markdown === undefined ? undefined : getUniqueFunctionSections(markdown);
+          const bugs: LocalBug[] = extractJsDocBugsFromSource(parsed, true).map(
+            (description) => ({
+              description,
+              location: {
+                sourcePath: file,
+                sourceLine: 0,
+                documentationPath:
+                  markdown === undefined ? undefined : docPath,
+              },
+            }),
+          );
+          const functions = getExportedFunctions(parsed, true).flatMap(({ name, node }) => {
+            const descriptions = getFunctionBugDescriptions(node);
+            return descriptions.length
+              ? [{ name, descriptions, offset: node.getStart(), section: sections?.get(name) }]
+              : [];
+          });
+          const sourceLines = lineNumbersAtOffsets(source, functions.map(({ offset }) => offset));
+          const docLines = markdown === undefined
+            ? undefined
+            : lineNumbersAtOffsets(markdown, functions.flatMap(({ section }) => section ? [section.start] : []));
+          for (const { name, descriptions, offset, section } of functions) {
+            for (const description of descriptions) {
               bugs.push({
                 description,
                 location: {
                   sourcePath: file,
-                  sourceLine:
-                    source.slice(0, node.getStart()).split("\n").length - 1,
+                  sourceLine: sourceLines.get(offset)!,
                   functionName: name,
-                  documentationPath: section ? documentationPath : undefined,
+                  documentationPath: section ? docPath : undefined,
                   documentationLine:
                     section && markdown
-                      ? markdown.slice(0, section.start).split("\n").length - 1
+                      ? docLines?.get(section.start)
                       : undefined,
                 },
               });
             }
           }
-          trackGitHubBugIssues(
-            relative,
-            bugs.map((bug) => bug.description),
-            root,
-          );
-          this.files.set(file, { source, markdown, documentationPath, bugs });
+          project.removeSourceFile(parsed);
+          if (revision === this.revision) {
+            trackGitHubBugIssues(
+              relative,
+              bugs.map((bug) => bug.description),
+              root,
+            );
+            this.deleteFile(file);
+            this.files.set(file, {
+              source,
+              markdown,
+              markdownVersion,
+              documentationPath: docPath,
+              bugs,
+            });
+            const sources =
+              this.documentationSources.get(docPath) ??
+              new Set<string>();
+            sources.add(file);
+            this.documentationSources.set(docPath, sources);
+          }
           return bugs;
         }),
       );
-      results.push(...batch.flat());
+      for (const [position, file] of batchFiles.entries())
+        updated.set(file, batch[position]);
     }
-    for (const file of this.files.keys()) {
-      if (isInsideRoot(root, file) && !files.includes(file)) {
-        trackGitHubBugIssues(path.relative(root, file), [], root);
-        this.files.delete(file);
+    const results: LocalBug[] = [];
+    for (const file of files)
+      results.push(...(updated.get(file) ?? this.files.get(file)?.bugs ?? []));
+    if (revision === this.revision) {
+      const currentFiles = new Set(files);
+      for (const file of this.sourceVersions.keys()) {
+        if (isInsideRoot(root, file) && !currentFiles.has(file))
+          this.sourceVersions.delete(file);
+      }
+      for (const file of this.files.keys()) {
+        if (isInsideRoot(root, file) && !currentFiles.has(file)) {
+          trackGitHubBugIssues(path.relative(root, file), [], root);
+          this.deleteFile(file);
+        }
+      }
+      if (reconcile) {
+        this.reconciledAt = Date.now();
+        this.reconciledKey = key;
       }
     }
     return results;

@@ -33,7 +33,7 @@ export interface ConfigurationGroup {
  * @returns The recognized setting groups.
  * @environment
  */
-export function parseConfigurationGroups(value: unknown): ConfigurationGroup[] {
+export function parseConfigGroups(value: unknown): ConfigurationGroup[] {
   const groups = Array.isArray(value) ? value : [value];
 
   return groups.flatMap((group) => {

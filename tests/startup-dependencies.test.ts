@@ -48,11 +48,11 @@ vi.mock("../src/fileSync/scheduling", () => ({
   queueFileEvent: mocks.queue,
 }));
 vi.mock("../src/commands/ignoredDocumentation", () => ({
-  removeIgnoredDocumentation: async () => undefined,
+  removeIgnoredDoc: async () => undefined,
 }));
 vi.mock("../src/fileSync/markdown", () => ({
   readComponentTypeMarker: vi.fn(),
-  refreshDocumentationRootIndexes: async () => undefined,
+  refreshDocRootIndexes: async () => undefined,
 }));
 vi.mock("../src/fileSync/errorHandling", () => ({
   isMissingFileError: (error: NodeJS.ErrnoException) => error.code === "ENOENT",
@@ -67,17 +67,17 @@ vi.mock("../src/fileSync/fileParsing", async () => {
   return { getDirectDependencies };
 });
 vi.mock("../src/fileSync/fileWatchers", () => ({
-  collectWatchedFiles: async () => [
-    "/workspace/src/dep.ts",
-    "/workspace/src/barrel.ts",
-    "/workspace/src/consumer.ts",
-    "/workspace/src/unrelated.ts",
-  ],
+  walkWatchedFiles: async function* () {
+    yield "/workspace/src/dep.ts";
+    yield "/workspace/src/barrel.ts";
+    yield "/workspace/src/consumer.ts";
+    yield "/workspace/src/unrelated.ts";
+  },
   isWatchedFile: () => true,
   shouldIgnorePath: () => false,
 }));
 
-import { syncChangedDocumentation } from "../src/commands/docSync";
+import { syncChangedDoc } from "../src/commands/docSync";
 
 describe("startup dependency resolution", () => {
   beforeEach(() => {
@@ -105,7 +105,7 @@ describe("startup dependency resolution", () => {
 
   it("uses resolved TypeScript imports and re-exports to find affected files", async () => {
     await expect(
-      syncChangedDocumentation({
+      syncChangedDoc({
         fingerprint: "same",
         hashes: ["dep", "barrel", "consumer", "unrelated"].map((name) => [
           `src/${name}.ts`,

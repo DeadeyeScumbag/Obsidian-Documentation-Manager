@@ -23,7 +23,7 @@ vi.mock("../src/fileSync/indexing", () => ({
 }));
 
 vi.mock("../src/fileSync/fileParsing", () => ({
-  getDocumentName: (path: string) => path,
+  getDocName: (path: string) => path,
   getDirectDependencies: () => new Set<string>(),
 }));
 

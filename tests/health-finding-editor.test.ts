@@ -17,7 +17,7 @@ vi.mock("node:fs/promises", () => ({
   } },
 }));
 vi.mock("../src/fileSync/tsParsing/files", () => ({ getSourceFile: () => mocks.sourceFile }));
-vi.mock("../src/views/documentActions", () => ({ getActiveDocumentPair: mocks.getPair }));
+vi.mock("../src/views/documentActions", () => ({ getActiveDocPair: mocks.getPair }));
 vi.mock("../src/views/healthIssueEdits", () => ({ prepareHealthIssueEdit: mocks.prepare }));
 
 import { prepareHealthFinding } from "../src/views/healthFindingEditor";

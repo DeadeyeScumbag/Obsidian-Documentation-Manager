@@ -58,7 +58,7 @@ it("reports tab changes and runs scheduler analysis from Settings", async () => 
     );
   });
   expect(screen.queryByRole("button", { name: "Expand Project details" })).toBeNull();
-  fireEvent.click(screen.getByRole("tab", { name: "Doc Health" }));
+  fireEvent.click(screen.getByRole("tab", { name: "Health" }));
   expect(screen.getByRole("heading", { name: "Project" })).toBeTruthy();
   expect(screen.getByRole("heading", { name: "Document: First" })).toBeTruthy();
   fireEvent.click(screen.getByRole("tab", { name: "Settings" }));
@@ -94,7 +94,7 @@ it("reports tab changes and runs scheduler analysis from Settings", async () => 
     type: "setDashboardTab",
     settings: false,
   });
-  fireEvent.click(screen.getByRole("tab", { name: "Doc Health" }));
+  fireEvent.click(screen.getByRole("tab", { name: "Health" }));
   expect(screen.getByRole("heading", { name: "Project" })).toBeTruthy();
   expect(screen.getByRole("heading", { name: "Document: First" })).toBeTruthy();
   act(() => {

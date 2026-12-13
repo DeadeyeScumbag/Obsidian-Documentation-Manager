@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as vscode from "vscode";
-import type { DocumentationPanelProvider } from "../src/views/documentationPanel";
+import type { DocPanelProvider } from "../src/views/documentationPanel";
 
 const mocks = vi.hoisted(() => ({
   folders: [{ uri: {} }] as { uri: object }[],
@@ -63,10 +63,10 @@ describe("deferred dashboard provider", () => {
   it("renders immediately and forwards readiness before or after attachment", async () => {
     for (const readyBeforeAttachment of [true, false]) {
       const { view, sendReady, listeners, dispose } = createView();
-      let release!: (provider: DocumentationPanelProvider) => void;
+      let release!: (provider: DocPanelProvider) => void;
       const load = vi.fn(
         () =>
-          new Promise<DocumentationPanelProvider>((resolve) => {
+          new Promise<DocPanelProvider>((resolve) => {
             release = resolve;
           }),
       );
@@ -98,7 +98,7 @@ describe("deferred dashboard provider", () => {
       if (readyBeforeAttachment) sendReady();
       release({
         attachWebviewView: attach,
-      } as unknown as DocumentationPanelProvider);
+      } as unknown as DocPanelProvider);
       await vi.waitFor(() =>
         expect(attach).toHaveBeenCalledWith(view, readyBeforeAttachment),
       );
@@ -119,7 +119,7 @@ describe("deferred dashboard provider", () => {
       async () =>
         ({
           attachWebviewView: attach,
-        }) as unknown as DocumentationPanelProvider,
+        }) as unknown as DocPanelProvider,
     );
     const provider = createDeferredDashboardProvider(
       {} as vscode.Uri,
@@ -173,9 +173,9 @@ describe("deferred dashboard provider", () => {
 
   it("does not attach a provider after the view is disposed", async () => {
     const { view, dispose, listeners } = createView();
-    let release!: (provider: DocumentationPanelProvider) => void;
+    let release!: (provider: DocPanelProvider) => void;
     const load = () =>
-      new Promise<DocumentationPanelProvider>((resolve) => {
+      new Promise<DocPanelProvider>((resolve) => {
         release = resolve;
       });
     const attach = vi.fn();
@@ -192,7 +192,7 @@ describe("deferred dashboard provider", () => {
     dispose();
     release({
       attachWebviewView: attach,
-    } as unknown as DocumentationPanelProvider);
+    } as unknown as DocPanelProvider);
     await Promise.resolve();
     expect(attach).not.toHaveBeenCalled();
     expect(listeners.size).toBe(0);

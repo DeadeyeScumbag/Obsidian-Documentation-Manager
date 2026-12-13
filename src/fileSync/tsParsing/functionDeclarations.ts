@@ -50,7 +50,7 @@ export function getFunctionJsDocs(node: ExtractedFunctionNode) {
  * @returns The parameter name.
  * @environment
  */
-export function getJsDocParameterName(tag: JSDocParameterTag): string {
+export function getJsDocParamName(tag: JSDocParameterTag): string {
   // TypeScript's JSDoc parser truncates bracketed property paths.
   const text = tag
     .getSourceFile()
@@ -70,18 +70,18 @@ export function getJsDocParameterName(tag: JSDocParameterTag): string {
  * @returns The expected parameter names.
  * @environment Needs review. Observed imports: `ts-morph`.
  */
-export function getFunctionParameterNames(
+export function getFunctionParamNames(
   node: ExtractedFunctionNode,
   docs: JSDoc[],
 ): string[] {
   const documented = docs
     .flatMap((doc) => doc.getDescendantsOfKind(SyntaxKind.JSDocParameterTag))
-    .map(getJsDocParameterName);
-  const parameters = node
+    .map(getJsDocParamName);
+  const params = node
     .getParameters()
     .filter((parameter) => parameter.getName() !== "this");
   const reservedNames = new Set(
-    parameters
+    params
       .filter((parameter) => Node.isIdentifier(parameter.getNameNode()))
       .map((parameter) => parameter.getName()),
   );
@@ -120,7 +120,7 @@ export function getFunctionParameterNames(
   const roots = documented.flatMap(
     (name) => name.match(/^[\p{ID_Start}_$][\p{ID_Continue}$]*/u)?.[0] ?? [],
   );
-  for (const [index, parameter] of parameters.entries()) {
+  for (const [index, parameter] of params.entries()) {
     const binding = parameter.getNameNode();
     let name = parameter.getName();
     if (!Node.isIdentifier(binding)) {
@@ -145,43 +145,36 @@ export function getExportedFunctions(
   sourceFile: SourceFile,
   includeNonExported = false,
 ): Array<{ name: string; node: ExtractedFunctionNode }> {
-  const namedFunctions = sourceFile
-    .getFunctions()
-    .filter((fn) => includeNonExported || fn.isExported())
-    .map((fn) => ({ name: fn.getName() ?? "anonymous", node: fn }));
-
-  const variableFunctions = sourceFile
-    .getVariableDeclarations()
-    .filter((decl) => includeNonExported || decl.isExported())
-    .flatMap((decl) => {
-      const initializer = decl.getInitializer();
-      const fnNode =
-        initializer?.asKind(SyntaxKind.ArrowFunction) ??
-        initializer?.asKind(SyntaxKind.FunctionExpression);
-
-      return fnNode ? [{ name: decl.getName(), node: fnNode }] : [];
-    });
-
-  const methods = sourceFile.getClasses().flatMap((classNode) => {
-    if (!includeNonExported && !classNode.isExported()) return [];
+  const functions: Array<{ name: string; node: ExtractedFunctionNode }> = [];
+  for (const fn of sourceFile.getFunctions()) {
+    if (includeNonExported || fn.isExported())
+      functions.push({ name: fn.getName() ?? "anonymous", node: fn });
+  }
+  for (const decl of sourceFile.getVariableDeclarations()) {
+    if (!includeNonExported && !decl.isExported()) continue;
+    const initializer = decl.getInitializer();
+    const fnNode =
+      initializer?.asKind(SyntaxKind.ArrowFunction) ??
+      initializer?.asKind(SyntaxKind.FunctionExpression);
+    if (fnNode) functions.push({ name: decl.getName(), node: fnNode });
+  }
+  for (const classNode of sourceFile.getClasses()) {
+    if (!includeNonExported && !classNode.isExported()) continue;
     const className = classNode.getName() ?? "anonymous";
-    return [...classNode.getMethods(), ...classNode.getProperties()].flatMap(
-      (member) => {
-        if (
-          !includeNonExported &&
-          (member.getScope() !== "public" || member.getName().startsWith("#"))
-        )
-          return [];
-        const node = Node.isMethodDeclaration(member)
-          ? member
-          : (member.getInitializerIfKind(SyntaxKind.ArrowFunction) ??
-            member.getInitializerIfKind(SyntaxKind.FunctionExpression));
-        return node ? [{ name: `${className}.${member.getName()}`, node }] : [];
-      },
-    );
-  });
-
-  return [...namedFunctions, ...variableFunctions, ...methods];
+    for (const member of [...classNode.getMethods(), ...classNode.getProperties()]) {
+      if (
+        !includeNonExported &&
+        (member.getScope() !== "public" || member.getName().startsWith("#"))
+      )
+        continue;
+      const node = Node.isMethodDeclaration(member)
+        ? member
+        : (member.getInitializerIfKind(SyntaxKind.ArrowFunction) ??
+          member.getInitializerIfKind(SyntaxKind.FunctionExpression));
+      if (node) functions.push({ name: `${className}.${member.getName()}`, node });
+    }
+  }
+  return functions;
 }
 
 /**

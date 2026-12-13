@@ -31,7 +31,7 @@ import {
   extractDocProps,
   getDefaultComponentType,
   resolveComponentKind,
-  refreshDocumentationRootIndexes,
+  refreshDocRootIndexes,
 } from "../fileSync/markdown";
 import { getDirectDependencies } from "../fileSync/fileParsing";
 import {
@@ -44,9 +44,8 @@ import { getSourceFile } from "../fileSync/tsParsing";
 import type { SyncSnapshot } from "./startupSync";
 import { expandAffectedDependents } from "./syncDependencies";
 import { templateConflictSession } from "../fileSync/markdown/templateConflictSession";
-import { removeIgnoredDocumentation } from "./ignoredDocumentation";
+import { removeIgnoredDoc } from "./ignoredDocumentation";
 import {
-  collectWatchedFiles,
   isWatchedFile,
   shouldIgnorePath,
   walkWatchedFiles,
@@ -60,10 +59,9 @@ const MAX_CONCURRENT_FILE_READS = 8;
  * Completes missing JSDoc and queues the saved source file for synchronization.
  * @param document The text document representing the source file to synchronize.
  * @returns The relative path of the synchronized source file.
- * @bug The function may throw errors if the active file is not a non-ignored source file under a configured source root or if the file cannot be saved.
  * @environment Needs review. Observed imports: `../config`, `../fileSync/paths`, `../fileSync/fileWatchers`, `./jsDocEdits`, `../fileSync/scheduling`, `../fileSync/fileSystem`, `../fileSync/indexing`.
  */
-export async function syncFileDocumentation(
+export async function syncFileDoc(
   document: TextDocument,
 ): Promise<string> {
   const filePath = document.uri.fsPath;
@@ -104,14 +102,13 @@ export async function syncFileDocumentation(
  * Optionally generates JSDoc comments before queueing synchronization and updates the documentation indexes.
  * @param generateJsDoc Whether to generate JSDoc comments for the source files before synchronization.
  * @returns The number of source files that were synchronized.
- * @bug The function may throw errors if any source file cannot be read or saved during the synchronization process.
  * @environment Needs review. Observed imports: `../fileSync/scheduling`, `./ignoredDocumentation`, `../fileSync/indexing`, `vscode`, `./jsDocEdits`, `../fileSync/fileSystem`, `../fileSync/markdown`.
  */
-export async function syncAllDocumentation(
+export async function syncAllDoc(
   generateJsDoc = false,
 ): Promise<number> {
   await initialize();
-  await queueFilesystemCheckpoint(removeIgnoredDocumentation);
+  await queueFilesystemCheckpoint(removeIgnoredDoc);
   clearKnownHashes();
 
   let count = 0;
@@ -145,16 +142,16 @@ export async function syncAllDocumentation(
           if (generateJsDoc) {
             const vscode = await import("vscode");
             const { completeSourceJsDoc } = await import("./jsDocEdits");
-            const document = await vscode.workspace.openTextDocument(
+            const doc = await vscode.workspace.openTextDocument(
               vscode.Uri.file(absolutePath),
             );
-            if (document.isDirty) {
+            if (doc.isDirty) {
               throw new Error(
                 `Save the source file before syncing all documentation: ${absolutePath}`,
               );
             }
             if (failure) return undefined;
-            await completeSourceJsDoc(document);
+            await completeSourceJsDoc(doc);
             stats = await fsStat(absolutePath);
             if (!stats?.isFile())
               throw new Error(`Source file is unavailable: ${absolutePath}`);
@@ -194,7 +191,7 @@ export async function syncAllDocumentation(
     await Promise.all(preparations.map(({ completion }) => completion));
   }
 
-  await refreshDocumentationRootIndexes();
+  await refreshDocRootIndexes();
   return count;
 }
 
@@ -203,7 +200,7 @@ export async function syncAllDocumentation(
  * @returns The number of source files deferred for synchronization.
  * @environment Needs review. Observed imports: `../fileSync/scheduling`.
  */
-export async function deferDocumentPropertiesSync(): Promise<number> {
+export async function deferDocPropertiesSync(): Promise<number> {
   const files = new Set<string>();
   await forEachWatchedSourceFile(async (_absolutePath, relativePath) => {
     files.add(relativePath);
@@ -218,22 +215,19 @@ export async function deferDocumentPropertiesSync(): Promise<number> {
  * @returns The number of source files that were synchronized.
  * @environment Needs review. Observed imports: `../fileSync/scheduling`, `./ignoredDocumentation`, `../config`, `../fileSync/tsParsing`, `../fileSync/paths`, `../fileSync/fileSystem`, `../fileSync/errorHandling`, `../fileSync/fileParsing`, `./syncDependencies`, `../fileSync/indexing`, `../fileSync/markdown`.
  */
-export async function syncChangedDocumentation(
+export async function syncChangedDoc(
   snapshot: SyncSnapshot | undefined,
 ): Promise<number> {
-  if (!snapshot) return syncAllDocumentation();
+  if (!snapshot) return syncAllDoc();
 
   await initialize();
-  await queueFilesystemCheckpoint(removeIgnoredDocumentation);
+  await queueFilesystemCheckpoint(removeIgnoredDoc);
   const previousHashes = new Map(snapshot.hashes);
   const previousBugDependencies = new Map(snapshot.functionBugDependencies ?? []);
-  restoreFunctionBugDependencies([...previousBugDependencies]);
-  const previousDependencies = new Map(
-    snapshot.dependencies.map(([file, dependencies]) => [
-      file,
-      new Set(dependencies),
-    ]),
-  );
+  restoreFunctionBugDependencies(snapshot.functionBugDependencies ?? []);
+  const previousDependencies = new Map<string, Set<string>>();
+  for (const [file, dependencies] of snapshot.dependencies)
+    previousDependencies.set(file, new Set(dependencies));
   directImportsByFile.clear();
   for (const [file, dependencies] of previousDependencies) {
     directImportsByFile.set(file, dependencies);
@@ -244,19 +238,20 @@ export async function syncChangedDocumentation(
     { stats: Stats; hash?: string; sourceLoaded: boolean }
   >();
   const affected = new Set<string>();
-  const sources = new Map<string, { absolutePath: string; stats: Stats }>();
-  await forEachWatchedSourceFile(async (absolutePath, relativePath, stats) => {
-    if (!sources.has(relativePath)) {
-      sources.set(relativePath, { absolutePath, stats });
+  const pending: string[] = [];
+  const processBatch = async () => {
+    const stats = await Promise.all(pending.map((file) => fsStat(file)));
+    const batch: [string, { absolutePath: string; stats: Stats }][] = [];
+    const paths = new Set<string>();
+    for (const [index, absolutePath] of pending.entries()) {
+      const fileStats = stats[index];
+      if (!fileStats?.isFile()) continue;
+      const relativePath = getRelPath(projectRoot, absolutePath);
+      if (files.has(relativePath) || paths.has(relativePath)) continue;
+      paths.add(relativePath);
+      batch.push([relativePath, { absolutePath, stats: fileStats }]);
     }
-  });
-  const entries = [...sources];
-  for (
-    let index = 0;
-    index < entries.length;
-    index += MAX_CONCURRENT_FILE_READS
-  ) {
-    const batch = entries.slice(index, index + MAX_CONCURRENT_FILE_READS);
+    pending.length = 0;
     const results = await Promise.all(
       batch.map(async ([relativePath, { absolutePath, stats }]) => {
         let sourceLoaded = false;
@@ -293,7 +288,14 @@ export async function syncChangedDocumentation(
         affected.add(relativePath);
       }
     }
+  };
+  for (const root of srcRoots) {
+    for await (const absolutePath of walkWatchedFiles(root)) {
+      pending.push(absolutePath);
+      if (pending.length === MAX_CONCURRENT_FILE_READS) await processBatch();
+    }
   }
+  if (pending.length) await processBatch();
 
   const currentDependencies = new Map<string, Set<string>>();
   for (const [file, { sourceLoaded }] of files) {
@@ -341,7 +343,7 @@ export async function syncChangedDocumentation(
       if (!knownHashes.has(relativePath)) setKnownHash(relativePath, hash);
     }
   }
-  await refreshDocumentationRootIndexes();
+  await refreshDocRootIndexes();
   return count;
 }
 
@@ -352,7 +354,7 @@ export async function syncChangedDocumentation(
  * @returns The number of source files that were synchronized for the specified component type.
  * @environment Needs review. Observed imports: `../fileSync/scheduling`, `../fileSync/paths`, `../config`, `../fileSync/fileSystem`, `../fileSync/markdown`, `../fileSync/indexing`.
  */
-export async function syncDocumentationForComponentType(
+export async function syncDocForComponentType(
   componentType: string,
 ): Promise<number> {
   await initialize();
@@ -369,10 +371,10 @@ export async function syncDocumentationForComponentType(
 
     const markdown = await readFile(markdownPath, "utf8");
     const properties = extractDocProps(markdown);
-    const documentType =
+    const docType =
       resolveComponentKind(properties.componentType) ??
       getDefaultComponentType(relativePath);
-    if (documentType !== componentType) return;
+    if (docType !== componentType) return;
 
     deleteKnownHash(relativePath);
     await enqueueFileEvent(relativePath, stats, false);
@@ -420,9 +422,7 @@ async function forEachWatchedSourceFile(
   ) => Promise<void>,
 ): Promise<void> {
   for (const root of srcRoots) {
-    const files = await collectWatchedFiles(root);
-
-    for (const absolutePath of files) {
+    for await (const absolutePath of walkWatchedFiles(root)) {
       const stats = await fsStat(absolutePath);
       if (!stats?.isFile()) continue;
 

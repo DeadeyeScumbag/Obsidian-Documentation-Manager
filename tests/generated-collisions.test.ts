@@ -154,6 +154,17 @@ describe("generated Markdown collision remediation", () => {
     }))).rejects.toThrow("section markers");
   });
 
+  it.each(["keepExisting", "edits"] as const)("rejects unknown conflict keys in %s", async (field) => {
+    const stored = readGeneratedBaseline(addGeneratedBaseline(header("Original", "Table")));
+    const existing = stored.header.replace("Original", "Manual");
+    const incoming = header("Generated", "Table");
+
+    await expect(mergeGeneratedSections(existing, incoming, stored.baseline, true, async (conflicts) => ({
+      keepExisting: new Set(field === "keepExisting" ? [conflicts[0].key, "unknown"] : [conflicts[0].key]),
+      edits: new Map(field === "edits" ? [["unknown", "Edited"]] : []),
+    }))).rejects.toThrow("Invalid generated-section conflict selection.");
+  });
+
   it("updates untouched sections and independently applies selected manual and generated versions", async () => {
     const original = header("Original", "Old table");
     const stored = readGeneratedBaseline(addGeneratedBaseline(original));
@@ -258,6 +269,24 @@ describe("generated Markdown collision remediation", () => {
     expect(repeated?.header).not.toContain("# run");
     await mergeGeneratedSections(repeated!.header, header("Updated", "Table"), repeated!.baseline, true, choose);
     expect(choose).toHaveBeenCalledTimes(2);
+  });
+
+  it("preserves multiple removed functions and still rejects a renamed remaining heading", async () => {
+    const section = (name: string) => `# ${name}\n---\n<!-- id:functionDescription -->\nDescription\n<!-- /id:functionDescription -->\n`;
+    const generated = ["first", "second", "third"].map(section).join("");
+    const stored = readGeneratedBaseline(addGeneratedBaseline(generated));
+    const existing = section("third");
+    const choose = vi.fn(async (conflicts: TemplateConflict[]) => {
+      expect(conflicts.map((item) => item.path[0].title)).toEqual(["first", "second"]);
+      return new Set(conflicts.map((item) => item.key));
+    });
+
+    const result = await mergeGeneratedSections(existing, generated, stored.baseline, true, choose);
+    expect(result?.header).toBe(existing);
+    await mergeGeneratedSections(result!.header, generated, result!.baseline, true, choose);
+    expect(choose).toHaveBeenCalledOnce();
+    await expect(mergeGeneratedSections(section("renamed"), generated, stored.baseline, true, choose))
+      .rejects.toThrow("heading changed");
   });
 
   it("does not overwrite an unrecognized changed function heading", async () => {

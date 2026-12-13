@@ -1,13 +1,14 @@
 export {
-  syncFileDocumentation,
-  syncAllDocumentation,
-  deferDocumentPropertiesSync,
-  syncChangedDocumentation,
-  syncDocumentationForComponentType,
+  syncFileDoc,
+  syncAllDoc,
+  deferDocPropertiesSync,
+  syncChangedDoc,
+  syncDocForComponentType,
 } from "./docSync";
 export {
   getSyncFingerprint,
   takeSyncSnapshot,
+  invalidateSyncSnapshot,
   saveSyncSnapshot,
 } from "./startupSync";
 export { openPropsEditor } from "./propsEditor";

@@ -1,86 +1,61 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { isSourceEntryRoot } from "../config/sourceEntries";
+import { DEFAULT_DASHBOARD_CACHE_REFRESH_SECONDS } from "../config/dashboardCache";
+import { SourceInventoryCache } from "../fileSync/fileWatchers/sourceInventory";
 import * as vscode from "vscode";
 import { hashContent } from "../hashContent";
 import { isRecord } from "../isRecord";
+import {
+  prepareProjectHealthBuckets,
+  ProjectHealthStorage,
+  projectHealthBucket,
+} from "./projectHealthStorage";
+import {
+  auditCurrentDoc,
+  getFindings,
+} from "./documentHealthAudit";
+import type { HealthFinding } from "./documentHealthAudit";
+import {
+  createProjectHealthReport,
+  updateProjectHealthReport,
+} from "./projectHealthReport";
+import type { ChangedSourceHealth } from "./projectHealthReport";
+import {
+  isProjectHealthIndex,
+  isProjectHealthSnapshot,
+  isProjectHealthSources,
+} from "./projectHealthSnapshot";
+import type {
+  CachedSourceHealth,
+  FileVersion,
+  ProjectHealthSnapshot,
+} from "./projectHealthSnapshot";
 import { getWatcherConfig, INCLUDE_NON_EXPORTED_FUNCTIONS } from "../config";
 import {
-  calculateDocumentationHealthScore,
-  DocumentationLinkCache,
-  inspectDocumentationLinks,
-  inspectFunctionSection,
-  summarizeProjectHealth,
+  DocLinkCache,
+  inspectDocLinksStreamed,
 } from "../fileSync/markdown/documentationHealth";
 import type {
-  DocumentationHealthCheck,
-  DocumentationHealthFinding,
   DocumentationLinkAudit,
   DocumentationHealthReport,
-  FunctionSectionHealth,
-  MarkdownFileContent,
   ProjectHealthReport,
 } from "../fileSync/markdown/documentationHealth";
 import {
-  FUNCTION_DETAIL_KEYS,
-  FUNCTION_DETAIL_LABELS,
-  isFunctionDetailComplete,
-} from "../fileSync/markdown/functionDetails";
-import { hasUsageExample } from "../fileSync/markdown/usageExample";
-import {
   isInsideRoot,
-  mapSourcePathToDocumentationPath,
+  mapSourcePathToDocPath,
+  repExt,
 } from "../fileSync/paths";
 import { findVaultRoot } from "../fileSync/markdown/obsidianLinkUpdates";
 import {
-  getExportedFunctions,
-  getFunctionDescription,
-  getSourceFile,
-} from "../fileSync/tsParsing";
-import {
-  getParameterDescriptionChecks,
-  hasReturnDescription,
-} from "../fileSync/tsParsing/jsDocHealth";
-
-interface HealthFinding {
-  filePath: string;
-  line: number;
-  message: string;
-}
+  DocVaultCache,
+  mapVaultFiles,
+} from "../fileSync/markdown/documentationVaultCache";
+export { auditCurrentDoc } from "./documentHealthAudit";
 
 interface HealthQuickPickItem extends vscode.QuickPickItem {
   filePath: string;
   line: number;
-}
-
-/**
- * Collects missing or unreviewed function contract details.
- * @param name The function name.
- * @param sourceOffset The function's start offset in the source.
- * @param markdownPath The paired Markdown path.
- * @param section The function section, if present.
- * @returns The contract findings for the function.
- */
-function getContractFindings(
-  name: string,
-  sourceOffset: number,
-  markdownPath: string,
-  section: FunctionSectionHealth | undefined,
-): DocumentationHealthFinding[] {
-  return FUNCTION_DETAIL_KEYS.flatMap((key) => {
-    const detail = section?.details.find((item) => item.key === key);
-    if (isFunctionDetailComplete(detail?.value)) return [];
-    return [
-      {
-        category: "contract" as const,
-        filePath: markdownPath,
-        line: detail?.line ?? section?.line ?? 0,
-        destination: "",
-        target: { kind: "markdown" as const, functionName: name, sourceOffset, field: key },
-        message: `Missing or unreviewed ${FUNCTION_DETAIL_LABELS[key].toLowerCase()} for ${name}`,
-      },
-    ];
-  });
 }
 
 /**
@@ -97,14 +72,14 @@ function pairedMarkdownPath(
   documentationRoot: string,
   sourceRoots: string[],
 ): string {
-  const relativePath = mapSourcePathToDocumentationPath(
+  const relativePath = mapSourcePathToDocPath(
     sourcePath,
     projectRoot,
     sourceRoots,
   );
   return path.join(
     documentationRoot,
-    relativePath.slice(0, -path.extname(relativePath).length) + ".md",
+    path.extname(relativePath) ? repExt(relativePath, ".md") : ".md",
   );
 }
 
@@ -141,535 +116,15 @@ function isIgnoredSource(
   );
 }
 
-/**
- * Collects JSDoc and generated section findings for a source file.
- * @param sourcePath The source file path.
- * @param markdownPath The paired Markdown path.
- * @param markdown The Markdown content, if the document exists.
- * @returns The findings for the source and paired document.
- */
-function getFindings(
-  sourcePath: string,
-  markdownPath: string,
-  markdown: string | undefined,
-): HealthFinding[] {
-  const sourceFile = getSourceFile(sourcePath);
-  if (!sourceFile) return [];
-
-  const functions = getExportedFunctions(
-    sourceFile,
-    INCLUDE_NON_EXPORTED_FUNCTIONS,
-  );
-  const findings: HealthFinding[] = [];
-  if (markdown === undefined) {
-    findings.push({
-      filePath: sourcePath,
-      line: 0,
-      message: `Missing paired documentation: ${path.basename(markdownPath)}`,
-    });
-  }
-
-  for (const { name, node } of functions) {
-    const sourceDescription = getFunctionDescription(node).trim();
-    if (!sourceDescription) {
-      findings.push({
-        filePath: sourcePath,
-        line: Math.max(0, node.getStartLineNumber() - 1),
-        message: `Missing JSDoc description for ${name}`,
-      });
-    }
-    for (const parameter of getParameterDescriptionChecks(node)) {
-      if (!parameter.passed) {
-        findings.push({
-          filePath: sourcePath,
-          line: Math.max(0, node.getStartLineNumber() - 1),
-          message: `Missing JSDoc description for parameter ${parameter.name} in ${name}`,
-        });
-      }
-    }
-    if (hasReturnDescription(node) === false) {
-      findings.push({
-        filePath: sourcePath,
-        line: Math.max(0, node.getStartLineNumber() - 1),
-        message: `Missing JSDoc return description for ${name}`,
-      });
-    }
-    if (markdown === undefined) continue;
-
-    const section = inspectFunctionSection(markdown, name);
-    findings.push(...getContractFindings(name, node.getStart(), markdownPath, section));
-    if (!section) continue;
-    if (sourceDescription && !section.description?.trim()) {
-      findings.push({
-        filePath: markdownPath,
-        line: section.descriptionLine ?? section.line,
-        message: `Empty generated description for ${name}`,
-      });
-    }
-    if (!hasUsageExample(section.example)) {
-      findings.push({
-        filePath: markdownPath,
-        line: section.line,
-        message: `Missing or empty usage example for ${name}`,
-      });
-    }
-  }
-
-  return findings;
-}
-
-/**
- * Audits the current documentation for a source file, checking for missing or incomplete JSDoc comments and paired markdown documentation.
- * @param sourcePath The path to the source file being audited.
- * @param markdownPath The path to the paired markdown documentation file.
- * @param markdown The content of the paired markdown documentation file, if available.
- * @param documentationRoot The root directory of the documentation.
- * @param documents The collection of markdown file contents.
- * @param availableFiles The list of available documentation files.
- * @param vaultRoot The root directory of the vault, defaults to the documentation root.
- * @param projectLinkAudit Optional project link audit information.
- * @param linkCache Optional cache for documentation links.
- * @returns The health report for the current documentation of the source file.
- * @environment Needs review. Observed imports: `../fileSync/tsParsing`, `../config`, `../fileSync/markdown/documentationHealth`, `../fileSync/tsParsing/jsDocHealth`, `../fileSync/markdown/functionDetails`, `../fileSync/markdown/usageExample`, `node:path`.
- */
-export function auditCurrentDocument(
-  sourcePath: string,
-  markdownPath: string,
-  markdown: string | undefined,
-  documentationRoot: string,
-  documents: MarkdownFileContent[],
-  availableFiles: string[],
-  vaultRoot = documentationRoot,
-  projectLinkAudit?: DocumentationLinkAudit,
-  linkCache?: DocumentationLinkCache,
-): DocumentationHealthReport {
-  const sourceFile = getSourceFile(sourcePath);
-  if (!sourceFile) {
-    throw new Error(
-      `Could not load source file for health audit: ${sourcePath}`,
-    );
-  }
-  const functions = getExportedFunctions(
-    sourceFile,
-    INCLUDE_NON_EXPORTED_FUNCTIONS,
-  );
-  const findings: DocumentationHealthFinding[] = [];
-  const documentedFunctions = functions.filter(
-    ({ node }) => !!getFunctionDescription(node).trim(),
-  );
-  const describedFunctions =
-    markdown === undefined
-      ? []
-      : documentedFunctions.filter(({ name, node }) => {
-          const section = inspectFunctionSection(markdown, name);
-          if (section?.description?.trim()) return true;
-          findings.push({
-            category: "description",
-            filePath: markdownPath,
-            line: section?.descriptionLine ?? section?.line ?? 0,
-            destination: "",
-            target: {
-              kind: "markdown",
-              functionName: name,
-              sourceOffset: node.getStart(),
-              field: "description",
-            },
-            message: section
-              ? `Empty generated description for ${name}`
-              : `Missing generated description for ${name}`,
-          });
-          return false;
-        });
-  let documentedJsDoc = 0;
-  let jsDocTotal = functions.length;
-  let exampleCount = 0;
-  let contractPassed = 0;
-
-  for (const { name, node } of functions) {
-    const sourceDescription = getFunctionDescription(node).trim();
-    if (sourceDescription) {
-      documentedJsDoc++;
-    } else {
-      findings.push({
-        category: "jsdoc",
-        filePath: sourcePath,
-        line: Math.max(0, node.getStartLineNumber() - 1),
-        destination: "",
-        target: {
-          kind: "jsdoc",
-          functionName: name,
-          sourceOffset: node.getStart(),
-          field: "description",
-        },
-        message: `Missing JSDoc description for ${name}`,
-      });
-    }
-
-    for (const parameter of getParameterDescriptionChecks(node)) {
-      jsDocTotal++;
-      if (parameter.passed) {
-        documentedJsDoc++;
-      } else {
-        findings.push({
-          category: "jsdoc",
-          filePath: sourcePath,
-          line: Math.max(0, node.getStartLineNumber() - 1),
-          destination: "",
-          target: {
-            kind: "jsdoc",
-            functionName: name,
-            sourceOffset: node.getStart(),
-            field: "parameter",
-            parameterName: parameter.name,
-          },
-          message: `Missing JSDoc description for parameter ${parameter.name} in ${name}`,
-        });
-      }
-    }
-
-    const returnDocumented = hasReturnDescription(node);
-    if (returnDocumented !== undefined) {
-      jsDocTotal++;
-      if (!returnDocumented) {
-        findings.push({
-          category: "jsdoc",
-          filePath: sourcePath,
-          line: Math.max(0, node.getStartLineNumber() - 1),
-          destination: "",
-          target: {
-            kind: "jsdoc",
-            functionName: name,
-            sourceOffset: node.getStart(),
-            field: "return",
-          },
-          message: `Missing JSDoc return description for ${name}`,
-        });
-      } else {
-        documentedJsDoc++;
-      }
-    }
-
-    if (markdown === undefined) continue;
-    const section = inspectFunctionSection(markdown, name);
-    const contractFindings = getContractFindings(name, node.getStart(), markdownPath, section);
-    contractPassed += FUNCTION_DETAIL_KEYS.length - contractFindings.length;
-    findings.push(...contractFindings);
-    if (hasUsageExample(section?.example)) {
-      exampleCount++;
-    } else {
-      findings.push({
-        category: "example",
-        filePath: markdownPath,
-        line: section?.line ?? 0,
-        destination: "",
-        target: {
-          kind: "markdown",
-          functionName: name,
-          sourceOffset: node.getStart(),
-          field: "example",
-        },
-        message: `Missing or empty usage example for ${name}`,
-      });
-    }
-  }
-
-  if (markdown === undefined) {
-    findings.unshift({
-      category: "document",
-      filePath: sourcePath,
-      line: 0,
-      destination: "",
-      target: { kind: "document", markdownPath },
-      message: `Missing paired documentation: ${path.basename(markdownPath)}`,
-    });
-  }
-
-  const linkAudit =
-    markdown === undefined
-      ? { issues: [], checkedByFile: new Map<string, number>() }
-      : (projectLinkAudit ??
-        inspectDocumentationLinks(
-          [
-            ...documents.filter(
-              (document) =>
-                path.resolve(document.path) !== path.resolve(markdownPath),
-            ),
-            { path: markdownPath, content: markdown },
-          ],
-          documentationRoot,
-          availableFiles.includes(markdownPath)
-            ? availableFiles
-            : [...availableFiles, markdownPath],
-          [markdownPath],
-          vaultRoot,
-          linkCache,
-        ));
-  const brokenLinks = linkAudit.issues.filter(
-    (issue) => path.resolve(issue.filePath) === path.resolve(markdownPath),
-  );
-  const linkCount =
-    linkAudit.checkedByFile.get(path.resolve(markdownPath)) ?? 0;
-  for (const issue of brokenLinks) {
-    findings.push({
-      ...issue,
-      category: "link",
-      message: `Broken internal link: ${issue.destination}`,
-    });
-  }
-
-  const checks: DocumentationHealthCheck[] = [
-    {
-      key: "jsdoc",
-      label: "JSDoc",
-      passed: documentedJsDoc,
-      total: jsDocTotal,
-      weight: 20,
-    },
-    {
-      key: "description",
-      label: "Generated descriptions",
-      passed: describedFunctions.length,
-      total: markdown === undefined ? 0 : documentedFunctions.length,
-      weight: 10,
-    },
-    {
-      key: "example",
-      label: "Usage examples",
-      passed: exampleCount,
-      total: markdown === undefined ? 0 : functions.length,
-      weight: 10,
-    },
-    {
-      key: "link",
-      label: "Internal links",
-      passed: linkCount - brokenLinks.length,
-      total: linkCount,
-      weight: 10,
-    },
-    {
-      key: "contract",
-      label: "Function contract details",
-      passed: contractPassed,
-      total:
-        markdown === undefined
-          ? 0
-          : functions.length * FUNCTION_DETAIL_KEYS.length,
-      weight: markdown !== undefined && functions.length ? 10 : 0,
-    },
-  ];
-
-  return {
-    score: calculateDocumentationHealthScore(markdown !== undefined, checks),
-    pairedDocument: markdown !== undefined,
-    checks,
-    findings,
-  };
-}
-
-interface FileVersion {
-  mtimeMs: number;
-  ctimeMs: number;
-  size: number;
-}
-
-interface CachedMarkdown {
-  version: FileVersion;
-  content: string;
-  hash: string;
-}
-
 interface ProjectHealthIndex {
   vaultRoot: string;
-  documents: MarkdownFileContent[];
-  documentsByPath: Map<string, string>;
   hashesByPath: Map<string, string>;
-  availableFiles: string[];
   linkAudit: DocumentationLinkAudit;
   fingerprint: string;
 }
 
-interface CachedSourceHealth {
-  version?: FileVersion;
-  hash: string;
-  markdownPath: string;
-  markdownHash: string | undefined;
-  links: string;
-  report: DocumentationHealthReport;
-}
-
-interface ProjectHealthSnapshot {
-  key: string;
-  sources: [string, Omit<CachedSourceHealth, "version">][];
-  index: {
-    fingerprint: string;
-    issues: DocumentationLinkAudit["issues"];
-    checkedByFile: [string, number][];
-  };
-}
-
 const PROJECT_HEALTH_CACHE_REVISION = 5;
-
-/**
- * Validates the shared location fields of a cached finding.
- * @param value The cached value to inspect.
- * @returns Whether the value is a valid link issue.
- */
-function isFindingLocation(value: unknown): value is Record<string, unknown> {
-  return (
-    isRecord(value) &&
-    typeof value.filePath === "string" &&
-    typeof value.line === "number" &&
-    Number.isInteger(value.line) &&
-    value.line >= 0 &&
-    typeof value.destination === "string"
-  );
-}
-
-function isLinkTarget(value: unknown): boolean {
-  return (
-    isRecord(value) &&
-    value.kind === "link" &&
-    (value.format === "markdown" || value.format === "wiki") &&
-    typeof value.occurrence === "number" &&
-    Number.isInteger(value.occurrence) &&
-    value.occurrence >= 0
-  );
-}
-
-function isLinkIssue(
-  value: unknown,
-): value is DocumentationLinkAudit["issues"][number] {
-  return isFindingLocation(value) && isLinkTarget(value.target);
-}
-
-function isFindingTarget(category: string, value: unknown): boolean {
-  if (!isRecord(value)) return false;
-  if (category === "link") return isLinkTarget(value);
-  if (category === "document")
-    return value.kind === "document" && typeof value.markdownPath === "string";
-  if (
-    typeof value.functionName !== "string" ||
-    typeof value.sourceOffset !== "number" ||
-    !Number.isInteger(value.sourceOffset) ||
-    value.sourceOffset < 0
-  )
-    return false;
-  if (category === "jsdoc")
-    return value.kind === "jsdoc" &&
-      (value.field === "description" ||
-        value.field === "return" ||
-        (value.field === "parameter" && typeof value.parameterName === "string"));
-  if (value.kind !== "markdown") return false;
-  if (category === "description") return value.field === "description";
-  if (category === "example") return value.field === "example";
-  return category === "contract" &&
-    typeof value.field === "string" &&
-    FUNCTION_DETAIL_KEYS.some((key) => key === value.field);
-}
-
-/**
- * Validates a cached documentation health report.
- * @param value The cached value to inspect.
- * @returns Whether the value is a valid health report.
- */
-function isHealthReport(value: unknown): value is DocumentationHealthReport {
-  if (
-    !isRecord(value) ||
-    typeof value.score !== "number" ||
-    !Number.isFinite(value.score) ||
-    value.score < 0 ||
-    value.score > 100 ||
-    typeof value.pairedDocument !== "boolean" ||
-    !Array.isArray(value.checks) ||
-    !Array.isArray(value.findings)
-  )
-    return false;
-  return (
-    value.checks.every(
-      (check: unknown) =>
-        isRecord(check) &&
-        typeof check.key === "string" &&
-        ["jsdoc", "description", "example", "link", "contract"].includes(
-          check.key,
-        ) &&
-        typeof check.label === "string" &&
-        typeof check.passed === "number" &&
-        Number.isFinite(check.passed) &&
-        typeof check.total === "number" &&
-        Number.isFinite(check.total) &&
-        typeof check.weight === "number" &&
-        Number.isFinite(check.weight),
-    ) &&
-    value.findings.every(
-      (finding: unknown) =>
-        isFindingLocation(finding) &&
-        "category" in finding &&
-        typeof finding.category === "string" &&
-        [
-          "document",
-          "jsdoc",
-          "description",
-          "example",
-          "link",
-          "contract",
-        ].includes(finding.category) &&
-        "message" in finding &&
-        typeof finding.message === "string" &&
-        isFindingTarget(finding.category, finding.target),
-    )
-  );
-}
-
-/**
- * Validates a persisted project health snapshot and its findings.
- * @param value The stored value to inspect.
- * @returns Whether the value is a valid project health snapshot.
- */
-function isProjectHealthSnapshot(
-  value: unknown,
-): value is ProjectHealthSnapshot {
-  if (
-    !isRecord(value) ||
-    typeof value.key !== "string" ||
-    !Array.isArray(value.sources) ||
-    !isRecord(value.index) ||
-    typeof value.index.fingerprint !== "string" ||
-    !Array.isArray(value.index.issues) ||
-    !value.index.issues.every(isLinkIssue) ||
-    !Array.isArray(value.index.checkedByFile)
-  )
-    return false;
-  return (
-    value.index.checkedByFile.every(
-      (entry: unknown) =>
-        Array.isArray(entry) &&
-        entry.length === 2 &&
-        typeof entry[0] === "string" &&
-        Number.isInteger(entry[1]) &&
-        entry[1] >= 0,
-    ) &&
-    value.sources.every((entry: unknown) => {
-      if (
-        !Array.isArray(entry) ||
-        entry.length !== 2 ||
-        typeof entry[0] !== "string" ||
-        !isRecord(entry[1]) ||
-        typeof entry[1].hash !== "string" ||
-        typeof entry[1].markdownPath !== "string" ||
-        (entry[1].markdownHash !== undefined &&
-          typeof entry[1].markdownHash !== "string") ||
-        typeof entry[1].links !== "string" ||
-        !isHealthReport(entry[1].report)
-      )
-        return false;
-      return entry[1].report.findings.every(
-        (finding) =>
-          finding.filePath === entry[0] ||
-          finding.filePath === entry[1].markdownPath,
-      );
-    })
-  );
-}
+const PROJECT_HEALTH_YIELD_BATCH_SIZE = 128;
 
 /**
  * Compares file metadata used to validate cached content.
@@ -685,19 +140,156 @@ function sameVersion(first: FileVersion, second: FileVersion): boolean {
   );
 }
 
+export class ProjectHealthController {
+  loading = false;
+  pending = false;
+  private timer: ReturnType<typeof setTimeout> | undefined;
+  private abortController: AbortController | undefined;
+
+  constructor(private readonly cache: ProjectHealthCache) {}
+
+  get vaultRoot(): string | undefined {
+    return this.cache.vaultRoot;
+  }
+
+  /**
+   * Determines whether the project health needs to be reconciled based on the current time and interval.
+   * @param now The current timestamp in milliseconds.
+   * @param intervalMs The interval in milliseconds to determine if reconciliation is needed.
+   * @returns Whether the project health needs to be reconciled.
+   * @environment Needs review. Observed imports: `../fileSync/paths`.
+   */
+  needsReconciliation(now: number, intervalMs: number): boolean {
+    return this.cache.needsReconciliation(now, intervalMs);
+  }
+
+  /**
+   * Invalidates the cached source for the specified target.
+   * @param target The target to invalidate.
+   * @returns void
+   * @environment Needs review. Observed imports: `../fileSync/paths`.
+   */
+  invalidateSource(target: string): void {
+    this.cache.invalidateSource(target);
+  }
+
+  /**
+   * Invalidates the cached links for the specified target.
+   * @param target The target to invalidate.
+   * @environment Needs review. Observed imports: `../fileSync/paths`.
+   */
+  invalidateLinks(target: string): void {
+    this.cache.invalidateLinks(target);
+  }
+
+  /**
+   * Clears the entire project health cache.
+   * @environment Needs review. Observed imports: `../fileSync/paths`.
+   */
+  clear(): void {
+    this.cache.clear();
+  }
+
+  /**
+   * Schedules a project health audit.
+   * @param _revision The revision number for the audit.
+   * @param hasActiveFileEvents A function that returns whether there are active file events.
+   * @param onReport A callback invoked with the audit report.
+   * @param onError A callback invoked if an error occurs during the audit.
+   * @param _revision
+   * @param hasActiveFileEvents
+   * @param onReport
+   * @param onError
+   * @environment Needs review. Observed imports: `../fileSync/paths`.
+   */
+  schedule(
+    _revision: number,
+    hasActiveFileEvents: () => boolean,
+    onReport: (report: ProjectHealthReport) => void,
+    onError: (error: unknown) => void,
+  ): void {
+    this.loading = true;
+    this.pending = true;
+    this.abort();
+    this.cancelTimer();
+    if (hasActiveFileEvents()) return;
+    this.timer = setTimeout(() => {
+      this.timer = undefined;
+      if (hasActiveFileEvents()) return;
+      this.pending = false;
+      const controller = new AbortController();
+      this.abortController = controller;
+      void this.cache.audit(controller.signal).then(
+        (report) => {
+          if (this.abortController === controller)
+            this.abortController = undefined;
+          this.loading = false;
+          onReport(report);
+        },
+        (error: unknown) => {
+          if (this.abortController === controller)
+            this.abortController = undefined;
+          this.loading = false;
+          onError(error);
+        },
+      );
+    }, 150);
+  }
+
+  /**
+   * Cancels the scheduled project health audit timer, if any.
+   * @environment Needs review. Observed imports: `../fileSync/paths`.
+   */
+  cancelTimer(): void {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = undefined;
+  }
+
+  /**
+   * Aborts the ongoing project health audit, if any.
+   * @environment Needs review. Observed imports: `../fileSync/paths`.
+   */
+  abort(): void {
+    this.abortController?.abort();
+  }
+
+  /**
+   * Disposes the project health controller, cancelling any pending audits and timers.
+   * @environment Needs review. Observed imports: `../fileSync/paths`.
+   */
+  dispose(): void {
+    this.pending = false;
+    this.loading = false;
+    this.cancelTimer();
+    this.abort();
+  }
+}
+
 export class ProjectHealthCache {
   private key?: string;
   private revision = 0;
   private index?: ProjectHealthIndex;
-  private markdown = new Map<string, CachedMarkdown>();
   private sources = new Map<string, CachedSourceHealth>();
+  private report?: ProjectHealthReport;
+  private reportScoreSum?: number;
   private persistedIndex?: ProjectHealthSnapshot["index"];
-  private readonly linkCache = new DocumentationLinkCache();
+  private readonly linkCache = new DocLinkCache();
+  private readonly sourceInventory = new SourceInventoryCache();
   private writeQueue: Promise<void> = Promise.resolve();
+  private persisted = false;
+  private pendingWrites = 0;
+  private reconciledAt?: number;
+  private fileStorage?: ProjectHealthStorage;
+  private legacySnapshot = false;
+  private readonly bucketMembers = new Map<string, Set<string>>();
 
   constructor(
     private readonly storage?: vscode.Memento,
     private readonly extensionVersion = "",
+    private readonly vault = new DocVaultCache(),
+    private readonly getCacheRefreshMs = () =>
+      DEFAULT_DASHBOARD_CACHE_REFRESH_SECONDS * 1000,
+    private readonly storageUri?: vscode.Uri,
   ) {}
 
   get vaultRoot(): string | undefined {
@@ -705,17 +297,44 @@ export class ProjectHealthCache {
   }
 
   /**
+   * Determines whether the project health cache needs to be reconciled based on the given time and interval.
+   * @param now The current timestamp in milliseconds.
+   * @param intervalMs The interval in milliseconds to determine if reconciliation is needed.
+   * @returns `true` if the cache needs to be reconciled, `false` otherwise.
+   * @environment Needs review. Observed imports: `../fileSync/paths`.
+   */
+  needsReconciliation(now: number, intervalMs: number): boolean {
+    return (
+      this.reconciledAt === undefined ||
+      now < this.reconciledAt ||
+      now - this.reconciledAt >= intervalMs
+    );
+  }
+
+  /**
    * Clears the project health cache, including all stored sources, markdown files, and the index.
    * @environment
    */
   clear(): void {
+    this.vault.invalidate();
+    this.reset();
+  }
+
+  private reset(): void {
     this.revision++;
     this.key = undefined;
     this.index = undefined;
-    this.markdown.clear();
     this.sources.clear();
+    this.report = undefined;
+    this.reportScoreSum = undefined;
     this.persistedIndex = undefined;
+    this.persisted = false;
+    this.reconciledAt = undefined;
+    this.fileStorage = undefined;
+    this.legacySnapshot = false;
+    this.bucketMembers.clear();
     this.linkCache.clear();
+    this.sourceInventory.invalidate();
   }
 
   /**
@@ -726,6 +345,12 @@ export class ProjectHealthCache {
    */
   invalidateSource(target: string): void {
     this.revision++;
+    this.sourceInventory.invalidate(target);
+    const direct = this.sources.get(target);
+    if (direct) {
+      this.sources.set(target, { ...direct, version: undefined });
+      return;
+    }
     for (const filePath of this.sources.keys()) {
       if (isInsideRoot(target, filePath)) {
         const cached = this.sources.get(filePath);
@@ -744,9 +369,82 @@ export class ProjectHealthCache {
   invalidateLinks(target: string): void {
     this.revision++;
     this.index = undefined;
-    for (const filePath of this.markdown.keys()) {
-      if (isInsideRoot(target, filePath)) this.markdown.delete(filePath);
+    this.vault.invalidate(target);
+  }
+
+  private async loadIndex(
+    documentationRoot: string,
+    signal?: AbortSignal,
+  ): Promise<ProjectHealthIndex> {
+    const vaultRoot =
+      (await findVaultRoot(path.join(documentationRoot, "index.md"))) ??
+      documentationRoot;
+    const vaultIndex = await this.vault.load(vaultRoot);
+    const docFiles =
+      vaultRoot === documentationRoot
+        ? vaultIndex.paths
+        : (
+            await vscode.workspace.findFiles(
+              new vscode.RelativePattern(
+                vscode.Uri.file(documentationRoot),
+                "**/*",
+              ),
+            )
+          ).map((uri) => uri.fsPath);
+    signal?.throwIfAborted();
+    const entries = vaultIndex.entrySequence;
+    const availableFiles = vaultIndex.paths;
+    const selectedFiles = docFiles.map((filePath) =>
+      path.resolve(filePath),
+    );
+    const fingerprint = hashContent(
+      JSON.stringify([
+        documentationRoot,
+        vaultRoot,
+        Array.from(
+          entries,
+          ({ path: filePath, hash }): [string, string] => [
+            filePath,
+            hash,
+          ],
+        ).sort(([first], [second]) => first.localeCompare(second)),
+        availableFiles.map((filePath) => path.resolve(filePath)).sort(),
+        [...selectedFiles].sort(),
+      ]),
+    );
+    const selected = new Set(selectedFiles);
+    const persisted = this.persistedIndex;
+    const linkAudit =
+      persisted?.fingerprint === fingerprint &&
+      persisted.issues.every((issue) =>
+        selected.has(path.resolve(issue.filePath)),
+      ) &&
+      persisted.checkedByFile.every(([filePath]) =>
+        selected.has(path.resolve(filePath)),
+      )
+        ? {
+            issues: persisted.issues,
+            checkedByFile: new Map(persisted.checkedByFile),
+          }
+        : await inspectDocLinksStreamed(
+            entries,
+            documentationRoot,
+            availableFiles,
+            selectedFiles,
+            vaultRoot,
+            (filePath, hash) => this.vault.readContent(filePath, hash),
+            this.linkCache,
+          );
+    const hashesByPath = new Map<string, string>();
+    for (const { path: filePath, hash } of entries) {
+      hashesByPath.set(filePath, hash);
     }
+    return {
+      vaultRoot,
+      hashesByPath,
+      linkAudit,
+      fingerprint,
+    };
   }
 
   /**
@@ -772,140 +470,124 @@ export class ProjectHealthCache {
     ]);
     const storageKey = `projectHealth:${config.projectRoot}`;
     if (this.key !== key) {
-      this.clear();
+      if (this.key !== undefined) this.vault.invalidate();
+      this.reset();
       const stored = this.storage?.get<unknown>(storageKey);
+      if (this.storageUri) {
+        const fileStorage = new ProjectHealthStorage(this.storageUri, config.projectRoot);
+        const loadRevision = this.revision;
+        const files = await fileStorage.load();
+        if (loadRevision !== this.revision)
+          throw new Error("Project health cache changed during the audit.");
+        this.fileStorage = fileStorage;
+        this.legacySnapshot = stored !== undefined;
+        if (stored === undefined) {
+          let valid = true;
+          if (files.index !== undefined) {
+            if (
+              !isRecord(files.index) ||
+              typeof files.index.key !== "string" ||
+              !isProjectHealthIndex(files.index.index)
+            ) {
+              console.warn("Ignoring an invalid project health cache index.");
+              valid = false;
+            } else if (files.index.key === key) {
+              this.persistedIndex = files.index.index;
+            } else {
+              valid = false;
+            }
+          } else {
+            valid = false;
+          }
+          for (const [bucket, value] of files.buckets) {
+            if (
+              !isRecord(value) ||
+              typeof value.key !== "string" ||
+              !isProjectHealthSources(value.sources) ||
+              value.sources.some(([filePath]) => projectHealthBucket(filePath) !== bucket)
+            ) {
+              console.warn("Ignoring an invalid project health cache bucket:", bucket);
+              valid = false;
+              continue;
+            }
+            if (value.key !== key) {
+              valid = false;
+              continue;
+            }
+            for (const [filePath, source] of value.sources) {
+              if (this.sources.has(filePath)) {
+                console.warn("Ignoring a duplicate project health cache source:", filePath);
+                valid = false;
+              } else {
+                this.sources.set(filePath, source);
+              }
+            }
+          }
+          this.persisted = valid;
+        }
+      }
       if (stored !== undefined) {
         if (!isProjectHealthSnapshot(stored)) {
           console.warn("Ignoring an invalid project health cache.");
         } else if (stored.key === key) {
           this.sources = new Map(stored.sources);
           this.persistedIndex = stored.index;
+          this.persisted = true;
+        }
+      }
+      if (this.fileStorage) {
+        for (const filePath of this.sources.keys()) {
+          const bucket = projectHealthBucket(filePath);
+          const members = this.bucketMembers.get(bucket) ?? new Set<string>();
+          members.add(filePath);
+          this.bucketMembers.set(bucket, members);
         }
       }
       this.key = key;
     }
+    const now = Date.now();
+    const reconcile = this.needsReconciliation(now, this.getCacheRefreshMs());
+    if (reconcile && this.reconciledAt !== undefined) {
+      this.revision++;
+      this.index = undefined;
+      this.vault.recheck();
+    }
     const revision = this.revision;
-    const sourceFiles = new Set<string>();
-    for (const root of sourceRoots) {
-      const files = await vscode.workspace.findFiles(
-        new vscode.RelativePattern(
-          vscode.Uri.file(isSourceEntryRoot(root) ? path.dirname(root) : root),
-          isSourceEntryRoot(root) ? path.basename(root) : "**/*",
-        ),
-      );
-      signal?.throwIfAborted();
-      for (const file of files) {
-        if (!isIgnoredSource(file.fsPath, root, config)) {
-          sourceFiles.add(path.resolve(file.fsPath));
+    const sourceFiles = await this.sourceInventory.load(
+      sourceRoots,
+      JSON.stringify([
+        sourceRoots,
+        config.ignoredDirectories,
+        config.ignoredFiles,
+        config.ignoreFileExtensions,
+        config.sourceFileExtensions,
+      ]),
+      this.getCacheRefreshMs(),
+      async () => {
+        const found = new Set<string>();
+        for (const root of sourceRoots) {
+          const files = await vscode.workspace.findFiles(
+            new vscode.RelativePattern(
+              vscode.Uri.file(
+                isSourceEntryRoot(root) ? path.dirname(root) : root,
+              ),
+              isSourceEntryRoot(root) ? path.basename(root) : "**/*",
+            ),
+          );
+          signal?.throwIfAborted();
+          for (const file of files) {
+            if (!isIgnoredSource(file.fsPath, root, config)) {
+              found.add(path.resolve(file.fsPath));
+            }
+          }
         }
-      }
-    }
+        return [...found];
+      },
+      reconcile,
+      signal,
+    );
 
-    let index = this.index;
-    let markdownCache = this.markdown;
-    if (!index) {
-      const documentationFiles = await vscode.workspace.findFiles(
-        new vscode.RelativePattern(vscode.Uri.file(documentationRoot), "**/*"),
-      );
-      const vaultRoot =
-        (await findVaultRoot(path.join(documentationRoot, "index.md"))) ??
-        documentationRoot;
-      const vaultFiles =
-        vaultRoot === documentationRoot
-          ? documentationFiles
-          : await vscode.workspace.findFiles(
-              new vscode.RelativePattern(vscode.Uri.file(vaultRoot), "**/*"),
-            );
-      signal?.throwIfAborted();
-      const entries = await Promise.all(
-        vaultFiles
-          .filter((uri) => uri.fsPath.toLowerCase().endsWith(".md"))
-          .map(async (uri) => {
-            const filePath = path.resolve(uri.fsPath);
-            const version = await fs.stat(filePath);
-            const cached = this.markdown.get(filePath);
-            if (cached && sameVersion(cached.version, version)) {
-              return {
-                path: filePath,
-                content: cached.content,
-                version,
-                hash: cached.hash,
-              };
-            }
-            const data = await fs.readFile(filePath);
-            return {
-              path: filePath,
-              content: data.toString("utf8"),
-              version,
-              hash: hashContent(data),
-            };
-          }),
-      );
-      signal?.throwIfAborted();
-      markdownCache = new Map(
-        entries.map(({ path: filePath, content, version, hash }) => [
-          filePath,
-          { content, version, hash },
-        ]),
-      );
-      const documents = entries.map(({ path: filePath, content }) => ({
-        path: filePath,
-        content,
-      }));
-      const availableFiles = vaultFiles.map((uri) => uri.fsPath);
-      const selectedFiles = documentationFiles.map((uri) =>
-        path.resolve(uri.fsPath),
-      );
-      const fingerprint = hashContent(
-        JSON.stringify([
-          documentationRoot,
-          vaultRoot,
-          entries
-            .map(({ path: filePath, hash }): [string, string] => [
-              filePath,
-              hash,
-            ])
-            .sort(([first], [second]) => first.localeCompare(second)),
-          availableFiles.map((filePath) => path.resolve(filePath)).sort(),
-          [...selectedFiles].sort(),
-        ]),
-      );
-      const selected = new Set(selectedFiles);
-      const persisted = this.persistedIndex;
-      const linkAudit =
-        persisted?.fingerprint === fingerprint &&
-        persisted.issues.every((issue) =>
-          selected.has(path.resolve(issue.filePath)),
-        ) &&
-        persisted.checkedByFile.every(([filePath]) =>
-          selected.has(path.resolve(filePath)),
-        )
-          ? {
-              issues: persisted.issues,
-              checkedByFile: new Map(persisted.checkedByFile),
-            }
-          : inspectDocumentationLinks(
-              documents,
-              documentationRoot,
-              availableFiles,
-              selectedFiles,
-              vaultRoot,
-              this.linkCache,
-            );
-      index = {
-        vaultRoot,
-        documents,
-        documentsByPath: new Map(
-          documents.map((document) => [document.path, document.content]),
-        ),
-        hashesByPath: new Map(
-          entries.map(({ path: filePath, hash }) => [filePath, hash]),
-        ),
-        availableFiles,
-        linkAudit,
-        fingerprint,
-      };
-    }
+    const index = this.index ?? await this.loadIndex(documentationRoot, signal);
     const issuesByFile = new Map<string, DocumentationLinkAudit["issues"]>();
     for (const issue of index.linkAudit.issues) {
       const filePath = path.resolve(issue.filePath);
@@ -913,46 +595,131 @@ export class ProjectHealthCache {
       issues.push(issue);
       issuesByFile.set(filePath, issues);
     }
+    const linksJsonByFile = new Map<string, string>();
     const reports: DocumentationHealthReport[] = [];
     const sources = new Map<string, CachedSourceHealth>();
-    for (const sourcePath of sourceFiles) {
+    const sourceSet = new Set(sourceFiles);
+    let sameReport =
+      !!this.report &&
+      index === this.index &&
+      this.sources.size === sourceFiles.length;
+    let sameSources = sameReport;
+    const changedSources: ChangedSourceHealth[] = [];
+    const changedPaths = new Set<string>();
+    const previousSources = this.sources.keys();
+    let unchanged =
+      this.persisted &&
+      this.sources.size === sourceFiles.length &&
+      this.persistedIndex?.fingerprint === index.fingerprint &&
+      this.persistedIndex.issues === index.linkAudit.issues;
+    const filesToCheck = sourceFiles.filter(
+      (sourcePath) => reconcile || !this.sources.get(sourcePath)?.version,
+    );
+    const checkedVersions = await mapVaultFiles(
+      filesToCheck,
+      async (sourcePath) => {
+        signal?.throwIfAborted();
+        const version = await fs.stat(sourcePath);
+        signal?.throwIfAborted();
+        return {
+          mtimeMs: version.mtimeMs,
+          ctimeMs: version.ctimeMs,
+          size: version.size,
+        };
+      },
+    );
+    const versions = new Map<string, FileVersion>();
+    for (const [index, sourcePath] of filesToCheck.entries())
+      versions.set(sourcePath, checkedVersions[index]);
+    for (const [sourceIndex, sourcePath] of sourceFiles.entries()) {
       signal?.throwIfAborted();
-      const version = await fs.stat(sourcePath);
+      if (previousSources.next().value !== sourcePath) {
+        sameReport = false;
+        sameSources = false;
+      }
+      const cached = this.sources.get(sourcePath);
+      if (
+        !versions.has(sourcePath) &&
+        index === this.index &&
+        cached?.version
+      ) {
+        reports.push(cached.report);
+        sources.set(sourcePath, cached);
+        if ((sourceIndex + 1) % PROJECT_HEALTH_YIELD_BATCH_SIZE === 0)
+          await new Promise<void>((resolve) => setImmediate(resolve));
+        continue;
+      }
+      const version = versions.get(sourcePath) ?? cached?.version;
+      if (!version)
+        throw new Error("Project health cache changed during the audit.");
       const markdownPath = pairedMarkdownPath(
         sourcePath,
         config.projectRoot,
         documentationRoot,
         sourceRoots,
       );
-      const markdown = index.documentsByPath.get(markdownPath);
       const markdownHash = index.hashesByPath.get(markdownPath);
-      const links = JSON.stringify([
-        index.linkAudit.checkedByFile.get(markdownPath) ?? 0,
-        issuesByFile.get(markdownPath) ?? [],
-      ]);
-      const cached = this.sources.get(sourcePath);
+      let links = linksJsonByFile.get(markdownPath);
+      if (links === undefined) {
+        links = JSON.stringify([
+          index.linkAudit.checkedByFile.get(markdownPath) ?? 0,
+          issuesByFile.get(markdownPath) ?? [],
+        ]);
+        linksJsonByFile.set(markdownPath, links);
+      }
       const hash =
         cached?.version && sameVersion(cached.version, version)
           ? cached.hash
           : hashContent(await fs.readFile(sourcePath));
       signal?.throwIfAborted();
-      const report =
+      let report: DocumentationHealthReport;
+      if (
         cached &&
         cached.hash === hash &&
         cached.markdownPath === markdownPath &&
         cached.markdownHash === markdownHash &&
         cached.links === links
-          ? cached.report
-          : auditCurrentDocument(
-              sourcePath,
-              markdownPath,
-              markdown,
-              documentationRoot,
-              index.documents,
-              index.availableFiles,
-              index.vaultRoot,
-              index.linkAudit,
-            );
+      ) {
+        report = cached.report;
+      } else {
+        const markdown = markdownHash === undefined
+          ? undefined
+          : await this.vault.readContent(markdownPath, markdownHash);
+        signal?.throwIfAborted();
+        report = auditCurrentDoc(
+          sourcePath,
+          markdownPath,
+          markdown,
+          documentationRoot,
+          [],
+          [],
+          index.vaultRoot,
+          index.linkAudit,
+        );
+      }
+      if (report !== cached?.report) {
+        unchanged = false;
+        sameReport = false;
+        if (cached && cached.markdownPath === markdownPath) {
+          changedSources.push({
+            path: sourcePath,
+            previous: cached.report,
+            current: report,
+          });
+        } else {
+          sameSources = false;
+        }
+      }
+      if (
+        this.fileStorage &&
+        (!cached ||
+          cached.hash !== hash ||
+          cached.markdownPath !== markdownPath ||
+          cached.markdownHash !== markdownHash ||
+          cached.links !== links ||
+          cached.report !== report)
+      )
+        changedPaths.add(sourcePath);
       reports.push(report);
       sources.set(sourcePath, {
         version,
@@ -962,74 +729,141 @@ export class ProjectHealthCache {
         links,
         report,
       });
-      await new Promise<void>((resolve) => setImmediate(resolve));
+      if ((sourceIndex + 1) % PROJECT_HEALTH_YIELD_BATCH_SIZE === 0)
+        await new Promise<void>((resolve) => setImmediate(resolve));
     }
     signal?.throwIfAborted();
     if (revision !== this.revision) {
       throw new Error("Project health cache changed during the audit.");
     }
-    const snapshot: ProjectHealthSnapshot = {
-      key,
-      sources: [...sources].map(
-        ([filePath, { hash, markdownPath, markdownHash, links, report }]) => [
-          filePath,
-          { hash, markdownPath, markdownHash, links, report },
-        ],
-      ),
-      index: {
-        fingerprint: index.fingerprint,
-        issues: index.linkAudit.issues,
-        checkedByFile: [...index.linkAudit.checkedByFile],
-      },
-    };
-    if (this.storage) {
+    if (this.fileStorage && (!sameSources || this.sources.size !== sources.size)) {
+      for (const filePath of this.sources.keys())
+        if (!sourceSet.has(filePath)) changedPaths.add(filePath);
+    }
+    const snapshotIndex =
+      this.persistedIndex?.fingerprint === index.fingerprint &&
+      this.persistedIndex.issues === index.linkAudit.issues
+        ? this.persistedIndex
+        : {
+            fingerprint: index.fingerprint,
+            issues: index.linkAudit.issues,
+            checkedByFile: [...index.linkAudit.checkedByFile],
+          };
+    if (
+      (this.storage || this.fileStorage) &&
+      (!unchanged || !this.persisted || this.pendingWrites || this.legacySnapshot)
+    ) {
       const storage = this.storage;
+      const fileStorage = this.fileStorage;
+      const legacySnapshot = this.legacySnapshot;
+      const fullWrite = !this.persisted || !!this.pendingWrites || legacySnapshot;
+      const buckets = fileStorage
+        ? prepareProjectHealthBuckets(
+            sources,
+            changedPaths,
+            this.bucketMembers,
+            fileStorage.buckets,
+            fullWrite,
+          )
+        : new Map<string, ProjectHealthSnapshot["sources"]>();
+      const snapshot: ProjectHealthSnapshot | undefined = fileStorage
+        ? undefined
+        : {
+            key,
+            sources: Array.from(
+              sources,
+              ([filePath, { hash, markdownPath, markdownHash, links, report }]) => [
+                filePath,
+                { hash, markdownPath, markdownHash, links, report },
+              ],
+            ),
+            index: snapshotIndex,
+          };
+      this.persisted = false;
+      this.pendingWrites++;
       const write = this.writeQueue.then(async () => {
-        signal?.throwIfAborted();
-        if (revision !== this.revision)
-          throw new Error("Project health cache changed during the audit.");
-        await storage.update(storageKey, snapshot);
+        const check = () => {
+          signal?.throwIfAborted();
+          if (revision !== this.revision)
+            throw new Error("Project health cache changed during the audit.");
+        };
+        check();
+        if (fileStorage) {
+          // Each source is revalidated against current hashes and link results on reload.
+          for (const [bucket, entries] of buckets) {
+            check();
+            await fileStorage.write(bucket, { key, sources: entries });
+          }
+          if (fullWrite || snapshotIndex !== this.persistedIndex) {
+            check();
+            await fileStorage.write("index", { key, index: snapshotIndex });
+          }
+          if (legacySnapshot && storage) {
+            check();
+            await storage.update(storageKey, undefined);
+          }
+        } else if (storage && snapshot) {
+          await storage.update(storageKey, snapshot);
+        }
       });
       this.writeQueue = write.then(
         () => undefined,
         () => undefined,
       );
-      await write;
-      signal?.throwIfAborted();
-      if (revision !== this.revision)
-        throw new Error("Project health cache changed during the audit.");
+      let saved = false;
+      try {
+        await write;
+        signal?.throwIfAborted();
+        if (revision !== this.revision)
+          throw new Error("Project health cache changed during the audit.");
+        saved = true;
+        this.persisted = true;
+        if (fileStorage) this.legacySnapshot = false;
+      } finally {
+        this.pendingWrites--;
+        if (!saved) this.persisted = false;
+      }
     }
     this.index = index;
-    this.markdown = markdownCache;
     this.sources = sources;
-    this.persistedIndex = snapshot.index;
-    const report = summarizeProjectHealth(
+    if (this.fileStorage) {
+      for (const filePath of changedPaths) {
+        const bucket = projectHealthBucket(filePath);
+        const members = this.bucketMembers.get(bucket) ?? new Set<string>();
+        if (sources.has(filePath)) {
+          members.add(filePath);
+          this.bucketMembers.set(bucket, members);
+        } else {
+          members.delete(filePath);
+          if (!members.size) this.bucketMembers.delete(bucket);
+        }
+      }
+    }
+    this.persistedIndex = snapshotIndex;
+    if (reconcile) this.reconciledAt = Date.now();
+    if (sameReport && this.report) return this.report;
+    if (sameSources && this.report && this.reportScoreSum !== undefined) {
+      const updated = updateProjectHealthReport(
+        this.report,
+        changedSources,
+        this.reportScoreSum,
+        sources,
+        config.projectRoot,
+      );
+      if (updated) {
+        this.report = updated.report;
+        this.reportScoreSum = updated.scoreSum;
+        return updated.report;
+      }
+    }
+    const { report, scoreSum } = createProjectHealthReport(
       reports,
-      [
-        ...reports.flatMap((report) =>
-          report.findings.filter((finding) => finding.category !== "link"),
-        ),
-        ...index.linkAudit.issues.map(
-          (issue): DocumentationHealthFinding => ({
-            ...issue,
-            category: "link",
-            message: `Broken internal link: ${issue.destination}`,
-          }),
-        ),
-      ],
+      index.linkAudit,
+      sources,
       config.projectRoot,
     );
-    const sourcesByMarkdown = new Map<string, string | undefined>();
-    for (const [sourcePath, source] of sources) {
-      const markdownPath = path.resolve(source.markdownPath);
-      if (sourcesByMarkdown.has(markdownPath))
-        sourcesByMarkdown.set(markdownPath, undefined);
-      else sourcesByMarkdown.set(markdownPath, sourcePath);
-    }
-    for (const file of report.files) {
-      const sourceFilePath = sourcesByMarkdown.get(file.filePath);
-      if (sourceFilePath) file.sourceFilePath = sourceFilePath;
-    }
+    this.report = report;
+    this.reportScoreSum = scoreSum;
     return report;
   }
 }
@@ -1040,7 +874,7 @@ export class ProjectHealthCache {
  * @returns A promise that resolves when the audit is complete.
  * @environment Needs review. Observed imports: `../config`, `vscode`, `node:path`, `../config/sourceEntries`, `../fileSync/markdown/obsidianLinkUpdates`, `node:fs/promises`, `../fileSync/markdown/documentationHealth`.
  */
-export async function auditDocumentation(): Promise<void> {
+export async function auditDoc(): Promise<void> {
   const config = getWatcherConfig();
   if (!config.srcRoots.length) {
     void vscode.window.showWarningMessage(
@@ -1080,29 +914,21 @@ export async function auditDocumentation(): Promise<void> {
         }
       }
 
-      const documentationFiles = await vscode.workspace.findFiles(
-        new vscode.RelativePattern(vscode.Uri.file(documentationRoot), "**/*"),
-      );
       const vaultRoot =
         (await findVaultRoot(path.join(documentationRoot, "index.md"))) ??
         documentationRoot;
-      const vaultFiles =
+      const vault = new DocVaultCache(() => 0);
+      const vaultIndex = await vault.load(vaultRoot);
+      const documentationFiles =
         vaultRoot === documentationRoot
-          ? documentationFiles
-          : await vscode.workspace.findFiles(
-              new vscode.RelativePattern(vscode.Uri.file(vaultRoot), "**/*"),
-            );
-      const documents = await Promise.all(
-        vaultFiles
-          .filter((uri) => uri.fsPath.toLowerCase().endsWith(".md"))
-          .map(async (uri) => ({
-            path: path.resolve(uri.fsPath),
-            content: await fs.readFile(uri.fsPath, "utf8"),
-          })),
-      );
-      const documentsByPath = new Map(
-        documents.map(({ path: filePath, content }) => [filePath, content]),
-      );
+          ? vaultIndex.paths
+          : (
+              await vscode.workspace.findFiles(
+                new vscode.RelativePattern(vscode.Uri.file(documentationRoot), "**/*"),
+              )
+            ).map((uri) => uri.fsPath);
+      const hashesByPath = new Map<string, string>();
+      for (const entry of vaultIndex.entrySequence) hashesByPath.set(entry.path, entry.hash);
       const findings: HealthFinding[] = [];
 
       for (const sourcePath of sourceFiles) {
@@ -1112,23 +938,28 @@ export async function auditDocumentation(): Promise<void> {
           documentationRoot,
           sourceRoots,
         );
+        const markdownHash = hashesByPath.get(markdownPath);
+        const markdown = markdownHash === undefined
+          ? undefined
+          : await vault.readContent(markdownPath, markdownHash);
         findings.push(
           ...getFindings(
             sourcePath,
             markdownPath,
-            documentsByPath.get(markdownPath),
+            markdown,
           ),
         );
       }
 
       findings.push(
-        ...inspectDocumentationLinks(
-          documents,
+        ...(await inspectDocLinksStreamed(
+          vaultIndex.entrySequence,
           documentationRoot,
-          vaultFiles.map((uri) => uri.fsPath),
-          documentationFiles.map((uri) => uri.fsPath),
+          vaultIndex.paths,
+          documentationFiles,
           vaultRoot,
-        ).issues.map(({ filePath, line, destination }) => ({
+          (filePath, hash) => vault.readContent(filePath, hash),
+        )).issues.map(({ filePath, line, destination }) => ({
           filePath,
           line,
           message: `Broken internal link: ${destination}`,
@@ -1160,11 +991,11 @@ export async function auditDocumentation(): Promise<void> {
       });
       if (!selected) return;
 
-      const document = await vscode.workspace.openTextDocument(
+      const doc = await vscode.workspace.openTextDocument(
         vscode.Uri.file(selected.filePath),
       );
       const position = new vscode.Position(selected.line, 0);
-      await vscode.window.showTextDocument(document, {
+      await vscode.window.showTextDocument(doc, {
         selection: new vscode.Range(position, position),
       });
     },

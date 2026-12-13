@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import * as vscode from "vscode";
 import { matchesAppliedDocumentEdit } from "../documentEdit";
-import { getActiveDocumentPair } from "./documentActions";
+import { getActiveDocPair } from "./documentActions";
 import type { DocumentPair } from "./documentActions";
-import { matchesDocumentPair } from "./documentPair";
-import { matchesDocumentSnapshot } from "./documentSnapshot";
+import { matchesDocPair } from "./documentPair";
+import { matchesDocSnapshot } from "./documentSnapshot";
 import type { DocumentSnapshot } from "./documentSnapshot";
 
 export interface HealthIssueEditSession {
@@ -17,46 +17,46 @@ export interface HealthIssueEditSession {
   completed: boolean;
 }
 
-async function captureDocument(filePath: string): Promise<DocumentSnapshot> {
+async function captureDoc(filePath: string): Promise<DocumentSnapshot> {
   const stat = await fs.lstat(filePath);
   if (!stat.isFile() || stat.isSymbolicLink())
     throw new Error("The health issue file is not a regular file.");
-  const document = await vscode.workspace.openTextDocument(
+  const doc = await vscode.workspace.openTextDocument(
     vscode.Uri.file(filePath),
   );
-  if (document.isDirty)
+  if (doc.isDirty)
     throw new Error("Save the open file in VS Code before editing this issue.");
-  const version = document.version;
-  const content = document.getText();
+  const version = doc.version;
+  const content = doc.getText();
   if (
     (await fs.readFile(filePath, "utf8")) !== content ||
-    document.isDirty ||
-    document.version !== version
+    doc.isDirty ||
+    doc.version !== version
   )
     throw new Error("The health issue file changed. Refresh and try again.");
-  return { document, version, content };
+  return { document: doc, version, content };
 }
 
 async function verifySnapshot(snapshot: DocumentSnapshot): Promise<void> {
   const { document, content } = snapshot;
-  if (!matchesDocumentSnapshot(snapshot))
+  if (!matchesDocSnapshot(snapshot))
     throw new Error("The health issue file changed. Refresh and try again.");
   const stat = await fs.lstat(document.uri.fsPath);
   if (!stat.isFile() || stat.isSymbolicLink())
     throw new Error("The health issue file is no longer a regular file.");
   if (
     (await fs.readFile(document.uri.fsPath, "utf8")) !== content ||
-    !matchesDocumentSnapshot(snapshot)
+    !matchesDocSnapshot(snapshot)
   )
     throw new Error("The health issue file changed. Refresh and try again.");
 }
 
 async function verifyPair(
   pair: DocumentPair,
-  resolvePair: () => Promise<DocumentPair | undefined> = getActiveDocumentPair,
+  resolvePair: () => Promise<DocumentPair | undefined> = getActiveDocPair,
 ): Promise<void> {
   const current = await resolvePair();
-  if (!matchesDocumentPair(current, pair.sourcePath, pair.markdownPath))
+  if (!matchesDocPair(current, pair.sourcePath, pair.markdownPath))
     throw new Error("The active document changed. Refresh the health report.");
 }
 
@@ -77,10 +77,10 @@ export async function prepareHealthIssueEdit(
   end: number,
   expectedSource?: string,
 ): Promise<HealthIssueEditSession> {
-  const pair = await getActiveDocumentPair();
+  const pair = await getActiveDocPair();
   if (!pair || (filePath !== pair.sourcePath && filePath !== pair.markdownPath))
     throw new Error("The health issue does not belong to the active document.");
-  const target = await captureDocument(filePath);
+  const target = await captureDoc(filePath);
   if (
     target.content !== expectedContent ||
     !Number.isInteger(start) ||
@@ -93,7 +93,7 @@ export async function prepareHealthIssueEdit(
   const source =
     filePath === pair.sourcePath
       ? target
-      : await captureDocument(pair.sourcePath);
+      : await captureDoc(pair.sourcePath);
   if (expectedSource !== undefined && source.content !== expectedSource)
     throw new Error("The source changed. Refresh the health report.");
   await verifyPair(pair);
@@ -125,8 +125,8 @@ export async function saveHealthIssueEdit(
     await verifyPair(session.pair, resolvePair);
     const { document, content, version } = session.target;
     if (
-      !matchesDocumentSnapshot(session.target) ||
-      !matchesDocumentSnapshot(session.source)
+      !matchesDocSnapshot(session.target) ||
+      !matchesDocSnapshot(session.source)
     )
       throw new Error("The health issue file changed. Refresh and try again.");
     const expected =

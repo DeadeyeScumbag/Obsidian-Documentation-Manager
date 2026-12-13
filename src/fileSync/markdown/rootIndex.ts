@@ -2,7 +2,7 @@ import path from "node:path";
 import { isSourceEntryRoot } from "../../config/sourceEntries";
 import {
   docRoot,
-  DOCUMENTATION_INDEX_MODE,
+  DOC_INDEX_MODE,
   projectRoot,
   srcRoots,
   templateRoot,
@@ -21,6 +21,7 @@ import {
   getRelPath,
   isInsideRoot,
   joinPath,
+  repExt,
   resInRoot,
   toPosixPath,
 } from "../paths";
@@ -66,17 +67,17 @@ interface MarkdownEntry {
  * @returns A promise that resolves after the index is updated.
  * @environment
  */
-export async function refreshDocumentationRootIndexes(): Promise<void> {
-  const refresh = pendingIndexRefresh.then(refreshDocumentationRootIndexesNow);
+export async function refreshDocRootIndexes(): Promise<void> {
+  const refresh = pendingIndexRefresh.then(refreshDocRootIndexesNow);
   pendingIndexRefresh = refresh.catch(() => undefined);
   return refresh;
 }
 
-async function refreshDocumentationRootIndexesNow(): Promise<void> {
+async function refreshDocRootIndexesNow(): Promise<void> {
   const root = docRoot;
   const workspace = projectRoot;
   const sourceRoots = [...srcRoots];
-  const mode = DOCUMENTATION_INDEX_MODE;
+  const mode = DOC_INDEX_MODE;
   const groupedRoots = new Map<string, string[]>();
   for (const sourceRoot of sourceRoots) {
     const rootId =
@@ -119,7 +120,7 @@ async function refreshDocumentationRootIndexesNow(): Promise<void> {
       const relativePath = getDocRelativePath(sourceRoot);
       if (isSourceEntryRoot(sourceRoot)) {
         const markdownPath =
-          relativePath.slice(0, -path.extname(relativePath).length) + ".md";
+          path.extname(relativePath) ? repExt(relativePath, ".md") : ".md";
         const stats = await fsStat(await resInRoot(root, markdownPath));
         if (stats?.isFile() && !excludedPaths.has(markdownPath)) {
           filesByPath.set(markdownPath, {
@@ -128,13 +129,13 @@ async function refreshDocumentationRootIndexesNow(): Promise<void> {
           });
         }
       } else {
-        const files = await collectMarkdownFiles(
+        const files = walkMarkdownFiles(
           await resInRoot(root, relativePath || "."),
           documentationRoot,
           root,
           excludedPaths,
         );
-        for (const file of files) filesByPath.set(file.path, file);
+        for await (const file of files) filesByPath.set(file.path, file);
       }
     }
     const files = [...filesByPath.values()].sort((a, b) =>
@@ -203,30 +204,27 @@ async function readManagedIndexes(
 }
 
 /**
- * Collects Markdown entries under a documentation directory.
+ * Visits Markdown entries under a documentation directory.
  * @param directory The directory to scan.
  * @param documentationRoot The root used to determine grouping paths.
  * @param root The documentation root used for relative paths.
  * @param excludedPaths Paths that should not appear in the index.
- * @returns The sorted Markdown entries.
+ * @returns The Markdown entries.
  */
-async function collectMarkdownFiles(
+async function* walkMarkdownFiles(
   directory: string,
   documentationRoot: string,
   root: string,
   excludedPaths: Set<string>,
-): Promise<MarkdownEntry[]> {
-  const files: MarkdownEntry[] = [];
+): AsyncGenerator<MarkdownEntry> {
   for (const entry of await readDir(directory)) {
     const filePath = joinPath(directory, entry.name);
     if (entry.isDirectory()) {
-      files.push(
-        ...(await collectMarkdownFiles(
-          filePath,
-          documentationRoot,
-          root,
-          excludedPaths,
-        )),
+      yield* walkMarkdownFiles(
+        filePath,
+        documentationRoot,
+        root,
+        excludedPaths,
       );
       continue;
     }
@@ -236,16 +234,12 @@ async function collectMarkdownFiles(
 
     const docRootRelativePath = toPosixPath(getRelPath(root, filePath));
     if (!excludedPaths.has(docRootRelativePath)) {
-      files.push({
+      yield {
         path: docRootRelativePath,
         group: toPosixPath(getRelPath(documentationRoot, filePath)),
-      });
+      };
     }
   }
-
-  return files.sort(
-    (a, b) => comparePaths(a.group, b.group) || comparePaths(a.path, b.path),
-  );
 }
 
 /**
@@ -302,7 +296,7 @@ async function writeRootIndex(
   root: string,
   workspace: string,
   sourceRoots: string[],
-  mode: typeof DOCUMENTATION_INDEX_MODE,
+  mode: typeof DOC_INDEX_MODE,
   index: RootIndex,
   generatedRegion: string,
 ): Promise<void> {
@@ -347,12 +341,12 @@ function verifyIndexContext(
   root: string,
   workspace: string,
   sourceRoots: string[],
-  mode: typeof DOCUMENTATION_INDEX_MODE,
+  mode: typeof DOC_INDEX_MODE,
 ): void {
   if (
     docRoot !== root ||
     projectRoot !== workspace ||
-    DOCUMENTATION_INDEX_MODE !== mode ||
+    DOC_INDEX_MODE !== mode ||
     srcRoots.length !== sourceRoots.length ||
     sourceRoots.some((sourceRoot, index) => sourceRoot !== srcRoots[index])
   ) {

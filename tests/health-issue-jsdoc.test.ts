@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { DocumentationFindingTarget } from "../src/fileSync/markdown/documentationHealth";
 import { getExportedFunctions, getFunctionJsDocs } from "../src/fileSync/tsParsing/functionDeclarations";
 import { resolveJsDocFindingEdit } from "../src/fileSync/tsParsing/healthIssueJsDoc";
-import { getParameterDescriptionChecks, hasReturnDescription } from "../src/fileSync/tsParsing/jsDocHealth";
+import { getParamDescriptionChecks, hasReturnDescription } from "../src/fileSync/tsParsing/jsDocHealth";
 
 type JsDocTarget = Extract<DocumentationFindingTarget, { kind: "jsdoc" }>;
 
@@ -42,18 +42,18 @@ describe("JSDoc health issue edits", () => {
     expect(result).toBe("/** Runs.\n * @param value Input. */\nexport function run(value: string): void {}");
     const node = getExportedFunctions(sourceFile(result))[0].node;
     expect(getFunctionJsDocs(node)[0].getDescription().trim()).toBe("Runs.");
-    expect(getParameterDescriptionChecks(node)[0].passed).toBe(true);
+    expect(getParamDescriptionChecks(node)[0].passed).toBe(true);
     const compact = edit("/**@param value Input. */\nexport function run(value: string): void {}", "description", "Runs.");
     const compactNode = getExportedFunctions(sourceFile(compact))[0].node;
     expect(getFunctionJsDocs(compactNode)[0].getDescription().trim()).toBe("Runs.");
-    expect(getParameterDescriptionChecks(compactNode)[0].passed).toBe(true);
+    expect(getParamDescriptionChecks(compactNode)[0].passed).toBe(true);
   });
 
   it("adds a missing tag when no comment exists", () => {
     const input = "export function run(value: string): void {}";
     const result = edit(input, "parameter", "Input.");
     expect(result).toBe("/**\n * @param value Input.\n */\n" + input);
-    expect(getParameterDescriptionChecks(getExportedFunctions(sourceFile(result))[0].node)[0].passed).toBe(true);
+    expect(getParamDescriptionChecks(getExportedFunctions(sourceFile(result))[0].node)[0].passed).toBe(true);
   });
 
   it.each([
@@ -78,7 +78,7 @@ describe("JSDoc health issue edits", () => {
     const result = edit(input, "parameter", "Input value.\nAdditional detail.");
     expect(result).toBe(input.replace("[value=hello] -", "[value=hello] - Input value.\r\n * Additional detail."));
     const node = getExportedFunctions(sourceFile(result))[0].node;
-    expect(getParameterDescriptionChecks(node)[0].passed).toBe(true);
+    expect(getParamDescriptionChecks(node)[0].passed).toBe(true);
     expect(getFunctionJsDocs(node)[0].getTags().map((tag) => tag.getTagName())).toEqual(["param", "returns", "throws"]);
   });
 
@@ -95,7 +95,7 @@ describe("JSDoc health issue edits", () => {
     const missing = edit(result, "parameter", "Other value.", "options.other");
     expect(missing).toContain(" * @param options.other Other value.\n */");
     const node = getExportedFunctions(sourceFile(missing))[0].node;
-    expect(getParameterDescriptionChecks(node).every((check) => check.passed)).toBe(true);
+    expect(getParamDescriptionChecks(node).every((check) => check.passed)).toBe(true);
   });
 
   it("adds or completes return tags while preserving existing comments", () => {

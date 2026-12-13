@@ -52,7 +52,7 @@ import {
   setKnownHash,
   knownHashes,
 } from "../indexing";
-import { metaToPropTable, updateDocumentation } from "../markdown";
+import { metaToPropTable, updateDoc } from "../markdown";
 import {
   getFunctionBugDependents,
   getFunctionBugState,
@@ -421,7 +421,7 @@ export async function handleFile(
   const previousBugState = getFunctionBugState(targetPath);
 
   if (
-    !(await updateDocumentation(targetPath, propTables, async () => {
+    !(await updateDoc(targetPath, propTables, async () => {
       if ((await readStableHash(absolutePath)) !== contentHash)
         throw new SourceChangedError(absolutePath);
     }))

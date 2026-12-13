@@ -36,7 +36,7 @@ vi.mock("vscode", () => ({
 }));
 
 import { openHealthIssueEditorPanel } from "../src/views/healthIssueEditorPanel";
-import { getEditorDocument } from "../src/fileSync/editorDocumentContext";
+import { getEditorDoc } from "../src/fileSync/editorDocumentContext";
 import type { PreparedHealthFinding } from "../src/views/healthFindingEditor";
 import type * as vscode from "vscode";
 
@@ -71,7 +71,7 @@ it("initializes on readiness and closes without saving on cancel or tab close", 
   expect(mocks.panel.webview.html).toContain('<link rel="stylesheet" href="extension/dist/webview/activityPanel.css">');
   expect(mocks.panel.webview.html).toContain('<body class="health-editor-page">');
   expect(mocks.panel.webview.html).toContain('<script src="extension/dist/webview/activityPanel.js"></script>');
-  expect(getEditorDocument("source-doc-watcher.healthIssueEditor")).toBe("/src/file.ts");
+  expect(getEditorDoc("source-doc-watcher.healthIssueEditor")).toBe("/src/file.ts");
   expect(mocks.panel.webview.postMessage).not.toHaveBeenCalled();
   expect(mocks.createWebviewPanel.mock.calls[0][3]).toMatchObject({ retainContextWhenHidden: true });
   mocks.receive?.({ type: "ready" });
@@ -83,7 +83,7 @@ it("initializes on readiness and closes without saving on cancel or tab close", 
   }));
   mocks.receive?.({ type: "cancel" });
   expect(onClose).toHaveBeenCalledOnce();
-  expect(getEditorDocument("source-doc-watcher.healthIssueEditor")).toBeUndefined();
+  expect(getEditorDoc("source-doc-watcher.healthIssueEditor")).toBeUndefined();
   expect(onSave).not.toHaveBeenCalled();
 });
 

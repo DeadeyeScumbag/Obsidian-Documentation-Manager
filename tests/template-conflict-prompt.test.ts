@@ -42,7 +42,7 @@ import {
 } from "../src/fileSync/markdown/templateMerge";
 import { createTemplateBaseline } from "../src/fileSync/markdown/templateSections";
 import { templateConflictSession } from "../src/fileSync/markdown/templateConflictSession";
-import { getEditorDocument } from "../src/fileSync/editorDocumentContext";
+import { getEditorDoc } from "../src/fileSync/editorDocumentContext";
 import overlayScrollbarCss from "../src/views/overlayScrollbar.css?raw";
 
 describe("template conflict prompt", () => {
@@ -645,7 +645,7 @@ describe("template conflict prompt", () => {
 
   it("labels generated-section collisions without exposing their content as HTML", async () => {
     const result = chooseTemplateSections("/docs/example.md", [conflicts[0]], [], true);
-    expect(getEditorDocument("templateConflict")).toBe("/docs/example.md");
+    expect(getEditorDoc("templateConflict")).toBe("/docs/example.md");
     const dom = new JSDOM(mocks.panel.webview.html, {
       runScripts: "dangerously",
       beforeParse(window) {
@@ -664,7 +664,7 @@ describe("template conflict prompt", () => {
       expect(page.getByRole("button", { name: "Original text" }).querySelector("script")).toBeNull();
       fireEvent.click(page.getByRole("button", { name: "Cancel" }));
       await expect(result).resolves.toBeUndefined();
-      expect(getEditorDocument("templateConflict")).toBeUndefined();
+      expect(getEditorDoc("templateConflict")).toBeUndefined();
     } finally {
       dom.window.close();
     }

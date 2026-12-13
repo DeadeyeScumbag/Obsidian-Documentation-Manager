@@ -6,7 +6,7 @@ import { getDirName, getBaseName } from "../paths";
  * @returns The document display name.
  * @environment Needs review. Observed imports: `../paths`.
  */
-export function getDocumentName(markdownPath: string): string {
+export function getDocName(markdownPath: string): string {
   const fileName = getBaseName(markdownPath, ".md");
   return fileName === "index"
     ? getBaseName(getDirName(markdownPath))

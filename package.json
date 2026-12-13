@@ -1,7 +1,7 @@
 {
   "name": "obsidian-doc-manager",
   "displayName": "Obsidian Documentation Manager",
-  "version": "0.5.0",
+  "version": "0.7.0",
   "publisher": "local",
   "repository": {
     "type": "git",
@@ -47,6 +47,7 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@tanstack/react-virtual": "^3.14.34",
     "@tiptap/markdown": "^3.35.2",
     "@tiptap/pm": "^3.35.2",
     "@tiptap/react": "^3.35.2",
@@ -66,6 +67,12 @@
     "yaml": "^2.9.1"
   },
   "contributes": {
+    "markdown.previewScripts": [
+      "./media/markdown-preview.js"
+    ],
+    "markdown.previewStyles": [
+      "./media/markdown-preview.css"
+    ],
     "viewsContainers": {
       "activitybar": [
         {
@@ -86,6 +93,25 @@
       ]
     },
     "configuration": [
+      {
+        "title": "Dashboard",
+        "properties": {
+          "source-doc-watcher.dashboardCacheRefreshSeconds": {
+            "type": "integer",
+            "default": 30,
+            "minimum": 1,
+            "maximum": 9007199254740,
+            "description": "Seconds between source inventory, source metadata, Git remote, and detected framework rechecks during dashboard refreshes. Relevant file changes and explicit refreshes can trigger earlier updates."
+          },
+          "source-doc-watcher.dashboardMarkdownCacheMiB": {
+            "type": "integer",
+            "default": 256,
+            "minimum": 0,
+            "maximum": 8589934591,
+            "description": "Maximum MiB of Markdown text retained in the dashboard's in-memory vault cache. Zero disables text caching; evicted files are reread as needed. Disk storage and temporary audit memory are not limited."
+          }
+        }
+      },
       {
         "title": "Bug Tracking",
         "properties": {

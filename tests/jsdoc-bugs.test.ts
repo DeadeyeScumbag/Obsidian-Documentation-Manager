@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
+import { Project } from "ts-morph";
 
 vi.mock("../src/config", () => ({ mdCheckboxString: "- [ ]" }));
 
-import { ensureFileBugSection, extractJsDocBugs, removeEmptyFileBugSection, updateJsDocBugs } from "../src/fileSync/markdown/jsDocBugs";
+import { ensureFileBugSection, extractJsDocBugs, extractJsDocBugsFromSource, removeEmptyFileBugSection, updateJsDocBugs } from "../src/fileSync/markdown/jsDocBugs";
 
 describe("JSDoc bugs", () => {
   it("extracts every JSDoc bug, including non-exported declarations and inline links", () => {
@@ -44,6 +45,27 @@ const last = 0;
       .toEqual(["Inline expression", "End of file"]);
   });
 
+  it("extracts token-adjacent bugs without wrapping every source descendant", () => {
+    const source = new Project({ useInMemoryFileSystem: true }).createSourceFile(
+      "large.tsx",
+      [
+        "const pattern = /\\/\\*\\* @bug Not a comment/;",
+        "const template = `/** @bug Template text */ ${/** @bug Expression */ 1}`;",
+        "const element = <div>/** @bug JSX text */{/** @bug JSX expression */ 1}</div>;",
+        "/** @bug End */",
+      ].join("\n"),
+    );
+    const descendants = vi.spyOn(source, "getDescendants");
+    try {
+      expect(extractJsDocBugsFromSource(source)).toEqual([
+        "Expression", "JSX expression", "End",
+      ]);
+      expect(descendants).not.toHaveBeenCalled();
+    } finally {
+      descendants.mockRestore();
+    }
+  });
+
   it("can retain only file-level bugs when function bugs are displayed separately", () => {
     const source = [
       "/** @bug File bug */",
@@ -63,6 +85,44 @@ const last = 0;
       .toEqual(["Standalone"]);
     expect(extractJsDocBugs("/** @bug Standalone */", "bug-comment-0.ts"))
       .toEqual(["Standalone"]);
+  });
+
+  it("extracts file bugs from an existing parsed source without changing the source project", () => {
+    const project = new Project({ useInMemoryFileSystem: true });
+    const source = project.createSourceFile(
+      "/comments/bug-comment-0.ts",
+      "/** @bug File bug */\nconst value = 1;\n/** @bug Function bug */\nexport function run() {}",
+    );
+
+    expect(extractJsDocBugsFromSource(source, true)).toEqual(["File bug"]);
+    expect(project.getSourceFiles()).toEqual([source]);
+  });
+
+  it("releases each temporary comment file before parsing the next bug", () => {
+    const project = new Project({ useInMemoryFileSystem: true });
+    const source = project.createSourceFile(
+      "many-bugs.ts",
+      Array.from({ length: 24 }, (_, index) =>
+        `/** @bug Issue ${index} */\nconst value${index} = ${index};`,
+      ).join("\n"),
+    );
+    const remove = Project.prototype.removeSourceFile;
+    const retainedCounts: number[] = [];
+    const spy = vi.spyOn(Project.prototype, "removeSourceFile").mockImplementation(function (
+      this: Project, file,
+    ) {
+      retainedCounts.push(this.getSourceFiles().length);
+      return remove.call(this, file);
+    });
+    try {
+      expect(extractJsDocBugsFromSource(source)).toEqual(
+        Array.from({ length: 24 }, (_, index) => `Issue ${index}`),
+      );
+      expect(retainedCounts).toEqual(Array(24).fill(1));
+      expect(project.getSourceFiles()).toEqual([source]);
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it.each(["\n", "\r\n"])("updates only generated entries and preserves manual notes with %j endings", (ending) => {
@@ -122,6 +182,10 @@ const last = 0;
     const empty = removeEmptyFileBugSection(header);
     expect(empty).not.toContain("## Bugs");
     expect(ensureFileBugSection(empty)).toContain(`## Bugs${ending}---`);
+    expect(removeEmptyFileBugSection([
+      "---", "---", "## Bugs", "---", "<!-- id:bugs -->", "",
+      "<!-- /id:bugs -->", "# next", "---",
+    ].join(ending))).not.toContain("## Bugs");
     const manual = header.replace("<!-- /id:bugs -->", "Manual note." + ending + "<!-- /id:bugs -->");
     expect(removeEmptyFileBugSection(manual)).toBe(manual);
     const generated = updateJsDocBugs(header, ["Bug"]);

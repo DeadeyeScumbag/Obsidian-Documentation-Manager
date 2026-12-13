@@ -5,37 +5,37 @@ import { getWatcherConfig, sourceFileFilter } from "../config/config";
 import { isInsideRoot } from "../fileSync/paths";
 import path from "node:path";
 
-const completeDocuments = new WeakMap<
+const completeDocs = new WeakMap<
   vscode.TextDocument,
   { version: number; languageId: string; fileName: string; scheme: string }
 >();
 
 /**
  * Generates the necessary text edits to insert missing JSDoc comments into a source file.
- * @param document The source file document to analyze.
+ * @param doc The source file document to analyze.
  * @returns An array of text edits required to insert the missing JSDoc comments.
  * @environment Needs review. Observed imports: `./jsDocGenerator`, `vscode`.
  */
 export function getJsDocTextEdits(
-  document: vscode.TextDocument,
+  doc: vscode.TextDocument,
 ): vscode.TextEdit[] {
   if (
-    document.uri.scheme !== "file" ||
+    doc.uri.scheme !== "file" ||
     ![
       "typescript",
       "typescriptreact",
       "javascript",
       "javascriptreact",
-    ].includes(document.languageId)
+    ].includes(doc.languageId)
   )
     return [];
   return getMissingJsDocInsertions(
-    document.getText(),
-    document.fileName,
+    doc.getText(),
+    doc.fileName,
     false,
   ).map((insertion) =>
     vscode.TextEdit.insert(
-      document.positionAt(insertion.position),
+      doc.positionAt(insertion.position),
       insertion.text,
     ),
   );
@@ -50,7 +50,7 @@ export function getJsDocTextEdits(
 export async function completeSourceJsDoc(
   document: vscode.TextDocument,
 ): Promise<void> {
-  const cached = completeDocuments.get(document);
+  const cached = completeDocs.get(document);
   if (
     cached?.version === document.version &&
     cached.languageId === document.languageId &&
@@ -60,7 +60,7 @@ export async function completeSourceJsDoc(
     return;
   const edits = getJsDocTextEdits(document);
   if (!edits.length) {
-    completeDocuments.set(document, {
+    completeDocs.set(document, {
       version: document.version,
       languageId: document.languageId,
       fileName: document.fileName,

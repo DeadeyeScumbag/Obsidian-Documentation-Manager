@@ -4,6 +4,8 @@ const mocks = vi.hoisted(() => ({
   files: new Map<string, string>(),
   sources: new Set<string>(),
   tracked: [] as string[],
+  walkWatchedFiles: vi.fn(),
+  getDocRelativePath: vi.fn(),
   dirty: [] as Array<{ uri: { scheme: string; fsPath: string }; isDirty: boolean }>,
   removed: vi.fn(),
 }));
@@ -36,7 +38,7 @@ vi.mock("../src/config", () => ({
   srcRoots: ["/workspace/src"],
 }));
 vi.mock("../src/fileSync/fileWatchers", () => ({
-  collectWatchedFiles: async () => mocks.tracked,
+  walkWatchedFiles: mocks.walkWatchedFiles,
   shouldIgnorePath: (file: string) => file.endsWith("/index.ts"),
 }));
 vi.mock("../src/fileSync/fileSystem", () => ({
@@ -51,13 +53,15 @@ vi.mock("../src/fileSync/fileSystem", () => ({
 vi.mock("../src/fileSync/paths", async () => {
   const { default: path } = await import("node:path");
   return {
-    getDocRelativePath: (file: string) => path.relative("/workspace", file),
+    getDocRelativePath: mocks.getDocRelativePath.mockImplementation(
+      (file: string) => path.relative("/workspace", file),
+    ),
     isInsideRoot: (root: string, file: string) => file === root || file.startsWith(`${root}/`),
     repExt: (file: string, ext: string) => file.slice(0, -path.extname(file).length) + ext,
   };
 });
 
-import { removeIgnoredDocumentation } from "../src/commands/ignoredDocumentation";
+import { removeIgnoredDoc } from "../src/commands/ignoredDocumentation";
 
 function document(source: string) {
   return `---\nfileName: "[source](vscode://file${source})"\n---\nNotes`;
@@ -67,15 +71,39 @@ beforeEach(() => {
   mocks.files.clear();
   mocks.sources.clear();
   mocks.tracked = [];
+  mocks.walkWatchedFiles.mockReset().mockImplementation(async function* () {
+    yield* mocks.tracked;
+  });
+  mocks.getDocRelativePath.mockClear();
   mocks.dirty = [];
   mocks.removed.mockReset().mockResolvedValue(true);
 });
 
 describe("ignored documentation cleanup", () => {
+  it("indexes each discovered source before requesting the next one", async () => {
+    mocks.walkWatchedFiles.mockImplementation(async function* () {
+      yield "/workspace/src/a.ts";
+      expect(mocks.getDocRelativePath).toHaveBeenCalledWith("/workspace/src/a.ts");
+      yield "/workspace/src/b.ts";
+    });
+
+    await removeIgnoredDoc();
+    expect(mocks.getDocRelativePath).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not remove documents when source discovery fails", async () => {
+    mocks.walkWatchedFiles.mockImplementation(async function* () {
+      yield "/workspace/src/a.ts";
+      throw new Error("Source discovery failed");
+    });
+    await expect(removeIgnoredDoc()).rejects.toThrow("Source discovery failed");
+    expect(mocks.removed).not.toHaveBeenCalled();
+  });
+
   it("removes a paired document for an existing ignored source", async () => {
     mocks.sources.add("/workspace/src/types/index.ts");
     mocks.files.set("/workspace/docs/src/types/index.md", document("/workspace/src/types/index.ts"));
-    await removeIgnoredDocumentation();
+    await removeIgnoredDoc();
     expect(mocks.removed).toHaveBeenCalledExactlyOnceWith("/workspace/docs", "src/types/index.md", "file");
   });
 
@@ -86,7 +114,7 @@ describe("ignored documentation cleanup", () => {
     mocks.files.set("/workspace/docs/src/other/index.md", document("/workspace/src/other/index.ts"));
     mocks.files.set("/workspace/docs/src/manual.md", "# Notes");
     mocks.tracked = ["/workspace/src/types/index.tsx"];
-    await removeIgnoredDocumentation();
+    await removeIgnoredDoc();
     expect(mocks.removed).not.toHaveBeenCalled();
   });
 
@@ -95,7 +123,7 @@ describe("ignored documentation cleanup", () => {
     mocks.sources.add("/workspace/src/types/index.ts");
     mocks.files.set(markdown, document("/workspace/src/types/index.ts"));
     mocks.dirty = [{ uri: { scheme: "file", fsPath: markdown }, isDirty: true }];
-    await expect(removeIgnoredDocumentation()).rejects.toThrow("Save the documentation file");
+    await expect(removeIgnoredDoc()).rejects.toThrow("Save the documentation file");
     expect(mocks.removed).not.toHaveBeenCalled();
   });
 });

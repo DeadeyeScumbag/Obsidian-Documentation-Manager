@@ -1,7 +1,7 @@
 import { EventEmitter } from "node:events";
 import type * as vscode from "vscode";
 
-const documents = new Map<vscode.WebviewPanel, string>();
+const docs = new Map<vscode.WebviewPanel, string>();
 const changes = new EventEmitter();
 
 /**
@@ -10,15 +10,15 @@ const changes = new EventEmitter();
  * @param filePath
  * @environment
  */
-export function registerEditorDocument(
+export function registerEditorDoc(
   panel: vscode.WebviewPanel,
   filePath: string,
 ): void {
-  documents.set(panel, filePath);
+  docs.set(panel, filePath);
   const viewState = panel.onDidChangeViewState(() => changes.emit("change"));
   panel.onDidDispose(() => {
     viewState.dispose();
-    documents.delete(panel);
+    docs.delete(panel);
     changes.emit("change");
   });
   changes.emit("change");
@@ -31,12 +31,12 @@ export function registerEditorDocument(
  * @environment
  * @param viewColumn
  */
-export function getEditorDocument(
+export function getEditorDoc(
   viewType: string,
   viewColumn?: vscode.ViewColumn,
 ): string | undefined {
   // VS Code exposes extension webview tab inputs with this internal prefix.
-  const candidates = [...documents].filter(
+  const candidates = [...docs].filter(
     ([panel]) =>
       (panel.viewType === viewType ||
         `mainThreadWebview-${panel.viewType}` === viewType) &&
@@ -53,7 +53,7 @@ export function getEditorDocument(
  * @returns
  * @environment
  */
-export function onDidChangeEditorDocument(listener: () => void): () => void {
+export function onDidChangeEditorDoc(listener: () => void): () => void {
   changes.on("change", listener);
   return () => changes.off("change", listener);
 }

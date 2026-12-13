@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import { getErrorMessage } from "../errorMessage";
-import type { DocumentationPanelProvider } from "./documentationPanel";
+import type { DocPanelProvider } from "./documentationPanel";
 import {
   loadingFooter,
   loadingProperties,
@@ -31,7 +31,7 @@ export function initializeDashboardWebview(
         <footer class="panel-footer" aria-busy="true">${loadingFooter}</footer>
         <nav class="panel-tabs" role="tablist" aria-label="ODM panel">
           <button type="button" role="tab" aria-selected="true" disabled>Props</button>
-          <button type="button" role="tab" aria-selected="false" disabled>Doc Health</button>
+          <button type="button" role="tab" aria-selected="false" disabled>Health</button>
           <button type="button" role="tab" aria-selected="false" disabled>Bugs</button>
           <button type="button" role="tab" aria-selected="false" disabled>Settings</button>
         </nav>
@@ -50,7 +50,7 @@ export function initializeDashboardWebview(
  */
 export function createDeferredDashboardProvider(
   extensionUri: vscode.Uri,
-  load: () => Promise<DocumentationPanelProvider>,
+  load: () => Promise<DocPanelProvider>,
   profile: (phase: string) => void,
 ): vscode.WebviewViewProvider {
   return {

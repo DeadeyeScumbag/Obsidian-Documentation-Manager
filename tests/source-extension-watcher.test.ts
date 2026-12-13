@@ -57,7 +57,7 @@ vi.mock("../src/fileSync/scheduling", () => ({
 
 import {
   SOURCE_FILE_EXTENSIONS,
-  setDetectedSourceConfiguration,
+  setDetectedSourceConfig,
 } from "../src/config";
 import { registerWatcherListeners } from "../src/fileSync/fileWatchers/srcWatcher";
 
@@ -73,7 +73,7 @@ describe("source extension watcher", () => {
       filePath
         ? SOURCE_FILE_EXTENSIONS.has(filePath.slice(filePath.lastIndexOf(".")))
         : SOURCE_FILE_EXTENSIONS.has(".js");
-    setDetectedSourceConfiguration(
+    setDetectedSourceConfig(
       ["typescript"],
       [".ts", ".tsx"],
       [".test.ts", ".d.ts"],

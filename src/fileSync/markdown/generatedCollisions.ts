@@ -116,13 +116,15 @@ export function readGeneratedBaseline(header: string): {
   header: string;
   baseline: GeneratedBaseline;
 } {
-  const matches = [...header.matchAll(baselinePattern)];
-  if (matches.length > 1) throw new Error("Duplicate generated-section baseline.");
-  if (!matches.length) return { header, baseline: {} };
-  const parsed = decodeMetadata(matches[0][1], "Invalid generated-section baseline.");
+  baselinePattern.lastIndex = 0;
+  const match = baselinePattern.exec(header);
+  if (!match) return { header, baseline: {} };
+  if (baselinePattern.exec(header))
+    throw new Error("Duplicate generated-section baseline.");
+  const parsed = decodeMetadata(match[1], "Invalid generated-section baseline.");
   if (!isRecord(parsed))
     throw new Error("Invalid generated-section baseline.");
-  for (const entry of Object.values(parsed)) {
+  for (const [, entry] of Object.entries(parsed)) {
     if (!entry || typeof entry !== "object" ||
       !("generated" in entry) || !("selected" in entry) || !("confirmed" in entry) ||
       !(entry.generated === null || (typeof entry.generated === "string" && /^[a-f0-9]{64}$/.test(entry.generated))) ||
@@ -131,7 +133,7 @@ export function readGeneratedBaseline(header: string): {
       throw new Error("Invalid generated-section baseline.");
   }
   return {
-    header: header.replace(baselinePattern, ""),
+    header: header.slice(0, match.index) + header.slice(match.index + match[0].length),
     baseline: parsed as GeneratedBaseline,
   };
 }
@@ -174,9 +176,11 @@ export async function mergeGeneratedSections(
   const oldSections = getFunctionSections(existing);
   const newSections = getFunctionSections(generated);
   const previous = new Map(oldSections.map((section) => [section.name, section]));
-  if (previous.size !== oldSections.length || new Set(newSections.map((section) => section.name)).size !== newSections.length)
+  const newNames = new Set(newSections.map((section) => section.name));
+  if (previous.size !== oldSections.length || newNames.size !== newSections.length)
     throw new Error("Cannot resolve generated sections with duplicate function names.");
 
+  let hasChangedHeading: boolean | undefined;
   const conflicts: TemplateConflict[] = [];
   const missingFunctions: Array<{
     name: string;
@@ -198,7 +202,8 @@ export async function mergeGeneratedSections(
   }> = [];
   for (const section of newSections) {
     if (!previous.has(section.name) && baseline[key(section.name, "layout:start")]) {
-      if (oldSections.some((old) => !newSections.some((item) => item.name === old.name)))
+      hasChangedHeading ??= oldSections.some((old) => !newNames.has(old.name));
+      if (hasChangedHeading)
         throw new Error("A generated function heading changed. Restore it before synchronizing.");
       const prior = baseline[key(section.name, "function")];
       const conflict = !(prior?.selected === null && prior.generated === hash(section.content) && prior.confirmed);
@@ -264,8 +269,11 @@ export async function mergeGeneratedSections(
   const resolution = prompt && conflicts.length ? await choose(conflicts) : new Set(conflicts.map((item) => item.key));
   if (!resolution) return undefined;
   const selected = normalizeConflictResolution(resolution);
-  if ([...selected.keepExisting, ...selected.edits.keys()].some((item) => !conflicts.some((conflict) => conflict.key === item)))
-    throw new Error("Invalid generated-section conflict selection.");
+  const conflictKeys = new Set(conflicts.map((conflict) => conflict.key));
+  for (const item of [...selected.keepExisting, ...selected.edits.keys()]) {
+    if (!conflictKeys.has(item))
+      throw new Error("Invalid generated-section conflict selection.");
+  }
 
   const updated = { ...baseline };
   const edits: Array<{ start: number; end: number; text: string; order: number }> = [];
@@ -336,8 +344,12 @@ export async function mergeGeneratedSections(
       edits.push({ start: plan.sectionStart + newBlock.start, end: plan.sectionStart + newBlock.end, text: "", order: 0 });
     } else if (chosen && !newBlock) {
       const index = plan.old.indexOf(chosen);
-      const following = plan.old.slice(index + 1).map((block) => plan.next.find((item) => item.id === block.id)).find(Boolean);
-      const preceding = plan.old.slice(0, index).reverse().map((block) => plan.next.find((item) => item.id === block.id)).find(Boolean);
+      let following: Block | undefined;
+      for (let position = index + 1; position < plan.old.length && !following; position++)
+        following = plan.next.find((item) => item.id === plan.old[position].id);
+      let preceding: Block | undefined;
+      for (let position = index - 1; position >= 0 && !preceding; position--)
+        preceding = plan.next.find((item) => item.id === plan.old[position].id);
       const offset = following?.start ?? preceding?.end ?? 0;
       const raw = chosen.raw.slice(0, chosen.contentStart - chosen.start) +
         content + chosen.raw.slice(chosen.contentEnd - chosen.start);

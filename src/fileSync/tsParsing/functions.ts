@@ -330,7 +330,7 @@ export function getDetailedUsageExample(
     return `### Usage example\n\n${examples.join("\n\n")}`;
   }
 
-  const parameters = fn
+  const params = fn
     .getParameters()
     .filter((param) => param.getName() !== "this");
   const member = Node.isMethodDeclaration(fn)
@@ -344,8 +344,8 @@ export function getDetailedUsageExample(
   const structure =
     !member &&
     /^[A-Z][\w$]*$/.test(componentName) &&
-    parameters.length <= 1 &&
-    !parameters.some((param) => param.isRestParameter()) &&
+    params.length <= 1 &&
+    !params.some((param) => param.isRestParameter()) &&
     /\.[jt]sx$/i.test(fn.getSourceFile().getFilePath())
       ? getComponentStructure(getReturnedJsx(fn))
       : undefined;
@@ -362,32 +362,12 @@ export function getDetailedUsageExample(
     (type) => type.isVoid() || type.isUndefined() || type.isNever(),
   );
   if (asyncResult && !component) lines.push("// Run inside an async function.");
-  if (parameters.length)
+  if (params.length)
     lines.push(
       "// Replace argument placeholders with values from your application.",
     );
-  for (const [index, param] of parameters.entries()) {
-    const nameNode = param.getNameNode();
-    const parameterName = Node.isIdentifier(nameNode)
-      ? nameNode.getText()
-      : `arg${index + 1}`;
-    const type = formatResolvedType(param.getType(), param).replace(
-      /\s+/g,
-      " ",
-    );
-    const initializer = param.getInitializer()?.getText().replace(/\s+/g, " ");
-    const status = param.isRestParameter()
-      ? "rest"
-      : param.isOptional()
-        ? "optional"
-        : "required";
-    const description = extractParamJsDoc(param);
-    lines.push(
-      `// ${parameterName}: ${type} (${status}${initializer ? `; default: ${initializer}` : ""})${description ? ` - ${description}` : ""}`,
-    );
-  }
   if (component) {
-    const parameter = parameters[0];
+    const parameter = params[0];
     const props = parameter && getComponentProps(parameter);
     lines.push(`<${componentName}${props ? ` ${props}` : ""} />;`);
     const tree = structure.lines.length
@@ -399,7 +379,7 @@ export function getDetailedUsageExample(
   if (member && !member.isStatic())
     lines.push("// Replace `instance` with an existing class instance.");
   let resultName = "result";
-  const names = new Set(parameters.map((param) => param.getName()));
+  const names = new Set(params.map((param) => param.getName()));
   names.add(name.split(/[.\[]/)[0]);
   while (names.has(resultName)) resultName += "_";
   lines.push(

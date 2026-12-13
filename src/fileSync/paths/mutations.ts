@@ -1,7 +1,9 @@
 import path from "node:path";
 import { projectRoot, srcRoots } from "../../config";
 import { isOutsideRoot } from ".";
-import { mapSourcePathToDocumentationPath } from "./docRelative";
+import { mapSourcePathToDocPath } from "./docRelative";
+
+export { toPosixPath } from "./formatting";
 
 /**
  * Maps a source path to its documentation-relative path using the current roots.
@@ -10,7 +12,7 @@ import { mapSourcePathToDocumentationPath } from "./docRelative";
  * @environment Needs review. Observed imports: `./docRelative`, `../../config`.
  */
 export function getDocRelativePath(sourcePath: string): string {
-  return mapSourcePathToDocumentationPath(sourcePath, projectRoot, srcRoots);
+  return mapSourcePathToDocPath(sourcePath, projectRoot, srcRoots);
 }
 
 /**
@@ -64,16 +66,6 @@ export function normalizeExtension(value: string): string {
  */
 export const normalizeExtensions = (values: string[]): string[] =>
   values.map(normalizeExtension).filter(Boolean);
-
-/**
- * Converts native path separators to forward slashes.
- * @param filePath The path to convert.
- * @returns The path with forward-slash separators.
- * @environment Needs review. Observed imports: `node:path`.
- */
-export function toPosixPath(filePath: string): string {
-  return filePath.split(path.sep).join("/");
-}
 
 /**
  * Replaces the final extension of a path if it has one.
