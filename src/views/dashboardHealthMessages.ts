@@ -68,35 +68,35 @@ export function handleDashboardHealthMessage(
     const generation = ++state.healthEditGeneration;
     const report = state.cachedPropertiesState.documentHealth;
     const finding = report?.findings[message.index];
-    const markdownPath = state.cachedPropertiesState.propertiesFile;
+    const mdPath = state.cachedPropertiesState.propertiesFile;
     state.saveQueue = state.saveQueue
       .then(async () => {
         try {
-          if (!finding || !markdownPath)
+          if (!finding || !mdPath)
             throw new Error(
               "The health finding is no longer available. Refresh the dashboard.",
             );
           if (finding.target.kind === "document") {
-            if (finding.target.markdownPath !== markdownPath)
+            if (finding.target.markdownPath !== mdPath)
               throw new Error(
                 "The documentation path changed. Refresh the health report.",
               );
             const created = await createMissingHealthDoc(
               finding.filePath,
-              markdownPath,
+              mdPath,
               () => {
                 if (
                   generation !== state.healthEditGeneration ||
                   state.cachedPropertiesState.documentHealth !== report ||
-                  state.cachedPropertiesState.propertiesFile !== markdownPath
+                  state.cachedPropertiesState.propertiesFile !== mdPath
                 )
                   throw new Error(
                     "The health report changed. Refresh and try again.",
                   );
               },
             );
-            refreshHealthFinding(finding.filePath, markdownPath);
-            refreshRoot(markdownPath);
+            refreshHealthFinding(finding.filePath, mdPath);
+            refreshRoot(mdPath);
             if (generation === state.healthEditGeneration)
               await view.webview.postMessage({
                 type: "healthFindingOpenResult",
@@ -109,13 +109,13 @@ export function handleDashboardHealthMessage(
           }
           const prepared = await prepareHealthFinding(
             finding,
-            markdownPath,
+            mdPath,
             auditHealthFinding,
           );
           if (generation !== state.healthEditGeneration) return;
           if (
             state.cachedPropertiesState.documentHealth !== report ||
-            state.cachedPropertiesState.propertiesFile !== markdownPath
+            state.cachedPropertiesState.propertiesFile !== mdPath
           )
             throw new Error(
               "The health report changed. Refresh and try again.",

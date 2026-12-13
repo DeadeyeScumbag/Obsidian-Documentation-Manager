@@ -20,13 +20,11 @@ import {
   mapSourcePathToDocPath,
   repExt,
 } from "../fileSync/paths";
-import { getExportedFunctions } from "../fileSync/tsParsing/functionDeclarations";
-import { getFunctionBugDescriptions } from "../fileSync/tsParsing/functionBugs";
+import { getExportedFuncs } from "../fileSync/tsParsing/functionDeclarations";
+import { getFuncBugDescriptions } from "../fileSync/tsParsing/functionBugs";
 import { extractJsDocBugsFromSource } from "../fileSync/markdown/jsDocBugs";
-import { getUniqueFunctionSections } from "../fileSync/markdown/blocks/propTables";
+import { getUniqueFuncSections } from "../fileSync/markdown/blocks/propTables";
 import {
-  getGitHubBugIssueState,
-  getGitHubBugIssueUrl,
   GITHUB_BUG_CACHE_DURATION_MS,
   trackGitHubBugIssues,
   recordOpenGitHubBugIssues,
@@ -38,6 +36,8 @@ import {
   parseGitHubRemoteRepo,
 } from "./githubRepositoryBugs";
 import type { RepositoryBug } from "./githubRepositoryBugs";
+import { mergeBugs } from "./bugAggregation";
+import type { LocalBug } from "./bugAggregation";
 
 export {
   fetchOpenRepoBugs,
@@ -109,104 +109,9 @@ export interface BugDashboardReport {
   localError?: string;
 }
 
-interface LocalBug {
-  description: string;
-  location: BugLocation;
-}
-
 interface RepositorySnapshot {
   issues: RepositoryBug[];
   checkedAt: number;
-}
-
-function mergeBugs(
-  root: string,
-  local: LocalBug[],
-  issues: RepositoryBug[],
-): DashboardBug[] {
-  const issueStates = new Map<string, "open" | "closed" | "unverified">();
-  const openIssues: RepositoryBug[] = [];
-  for (const issue of issues) {
-    const key = issue.issueUrl.toLowerCase();
-    const state = getGitHubBugIssueState(issue.issueUrl, root) ?? "unverified";
-    issueStates.set(key, state);
-    if (state !== "closed") openIssues.push(issue);
-  }
-  issues = openIssues;
-  const bugs = new Map<string, DashboardBug>();
-  const descriptionsByBug = new Map<string, Set<string>>();
-  const locationsByBug = new Map<string, Set<string>>();
-  const openUrls = new Set(issues.map((issue) => issue.issueUrl.toLowerCase()));
-  for (const { description, location } of local) {
-    const issueUrl = getGitHubBugIssueUrl(description);
-    const key = issueUrl?.toLowerCase() ??
-      JSON.stringify([location.sourcePath, location.functionName, description]);
-    const state: "open" | "closed" | "unverified" =
-      issueStates.get(key) ??
-      getGitHubBugIssueState(description, root) ??
-      "unverified";
-    if (
-      state === "closed" &&
-      (!issueUrl || !openUrls.has(issueUrl.toLowerCase()))
-    )
-      continue;
-    let bug = bugs.get(key);
-    const text = issueUrl
-      ? description.replace(issueUrl, "").trim()
-      : description;
-    if (!bug) {
-      bug = {
-        key,
-        title: text || issueUrl || description,
-        descriptions: [],
-        issueUrl,
-        status: issueUrl
-          ? state === "open" || openUrls.has(key)
-            ? "open"
-            : "unverified"
-          : "local",
-        locations: [],
-      };
-      bugs.set(key, bug);
-    }
-    if (text) {
-      let descriptions = descriptionsByBug.get(key);
-      if (!descriptions) {
-        descriptions = new Set(bug.descriptions);
-        descriptionsByBug.set(key, descriptions);
-      }
-      if (!descriptions.has(text)) {
-        descriptions.add(text);
-        bug.descriptions.push(text);
-      }
-    }
-    const locationKey = JSON.stringify([location.sourcePath, location.functionName]);
-    let locations = locationsByBug.get(key);
-    if (!locations) {
-      locations = new Set(
-        bug.locations.map((existing) =>
-          JSON.stringify([existing.sourcePath, existing.functionName]),
-        ),
-      );
-      locationsByBug.set(key, locations);
-    }
-    if (!locations.has(locationKey)) {
-      locations.add(locationKey);
-      bug.locations.push(location);
-    }
-  }
-  for (const issue of issues) {
-    const key = issue.issueUrl.toLowerCase();
-    const existing = bugs.get(key);
-    bugs.set(key, {
-      key,
-      ...issue,
-      descriptions: existing?.descriptions ?? [],
-      status: "open",
-      locations: existing?.locations ?? [],
-    });
-  }
-  return [...bugs.values()];
 }
 
 export interface BugDashboardRefreshOptions {
@@ -239,20 +144,20 @@ export class BugDashboardController {
   }
 
   /**
-   *
-   * @param now
-   * @param intervalMs
-   * @returns
-   * @environment
+   * Determines whether the bug dashboard needs to be reconciled based on the current time and the specified interval.
+   * @param now The current timestamp in milliseconds.
+   * @param intervalMs The interval in milliseconds to check against.
+   * @returns A boolean indicating whether the bug dashboard needs to be reconciled.
+   * @environment Needs review. Observed imports: none.
    */
   needsReconciliation(now: number, intervalMs: number): boolean {
     return this.cache.needsReconciliation(now, intervalMs);
   }
 
   /**
-   *
-   * @param options
-   * @environment
+   * Schedules a bug dashboard refresh with the specified options.
+   * @param options The options for refreshing the bug dashboard.
+   * @environment Needs review. Observed imports: none.
    */
   schedule(options: BugDashboardRefreshOptions): void {
     this.force ||= options.force;
@@ -265,9 +170,9 @@ export class BugDashboardController {
   }
 
   /**
-   *
-   * @param target
-   * @environment
+   * Invalidates the cache for the specified target, marking the dashboard as pending.
+   * @param target The target to invalidate in the cache.
+   * @environment Needs review. Observed imports: none.
    */
   invalidate(target?: string): void {
     this.cache.invalidate(target);
@@ -276,8 +181,8 @@ export class BugDashboardController {
   }
 
   /**
-   *
-   * @environment
+   * Cancels any scheduled bug dashboard refresh timer.
+   * @environment Needs review. Observed imports: none.
    */
   cancelTimer(): void {
     if (this.timer) clearTimeout(this.timer);
@@ -285,8 +190,8 @@ export class BugDashboardController {
   }
 
   /**
-   *
-   * @environment
+   * Disposes of the bug dashboard controller, cancelling timers and resetting state.
+   * @environment Needs review. Observed imports: none.
    */
   dispose(): void {
     this.pending = false;
@@ -346,8 +251,8 @@ export class BugDashboardCache {
     string,
     {
       source: string;
-      markdown?: string;
-      markdownVersion?: FileVersion;
+      md?: string;
+      mdVersion?: FileVersion;
       documentationPath: string;
       bugs: LocalBug[];
     }
@@ -366,11 +271,11 @@ export class BugDashboardCache {
   ) {}
 
   /**
-   *
-   * @param now
-   * @param intervalMs
-   * @returns
-   * @environment
+   * Determines whether the bug dashboard needs to be reconciled based on the current time and the specified interval.
+   * @param now The current timestamp in milliseconds.
+   * @param intervalMs The interval in milliseconds to check against.
+   * @returns A boolean indicating whether the bug dashboard needs to be reconciled.
+   * @environment Needs review. Observed imports: none.
    */
   needsReconciliation(now: number, intervalMs: number): boolean {
     return (
@@ -381,8 +286,8 @@ export class BugDashboardCache {
   }
 
   /**
-   *
-   * @param target
+   * Invalidates the cache for the specified target, marking the dashboard as pending.
+   * @param target The target to invalidate in the cache.
    * @environment Needs review. Observed imports: `../fileSync/paths`.
    */
   invalidate(target?: string): void {
@@ -606,17 +511,17 @@ export class BugDashboardCache {
           if (!previous) return true;
           if (!previous.hasBugs) return false;
           const cached = this.files.get(file);
-          return !cached || !cached.markdownVersion;
+          return !cached || !cached.mdVersion;
         });
     const updated = new Map<string, LocalBug[]>();
     for (
-      let index = 0;
-      index < filesToCheck.length;
-      index += SOURCE_READ_BATCH_SIZE
+      let i = 0;
+      i < filesToCheck.length;
+      i += SOURCE_READ_BATCH_SIZE
     ) {
       const batchFiles = filesToCheck.slice(
-        index,
-        index + SOURCE_READ_BATCH_SIZE,
+        i,
+        i + SOURCE_READ_BATCH_SIZE,
       );
       const batch = await Promise.all(
         batchFiles.map(async (file) => {
@@ -659,50 +564,50 @@ export class BugDashboardCache {
               ? repExt(docRelative, ".md")
               : ".md",
           );
-          let markdown: string | undefined;
-          let markdownVersion: FileVersion | undefined;
+          let md: string | undefined;
+          let mdVersion: FileVersion | undefined;
           if (
             !reconcile &&
             cached?.documentationPath === docPath &&
-            cached.markdownVersion
+            cached.mdVersion
           ) {
-            markdown = cached.markdown;
-            markdownVersion = cached.markdownVersion;
+            md = cached.md;
+            mdVersion = cached.mdVersion;
           } else {
             try {
               const stat = await fs.stat(docPath);
-              markdownVersion = {
+              mdVersion = {
                 mtimeMs: stat.mtimeMs,
                 ctimeMs: stat.ctimeMs,
                 size: stat.size,
               };
-              markdown =
+              md =
                 !force &&
                 cached?.documentationPath === docPath &&
-                sameVersion(cached.markdownVersion, markdownVersion)
-                  ? cached.markdown
+                sameVersion(cached.mdVersion, mdVersion)
+                  ? cached.md
                   : await fs.readFile(docPath, "utf8");
             } catch (error) {
               if (!isMissingFileError(error)) throw error;
-              markdownVersion = undefined;
+              mdVersion = undefined;
             }
           }
           if (revision === this.revision)
             this.sourceVersions.set(file, { version, hasBugs: true });
           if (
             cached?.source === source &&
-            cached.markdown === markdown &&
+            cached.md === md &&
             cached.documentationPath === docPath
           ) {
             if (revision === this.revision)
-              cached.markdownVersion = markdownVersion;
+              cached.mdVersion = mdVersion;
             return cached.bugs;
           }
           const parsed = project.createSourceFile(file, source, {
             overwrite: true,
           });
           const sections =
-            markdown === undefined ? undefined : getUniqueFunctionSections(markdown);
+            md === undefined ? undefined : getUniqueFuncSections(md);
           const bugs: LocalBug[] = extractJsDocBugsFromSource(parsed, true).map(
             (description) => ({
               description,
@@ -710,21 +615,21 @@ export class BugDashboardCache {
                 sourcePath: file,
                 sourceLine: 0,
                 documentationPath:
-                  markdown === undefined ? undefined : docPath,
+                  md === undefined ? undefined : docPath,
               },
             }),
           );
-          const functions = getExportedFunctions(parsed, true).flatMap(({ name, node }) => {
-            const descriptions = getFunctionBugDescriptions(node);
+          const funcs = getExportedFuncs(parsed, true).flatMap(({ name, node }) => {
+            const descriptions = getFuncBugDescriptions(node);
             return descriptions.length
               ? [{ name, descriptions, offset: node.getStart(), section: sections?.get(name) }]
               : [];
           });
-          const sourceLines = lineNumbersAtOffsets(source, functions.map(({ offset }) => offset));
-          const docLines = markdown === undefined
+          const sourceLines = lineNumbersAtOffsets(source, funcs.map(({ offset }) => offset));
+          const docLines = md === undefined
             ? undefined
-            : lineNumbersAtOffsets(markdown, functions.flatMap(({ section }) => section ? [section.start] : []));
-          for (const { name, descriptions, offset, section } of functions) {
+            : lineNumbersAtOffsets(md, funcs.flatMap(({ section }) => section ? [section.start] : []));
+          for (const { name, descriptions, offset, section } of funcs) {
             for (const description of descriptions) {
               bugs.push({
                 description,
@@ -734,7 +639,7 @@ export class BugDashboardCache {
                   functionName: name,
                   documentationPath: section ? docPath : undefined,
                   documentationLine:
-                    section && markdown
+                    section && md
                       ? docLines?.get(section.start)
                       : undefined,
                 },
@@ -751,8 +656,8 @@ export class BugDashboardCache {
             this.deleteFile(file);
             this.files.set(file, {
               source,
-              markdown,
-              markdownVersion,
+              md,
+              mdVersion,
               documentationPath: docPath,
               bugs,
             });

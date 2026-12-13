@@ -48,14 +48,14 @@ it("replaces the vault watcher only when roots change and preserves event semant
   expect(created).toHaveLength(1);
   expect(created[0].pattern).toEqual({ base: "/vault", pattern: "**/*" });
 
-  const markdown = vscode.Uri.file("/vault/guide.MD");
+  const md = vscode.Uri.file("/vault/guide.MD");
   const image = vscode.Uri.file("/vault/image.png");
-  created[0].handlers.create?.(markdown);
-  created[0].handlers.change?.(markdown);
+  created[0].handlers.create?.(md);
+  created[0].handlers.change?.(md);
   created[0].handlers.change?.(image);
   created[0].handlers.delete?.(image);
   expect(invalidate.mock.calls).toEqual([
-    [markdown], [markdown, true, true], [image, true, false], [image],
+    [md], [md, true, true], [image, true, false], [image],
   ]);
   expect(watchers.updateDoc("/docs", "/new-vault", invalidate)).toBe(true);
   expect(created[0].dispose).toHaveBeenCalledOnce();

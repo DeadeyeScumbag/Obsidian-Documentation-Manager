@@ -6,14 +6,14 @@ import { afterEach, expect, it, vi } from "vitest";
 vi.mock("../src/views/components/ActivityPanel", () => ({
   ActivityPanel: ({ onRefreshBugs, onOpenBug }: {
     onRefreshBugs: () => void;
-    onOpenBug: (index: number, location: number, target: "source") => void;
+    onOpenBug: (i: number, location: number, target: "source") => void;
   }) => createElement("div", null,
     createElement("button", { onClick: onRefreshBugs }, "Refresh bugs"),
     createElement("button", { onClick: () => onOpenBug(0, 1, "source") }, "Open bug")),
 }));
 vi.mock("../src/views/components/DocHealthPanel", () => ({
   DocHealthPanel: ({ onOpenFinding, onOpenFile, onRefreshProjectHealth, actionStatus, hidden }: {
-    onOpenFinding: (index: number) => void; onOpenFile: (index: number) => void;
+    onOpenFinding: (i: number) => void; onOpenFile: (i: number) => void;
     onRefreshProjectHealth: () => void; actionStatus: string; hidden: boolean;
   }) => createElement("div", { hidden },
     createElement("button", { onClick: () => onOpenFinding(0) }, "Issue"),

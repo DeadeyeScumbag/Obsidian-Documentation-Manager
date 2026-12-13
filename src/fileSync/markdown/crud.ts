@@ -11,7 +11,7 @@ import {
   sourceRootNames,
   ROOT_FRAMEWORKS,
   FRAMEWORK_DEFINITIONS,
-  INCLUDE_NON_EXPORTED_FUNCTIONS,
+  INCLUDE_NON_EXPORTED_FUNCS,
   MAX_READ_ATTEMPTS,
   srcRoots,
 } from "../../config";
@@ -50,7 +50,7 @@ import { chooseTemplateSections } from "./templateConflictPrompt";
 import { DocChangedError, guardDoc } from "./documentGuard";
 import { findVaultRoot, prepareObsidianLinkUpdates } from "./obsidianLinkUpdates";
 import { parseYamlHeader, YAML_HEADER_OPTIONS } from "./blocks/yamlHeader";
-import { getFunctionSections, getUniqueFunctionSections, prepareFunctionSections } from "./blocks/propTables";
+import { getFuncSections, getUniqueFuncSections, prepareFuncSections } from "./blocks/propTables";
 import { readComposedTemplate } from "./composedTemplate";
 import { prepareSharedTemplate, sharedSections } from "./sharedTemplate";
 import {
@@ -60,11 +60,11 @@ import {
 } from "./generatedCollisions";
 import { saveDocBackup } from "./documentBackups";
 import { ensureFileBugSection, extractJsDocBugs, removeEmptyFileBugSection, updateJsDocBugs } from "./jsDocBugs";
-import { getExportedFunctions } from "../tsParsing/functionDeclarations";
-import { analyzeFunctionBugs } from "../tsParsing/functionBugs";
-import { stripFunctionBugBlocks, updateFunctionBugSections } from "./functionBugSections";
+import { getExportedFuncs } from "../tsParsing/functionDeclarations";
+import { analyzeFuncBugs } from "../tsParsing/functionBugs";
+import { stripFuncBugBlocks, updateFuncBugSections } from "./functionBugSections";
 import type { FunctionBugEntry } from "./functionBugSections";
-import { setFunctionBugDependencies, setFunctionBugState } from "../fileParsing/functionBugDependencies";
+import { setFuncBugDependencies, setFuncBugState } from "../fileParsing/functionBugDependencies";
 import { isWatchedFile, shouldIgnorePath } from "../fileWatchers/validation";
 import { SourceChangedError } from "../fileSystem/errors";
 import { isGitHubBugVisible, trackGitHubBugIssues, getGitHubBugIssueState } from "./githubBugIssues";
@@ -73,8 +73,8 @@ const MAX_CONCURRENT_SNAPSHOT_READS = 8;
 
 async function readSnapshots(paths: readonly string[]): Promise<Map<string, string>> {
   const snapshots = new Map<string, string>();
-  for (let index = 0; index < paths.length; index += MAX_CONCURRENT_SNAPSHOT_READS) {
-    const batch = paths.slice(index, index + MAX_CONCURRENT_SNAPSHOT_READS);
+  for (let i = 0; i < paths.length; i += MAX_CONCURRENT_SNAPSHOT_READS) {
+    const batch = paths.slice(i, i + MAX_CONCURRENT_SNAPSHOT_READS);
     const contents = await Promise.all(batch.map((file) => fs.readFile(file, "utf8")));
     for (const [offset, file] of batch.entries()) snapshots.set(file, contents[offset]);
   }
@@ -94,7 +94,7 @@ async function readSourceBugs(targetPath: string, root: string) {
     }) && isWatchedFile(file) && !shouldIgnorePath(file);
   const dependencySnapshots = new Map<string, string>();
   const refreshAttempts = new Map<string, number>();
-  let graph = analyzeFunctionBugs(source, { shouldTraverseSource: included });
+  let graph = analyzeFuncBugs(source, { shouldTraverseSource: included });
   while (true) {
     dependencySnapshots.clear();
     let refreshed = false;
@@ -115,9 +115,9 @@ async function readSourceBugs(targetPath: string, root: string) {
       }
     }
     if (!refreshed) break;
-    graph = analyzeFunctionBugs(source, { shouldTraverseSource: included });
+    graph = analyzeFuncBugs(source, { shouldTraverseSource: included });
   }
-  const selected = new Set(getExportedFunctions(source, INCLUDE_NON_EXPORTED_FUNCTIONS).map(({ name }) => name));
+  const selected = new Set(getExportedFuncs(source, INCLUDE_NON_EXPORTED_FUNCS).map(({ name }) => name));
   const fileBugs = extractJsDocBugs(content, path.basename(sourcePath), true);
   trackGitHubBugIssues(targetPath, [
     ...fileBugs,
@@ -141,41 +141,41 @@ async function readSourceBugs(targetPath: string, root: string) {
     const dependencySource = source.getProject().getSourceFile(dependency);
     if (!dependencySource) throw new Error(`Cannot read called source: ${dependency}`);
     const relative = path.relative(root, dependency);
-    const markdownPath = await resInRoot(docRoot, repExt(getDocRelativePath(relative), ".md"));
+    const mdPath = await resInRoot(docRoot, repExt(getDocRelativePath(relative), ".md"));
     try {
-      const markdown = await fs.readFile(markdownPath, "utf8");
-      docs.set(markdownPath, markdown);
-      const sections = getUniqueFunctionSections(markdown);
+      const md = await fs.readFile(mdPath, "utf8");
+      docs.set(mdPath, md);
+      const sections = getUniqueFuncSections(md);
       available.set(dependency, new Set(
-        getExportedFunctions(dependencySource, INCLUDE_NON_EXPORTED_FUNCTIONS)
+        getExportedFuncs(dependencySource, INCLUDE_NON_EXPORTED_FUNCS)
           .map(({ name }) => name).filter((name) => sections.get(name) !== undefined),
       ));
-      const vaultRelative = path.relative(vaultRoot, markdownPath);
+      const vaultRelative = path.relative(vaultRoot, mdPath);
       if (vaultRelative !== ".." && !vaultRelative.startsWith(`..${path.sep}`) && !path.isAbsolute(vaultRelative))
         destinationPaths.set(dependency, toPosixPath(vaultRelative));
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     }
   }
-  const functionBugs = new Map<string, FunctionBugEntry[]>();
+  const funcBugs = new Map<string, FunctionBugEntry[]>();
   for (const fn of graph.functions) {
     if (!selected.has(fn.functionName)) continue;
     const entries: FunctionBugEntry[] = fn.ownBugs.filter(isGitHubBugVisible).map((description) => ({ description }));
     for (const bug of fn.calledBugs) {
       if (!isGitHubBugVisible(bug.description)) continue;
-      const { sourcePath: originPath, functionName } = bug.origin;
-      if (/[#[\]|\r\n]/.test(functionName)) continue;
+      const { sourcePath: originPath, functionName: funcName } = bug.origin;
+      if (/[#[\]|\r\n]/.test(funcName)) continue;
       if (originPath === sourcePath) {
-        if (selected.has(functionName))
-          entries.push({ description: bug.description, sourceLink: `[[#${functionName}]]` });
-      } else if (available.get(originPath)?.has(functionName)) {
+        if (selected.has(funcName))
+          entries.push({ description: bug.description, sourceLink: `[[#${funcName}]]` });
+      } else if (available.get(originPath)?.has(funcName)) {
         const docPath = destinationPaths.get(originPath);
         if (!docPath) continue;
         if (/[#[\]|\r\n]/.test(docPath)) continue;
-        entries.push({ description: bug.description, sourceLink: `[[${docPath}#${functionName}]]` });
+        entries.push({ description: bug.description, sourceLink: `[[${docPath}#${funcName}]]` });
       }
     }
-    functionBugs.set(fn.functionName, entries);
+    funcBugs.set(fn.functionName, entries);
   }
   const dependencies = graph.dependencySourcePaths.map((file) => path.relative(root, file));
   const bugState = graph.functions.map((fn) => [
@@ -183,12 +183,12 @@ async function readSourceBugs(targetPath: string, root: string) {
   ]);
   return {
     bugs: fileBugs.filter(isGitHubBugVisible),
-    functionBugs,
-    recordDependencies: (markdown: string) => {
+    functionBugs: funcBugs,
+    recordDependencies: (md: string) => {
       const relative = path.relative(root, sourcePath);
-      setFunctionBugDependencies(relative, dependencies);
-      setFunctionBugState(relative, JSON.stringify([
-        bugState, getFunctionSections(markdown).map(({ name }) => name),
+      setFuncBugDependencies(relative, dependencies);
+      setFuncBugState(relative, JSON.stringify([
+        bugState, getFuncSections(md).map(({ name }) => name),
       ]));
     },
     verify: async () => {
@@ -242,7 +242,7 @@ async function readComponentTemplate(
 /**
  * Prompts to regenerate a document from a different component template.
  * @param componentType The component kind to generate.
- * @param markdownPath The destination document path.
+ * @param mdPath The destination document path.
  * @param targetPath The corresponding source file path.
  * @param propTables Optional precomputed function tables.
  * @returns The generated Markdown and verification/persistence callbacks, or undefined if cancelled.
@@ -250,16 +250,16 @@ async function readComponentTemplate(
  */
 export async function updateComponentTemplate(
   componentType: string,
-  markdownPath: string,
+  mdPath: string,
   targetPath: string,
   propTables?: PropsTable[],
 ): Promise<
-  { markdown: string; verifyTemplate: () => Promise<void>; recordDependencies: (markdown: string) => void } | undefined
+  { markdown: string; verifyTemplate: () => Promise<void>; recordDependencies: (md: string) => void } | undefined
 > {
   const templatesRoot = templateRoot;
   const workspaceRoot = projectRoot;
   const choice = await vscode.window.showWarningMessage(
-    `Changing the component type will regenerate ${markdownPath}. All user edits to this document will be lost.`,
+    `Changing the component type will regenerate ${mdPath}. All user edits to this document will be lost.`,
     { modal: true },
     "Overwrite",
   );
@@ -267,7 +267,7 @@ export async function updateComponentTemplate(
 
   if (templatesRoot !== templateRoot || workspaceRoot !== projectRoot) {
     throw new DocChangedError(
-      `The workspace changed during regeneration: ${markdownPath}`,
+      `The workspace changed during regeneration: ${mdPath}`,
     );
   }
   const template = await readComponentTemplate(
@@ -279,7 +279,7 @@ export async function updateComponentTemplate(
   if (!propTables) {
     const metadata = parseFile(targetPath);
     if (!metadata)
-      throw new Error(`Could not read the source file for ${markdownPath}.`);
+      throw new Error(`Could not read the source file for ${mdPath}.`);
     propTables = metadata.map(metaToPropTable);
   }
   const docProps = {
@@ -295,7 +295,7 @@ export async function updateComponentTemplate(
     addGeneratedBaseline(addComponentTypeMarker(updateJsDocBugs(mdHeader(docProps, tables, ""), sourceBugs.bugs), componentType)),
     createTemplateBaseline(componentType, effectiveTemplate),
   );
-  const headerWithBugs = removeEmptyFileBugSection(updateFunctionBugSections(header, sourceBugs.functionBugs));
+  const headerWithBugs = removeEmptyFileBugSection(updateFuncBugSections(header, sourceBugs.functionBugs));
   const verifyTemplate = async () => {
     await sourceBugs.verify();
     if (
@@ -357,7 +357,7 @@ export async function scaffoldNewDoc(
     propTables,
   ).template;
 
-  const markdownPath = await resInRoot(root, repExt(documentationPath, ".md"));
+  const mdPath = await resInRoot(root, repExt(documentationPath, ".md"));
   const headerWithBaseline = addTemplateBaseline(
     addGeneratedBaseline(header),
     createTemplateBaseline(docProps.componentType, effectiveTemplate),
@@ -376,28 +376,28 @@ export async function scaffoldNewDoc(
     workspaceRoot !== projectRoot
   ) {
     throw new DocChangedError(
-      `The template or workspace changed during sync: ${markdownPath}`,
+      `The template or workspace changed during sync: ${mdPath}`,
     );
   }
-  const markdown = `${removeEmptyFileBugSection(updateFunctionBugSections(headerWithBaseline, sourceBugs.functionBugs))}${DOC_BODY_MARKER}${effectiveTemplate}`;
+  const md = `${removeEmptyFileBugSection(updateFuncBugSections(headerWithBaseline, sourceBugs.functionBugs))}${DOC_BODY_MARKER}${effectiveTemplate}`;
   const created = await createMDFile(
     root,
     documentationPath,
-    markdown,
+    md,
     async () => {
       await beforeCreate?.();
       await sourceBugs.verify();
       if (root !== docRoot || templatesRoot !== templateRoot || workspaceRoot !== projectRoot)
-        throw new DocChangedError(`The workspace changed during sync: ${markdownPath}`);
-      markInternalWrite(markdownPath);
+        throw new DocChangedError(`The workspace changed during sync: ${mdPath}`);
+      markInternalWrite(mdPath);
     },
   );
   if (!created) {
     throw new DocChangedError(
-      `The Markdown document appeared during sync: ${markdownPath}`,
+      `The Markdown document appeared during sync: ${mdPath}`,
     );
   }
-  sourceBugs.recordDependencies(markdown);
+  sourceBugs.recordDependencies(md);
   return true;
 }
 
@@ -418,12 +418,12 @@ export async function updateDoc(
   const templatesRoot = templateRoot;
   const workspaceRoot = projectRoot;
   const documentationPath = getDocRelativePath(targetPath);
-  const markdownPath = await resInRoot(root, repExt(documentationPath, ".md"));
+  const mdPath = await resInRoot(root, repExt(documentationPath, ".md"));
 
   let existingContent: string;
 
   try {
-    existingContent = await fs.readFile(markdownPath, "utf8");
+    existingContent = await fs.readFile(mdPath, "utf8");
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     if (
@@ -432,16 +432,16 @@ export async function updateDoc(
       workspaceRoot !== projectRoot
     ) {
       throw new DocChangedError(
-        `The workspace changed during sync: ${markdownPath}`,
+        `The workspace changed during sync: ${mdPath}`,
       );
     }
     return scaffoldNewDoc(targetPath, propTables, verifySource);
   }
 
-  const verifyDoc = guardDoc(markdownPath, existingContent);
+  const verifyDoc = guardDoc(mdPath, existingContent);
   const markerIndex = existingContent.indexOf(DOC_BODY_MARKER);
   if (markerIndex === -1) {
-    throw new Error(`Documentation body marker missing: ${markdownPath}`);
+    throw new Error(`Documentation body marker missing: ${mdPath}`);
   }
 
   const originalHeader = existingContent.slice(0, markerIndex);
@@ -466,7 +466,7 @@ export async function updateDoc(
   ) {
     const regenerated = await updateComponentTemplate(
       componentType,
-      markdownPath,
+      mdPath,
       targetPath,
       propTables,
     );
@@ -485,12 +485,12 @@ export async function updateDoc(
           workspaceRoot !== projectRoot
         ) {
           throw new DocChangedError(
-            `The workspace changed during sync: ${markdownPath}`,
+            `The workspace changed during sync: ${mdPath}`,
           );
         }
       };
       await verifyBeforeRestore();
-      markInternalWrite(markdownPath);
+      markInternalWrite(mdPath);
       await updateFile(
         root,
         documentationPath,
@@ -501,7 +501,7 @@ export async function updateDoc(
       return false;
     }
     const linkUpdates = await prepareObsidianLinkUpdates(
-      markdownPath,
+      mdPath,
       existingContent,
       regenerated.markdown,
       { promptForReplacements: false },
@@ -515,7 +515,7 @@ export async function updateDoc(
         workspaceRoot !== projectRoot
       ) {
         throw new DocChangedError(
-          `The workspace changed during sync: ${markdownPath}`,
+          `The workspace changed during sync: ${mdPath}`,
         );
       }
       await regenerated.verifyTemplate();
@@ -524,8 +524,8 @@ export async function updateDoc(
     };
     await verifyBeforeWrite();
     if (existingContent !== linkUpdates.markdown)
-      await saveDocBackup(markdownPath, existingContent);
-    markInternalWrite(markdownPath);
+      await saveDocBackup(mdPath, existingContent);
+    markInternalWrite(mdPath);
     await updateFile(
       root,
       documentationPath,
@@ -541,7 +541,7 @@ export async function updateDoc(
     header: existingHeader,
     sections,
     hidden,
-  } = prepareFunctionSections(stripFunctionBugBlocks(ensureFileBugSection(headerWithoutBaseline)), propTables);
+  } = prepareFuncSections(stripFuncBugBlocks(ensureFileBugSection(headerWithoutBaseline)), propTables);
   const existingBody = existingContent.slice(
     markerIndex + DOC_BODY_MARKER.length,
   );
@@ -587,18 +587,18 @@ export async function updateDoc(
     promptForCollisions,
     async (conflicts) => {
       await verifySource?.();
-      const selected = await chooseTemplateSections(markdownPath, conflicts, [], true);
+      const selected = await chooseTemplateSections(mdPath, conflicts, [], true);
       return selected;
     },
   );
   if (!generated) return false;
-  const presentFunctions = new Set(getFunctionSections(generated.header).map(({ name }) => name));
-  const functionBugs = new Map([...sourceBugs.functionBugs].map(([name, bugs]) => [
+  const presentFuncs = new Set(getFuncSections(generated.header).map(({ name }) => name));
+  const funcBugs = new Map([...sourceBugs.functionBugs].map(([name, bugs]) => [
     name,
     bugs.filter((bug) => !bug.sourceLink?.startsWith("[[#") ||
-      presentFunctions.has(bug.sourceLink.slice(3, -2))),
+      presentFuncs.has(bug.sourceLink.slice(3, -2))),
   ]));
-  regeneratedHeader = updateFunctionBugSections(generated.header, functionBugs);
+  regeneratedHeader = updateFuncBugSections(generated.header, funcBugs);
   const mergedPropTables = mergePropDescriptions(
     propTables,
     extractExistingPropDescriptions(regeneratedHeader),
@@ -635,7 +635,7 @@ export async function updateDoc(
         (conflict) => !retained.includes(conflict),
       );
       const selected = remaining.length
-        ? await chooseTemplateSections(markdownPath, remaining, additions)
+        ? await chooseTemplateSections(mdPath, remaining, additions)
         : new Set<string>();
       if (!selected) return undefined;
       const resolution = normalizeConflictResolution(selected);
@@ -654,7 +654,7 @@ export async function updateDoc(
   const bodyToWrite = merged.body;
   const updatedContent = `${removeEmptyFileBugSection(header)}${DOC_BODY_MARKER}${bodyToWrite}`;
   const linkUpdates = await prepareObsidianLinkUpdates(
-    markdownPath,
+    mdPath,
     existingContent,
     updatedContent,
   );
@@ -675,7 +675,7 @@ export async function updateDoc(
       )) !== template
     ) {
       throw new DocChangedError(
-        `The template or workspace changed during sync: ${markdownPath}`,
+        `The template or workspace changed during sync: ${mdPath}`,
       );
     }
     await verifyDoc();
@@ -686,7 +686,7 @@ export async function updateDoc(
       workspaceRoot !== projectRoot
     ) {
       throw new DocChangedError(
-        `The workspace changed during sync: ${markdownPath}`,
+        `The workspace changed during sync: ${mdPath}`,
       );
     }
   };
@@ -695,8 +695,8 @@ export async function updateDoc(
     sourceBugs.recordDependencies(linkUpdates.markdown);
     return true;
   }
-  await saveDocBackup(markdownPath, existingContent);
-  markInternalWrite(markdownPath);
+  await saveDocBackup(mdPath, existingContent);
+  markInternalWrite(mdPath);
   await updateFile(
     root,
     documentationPath,

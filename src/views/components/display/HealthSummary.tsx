@@ -58,7 +58,7 @@ interface HealthSummaryProps {
   error?: string;
   compact?: boolean;
   readOnly?: boolean;
-  onOpenFinding(index: number): void;
+  onOpenFinding(i: number): void;
 }
 
 /**
@@ -175,9 +175,9 @@ export function HealthSummary({
           <div className="health-audit-content native-scrollbar">
             {report.findings.length ? (
               <ul className="health-findings">
-                {report.findings.map((finding, index) => (
+                {report.findings.map((finding, i) => (
                   <li
-                    key={`${finding.category}-${finding.filePath}-${finding.line}-${index}`}
+                    key={`${finding.category}-${finding.filePath}-${finding.line}-${i}`}
                   >
                     <button
                       type="button"
@@ -185,7 +185,7 @@ export function HealthSummary({
                       data-health-tone={findingSeverities[finding.category]}
                       title={`Severity: ${findingSeverities[finding.category]}`}
                       disabled={readOnly}
-                      onClick={() => onOpenFinding(index)}
+                      onClick={() => onOpenFinding(i)}
                     >
                       <span>{findingMessage(finding)}</span>
                       <span className="health-finding-location muted">
@@ -227,8 +227,8 @@ function HealthAffectedFiles({
   files: ProjectHealthReport["files"];
   hovered?: { index: number; top: number };
   tooltipId: string;
-  onOpenFile(index: number): void;
-  onSchedulePopup(index: number, element: HTMLElement): void;
+  onOpenFile(i: number): void;
+  onSchedulePopup(i: number, element: HTMLElement): void;
   onCancelPopup(): void;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -243,9 +243,9 @@ function HealthAffectedFiles({
   const rangeExtractor = useCallback(
     (range: Parameters<typeof defaultRangeExtractor>[0]) => {
       const indices = defaultRangeExtractor(range);
-      for (const index of [pinnedIndex, pendingFocus]) {
-        if (index !== undefined && index >= 0 && index < range.count && !indices.includes(index))
-          indices.push(index);
+      for (const i of [pinnedIndex, pendingFocus]) {
+        if (i !== undefined && i >= 0 && i < range.count && !indices.includes(i))
+          indices.push(i);
       }
       return indices.sort((a, b) => a - b);
     },
@@ -261,13 +261,13 @@ function HealthAffectedFiles({
   });
   const virtualItems = virtualized
     ? virtualizer.getVirtualItems()
-    : files.map((_, index) => ({ index, start: 0 }));
+    : files.map((_, i) => ({ index: i, start: 0 }));
 
   useEffect(() => {
     if (focusedIndex === undefined || files[focusedIndex]?.filePath === focusedPath.current)
       return;
-    const index = files.findIndex((file) => file.filePath === focusedPath.current);
-    setFocusedIndex(index < 0 ? undefined : index);
+    const i = files.findIndex((file) => file.filePath === focusedPath.current);
+    setFocusedIndex(i < 0 ? undefined : i);
   }, [files, focusedIndex]);
 
   useLayoutEffect(() => {
@@ -291,13 +291,13 @@ function HealthAffectedFiles({
         className={`health-findings${virtualized ? " health-findings-virtualized" : ""}`}
         style={virtualized ? { height: `${virtualizer.getTotalSize()}px` } : undefined}
       >
-        {virtualItems.map(({ index, start }) => {
-          const file = files[index];
+        {virtualItems.map(({ index: i, start }) => {
+          const file = files[i];
           return (
             <li
               key={file.filePath}
-              data-index={virtualized ? index : undefined}
-              aria-posinset={virtualized ? index + 1 : undefined}
+              data-index={virtualized ? i : undefined}
+              aria-posinset={virtualized ? i + 1 : undefined}
               aria-setsize={virtualized ? files.length : undefined}
               ref={virtualized ? virtualizer.measureElement : undefined}
               style={virtualized ? { transform: `translateY(${start}px)` } : undefined}
@@ -306,17 +306,17 @@ function HealthAffectedFiles({
                 type="button"
                 className="health-finding-link"
                 data-health-tone={fileSeverity(file.findings)}
-                onClick={() => onOpenFile(index)}
+                onClick={() => onOpenFile(i)}
                 aria-describedby={
-                  hovered?.index === index && file.findings?.length
+                  hovered?.index === i && file.findings?.length
                     ? tooltipId
                     : undefined
                 }
-                onMouseEnter={(event) => onSchedulePopup(index, event.currentTarget)}
+                onMouseEnter={(event) => onSchedulePopup(i, event.currentTarget)}
                 onFocus={(event) => {
                   focusedPath.current = file.filePath;
-                  setFocusedIndex(index);
-                  onSchedulePopup(index, event.currentTarget);
+                  setFocusedIndex(i);
+                  onSchedulePopup(i, event.currentTarget);
                 }}
                 onBlur={() => {
                   focusedPath.current = undefined;
@@ -328,7 +328,7 @@ function HealthAffectedFiles({
                   if (event.key === "Escape") onCancelPopup();
                   if (!virtualized || event.key !== "Tab" ||
                       event.altKey || event.ctrlKey || event.metaKey) return;
-                  const next = index + (event.shiftKey ? -1 : 1);
+                  const next = i + (event.shiftKey ? -1 : 1);
                   if (next < 0 || next >= files.length ||
                       virtualItems.some((item) => item.index === next)) return;
                   event.preventDefault();
@@ -384,7 +384,7 @@ export function ProjectHealthSummary({
   error?: string;
   loading?: boolean;
   compact?: boolean;
-  onOpenFile(index: number): void;
+  onOpenFile(i: number): void;
 }) {
   const tooltipId = useId();
   const [expanded, setExpanded] = useState(false);
@@ -399,13 +399,13 @@ export function ProjectHealthSummary({
     popupFile.current = undefined;
     setHovered(undefined);
   };
-  const schedulePopup = (index: number, element: HTMLElement) => {
+  const schedulePopup = (i: number, element: HTMLElement) => {
     clearTimeout(hoverTimer.current);
     setHovered(undefined);
-    popupFile.current = { index, signature: JSON.stringify(report?.files[index]) };
+    popupFile.current = { index: i, signature: JSON.stringify(report?.files[i]) };
     hoverTimer.current = setTimeout(() => {
       hoverTimer.current = undefined;
-      setHovered({ index, top: element.getBoundingClientRect().bottom });
+      setHovered({ index: i, top: element.getBoundingClientRect().bottom });
     }, 1000);
   };
   useEffect(() => {
@@ -485,9 +485,9 @@ export function ProjectHealthSummary({
           >
             <strong>{hoveredFile.label}</strong>
             <ul>
-              {hoveredFile.findings.map((finding, index) => (
+              {hoveredFile.findings.map((finding, i) => (
                 <li
-                  key={index}
+                  key={i}
                   data-health-tone={findingSeverities[finding.category]}
                 >
                   {finding.message}{" "}

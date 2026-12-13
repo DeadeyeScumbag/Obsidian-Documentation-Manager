@@ -221,14 +221,14 @@ it("keeps project and document health cards expanded when clicked", () => {
   );
   const cards = container.querySelectorAll<HTMLElement>(".status-card");
 
-  for (const [index, title, label, caption] of [
+  for (const [i, title, label, caption] of [
     [0, "Project: admin", "Admin completion:", "3 of 10 tasks completed"],
     [1, "Document: Button", "Button completion:", "1 of 2 tasks completed"],
   ] as const) {
-    const card = within(cards[index]);
+    const card = within(cards[i]);
     expect(card.queryByRole("button", { name: /(?:Expand|Collapse).*details/ })).toBeNull();
     expect(card.getByRole("heading", { name: title })).toBeTruthy();
-    for (const target of [cards[index], card.getByRole("progressbar", { name: label })]) {
+    for (const target of [cards[i], card.getByRole("progressbar", { name: label })]) {
       fireEvent.click(target);
       expect(card.getByText(label).closest(".completion-reveal")?.getAttribute("aria-hidden")).toBe("false");
       expect(card.getByText(caption).closest(".completion-reveal")?.getAttribute("aria-hidden")).toBe("false");
@@ -267,12 +267,12 @@ it.each([
     propertiesForm: createRef<HTMLFormElement>(),
     actionStatus: "",
     actionError: false,
-    addPropertyStatus: "",
-    addingProperty: false,
-    onPropertyChange: vi.fn(),
-    onAddProperty: vi.fn(),
-    onPropertyTextFocus: vi.fn(),
-    onPropertyTextBlur: vi.fn(),
+    addPropStatus: "",
+    addingProp: false,
+    onPropChange: vi.fn(),
+    onAddProp: vi.fn(),
+    onPropTextFocus: vi.fn(),
+    onPropTextBlur: vi.fn(),
     onSubmit: vi.fn(),
   }));
   expect(screen.getByRole("textbox", { name: "title" })).toHaveProperty("value", "Guide");

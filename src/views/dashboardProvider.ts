@@ -3,7 +3,7 @@ import { getErrorMessage } from "../errorMessage";
 import type { DocPanelProvider } from "./documentationPanel";
 import {
   loadingFooter,
-  loadingProperties,
+  loadingProps,
 } from "./dashboardLoading";
 import { createWebviewHtml } from "./webviewHtml";
 
@@ -25,7 +25,7 @@ export function initializeDashboardWebview(
   view.webview.html = createWebviewHtml(view.webview, resources, `  <div id="root">
     <main class="panel-shell">
       <div class="dashboard-panel" aria-busy="true">
-        <section class="content-card" aria-labelledby="properties-title" aria-busy="true">${loadingProperties}</section>
+        <section class="content-card" aria-labelledby="properties-title" aria-busy="true">${loadingProps}</section>
       </div>
       <div class="panel-bottom">
         <footer class="panel-footer" aria-busy="true">${loadingFooter}</footer>

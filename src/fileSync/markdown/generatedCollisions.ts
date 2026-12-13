@@ -1,7 +1,7 @@
-import { getFunctionSections } from "./blocks/propTables";
+import { getFuncSections } from "./blocks/propTables";
 import { normalizeConflictResolution } from "./templateMerge";
 import type { ConflictResolution, TemplateConflict } from "./templateMerge";
-import { hashNormalizedMarkdown as hash } from "./normalizedHash";
+import { hashNormalizedMD as hash } from "./normalizedHash";
 import { decodeMetadata, encodeMetadata } from "./encodedMetadata";
 import { isRecord } from "../../isRecord";
 
@@ -147,7 +147,7 @@ export function readGeneratedBaseline(header: string): {
  */
 export function addGeneratedBaseline(header: string, baseline?: GeneratedBaseline): string {
   const entries = baseline ?? Object.fromEntries(
-    getFunctionSections(header).flatMap(({ name, content }) =>
+    getFuncSections(header).flatMap(({ name, content }) =>
       blocks(content).map((block) => [key(name, block.id), {
         generated: hash(block.content), selected: hash(block.content), confirmed: true,
       }]),
@@ -173,8 +173,8 @@ export async function mergeGeneratedSections(
   prompt: boolean,
   choose: (conflicts: TemplateConflict[]) => Promise<ConflictResolution | undefined>,
 ): Promise<{ header: string; baseline: GeneratedBaseline } | undefined> {
-  const oldSections = getFunctionSections(existing);
-  const newSections = getFunctionSections(generated);
+  const oldSections = getFuncSections(existing);
+  const newSections = getFuncSections(generated);
   const previous = new Map(oldSections.map((section) => [section.name, section]));
   const newNames = new Set(newSections.map((section) => section.name));
   if (previous.size !== oldSections.length || newNames.size !== newSections.length)
@@ -182,7 +182,7 @@ export async function mergeGeneratedSections(
 
   let hasChangedHeading: boolean | undefined;
   const conflicts: TemplateConflict[] = [];
-  const missingFunctions: Array<{
+  const missingFuncs: Array<{
     name: string;
     start: number;
     end: number;
@@ -216,7 +216,7 @@ export async function mergeGeneratedSections(
           reason: "changed",
         });
       }
-      missingFunctions.push({
+      missingFuncs.push({
         name: section.name, start: section.start, end: section.end,
         content: section.content, conflict,
       });
@@ -277,14 +277,14 @@ export async function mergeGeneratedSections(
 
   const updated = { ...baseline };
   const edits: Array<{ start: number; end: number; text: string; order: number }> = [];
-  for (const missing of missingFunctions) {
-    const functionKey = key(missing.name, "function");
-    const keepMissing = !missing.conflict || selected.keepExisting.has(functionKey);
-    const edited = selected.edits.get(functionKey);
+  for (const missing of missingFuncs) {
+    const funcKey = key(missing.name, "function");
+    const keepMissing = !missing.conflict || selected.keepExisting.has(funcKey);
+    const edited = selected.edits.get(funcKey);
     if (keepMissing && edited !== undefined)
       throw new Error("Cannot edit a section that is not present.");
     const generatedHash = hash(missing.content);
-    updated[functionKey] = {
+    updated[funcKey] = {
       generated: generatedHash,
       selected: keepMissing ? null : hash(edited ?? missing.content),
       confirmed: !missing.conflict || prompt,
@@ -343,23 +343,23 @@ export async function mergeGeneratedSections(
     } else if (!chosen && newBlock) {
       edits.push({ start: plan.sectionStart + newBlock.start, end: plan.sectionStart + newBlock.end, text: "", order: 0 });
     } else if (chosen && !newBlock) {
-      const index = plan.old.indexOf(chosen);
+      const i = plan.old.indexOf(chosen);
       let following: Block | undefined;
-      for (let position = index + 1; position < plan.old.length && !following; position++)
+      for (let position = i + 1; position < plan.old.length && !following; position++)
         following = plan.next.find((item) => item.id === plan.old[position].id);
       let preceding: Block | undefined;
-      for (let position = index - 1; position >= 0 && !preceding; position--)
+      for (let position = i - 1; position >= 0 && !preceding; position--)
         preceding = plan.next.find((item) => item.id === plan.old[position].id);
       const offset = following?.start ?? preceding?.end ?? 0;
       const raw = chosen.raw.slice(0, chosen.contentStart - chosen.start) +
         content + chosen.raw.slice(chosen.contentEnd - chosen.start);
-      edits.push({ start: plan.sectionStart + offset, end: plan.sectionStart + offset, text: `${raw}\n`, order: index });
+      edits.push({ start: plan.sectionStart + offset, end: plan.sectionStart + offset, text: `${raw}\n`, order: i });
     }
   }
   let header = generated;
   for (const edit of edits.sort((a, b) => b.start - a.start || b.order - a.order))
     header = header.slice(0, edit.start) + edit.text + header.slice(edit.end);
-  const finalSections = new Map(getFunctionSections(header).map((section) => [section.name, section.content]));
+  const finalSections = new Map(getFuncSections(header).map((section) => [section.name, section.content]));
   for (const plan of plans) {
     const edited = selected.edits.get(key(plan.name, plan.id));
     if (edited === undefined) continue;
@@ -367,14 +367,14 @@ export async function mergeGeneratedSections(
     if (!section || blocks(section).find((block) => block.id === plan.id)?.content !== edited)
       throw new Error("The edited content changes generated section markers or function headings.");
   }
-  for (const missing of missingFunctions) {
+  for (const missing of missingFuncs) {
     const edited = selected.edits.get(key(missing.name, "function"));
     if (edited !== undefined) {
       const generatedIds = blocks(missing.content).map((block) => block.id);
       const editedIds = blocks(edited).map((block) => block.id);
       if (finalSections.get(missing.name) !== edited ||
         generatedIds.length !== editedIds.length ||
-        generatedIds.some((id, index) => id !== editedIds[index]))
+        generatedIds.some((id, i) => id !== editedIds[i]))
         throw new Error("The edited content changes generated section markers or function headings.");
     }
   }

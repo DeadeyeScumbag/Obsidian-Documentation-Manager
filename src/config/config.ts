@@ -1,10 +1,10 @@
 import * as vscode from "vscode";
 import type { LanguageProfile, SourceLanguage, TableRow } from "../types";
 import {
-  DEFAULT_DOC_PROPERTY_DEFINITIONS,
+  DEFAULT_DOC_PROP_DEFINITIONS,
   validateDocProperties,
 } from "./docProperties";
-import type { DocPropertyDefinition } from "./docProperties";
+import type { DocPropDefinition } from "./docProperties";
 import {
   isInsideRoot,
   normalizeExtensions,
@@ -78,7 +78,7 @@ export interface WatcherConfig {
   cellStyleCenter: string;
   cellStyleRight: string;
   propsTableHeader: TableRow;
-  docProps: Record<string, DocPropertyDefinition>;
+  docProps: Record<string, DocPropDefinition>;
   includeAuthor: boolean;
   includeWhereUsed: boolean;
   writeStabilityMs: number;
@@ -195,9 +195,9 @@ export function getWatcherConfig(resource?: vscode.Uri): WatcherConfig {
     folder.uri,
   );
 
-  const docProps = settings.get<Record<string, DocPropertyDefinition>>(
+  const docProps = settings.get<Record<string, DocPropDefinition>>(
     "docProps",
-    DEFAULT_DOC_PROPERTY_DEFINITIONS,
+    DEFAULT_DOC_PROP_DEFINITIONS,
   );
   const docPropsError = validateDocProperties(docProps);
   if (docPropsError) throw new Error(docPropsError);
@@ -528,7 +528,7 @@ export async function persistDetectedSourceExtensions(
   if (
     mergedExtensions.length !== currentExtensions.length ||
     mergedExtensions.some(
-      (extension, index) => extension !== currentExtensions[index],
+      (extension, i) => extension !== currentExtensions[i],
     )
   ) {
     await settings.update(

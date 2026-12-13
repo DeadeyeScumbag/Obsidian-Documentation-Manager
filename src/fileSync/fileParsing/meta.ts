@@ -2,13 +2,13 @@ import { getDirName, getBaseName } from "../paths";
 
 /**
  * Gets a document's display name, using the parent directory for index files.
- * @param markdownPath The Markdown document path.
+ * @param mdPath The Markdown document path.
  * @returns The document display name.
  * @environment Needs review. Observed imports: `../paths`.
  */
-export function getDocName(markdownPath: string): string {
-  const fileName = getBaseName(markdownPath, ".md");
+export function getDocName(mdPath: string): string {
+  const fileName = getBaseName(mdPath, ".md");
   return fileName === "index"
-    ? getBaseName(getDirName(markdownPath))
+    ? getBaseName(getDirName(mdPath))
     : fileName;
 }

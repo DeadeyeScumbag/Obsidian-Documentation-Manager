@@ -32,8 +32,8 @@ vi.mock("node:fs/promises", () => ({
       const version =
         state.version ??
         [...content].reduce(
-          (sum, character, index) =>
-            sum + character.charCodeAt(0) * (index + 1),
+          (sum, character, i) =>
+            sum + character.charCodeAt(0) * (i + 1),
           0,
         );
       return {

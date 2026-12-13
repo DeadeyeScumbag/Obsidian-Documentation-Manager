@@ -1,4 +1,4 @@
-import MarkdownIt from "markdown-it";
+import MDIt from "markdown-it";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Memento } from "vscode";
 import * as health from "../src/fileSync/markdown/documentationHealth";
@@ -63,15 +63,15 @@ vi.mock("../src/config", () => ({
     ignoreFileExtensions: [".test.ts"],
     sourceFileExtensions: mocks.sourceExtensions,
   }),
-  INCLUDE_NON_EXPORTED_FUNCTIONS: false,
+  INCLUDE_NON_EXPORTED_FUNCS: false,
 }));
 vi.mock("../src/fileSync/markdown/obsidianLinkUpdates", () => ({
   findVaultRoot: async () => undefined,
 }));
 vi.mock("../src/fileSync/tsParsing", () => ({
   getSourceFile: mocks.getSourceFile,
-  getExportedFunctions: () => [],
-  getFunctionDescription: () => "",
+  getExportedFuncs: () => [],
+  getFuncDescription: () => "",
 }));
 
 import { ProjectHealthCache } from "../src/commands/documentationHealth";
@@ -160,7 +160,7 @@ describe("project documentation health", () => {
       "/workspace/src/missing.ts",
       "/workspace/src/ignored.test.ts",
     ];
-    const markdown = new Map([
+    const md = new Map([
       ["/workspace/docs/src/clean.md", "# Clean"],
       [
         "/workspace/docs/src/nested/partial.md",
@@ -171,7 +171,7 @@ describe("project documentation health", () => {
     mocks.findFiles.mockImplementation(
       async ({ base }: { base: { fsPath: string } }) =>
         (base.fsPath === "/workspace/docs"
-          ? [...markdown.keys()]
+          ? [...md.keys()]
           : base.fsPath === "/workspace/src/nested"
             ? [sources[1]]
             : sources
@@ -179,9 +179,9 @@ describe("project documentation health", () => {
     );
     mocks.readFile.mockImplementation(async (filePath: string) => {
       if (sources.includes(filePath)) return `source:${filePath}`;
-      if (!markdown.has(filePath))
+      if (!md.has(filePath))
         throw new Error(`Unexpected read: ${filePath}`);
-      return markdown.get(filePath);
+      return md.get(filePath);
     });
     mocks.getSourceFile.mockImplementation((filePath: string) => ({
       filePath,
@@ -395,23 +395,23 @@ describe("project documentation health", () => {
     mocks.sourceRoots = ["src"];
     mocks.sourceExtensions = [".ts", ".tsx"];
     const sources = ["/workspace/src/file.ts", "/workspace/src/file.tsx"];
-    const markdownPath = "/workspace/docs/src/file.md";
+    const mdPath = "/workspace/docs/src/file.md";
     mocks.findFiles.mockImplementation(async ({ base }: { base: { fsPath: string } }) =>
-      (base.fsPath === "/workspace/docs" ? [markdownPath] : sources).map((fsPath) => ({ fsPath })));
+      (base.fsPath === "/workspace/docs" ? [mdPath] : sources).map((fsPath) => ({ fsPath })));
     mocks.readFile.mockImplementation(async (filePath: string) =>
-      filePath === markdownPath ? "[broken](missing.md)" : "source");
+      filePath === mdPath ? "[broken](missing.md)" : "source");
     mocks.getSourceFile.mockReturnValue({});
     mocks.stat.mockResolvedValue({ mtimeMs: 1, ctimeMs: 1, size: 1 });
     const report = await new ProjectHealthCache().audit();
-    const file = report.files.find((entry) => entry.filePath === markdownPath);
+    const file = report.files.find((entry) => entry.filePath === mdPath);
     expect(file?.sourceFilePath).toBeUndefined();
     expect(file?.findings).toHaveLength(1);
   });
 
   it("reuses unchanged source and Markdown audits while tracking changed links", async () => {
-    const parse = vi.spyOn(MarkdownIt.prototype, "parse");
+    const parse = vi.spyOn(MDIt.prototype, "parse");
     const sources = ["/workspace/src/one.ts", "/workspace/src/two.ts"];
-    const markdown = new Map([
+    const md = new Map([
       ["/workspace/docs/src/one.md", "[target](./target.md)"],
       ["/workspace/docs/src/two.md", "# Two"],
     ]);
@@ -420,7 +420,7 @@ describe("project documentation health", () => {
     mocks.findFiles.mockImplementation(
       async ({ base }: { base: { fsPath: string } }) =>
         (base.fsPath === "/workspace/docs"
-          ? [...markdown.keys()]
+          ? [...md.keys()]
           : base.fsPath === "/workspace/src"
             ? sources
             : []
@@ -435,15 +435,15 @@ describe("project documentation health", () => {
     mocks.readFile.mockImplementation(async (filePath: string) => {
       if (sources.includes(filePath))
         return `source:${filePath}:${contentChanged && filePath === sources[1]}`;
-      if (!markdown.has(filePath))
+      if (!md.has(filePath))
         throw new Error(`Unexpected read: ${filePath}`);
-      return markdown.get(filePath);
+      return md.get(filePath);
     });
     mocks.getSourceFile.mockImplementation((filePath: string) => ({
       filePath,
     }));
     const cache = new ProjectHealthCache();
-    const markdownReads = () =>
+    const mdReads = () =>
       mocks.readFile.mock.calls.filter(
         ([filePath]) =>
           typeof filePath === "string" && filePath.endsWith(".md"),
@@ -452,15 +452,15 @@ describe("project documentation health", () => {
     const initialReport = await cache.audit();
     expect(initialReport.score).toBe(90);
     expect(mocks.getSourceFile).toHaveBeenCalledTimes(2);
-    expect(markdownReads()).toBe(2);
+    expect(mdReads()).toBe(2);
     expect(await cache.audit()).toBe(initialReport);
     expect(mocks.getSourceFile).toHaveBeenCalledTimes(2);
-    expect(markdownReads()).toBe(2);
+    expect(mdReads()).toBe(2);
 
     changedSource = true;
     expect(await cache.audit()).toBe(initialReport);
     expect(mocks.getSourceFile).toHaveBeenCalledTimes(2);
-    expect(markdownReads()).toBe(2);
+    expect(mdReads()).toBe(2);
 
     contentChanged = true;
     cache.invalidateSource(sources[1]);
@@ -470,22 +470,22 @@ describe("project documentation health", () => {
     cache.invalidateSource(sources[0]);
     await cache.audit();
     expect(mocks.getSourceFile).toHaveBeenCalledTimes(3);
-    expect(markdownReads()).toBe(2);
+    expect(mdReads()).toBe(2);
 
     const target = "/workspace/docs/src/target.md";
-    markdown.set(target, "# Target");
+    md.set(target, "# Target");
     cache.invalidateLinks(target);
     expect((await cache.audit()).score).toBe(100);
     expect(mocks.getSourceFile).toHaveBeenCalledTimes(4);
-    expect(markdownReads()).toBe(3);
+    expect(mdReads()).toBe(3);
 
-    markdown.set("/workspace/docs/src/one.md", "[missing](./absent.md)");
+    md.set("/workspace/docs/src/one.md", "[missing](./absent.md)");
     cache.invalidateLinks("/workspace/docs/src/one.md");
     const report = await cache.audit();
     expect(report.score).toBe(90);
     expect(report.files.map((file) => file.label)).toEqual(["docs/src/one.md"]);
     expect(mocks.getSourceFile).toHaveBeenCalledTimes(5);
-    expect(markdownReads()).toBe(4);
+    expect(mdReads()).toBe(4);
     expect(
       parse.mock.calls.filter(
         ([content]) => content === "[target](./target.md)",
@@ -546,20 +546,20 @@ describe("project documentation health", () => {
     const now = vi.spyOn(Date, "now").mockReturnValue(1000);
     mocks.sourceRoots = ["src"];
     const sources = new Map(
-      Array.from({ length: 64 }, (_, index) => [`/workspace/src/${index}.ts`, "source"]),
+      Array.from({ length: 64 }, (_, i) => [`/workspace/src/${i}.ts`, "source"]),
     );
     const document = "/workspace/docs/manual.md";
-    let markdown = "No links";
+    let md = "No links";
     mocks.findFiles.mockImplementation(async ({ base }: { base: { fsPath: string } }) =>
       (base.fsPath === "/workspace/src" ? [...sources.keys()] :
         base.fsPath === "/workspace/docs" ? [document] : []).map((fsPath) => ({ fsPath })));
     mocks.stat.mockImplementation(async (file: string) => ({
-      mtimeMs: (sources.get(file) ?? markdown).length,
+      mtimeMs: (sources.get(file) ?? md).length,
       ctimeMs: 1,
-      size: (sources.get(file) ?? markdown).length,
+      size: (sources.get(file) ?? md).length,
       isFile: () => true,
     }));
-    mocks.readFile.mockImplementation(async (file: string) => sources.get(file) ?? markdown);
+    mocks.readFile.mockImplementation(async (file: string) => sources.get(file) ?? md);
     mocks.getSourceFile.mockReturnValue({});
     const cache = new ProjectHealthCache(undefined, "", undefined, () => 30_000);
     await cache.audit();
@@ -575,7 +575,7 @@ describe("project documentation health", () => {
     expect(mocks.getSourceFile).toHaveBeenCalledOnce();
 
     sources.set(files[1], "missed source change");
-    markdown = "[missing](./absent.md)";
+    md = "[missing](./absent.md)";
     now.mockReturnValue(30_999);
     expect((await cache.audit()).files.some((file) => file.filePath === document)).toBe(false);
     expect(mocks.getSourceFile).toHaveBeenCalledOnce();
@@ -588,18 +588,18 @@ describe("project documentation health", () => {
 
   it("invalidates cached audits when Markdown bytes change without changing decoded text", async () => {
     const source = "/workspace/src/one.ts";
-    const markdown = "/workspace/docs/src/one.md";
+    const md = "/workspace/docs/src/one.md";
     let bytes = Buffer.from([0x80]);
     mocks.findFiles.mockImplementation(
       async ({ base }: { base: { fsPath: string } }) =>
         (base.fsPath === "/workspace/docs"
-          ? [markdown]
+          ? [md]
           : base.fsPath === "/workspace/src" ? [source] : []
         ).map((fsPath) => ({ fsPath })),
     );
     mocks.stat.mockResolvedValue({ mtimeMs: 1, ctimeMs: 1, size: 1, isFile: () => true });
     mocks.readFile.mockImplementation(async (filePath: string) =>
-      filePath === markdown ? bytes : Buffer.from("source"),
+      filePath === md ? bytes : Buffer.from("source"),
     );
     mocks.getSourceFile.mockReturnValue({});
     const cache = new ProjectHealthCache();
@@ -607,7 +607,7 @@ describe("project documentation health", () => {
     await cache.audit();
     expect(mocks.getSourceFile).toHaveBeenCalledTimes(1);
     bytes = Buffer.from([0x81]);
-    cache.invalidateLinks(markdown);
+    cache.invalidateLinks(md);
     await cache.audit();
     expect(mocks.getSourceFile).toHaveBeenCalledTimes(2);
   });
@@ -641,14 +641,14 @@ describe("project documentation health", () => {
       ["/workspace/src/one.ts", "source one"],
       ["/workspace/src/two.ts", "source two"],
     ]);
-    const markdown = new Map([
+    const md = new Map([
       ["/workspace/docs/src/one.md", "[target](./target.md)"],
       ["/workspace/docs/src/two.md", "# Two"],
     ]);
     mocks.findFiles.mockImplementation(
       async ({ base }: { base: { fsPath: string } }) =>
         (base.fsPath === "/workspace/docs"
-          ? [...markdown.keys()]
+          ? [...md.keys()]
           : base.fsPath === "/workspace/src"
             ? [...sources.keys()]
             : []
@@ -656,7 +656,7 @@ describe("project documentation health", () => {
     );
     mocks.stat.mockResolvedValue({ mtimeMs: 1, ctimeMs: 1, size: 1 });
     mocks.readFile.mockImplementation(async (filePath: string) => {
-      const content = sources.get(filePath) ?? markdown.get(filePath);
+      const content = sources.get(filePath) ?? md.get(filePath);
       if (content === undefined)
         throw new Error(`Unexpected read: ${filePath}`);
       return content;
@@ -696,7 +696,7 @@ describe("project documentation health", () => {
       expect(mocks.getSourceFile).toHaveBeenCalledTimes(3);
       expect(inspectLinks).toHaveBeenCalledTimes(1);
 
-      markdown.set("/workspace/docs/src/target.md", "# Target");
+      md.set("/workspace/docs/src/target.md", "# Target");
       expect((await new ProjectHealthCache(storage, "1").audit()).score).toBe(
         100,
       );
@@ -714,7 +714,7 @@ describe("project documentation health", () => {
   it("writes only the changed health bucket and reuses it across sessions", async () => {
     mocks.sourceRoots = ["src"];
     const sources = new Map(
-      Array.from({ length: 128 }, (_, index) => [`/workspace/src/${index}.ts`, `source ${index}`]),
+      Array.from({ length: 128 }, (_, i) => [`/workspace/src/${i}.ts`, `source ${i}`]),
     );
     const files = mockProjectHealthFiles();
     mocks.findFiles.mockImplementation(async ({ base }: { base: { fsPath: string } }) =>

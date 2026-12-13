@@ -8,8 +8,8 @@ import {
   resolveTsConfigPath,
 } from "../fileSync/fileSystem";
 import { Project } from "ts-morph";
-import { BUILT_IN_DOC_PROPERTIES } from "./docProperties";
-import type { DocPropertyDefinition, DocPropertyValue } from "./docProperties";
+import { BUILT_IN_DOC_PROPS } from "./docProperties";
+import type { DocPropDefinition, DocPropValue } from "./docProperties";
 import type { FrameworkDefinition } from "./frameworkRegistry";
 import { workspaceRuntime } from "./workspaceRuntime";
 
@@ -20,7 +20,7 @@ export let sourceRootNames!: string[];
 
 export let SOURCE_LANGUAGE!: SourceLanguage | "mixed";
 export let SOURCE_LANGUAGES!: Set<SourceLanguage>;
-export let INCLUDE_NON_EXPORTED_FUNCTIONS!: boolean;
+export let INCLUDE_NON_EXPORTED_FUNCS!: boolean;
 export let SOURCE_FILE_EXTENSIONS!: Set<string>;
 export let IGNORE_FILE_EXTENSIONS!: Set<string>;
 export let IGNORED_FILES!: Set<string>;
@@ -42,9 +42,9 @@ export let PROPS_TABLE_HEADER!: TableRow;
 export let DEFAULT_DOC_PROPS!: DefaultDocProps;
 export let INCLUDE_AUTHOR!: boolean;
 export let INCLUDE_WHERE_USED!: boolean;
-export let CUSTOM_DOC_PROPS!: Record<string, DocPropertyValue>;
+export let CUSTOM_DOC_PROPS!: Record<string, DocPropValue>;
 export let CUSTOM_DOC_PROP_OPTIONS!: Record<string, string[]>;
-export let DOC_PROPERTY_DEFINITIONS!: Record<string, DocPropertyDefinition>;
+export let DOC_PROP_DEFINITIONS!: Record<string, DocPropDefinition>;
 
 export const TASK_CHECKBOX_REGEX = /^\s*[-*+]\s+\[([ x])\](?:\s|$)/i;
 export const MISSING_PATH_CODES = new Set(["ENOENT", "ENOTDIR"]);
@@ -112,7 +112,7 @@ export function reloadSchedulerConstants(resource?: vscode.Uri): void {
  * Updates document property constants from the watcher configuration.
  * @param config The watcher configuration to apply.
  */
-function setDocPropertyConstants(
+function setDocPropConstants(
   config: ReturnType<typeof getWatcherConfig>,
 ): void {
   DOC_STATUSES = new Set(
@@ -125,15 +125,15 @@ function setDocPropertyConstants(
       (value): value is string => typeof value === "string",
     ),
   );
-  DOC_PROPERTY_DEFINITIONS = config.docProps;
+  DOC_PROP_DEFINITIONS = config.docProps;
   DEFAULT_DOC_PROPS = Object.fromEntries(
-    BUILT_IN_DOC_PROPERTIES.map((key) => [key, config.docProps[key].default]),
+    BUILT_IN_DOC_PROPS.map((key) => [key, config.docProps[key].default]),
   ) as DefaultDocProps;
   INCLUDE_AUTHOR = config.includeAuthor;
   INCLUDE_WHERE_USED = config.includeWhereUsed;
   CUSTOM_DOC_PROPS = Object.fromEntries(
     Object.entries(config.docProps)
-      .filter(([key]) => !BUILT_IN_DOC_PROPERTIES.some((name) => name === key))
+      .filter(([key]) => !BUILT_IN_DOC_PROPS.some((name) => name === key))
       .map(([key, field]) => [key, field.default]),
   );
   CUSTOM_DOC_PROP_OPTIONS = Object.fromEntries(
@@ -151,8 +151,8 @@ function setDocPropertyConstants(
  * @param resource The resource URI for which to reload the document property constants.
  * @environment Needs review. Observed imports: `.`.
  */
-export function reloadDocPropertyConstants(resource?: vscode.Uri): void {
-  setDocPropertyConstants(getWatcherConfig(resource));
+export function reloadDocPropConstants(resource?: vscode.Uri): void {
+  setDocPropConstants(getWatcherConfig(resource));
 }
 
 /**
@@ -173,7 +173,7 @@ export function reloadConstants(resource?: vscode.Uri): void {
 
   SOURCE_LANGUAGE = config.sourceLanguage;
   SOURCE_LANGUAGES = new Set([config.sourceLanguage]);
-  INCLUDE_NON_EXPORTED_FUNCTIONS = config.includeNonExportedFunctions;
+  INCLUDE_NON_EXPORTED_FUNCS = config.includeNonExportedFunctions;
   setSourceFileExtensions(config.sourceFileExtensions);
   IGNORE_FILE_EXTENSIONS = new Set(config.ignoreFileExtensions);
   IGNORED_FILES = new Set(config.ignoredFiles);
@@ -183,7 +183,7 @@ export function reloadConstants(resource?: vscode.Uri): void {
 
   reloadComponentKinds();
 
-  setDocPropertyConstants(config);
+  setDocPropConstants(config);
 
   HASH_ALGORITHM = config.hashAlgorithm;
   setSchedulerConstants(config);

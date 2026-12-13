@@ -6,11 +6,11 @@ export {
 export { TYPE_FORMAT_FLAGS } from "./constants";
 export { getSourceFile, parseFile, refreshSourceAcrossProjects } from "./files";
 export {
-  getExportedFunctions,
+  getExportedFuncs,
   getArguments,
-  getFunctionDescription,
-  getFunctionDetails,
-  getFunctionNotes,
+  getFuncDescription,
+  getFuncDetails,
+  getFuncNotes,
   getUsageExample,
   getDetailedUsageExample,
   extractDestructuredParam,

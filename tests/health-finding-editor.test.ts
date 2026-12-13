@@ -1,5 +1,5 @@
 import { Project } from "ts-morph";
-import { getExportedFunctions } from "../src/fileSync/tsParsing/functionDeclarations";
+import { getExportedFuncs } from "../src/fileSync/tsParsing/functionDeclarations";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { DocumentationHealthFinding, DocumentationHealthReport } from "../src/fileSync/markdown/documentationHealth";
 
@@ -24,7 +24,7 @@ import { prepareHealthFinding } from "../src/views/healthFindingEditor";
 
 const pair = { sourcePath: "/workspace/file.ts", markdownPath: "/workspace/file.md" };
 const source = "/** Runs. */\nexport function run(value: string): void {}";
-const markdown = "# run\r\n---\r\n<!-- id:functionDescription -->\r\n\r\n<!-- /id:functionDescription -->";
+const md = "# run\r\n---\r\n<!-- id:functionDescription -->\r\n\r\n<!-- /id:functionDescription -->";
 
 function finding(target: DocumentationHealthFinding["target"]): DocumentationHealthFinding {
   return {
@@ -46,7 +46,7 @@ describe("health finding editor preparation", () => {
   beforeEach(() => {
     mocks.files.clear();
     mocks.files.set(pair.sourcePath, source);
-    mocks.files.set(pair.markdownPath, markdown);
+    mocks.files.set(pair.markdownPath, md);
     mocks.sourceFile = new Project({ useInMemoryFileSystem: true }).createSourceFile(pair.sourcePath, source);
     mocks.getPair.mockReset().mockResolvedValue(pair);
     mocks.prepare.mockReset().mockResolvedValue({ captured: true });
@@ -56,7 +56,7 @@ describe("health finding editor preparation", () => {
     const item = finding({ kind: "markdown", functionName: "run", sourceOffset: source.indexOf("export"), field: "description" });
     const audit = auditFor(item);
     const prepared = await prepareHealthFinding(item, pair.markdownPath, audit);
-    expect(audit).toHaveBeenCalledWith(pair.sourcePath, pair.markdownPath, markdown);
+    expect(audit).toHaveBeenCalledWith(pair.sourcePath, pair.markdownPath, md);
     expect(prepared.content).toBe("");
     expect(prepared.description).toContain("generated Markdown section");
     expect(prepared.exampleLabel).toBe("Expected Markdown example");
@@ -64,8 +64,8 @@ describe("health finding editor preparation", () => {
     expect(prepared.functionSource).toBe("export function run(value: string): void {}");
     expect(prepared.functionLanguage).toBe("typescript");
     const [path, content, start, end, expectedSource] = mocks.prepare.mock.calls[0];
-    expect([path, content, expectedSource]).toEqual([pair.markdownPath, markdown, source]);
-    expect(markdown.slice(start, end)).toBe("");
+    expect([path, content, expectedSource]).toEqual([pair.markdownPath, md, source]);
+    expect(md.slice(start, end)).toBe("");
     expect(prepared.formatReplacement("First\nSecond")).toBe("First\r\nSecond");
     expect(() => prepared.formatReplacement("<!-- /id:functionDescription -->")).toThrow("reserved");
     expect(() => prepared.formatReplacement("Text\r<!-- /id:functionDescription -->")).toThrow("reserved");
@@ -93,7 +93,7 @@ describe("health finding editor preparation", () => {
     mocks.files.set(pair.sourcePath, text);
     mocks.files.set(pair.markdownPath, `# ${name}\n`);
     mocks.sourceFile = new Project({ useInMemoryFileSystem: true }).createSourceFile(pair.sourcePath, text);
-    const node = getExportedFunctions(mocks.sourceFile, true).find((item) => item.name === name)!.node;
+    const node = getExportedFuncs(mocks.sourceFile, true).find((item) => item.name === name)!.node;
     const item = finding({ kind: "markdown", functionName: name, sourceOffset: node.getStart(), field: "description" });
     const prepared = await prepareHealthFinding(item, pair.markdownPath, auditFor(item));
     expect(prepared.functionSource).toBe(expected);
@@ -105,7 +105,7 @@ describe("health finding editor preparation", () => {
     mocks.getPair.mockResolvedValue(jsPair);
     mocks.files.set(jsPair.sourcePath, text);
     mocks.sourceFile = new Project({ useInMemoryFileSystem: true }).createSourceFile(jsPair.sourcePath, text);
-    const node = getExportedFunctions(mocks.sourceFile, true)[0].node;
+    const node = getExportedFuncs(mocks.sourceFile, true)[0].node;
     const item = finding({ kind: "markdown", functionName: "run", sourceOffset: node.getStart(), field: "description" });
     const prepared = await prepareHealthFinding(item, jsPair.markdownPath, auditFor(item));
     expect(prepared.functionSource).toBe(text);

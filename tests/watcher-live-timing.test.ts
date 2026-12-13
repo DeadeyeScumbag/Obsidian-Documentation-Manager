@@ -185,8 +185,8 @@ describe("live watcher timing", () => {
   it("coalesces initial and bursty Markdown additions into index refreshes", async () => {
     startDocWatcher(context);
     const [docs] = mocks.watchers;
-    for (let index = 0; index < 100; index++) {
-      docs.emit("add", `/workspace/docs/old-${index}.md`);
+    for (let i = 0; i < 100; i++) {
+      docs.emit("add", `/workspace/docs/old-${i}.md`);
       await Promise.resolve();
     }
     expect(refreshDocRootIndexes).not.toHaveBeenCalled();
@@ -194,8 +194,8 @@ describe("live watcher timing", () => {
     await Promise.resolve();
     expect(refreshDocRootIndexes).toHaveBeenCalledTimes(1);
 
-    for (let index = 0; index < 100; index++) {
-      docs.emit("unlink", `/workspace/docs/old-${index}.md`);
+    for (let i = 0; i < 100; i++) {
+      docs.emit("unlink", `/workspace/docs/old-${i}.md`);
       await vi.advanceTimersByTimeAsync(1);
     }
     expect(refreshDocRootIndexes).toHaveBeenCalledTimes(1);

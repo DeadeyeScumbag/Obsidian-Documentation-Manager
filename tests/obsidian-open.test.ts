@@ -38,7 +38,7 @@ vi.mock("../src/config", () => ({
   docRoot: "/workspace/My Vault/docs",
 }));
 vi.mock("../src/editorFeatures", () => ({
-  getPairedMarkdownPath: () => mocks.markdownPath,
+  getPairedMDPath: () => mocks.markdownPath,
   readCompletionStats: mocks.readCompletionStats,
 }));
 vi.mock("../src/fileSync/fileWatchers", () => ({

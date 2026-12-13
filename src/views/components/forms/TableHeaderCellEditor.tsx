@@ -22,7 +22,7 @@ import { EditIcon } from "../display/EditIcon";
  */
 export function TableHeaderCellEditor({
   cell,
-  index,
+  index: i,
   editing,
   busy,
   onEdit,
@@ -112,7 +112,7 @@ export function TableHeaderCellEditor({
       <div className="property-field">
         <span>Style</span>
         <CssStyleEditor
-          label={`Style for column ${index + 1}`}
+          label={`Style for column ${i + 1}`}
           value={cell.style ?? ""}
           disabled={busy}
           errorId={cssError ? errorId : undefined}

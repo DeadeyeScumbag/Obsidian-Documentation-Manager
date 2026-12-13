@@ -1,4 +1,4 @@
-export const loadingProperties = `
+export const loadingProps = `
   <span class="visually-hidden" role="status">Loading properties…</span>
   <div class="section-heading properties-heading">
     <h2 id="properties-title">Current document properties</h2>

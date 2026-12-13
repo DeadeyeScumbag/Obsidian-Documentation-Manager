@@ -1,7 +1,7 @@
 import { Project } from "ts-morph";
 import { describe, expect, it } from "vitest";
 import type { DocumentationFindingTarget } from "../src/fileSync/markdown/documentationHealth";
-import { getExportedFunctions, getFunctionJsDocs } from "../src/fileSync/tsParsing/functionDeclarations";
+import { getExportedFuncs, getFuncJsDocs } from "../src/fileSync/tsParsing/functionDeclarations";
 import { resolveJsDocFindingEdit } from "../src/fileSync/tsParsing/healthIssueJsDoc";
 import { getParamDescriptionChecks, hasReturnDescription } from "../src/fileSync/tsParsing/jsDocHealth";
 
@@ -18,7 +18,7 @@ function edit(
   parameterName = "value",
 ) {
   const file = sourceFile(content);
-  const { name, node } = getExportedFunctions(file, true)[0];
+  const { name, node } = getExportedFuncs(file, true)[0];
   const target: JsDocTarget = field === "parameter"
     ? { kind: "jsdoc", functionName: name, sourceOffset: node.getStart(), field, parameterName }
     : { kind: "jsdoc", functionName: name, sourceOffset: node.getStart(), field };
@@ -32,20 +32,20 @@ describe("JSDoc health issue edits", () => {
     const input = "export class Service {\r\n\tpublic run(value: string): void {}\r\n}";
     const result = edit(input, "description", "Runs the task.\nMore detail.");
     expect(result).toBe("export class Service {\r\n\t/**\r\n\t * Runs the task.\r\n\t * More detail.\r\n\t */\r\n\tpublic run(value: string): void {}\r\n}");
-    const node = getExportedFunctions(sourceFile(result))[0].node;
-    expect(getFunctionJsDocs(node)[0].getDescription().trim()).toBe("Runs the task.\r\nMore detail.");
+    const node = getExportedFuncs(sourceFile(result))[0].node;
+    expect(getFuncJsDocs(node)[0].getDescription().trim()).toBe("Runs the task.\r\nMore detail.");
   });
 
   it("inserts a description before inline tags without altering them", () => {
     const input = "/** @param value Input. */\nexport function run(value: string): void {}";
     const result = edit(input, "description", "Runs.");
     expect(result).toBe("/** Runs.\n * @param value Input. */\nexport function run(value: string): void {}");
-    const node = getExportedFunctions(sourceFile(result))[0].node;
-    expect(getFunctionJsDocs(node)[0].getDescription().trim()).toBe("Runs.");
+    const node = getExportedFuncs(sourceFile(result))[0].node;
+    expect(getFuncJsDocs(node)[0].getDescription().trim()).toBe("Runs.");
     expect(getParamDescriptionChecks(node)[0].passed).toBe(true);
     const compact = edit("/**@param value Input. */\nexport function run(value: string): void {}", "description", "Runs.");
-    const compactNode = getExportedFunctions(sourceFile(compact))[0].node;
-    expect(getFunctionJsDocs(compactNode)[0].getDescription().trim()).toBe("Runs.");
+    const compactNode = getExportedFuncs(sourceFile(compact))[0].node;
+    expect(getFuncJsDocs(compactNode)[0].getDescription().trim()).toBe("Runs.");
     expect(getParamDescriptionChecks(compactNode)[0].passed).toBe(true);
   });
 
@@ -53,7 +53,7 @@ describe("JSDoc health issue edits", () => {
     const input = "export function run(value: string): void {}";
     const result = edit(input, "parameter", "Input.");
     expect(result).toBe("/**\n * @param value Input.\n */\n" + input);
-    expect(getParamDescriptionChecks(getExportedFunctions(sourceFile(result))[0].node)[0].passed).toBe(true);
+    expect(getParamDescriptionChecks(getExportedFuncs(sourceFile(result))[0].node)[0].passed).toBe(true);
   });
 
   it.each([
@@ -61,8 +61,8 @@ describe("JSDoc health issue edits", () => {
     "export class Service {\n  run = (value: string) => value;\n}",
   ])("attaches comments to function-valued declarations", (input) => {
     const result = edit(input, "description", "Runs.");
-    const node = getExportedFunctions(sourceFile(result))[0].node;
-    expect(getFunctionJsDocs(node)[0].getDescription().trim()).toBe("Runs.");
+    const node = getExportedFuncs(sourceFile(result))[0].node;
+    expect(getFuncJsDocs(node)[0].getDescription().trim()).toBe("Runs.");
   });
 
   it("preserves optional parameter types, defaults, separators and other tags", () => {
@@ -77,9 +77,9 @@ describe("JSDoc health issue edits", () => {
     ].join("\r\n");
     const result = edit(input, "parameter", "Input value.\nAdditional detail.");
     expect(result).toBe(input.replace("[value=hello] -", "[value=hello] - Input value.\r\n * Additional detail."));
-    const node = getExportedFunctions(sourceFile(result))[0].node;
+    const node = getExportedFuncs(sourceFile(result))[0].node;
     expect(getParamDescriptionChecks(node)[0].passed).toBe(true);
-    expect(getFunctionJsDocs(node)[0].getTags().map((tag) => tag.getTagName())).toEqual(["param", "returns", "throws"]);
+    expect(getFuncJsDocs(node)[0].getTags().map((tag) => tag.getTagName())).toEqual(["param", "returns", "throws"]);
   });
 
   it("handles bracketed destructured names and missing parameter tags", () => {
@@ -94,7 +94,7 @@ describe("JSDoc health issue edits", () => {
     expect(result).toBe(input.replace('options["display name"]\n', 'options["display name"] The display name.\n'));
     const missing = edit(result, "parameter", "Other value.", "options.other");
     expect(missing).toContain(" * @param options.other Other value.\n */");
-    const node = getExportedFunctions(sourceFile(missing))[0].node;
+    const node = getExportedFuncs(sourceFile(missing))[0].node;
     expect(getParamDescriptionChecks(node).every((check) => check.passed)).toBe(true);
   });
 
@@ -102,33 +102,33 @@ describe("JSDoc health issue edits", () => {
     const input = "/** Runs.\n * @return {number} -\n * @throws Failure.\n */\nexport function run(): number { return 1; }";
     const result = edit(input, "return", "The result.");
     expect(result).toBe(input.replace("@return {number} -", "@return {number} - The result."));
-    expect(hasReturnDescription(getExportedFunctions(sourceFile(result))[0].node)).toBe(true);
+    expect(hasReturnDescription(getExportedFuncs(sourceFile(result))[0].node)).toBe(true);
     const missing = edit("/** Runs. */\nexport function run(): number { return 1; }", "return", "The result.");
     expect(missing).toBe("/** Runs. \n * @returns The result.\n */\nexport function run(): number { return 1; }");
-    expect(hasReturnDescription(getExportedFunctions(sourceFile(missing))[0].node)).toBe(true);
+    expect(hasReturnDescription(getExportedFuncs(sourceFile(missing))[0].node)).toBe(true);
   });
 
   it("attaches new comments to grouped declarations", () => {
     const input = "export const first = () => 1, second = () => 2;";
     const file = sourceFile(input);
-    const { node, name } = getExportedFunctions(file)[1];
+    const { node, name } = getExportedFuncs(file)[1];
     const range = resolveJsDocFindingEdit(file, input, {
       kind: "jsdoc", functionName: name, sourceOffset: node.getStart(), field: "description",
     });
     const result = input.slice(0, range.start) + range.formatReplacement("Second.") + input.slice(range.end);
-    const functions = getExportedFunctions(sourceFile(result));
-    expect(getFunctionJsDocs(functions[0].node)).toHaveLength(0);
-    expect(getFunctionJsDocs(functions[1].node)[0].getDescription().trim()).toBe("Second.");
+    const funcs = getExportedFuncs(sourceFile(result));
+    expect(getFuncJsDocs(funcs[0].node)).toHaveLength(0);
+    expect(getFuncJsDocs(funcs[1].node)[0].getDescription().trim()).toBe("Second.");
     const first = edit(input, "description", "First.");
-    const firstFunctions = getExportedFunctions(sourceFile(first));
-    expect(getFunctionJsDocs(firstFunctions[0].node)[0].getDescription().trim()).toBe("First.");
-    expect(getFunctionJsDocs(firstFunctions[1].node)).toHaveLength(0);
+    const firstFuncs = getExportedFuncs(sourceFile(first));
+    expect(getFuncJsDocs(firstFuncs[0].node)[0].getDescription().trim()).toBe("First.");
+    expect(getFuncJsDocs(firstFuncs[1].node)).toHaveLength(0);
   });
 
   it("rejects stale targets, duplicate tags and unsafe replacement text", () => {
     const input = "/** Runs.\n * @param value\n * @param value\n */\nexport function run(value: string): void {}";
     const file = sourceFile(input);
-    const { node } = getExportedFunctions(file)[0];
+    const { node } = getExportedFuncs(file)[0];
     const target = { kind: "jsdoc", functionName: "run", sourceOffset: node.getStart(), field: "parameter", parameterName: "value" } as const;
     expect(() => resolveJsDocFindingEdit(file, input, target)).toThrow("ambiguous");
     expect(() => resolveJsDocFindingEdit(file, input + " ", target)).toThrow("changed");

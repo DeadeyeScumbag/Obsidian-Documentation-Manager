@@ -1,9 +1,9 @@
 import path from "node:path";
 import YAML from "yaml";
 import {
-  markdownEvents,
-  maskMarkdownExamples,
-  maskMarkdownRanges,
+  mdEvents,
+  maskMDExamples,
+  maskMDRanges,
   maskObsidianComments,
   parseTemplateSections,
 } from "./templateSections";
@@ -13,12 +13,12 @@ const FRONTMATTER_PATTERN =
 
 /**
  * Finds a frontmatter block at the start of Markdown.
- * @param markdown The Markdown content.
+ * @param md The Markdown content.
  * @returns The frontmatter match, or undefined if absent.
  */
-function frontmatter(markdown: string): RegExpExecArray | undefined {
-  if (!markdown.startsWith("---")) return undefined;
-  const match = FRONTMATTER_PATTERN.exec(markdown);
+function frontmatter(md: string): RegExpExecArray | undefined {
+  if (!md.startsWith("---")) return undefined;
+  const match = FRONTMATTER_PATTERN.exec(md);
   return match?.index === 0 ? match : undefined;
 }
 
@@ -38,23 +38,23 @@ export interface ObsidianLink {
 
 /**
  * Reads string aliases from Markdown frontmatter.
- * @param markdown The Markdown document content.
+ * @param md The Markdown document content.
  * @returns The aliases declared in frontmatter.
  * @environment Needs review. Observed imports: `yaml`.
  */
-export function obsidianAliases(markdown: string): string[] {
-  const match = frontmatter(markdown);
+export function obsidianAliases(md: string): string[] {
+  const match = frontmatter(md);
   if (!match) return [];
-  const properties: unknown = YAML.parse(match[1]);
+  const props: unknown = YAML.parse(match[1]);
   if (
-    !properties ||
-    typeof properties !== "object" ||
-    !("aliases" in properties)
+    !props ||
+    typeof props !== "object" ||
+    !("aliases" in props)
   )
     return [];
-  const aliases = Array.isArray(properties.aliases)
-    ? properties.aliases
-    : [properties.aliases];
+  const aliases = Array.isArray(props.aliases)
+    ? props.aliases
+    : [props.aliases];
   return aliases.filter((alias): alias is string => typeof alias === "string");
 }
 
@@ -69,14 +69,14 @@ function normalizedHeading(value: string): string {
 
 /**
  * Finds heading and block targets outside Markdown examples and frontmatter.
- * @param markdown The Markdown document content.
+ * @param md The Markdown document content.
  * @returns The available Obsidian targets.
  * @environment Needs review. Observed imports: `./templateSections`.
  */
-export function obsidianTargets(markdown: string): ObsidianTarget[] {
-  const header = frontmatter(markdown)?.[0] ?? "";
+export function obsidianTargets(md: string): ObsidianTarget[] {
+  const header = frontmatter(md)?.[0] ?? "";
   const withoutFrontmatter =
-    header.replace(/[^\r\n]/g, " ") + markdown.slice(header.length);
+    header.replace(/[^\r\n]/g, " ") + md.slice(header.length);
   const headings = parseTemplateSections(withoutFrontmatter, true)
     .slice(1)
     .map((section) => ({
@@ -85,7 +85,7 @@ export function obsidianTargets(markdown: string): ObsidianTarget[] {
     }));
   if (!withoutFrontmatter.includes("^")) return headings;
   const blocks = [
-    ...maskMarkdownExamples(withoutFrontmatter).matchAll(
+    ...maskMDExamples(withoutFrontmatter).matchAll(
       /(?:^|[ \t])\^([A-Za-z0-9-]+)[ \t]*(?=\r?$)/gm,
     ),
   ].map((match) => ({ kind: "block" as const, parts: [match[1]] }));
@@ -115,10 +115,10 @@ export function matchingTargets(
       target.kind === "heading" &&
       parts.length <= target.parts.length &&
       parts.every(
-        (part, index) =>
+        (part, i) =>
           part ===
           normalizedHeading(
-            target.parts[target.parts.length - parts.length + index],
+            target.parts[target.parts.length - parts.length + i],
           ),
       ),
   );
@@ -126,16 +126,16 @@ export function matchingTargets(
 
 /**
  * Finds Markdown and wiki links containing anchors.
- * @param markdown The Markdown document content.
+ * @param md The Markdown document content.
  * @returns The links and their anchor offsets, ordered by position.
  * @environment Needs review. Observed imports: `./templateSections`.
  */
-export function obsidianLinks(markdown: string): ObsidianLink[] {
-  if (!markdown.includes("#") || !markdown.includes("[")) return [];
-  const frontmatterEnd = frontmatter(markdown)?.[0].length ?? 0;
-  const visible = maskMarkdownExamples(markdown);
-  const masked = maskObsidianComments(markdown, true);
-  const events = markdownEvents(masked);
+export function obsidianLinks(md: string): ObsidianLink[] {
+  if (!md.includes("#") || !md.includes("[")) return [];
+  const frontmatterEnd = frontmatter(md)?.[0].length ?? 0;
+  const visible = maskMDExamples(md);
+  const masked = maskObsidianComments(md, true);
+  const events = mdEvents(masked);
   const excluded = events
     .filter(
       ([event, token]) =>
@@ -143,11 +143,11 @@ export function obsidianLinks(markdown: string): ObsidianLink[] {
         (token.type === "resource" || token.type === "definition"),
     )
     .map(([, token]) => [token.start.offset, token.end.offset] as const);
-  const visibleLinks = maskMarkdownRanges(visible, excluded);
+  const visibleLinks = maskMDRanges(visible, excluded);
 
   const links: ObsidianLink[] = [];
   for (const match of visibleLinks.matchAll(/\[\[([^\]\r\n]+)\]\]/g)) {
-    const text = markdown.slice(
+    const text = md.slice(
       match.index + 2,
       match.index + match[0].length - 2,
     );
@@ -178,7 +178,7 @@ export function obsidianLinks(markdown: string): ObsidianLink[] {
         token.type !== "definitionDestinationString")
     )
       continue;
-    const raw = markdown.slice(token.start.offset, token.end.offset);
+    const raw = md.slice(token.start.offset, token.end.offset);
     const hash = raw.indexOf("#");
     if (hash === -1 || hash === raw.length - 1) continue;
     let destination: string;
@@ -264,16 +264,16 @@ export function linkTargetsDoc(
 
 /**
  * Replaces selected link anchors while preserving their surrounding Markdown.
- * @param markdown The Markdown document content.
+ * @param md The Markdown document content.
  * @param replacements The links and replacement targets.
  * @returns The Markdown with updated anchors.
  * @environment
  */
 export function replaceObsidianLinks(
-  markdown: string,
+  md: string,
   replacements: Array<{ link: ObsidianLink; target: ObsidianTarget }>,
 ): string {
-  let result = markdown;
+  let result = md;
   for (const { link, target } of [...replacements].sort(
     (a, b) => b.link.start - a.link.start,
   )) {
@@ -281,7 +281,7 @@ export function replaceObsidianLinks(
       target.kind === "block" ? `^${target.parts[0]}` : target.parts.join("#");
     const replacement = link.wiki
       ? anchor
-      : target.kind === "block" && markdown[link.start] === "^"
+      : target.kind === "block" && md[link.start] === "^"
         ? `^${encodeURIComponent(target.parts[0])}`
         : anchor.split("#").map(encodeURIComponent).join("#");
     result = result.slice(0, link.start) + replacement + result.slice(link.end);

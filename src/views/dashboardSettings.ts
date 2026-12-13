@@ -22,9 +22,9 @@ import {
 } from "./settingSchema";
 import type { ConfigurationGroup } from "./settingSchema";
 
-const markdownPreviewSetting = "workspaceMarkdownPreview";
-const markdownPattern = "*.md";
-const markdownPreviewEditor = "vscode.markdown.preview.editor";
+const mdPreviewSetting = "workspaceMarkdownPreview";
+const mdPattern = "*.md";
+const mdPreviewEditor = "vscode.markdown.preview.editor";
 
 /**
  * Detects the frameworks used in the root directories of the active workspace.
@@ -124,7 +124,7 @@ export function getSettingsState(
         title: "Editor Settings",
         settings: [
           {
-            key: markdownPreviewSetting,
+            key: mdPreviewSetting,
             label: "Open Markdown as preview",
             type: "boolean",
             description:
@@ -133,7 +133,7 @@ export function getSettingsState(
               ? vscode.workspace
                   .getConfiguration("workbench")
                   .inspect<Record<string, string>>("editorAssociations")
-                  ?.workspaceValue?.[markdownPattern] === markdownPreviewEditor
+                  ?.workspaceValue?.[mdPattern] === mdPreviewEditor
               : false,
           },
         ],
@@ -200,7 +200,7 @@ export async function saveConfigSetting(
   key: string,
   value: unknown,
 ): Promise<void> {
-  if (key === markdownPreviewSetting) {
+  if (key === mdPreviewSetting) {
     if (typeof value !== "boolean") {
       throw new Error(`Invalid value for setting "${key}".`);
     }
@@ -212,15 +212,15 @@ export async function saveConfigSetting(
       throw new Error("Workspace editor associations must be an object.");
     }
     const associations = { ...current };
-    const existing = associations[markdownPattern];
-    if (value && existing !== undefined && existing !== markdownPreviewEditor) {
+    const existing = associations[mdPattern];
+    if (value && existing !== undefined && existing !== mdPreviewEditor) {
       throw new Error(
         "The workspace already has a Markdown editor association. Remove it in VS Code settings before enabling this option.",
       );
     }
-    if (value) associations[markdownPattern] = markdownPreviewEditor;
-    else if (existing === markdownPreviewEditor) {
-      delete associations[markdownPattern];
+    if (value) associations[mdPattern] = mdPreviewEditor;
+    else if (existing === mdPreviewEditor) {
+      delete associations[mdPattern];
     } else return;
     await configuration.update(
       "editorAssociations",
@@ -269,7 +269,7 @@ export async function saveConfigSetting(
  * Prompts for a workspace directory and saves it to a directory setting.
  * @param groups The known configuration groups.
  * @param key The directory setting key.
- * @param index The source root index to replace, if editing an existing entry.
+ * @param i The source root index to replace, if editing an existing entry.
  * @param expectedRoot The expected existing value at the selected index.
  * @returns Whether selection was cancelled or the directory was already present.
  * @environment Needs review. Observed imports: `../config`, `vscode`, `../fileSync/paths`.
@@ -277,13 +277,13 @@ export async function saveConfigSetting(
 export async function browseSettingDirectory(
   groups: ConfigurationGroup[],
   key: string,
-  index?: number,
+  i?: number,
   expectedRoot?: string,
 ): Promise<{ cancelled?: boolean; alreadyAdded?: boolean }> {
   if (!["docRoot", "templateRoot", "sourceRoots"].includes(key)) {
     throw new Error(`Setting "${key}" is not a directory setting.`);
   }
-  if (index !== undefined && key !== "sourceRoots") {
+  if (i !== undefined && key !== "sourceRoots") {
     throw new Error("Only source directory entries can be edited.");
   }
 
@@ -297,12 +297,12 @@ export async function browseSettingDirectory(
     canSelectMany: false,
     defaultUri: folder.uri,
     openLabel:
-      key === "sourceRoots" && index === undefined
+      key === "sourceRoots" && i === undefined
         ? "Add Directory"
         : "Select Directory",
     title:
       key === "sourceRoots"
-        ? index === undefined
+        ? i === undefined
           ? "Add Source Directory"
           : "Change Source Directory"
         : "Select Directory",
@@ -325,23 +325,23 @@ export async function browseSettingDirectory(
     );
     const currentRoots = settings.get<string[]>("sourceRoots", []);
     const updatedRoots = [...currentRoots];
-    if (index !== undefined) {
+    if (i !== undefined) {
       if (
-        index < 0 ||
-        index >= currentRoots.length ||
-        currentRoots[index] !== expectedRoot
+        i < 0 ||
+        i >= currentRoots.length ||
+        currentRoots[i] !== expectedRoot
       ) {
         throw new Error("The source directory list changed. Please try again.");
       }
-      if (currentRoots[index] === relativePath) return {};
+      if (currentRoots[i] === relativePath) return {};
       if (
         currentRoots.some(
-          (root, rootIndex) => rootIndex !== index && root === relativePath,
+          (root, rootIndex) => rootIndex !== i && root === relativePath,
         )
       ) {
         return { alreadyAdded: true };
       }
-      updatedRoots[index] = relativePath;
+      updatedRoots[i] = relativePath;
     } else {
       if (currentRoots.includes(relativePath)) return { alreadyAdded: true };
       updatedRoots.push(relativePath);

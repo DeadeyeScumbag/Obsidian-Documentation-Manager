@@ -63,13 +63,13 @@ vi.mock("../src/fileSync/markdown", () => ({
 
 import { handleFile, updateFile } from "../src/fileSync/fileSystem/crud";
 import {
-  removeFunctionBugDependencies,
-  setFunctionBugDependencies,
-  setFunctionBugState,
+  removeFuncBugDependencies,
+  setFuncBugDependencies,
+  setFuncBugState,
 } from "../src/fileSync/fileParsing/functionBugDependencies";
 
 beforeEach(() => {
-  removeFunctionBugDependencies(["src/example.ts", "src/caller.ts"]);
+  removeFuncBugDependencies(["src/example.ts", "src/caller.ts"]);
   mocks.hashes.clear();
   mocks.updateDocumentation.mockReset();
   mocks.writeFile.mockReset().mockResolvedValue(undefined);
@@ -102,7 +102,7 @@ it("keeps a cancelled document eligible for a later sync", async () => {
 });
 
 it("refreshes affected callers when a source changes", async () => {
-  setFunctionBugDependencies("src/caller.ts", ["src/example.ts"]);
+  setFuncBugDependencies("src/caller.ts", ["src/example.ts"]);
   mocks.updateDocumentation.mockResolvedValue(true);
   try {
     await handleFile("src/example.ts", false);
@@ -110,12 +110,12 @@ it("refreshes affected callers when a source changes", async () => {
       "src/example.ts", "src/caller.ts",
     ]);
   } finally {
-    removeFunctionBugDependencies(["src/caller.ts"]);
+    removeFuncBugDependencies(["src/caller.ts"]);
   }
 });
 
 it("defers a caller refresh to its already queued event", async () => {
-  setFunctionBugDependencies("src/caller.ts", ["src/example.ts"]);
+  setFuncBugDependencies("src/caller.ts", ["src/example.ts"]);
   mocks.updateDocumentation.mockResolvedValue(true);
   mocks.forcePendingFileEvent.mockReturnValue(true);
   try {
@@ -123,13 +123,13 @@ it("defers a caller refresh to its already queued event", async () => {
     expect(mocks.forcePendingFileEvent).toHaveBeenCalledWith("src/caller.ts");
     expect(mocks.updateDocumentation).toHaveBeenCalledTimes(1);
   } finally {
-    removeFunctionBugDependencies(["src/caller.ts"]);
+    removeFuncBugDependencies(["src/caller.ts"]);
   }
 });
 
 it("does not refresh callers when a forced sync leaves bug state unchanged", async () => {
-  setFunctionBugDependencies("src/caller.ts", ["src/example.ts"]);
-  setFunctionBugState("src/example.ts", "same state");
+  setFuncBugDependencies("src/caller.ts", ["src/example.ts"]);
+  setFuncBugState("src/example.ts", "same state");
   mocks.updateDocumentation.mockResolvedValue(true);
   await handleFile("src/example.ts", false, true);
   expect(mocks.updateDocumentation.mock.calls.map(([file]) => file)).toEqual(["src/example.ts"]);
@@ -137,10 +137,10 @@ it("does not refresh callers when a forced sync leaves bug state unchanged", asy
 });
 
 it("refreshes callers when a successful sync changes bug state", async () => {
-  setFunctionBugDependencies("src/caller.ts", ["src/example.ts"]);
-  setFunctionBugState("src/example.ts", "old state");
+  setFuncBugDependencies("src/caller.ts", ["src/example.ts"]);
+  setFuncBugState("src/example.ts", "old state");
   mocks.updateDocumentation.mockImplementation(async (file: string) => {
-    if (file === "src/example.ts") setFunctionBugState(file, "new state");
+    if (file === "src/example.ts") setFuncBugState(file, "new state");
     return true;
   });
   await handleFile("src/example.ts", false, true);
@@ -150,11 +150,11 @@ it("refreshes callers when a successful sync changes bug state", async () => {
 });
 
 it("retries caller refresh after a failure even if the source was already updated", async () => {
-  setFunctionBugDependencies("src/caller.ts", ["src/example.ts"]);
-  setFunctionBugState("src/example.ts", "old state");
+  setFuncBugDependencies("src/caller.ts", ["src/example.ts"]);
+  setFuncBugState("src/example.ts", "old state");
   let failed = false;
   mocks.updateDocumentation.mockImplementation(async (file: string) => {
-    if (file === "src/example.ts") setFunctionBugState(file, "new state");
+    if (file === "src/example.ts") setFuncBugState(file, "new state");
     else if (!failed) { failed = true; throw new Error("Caller failed"); }
     return true;
   });

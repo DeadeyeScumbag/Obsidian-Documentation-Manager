@@ -1,12 +1,12 @@
 import * as vscode from "vscode";
 import { syncFileDoc } from "../commands/docSync";
 import {
-  isUntypedDocPropertyValue,
-  validateDocPropertyDefinition,
+  isUntypedDocPropValue,
+  validateDocPropDefinition,
 } from "../config/docProperties";
 import type {
-  DocPropertyDefinition,
-  DocPropertyValue,
+  DocPropDefinition,
+  DocPropValue,
 } from "../config/docProperties";
 import { isInsideRoot } from "../fileSync/paths";
 import { isRecord } from "../isRecord";
@@ -210,7 +210,7 @@ export function handleDashboardDocMessage(
     "name" in message &&
     typeof message.name === "string" &&
     "field" in message &&
-    isDocPropertyDefinition(message.name, message.field) &&
+    isDocPropDefinition(message.name, message.field) &&
     "requestId" in message &&
     typeof message.requestId === "number" &&
     Number.isInteger(message.requestId)
@@ -273,7 +273,7 @@ export function handleDashboardDocMessage(
   if (
     message.type !== "saveProperties" ||
     !("values" in message) ||
-    !isPropertyValues(message.values) ||
+    !isPropValues(message.values) ||
     !("revision" in message) ||
     typeof message.revision !== "number" ||
     !Number.isInteger(message.revision)
@@ -307,11 +307,11 @@ export function handleDashboardDocMessage(
  * @param value The value to inspect.
  * @returns Whether all entries have supported value shapes.
  */
-function isPropertyValues(
+function isPropValues(
   value: unknown,
-): value is Record<string, DocPropertyValue> {
+): value is Record<string, DocPropValue> {
   return (
-    isRecord(value) && Object.values(value).every(isUntypedDocPropertyValue)
+    isRecord(value) && Object.values(value).every(isUntypedDocPropValue)
   );
 }
 
@@ -321,11 +321,11 @@ function isPropertyValues(
  * @param value The candidate definition.
  * @returns Whether the definition is valid.
  */
-function isDocPropertyDefinition(
+function isDocPropDefinition(
   name: string,
   value: unknown,
-): value is DocPropertyDefinition {
+): value is DocPropDefinition {
   return (
-    isRecord(value) && validateDocPropertyDefinition(name, value) === undefined
+    isRecord(value) && validateDocPropDefinition(name, value) === undefined
   );
 }

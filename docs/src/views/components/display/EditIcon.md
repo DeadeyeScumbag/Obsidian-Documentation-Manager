@@ -8,7 +8,6 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[DocPropsEditor](src/views/components/forms/DocPropsEditor.md)"
   - "[SettingEditor](src/views/components/forms/SettingEditor.md)"
   - "[TableHeaderCellEditor](src/views/components/forms/TableHeaderCellEditor.md)"
   - "[TextListEditor](src/views/components/forms/TextListEditor.md)"

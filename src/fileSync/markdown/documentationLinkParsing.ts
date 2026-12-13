@@ -1,6 +1,6 @@
-import MarkdownIt from "markdown-it";
+import MDIt from "markdown-it";
 import type { LinkFindingTarget } from "./documentationHealth";
-import { markdownEvents, maskMarkdownExamples } from "./templateSections";
+import { mdEvents, maskMDExamples } from "./templateSections";
 
 export interface ParsedDocumentationLink {
   kind: "markdown" | "wiki";
@@ -13,19 +13,19 @@ export interface ParsedDocumentationLink {
   sourceRange?: { start: number; end: number };
 }
 
-const markdown = new MarkdownIt();
+const md = new MDIt();
 
 /**
  * Extracts local Markdown and wiki links for a documentation audit.
  * @param content The Markdown content.
  * @returns The parsed local links.
  */
-function parseMarkdownLinks(
+function parseMDLinks(
   content: string,
   environment: Record<string, unknown> = {},
 ): ParsedDocumentationLink[] {
   const links: ParsedDocumentationLink[] = [];
-  for (const token of markdown.parse(content, environment)) {
+  for (const token of md.parse(content, environment)) {
     if (token.type !== "inline" || !token.children) continue;
     for (const child of token.children) {
       if (child.type !== "link_open") continue;
@@ -49,15 +49,15 @@ function parseMarkdownLinks(
 }
 
 /**
- *
- * @param content
- * @returns
+ * Parses local Markdown and wiki links from the given content.
+ * @param content The Markdown content to parse.
+ * @returns An array of parsed local documentation links.
  * @environment Needs review. Observed imports: `./templateSections`.
  */
 export function parseDocLinks(content: string): ParsedDocumentationLink[] {
-  const links = parseMarkdownLinks(content);
+  const links = parseMDLinks(content);
   if (!content.includes("[[")) return links;
-  const visible = maskMarkdownExamples(stripFrontmatter(content));
+  const visible = maskMDExamples(stripFrontmatter(content));
   let wikiOccurrence = 0;
   let line = 0;
   let newline = visible.indexOf("\n");
@@ -104,15 +104,15 @@ export function resolveDocLinkRange(
     throw new Error("The link changed. Refresh the health report.");
   if (selected.sourceRange) return selected.sourceRange;
 
-  const events = markdownEvents(content);
+  const events = mdEvents(content);
   const environment: Record<string, unknown> = {};
-  markdown.parse(content, environment);
+  md.parse(content, environment);
   const candidates = events
     .filter(([event, token]) => event === "enter" && token.type === "link")
     .flatMap(([, token]) => {
       const start = token.start.offset;
       const end = token.end.offset;
-      const parsed = parseMarkdownLinks(content.slice(start, end), environment);
+      const parsed = parseMDLinks(content.slice(start, end), environment);
       return parsed.length === 1
         ? [{ start, end, destination: parsed[0].rawTarget }]
         : [];
@@ -120,14 +120,14 @@ export function resolveDocLinkRange(
   if (
     candidates.length !== links.length ||
     candidates.some(
-      (candidate, index) => candidate.destination !== links[index].rawTarget,
+      (candidate, i) => candidate.destination !== links[i].rawTarget,
     )
   )
     throw new Error(
       "The link location is ambiguous. Open the file to edit it.",
     );
   const candidate = candidates[target.occurrence];
-  const standalone = parseMarkdownLinks(
+  const standalone = parseMDLinks(
     content.slice(candidate.start, candidate.end),
   );
   return {

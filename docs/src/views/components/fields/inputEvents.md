@@ -9,7 +9,6 @@ Author:
   - deadman
 whereUsed:
   - "[propsEditor](src/commands/propsEditor.md)"
-  - "[DocPropsEditor](src/views/components/forms/DocPropsEditor.md)"
   - "[PropertiesForm](src/views/components/forms/PropertiesForm.md)"
   - "[SettingEditor](src/views/components/forms/SettingEditor.md)"
 ---

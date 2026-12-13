@@ -1,7 +1,7 @@
 import type { WatcherConfig } from "./config";
 import { getAbsPath } from "../fileSync/paths/mutations";
-import { BUILT_IN_DOC_PROPERTIES } from "./docProperties";
-import type { DocPropertyDefinition, DocPropertyValue } from "./docProperties";
+import { BUILT_IN_DOC_PROPS } from "./docProperties";
+import type { DocPropDefinition, DocPropValue } from "./docProperties";
 
 /**
  * Holds the active workspace configuration snapshot used by one VS Code session.
@@ -11,18 +11,18 @@ export class WorkspaceRuntime {
   private availableComponentKinds = new Set<string>();
 
   /**
-   *
-   * @param config
-   * @environment
+   * Updates the workspace configuration with the given watcher config.
+   * @param config The watcher configuration to apply.
+   * @environment Needs review. Observed imports: `../fileSync/paths/mutations`.
    */
   update(config: WatcherConfig): void {
     this.config = config;
   }
 
   /**
-   *
-   * @param componentKinds
-   * @environment
+   * Sets the available component kinds in the workspace runtime.
+   * @param componentKinds An array of component kind strings to set.
+   * @environment Needs review. Observed imports: none.
    */
   setComponentKinds(componentKinds: string[]): void {
     this.availableComponentKinds = new Set(componentKinds);
@@ -74,15 +74,15 @@ export class WorkspaceRuntime {
     return [...this.availableComponentKinds];
   }
 
-  get docPropertyDefinitions(): Record<string, DocPropertyDefinition> {
+  get docPropDefinitions(): Record<string, DocPropDefinition> {
     return this.configuration.docProps;
   }
 
-  get customDocProps(): Record<string, DocPropertyValue> {
+  get customDocProps(): Record<string, DocPropValue> {
     return Object.fromEntries(
       Object.entries(this.configuration.docProps)
         .filter(
-          ([key]) => !BUILT_IN_DOC_PROPERTIES.some((name) => name === key),
+          ([key]) => !BUILT_IN_DOC_PROPS.some((name) => name === key),
         )
         .map(([key, field]) => [key, field.default]),
     );

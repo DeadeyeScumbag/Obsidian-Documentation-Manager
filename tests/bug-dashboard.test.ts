@@ -212,7 +212,7 @@ it("keeps bug locations accurate when functions and documentation are in differe
     "run() {}",
     "}",
   ].join("\r\n");
-  const markdown = [
+  const md = [
     "<!-- bug location document -->",
     "# Example.run", "---", "method",
     "# named", "---", "named",
@@ -220,7 +220,7 @@ it("keeps bug locations accurate when functions and documentation are in differe
   ].join("\r\n");
   mocks.sources = [source];
   mocks.files.set(source, sourceText);
-  mocks.files.set(document, markdown);
+  mocks.files.set(document, md);
 
   const split = String.prototype.split;
   let splitCharacters = 0;
@@ -242,7 +242,7 @@ it("keeps bug locations accurate when functions and documentation are in differe
   } finally {
     splitSpy.mockRestore();
   }
-  expect(splitCharacters).toBeLessThan(sourceText.length + markdown.length);
+  expect(splitCharacters).toBeLessThan(sourceText.length + md.length);
   const lineOf = (text: string, value: string) =>
     text.slice(0, text.indexOf(value)).split("\n").length - 1;
   for (const [title, sourceMarker, heading] of [
@@ -254,7 +254,7 @@ it("keeps bug locations accurate when functions and documentation are in differe
     expect(report.bugs.find((bug) => bug.title === title)?.locations[0]).toMatchObject({
       sourceLine: lineOf(sourceText, sourceMarker),
       documentationPath: document,
-      documentationLine: lineOf(markdown, heading),
+      documentationLine: lineOf(md, heading),
     });
   }
 });
@@ -320,7 +320,7 @@ it("reuses unchanged source and documentation reads and invalidates matching fil
 
 it("checks only invalidated sources and reconciles missed changes at the interval", async () => {
   const now = vi.spyOn(Date, "now").mockReturnValue(1000);
-  const files = Array.from({ length: 64 }, (_, index) => `/workspace/src/${index}.ts`);
+  const files = Array.from({ length: 64 }, (_, i) => `/workspace/src/${i}.ts`);
   mocks.sources = files;
   for (const file of files) mocks.files.set(file, "export const value = 1;");
   const cache = new BugDashboardCache(storage, () => 30_000);

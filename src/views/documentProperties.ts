@@ -4,7 +4,7 @@ import YAML from "yaml";
 import {
   COMPONENT_KINDS,
   CUSTOM_DOC_PROPS,
-  DOC_PROPERTY_DEFINITIONS,
+  DOC_PROP_DEFINITIONS,
   FRONT_MATTER_REGEX,
   docRoot,
   projectRoot,
@@ -13,17 +13,17 @@ import {
 import { workspaceRuntime } from "../config/workspaceRuntime";
 import { getFrameworkManifestPaths } from "../config/frameworks";
 import {
-  getDocPropertyOptions,
-  HIDDEN_DOC_PROPERTIES,
-  isDocPropertyValue,
-  isReservedDocPropertyName,
-  isUntypedDocPropertyValue,
-  validateDocPropertyDefinition,
+  getDocPropOptions,
+  HIDDEN_DOC_PROPS,
+  isDocPropValue,
+  isReservedDocPropName,
+  isUntypedDocPropValue,
+  validateDocPropDefinition,
 } from "../config/docProperties";
 import type {
-  DocPropertyDefinition,
-  DocPropertyScalar,
-  DocPropertyValue,
+  DocPropDefinition,
+  DocPropScalar,
+  DocPropValue,
 } from "../config/docProperties";
 import {
   countCompletionStats,
@@ -63,12 +63,12 @@ import {
 import { matchesDocPair } from "./documentPair";
 import type { PanelState } from "./documentationPanel";
 import {
-  readDocPropertyDefinitions,
-  removeDocPropertyDefinition,
-  writeDocPropertyDefinition,
+  readDocPropDefinitions,
+  removeDocPropDefinition,
+  writeDocPropDefinition,
 } from "./documentPropertyMetadata";
 
-const READ_ONLY_PROPERTIES = new Set(["Author"]);
+const READ_ONLY_PROPS = new Set(["Author"]);
 
 const getProjectRoot = () =>
   workspaceRuntime.isReady ? workspaceRuntime.projectRoot : projectRoot;
@@ -76,10 +76,10 @@ const getDocRoot = () =>
   workspaceRuntime.isReady ? workspaceRuntime.docRoot : docRoot;
 const getSrcRoots = () =>
   workspaceRuntime.isReady ? workspaceRuntime.srcRoots : srcRoots;
-const getDocPropertyDefinitions = () =>
+const getDocPropDefinitions = () =>
   workspaceRuntime.isReady
-    ? workspaceRuntime.docPropertyDefinitions
-    : DOC_PROPERTY_DEFINITIONS;
+    ? workspaceRuntime.docPropDefinitions
+    : DOC_PROP_DEFINITIONS;
 const getCustomDocProps = () =>
   workspaceRuntime.isReady ? workspaceRuntime.customDocProps : CUSTOM_DOC_PROPS;
 const getComponentKinds = () =>
@@ -89,16 +89,16 @@ const getComponentKinds = () =>
 
 type GetDocumentHealth = (
   sourcePath: string,
-  markdownPath: string,
-  markdown: string | undefined,
+  mdPath: string,
+  md: string | undefined,
 ) => Promise<DocumentationHealthReport>;
 
 /**
- *
- * @param state
- * @param storage
- * @param getHealthRevision
- * @returns
+ * Computes a fingerprint for the document properties based on the current state, file versions, and health revision.
+ * @param state The current panel state containing the properties file and properties.
+ * @param storage The VS Code memento storage for persisting state.
+ * @param getHealthRevision A function that returns the current health revision.
+ * @returns A promise that resolves to a string representing the fingerprint, or undefined if the properties file is not available.
  * @environment Needs review. Observed imports: `./documentActions`, `../fileSync/paths`, `../fileSync/markdown`, `../config/frameworks`, `node:fs/promises`, `../fileSync/errorHandling`.
  */
 export async function getPropertiesFingerprint(
@@ -109,9 +109,9 @@ export async function getPropertiesFingerprint(
   if (!state.propertiesFile) return undefined;
   const pair = await getDashboardDocPair();
   if (!pair) return undefined;
-  const { sourcePath, markdownPath } = pair;
+  const { sourcePath, markdownPath: mdPath } = pair;
   const component = state.properties?.find(
-    (property) => property.key === "componentType",
+    (prop) => prop.key === "componentType",
   )?.value;
   const sourceRoot = [...getSrcRoots()]
     .filter((root) => isInsideRoot(root, sourcePath))
@@ -125,7 +125,7 @@ export async function getPropertiesFingerprint(
       component === getDefaultComponentType(sourcePath))
       ? getFrameworkManifestPaths(getProjectRoot(), [sourceRoot])
       : [];
-  const files = [...new Set([sourcePath, markdownPath, ...manifests])];
+  const files = [...new Set([sourcePath, mdPath, ...manifests])];
   const versions = await Promise.all(
     files.map(async (filePath) => {
       try {
@@ -208,8 +208,8 @@ export async function getActivePropertiesState(
       "Open a watched source file or its paired Markdown document to view its properties.";
     return state;
   }
-  const { sourcePath, markdownPath } = pair;
-  state.propertiesFile = markdownPath;
+  const { sourcePath, markdownPath: mdPath } = pair;
+  state.propertiesFile = mdPath;
   state.documentName = getBaseName(sourcePath, getExt(sourcePath));
   const documentationRoot = getDocRootForSourceFile(sourcePath);
   if (documentationRoot) {
@@ -217,37 +217,37 @@ export async function getActivePropertiesState(
     state.documentationRootName = getBaseName(documentationRoot);
   }
   try {
-    const markdownPromise = fs
-      .readFile(markdownPath, "utf8")
+    const mdPromise = fs
+      .readFile(mdPath, "utf8")
       .catch((error: unknown) => {
         if (isMissingFileError(error)) return undefined;
         throw error;
       });
-    const [currentUser, markdown] = await Promise.all([
+    const [currentUser, md] = await Promise.all([
       getAccountName(),
-      markdownPromise,
+      mdPromise,
     ]);
     state.currentUser = currentUser;
     try {
       state.documentHealth = await getDocHealth?.(
         sourcePath,
-        markdownPath,
-        markdown,
+        mdPath,
+        md,
       );
     } catch (error) {
       console.error("Failed to audit documentation health:", error);
       state.documentHealthError = getErrorMessage(error);
     }
-    if (markdown === undefined) {
+    if (md === undefined) {
       state.propertiesError = "The paired Markdown document does not exist.";
       return state;
     }
-    state.completionStats = countCompletionStats(markdown);
-    state.completionTasks = getCompletionTasks(markdown);
+    state.completionStats = countCompletionStats(md);
+    state.completionTasks = getCompletionTasks(md);
     state.hasSyncedMarkdown = true;
     state.hasDocumentBackup =
-      !!storage && getDocBackup(storage, markdownPath) !== undefined;
-    const match = FRONT_MATTER_REGEX.exec(markdown);
+      !!storage && getDocBackup(storage, mdPath) !== undefined;
+    const match = FRONT_MATTER_REGEX.exec(md);
     if (!match) {
       state.propertiesError =
         "The paired Markdown file has no YAML frontmatter.";
@@ -260,14 +260,14 @@ export async function getActivePropertiesState(
       return state;
     }
 
-    const docDefinitions = readDocPropertyDefinitions(
-      markdown.slice(match[0].length),
+    const docDefinitions = readDocPropDefinitions(
+      md.slice(match[0].length),
     );
     for (const key of Object.keys(docDefinitions)) {
       if (
         hasCaseInsensitiveName(
           key,
-          getDocPropertyDefinitions(),
+          getDocPropDefinitions(),
           getCustomDocProps(),
         )
       ) {
@@ -295,7 +295,7 @@ export async function getActivePropertiesState(
         component === "general" ||
         component === getDefaultComponentType(sourcePath))
     ) {
-      const options = getPropertyOptions("componentType").filter(
+      const options = getPropOptions("componentType").filter(
         (option): option is string => typeof option === "string",
       );
       const suggestion = await inferComponentType(sourcePath, options);
@@ -332,11 +332,11 @@ export async function getActivePropertiesState(
       ),
     ];
     for (const [key, value] of orderedEntries) {
-      if (HIDDEN_DOC_PROPERTIES.has(key)) continue;
+      if (HIDDEN_DOC_PROPS.has(key)) continue;
       const field =
         docDefinitions[key] ??
-        (Object.hasOwn(getDocPropertyDefinitions(), key)
-          ? getDocPropertyDefinitions()[key]
+        (Object.hasOwn(getDocPropDefinitions(), key)
+          ? getDocPropDefinitions()[key]
           : undefined);
       const isConfiguredCustom =
         Object.hasOwn(customDefaults, key) ||
@@ -344,12 +344,12 @@ export async function getActivePropertiesState(
       const invalidCustomValue =
         isConfiguredCustom &&
         field &&
-        !isDocPropertyValue(field.type, value, field.validValues);
-      if (isUntypedDocPropertyValue(value) && !invalidCustomValue) {
+        !isDocPropValue(field.type, value, field.validValues);
+      if (isUntypedDocPropValue(value) && !invalidCustomValue) {
         state.properties.push({
           key,
           value,
-          options: getPropertyOptions(key, docDefinitions),
+          options: getPropOptions(key, docDefinitions),
           type: field?.type,
           ...(Object.hasOwn(docDefinitions, key)
             ? { documentOnly: true }
@@ -359,7 +359,7 @@ export async function getActivePropertiesState(
         state.properties.push({
           key,
           value: field?.default ?? customDefaults[key],
-          options: getPropertyOptions(key, docDefinitions),
+          options: getPropOptions(key, docDefinitions),
           type: field?.type,
           invalidValue: true,
           ...(Object.hasOwn(docDefinitions, key)
@@ -388,13 +388,13 @@ export async function getActivePropertiesState(
  * @param documentDefinitions Per-document property definitions.
  * @returns The document-specific or configured allowed values.
  */
-function getPropertyOptions(
+function getPropOptions(
   key: string,
-  documentDefinitions: Record<string, DocPropertyDefinition> = {},
-): DocPropertyScalar[] {
+  documentDefinitions: Record<string, DocPropDefinition> = {},
+): DocPropScalar[] {
   return (
     documentDefinitions[key]?.validValues ??
-    getDocPropertyOptions(key, getDocPropertyDefinitions(), getComponentKinds())
+    getDocPropOptions(key, getDocPropDefinitions(), getComponentKinds())
   );
 }
 
@@ -420,18 +420,18 @@ function hasCaseInsensitiveName(
  * Validates and saves properties in the active document pair.
  * @param targetPath The paired Markdown path.
  * @param values The property values to save.
- * @param newProperty An optional custom property definition to add.
- * @param newProperty.name The new property name.
- * @param newProperty.field The new property definition.
- * @param removedProperty An optional custom property name to remove.
+ * @param newProp An optional custom property definition to add.
+ * @param newProp.name The new property name.
+ * @param newProp.field The new property definition.
+ * @param removedProp An optional custom property name to remove.
  * @returns The previous component type if a component change is cancelled, otherwise undefined.
  * @environment Needs review. Observed imports: `./documentActions`, `../fileSync/paths`, `node:fs/promises`, `../fileSync/markdown/documentGuard`, `../config`, `yaml`, `../isRecord`, `./documentPropertyMetadata`, `../config/docProperties`, `../fileSync/markdown/blocks/yamlHeader`, `../fileSync/markdown`, `../fileSync/markdown/obsidianLinkUpdates`, `./documentPair`, `../fileSync/scheduling`, `../fileSync/fileSystem`.
  */
 export async function saveProperties(
   targetPath: string,
-  values: Record<string, DocPropertyValue>,
-  newProperty?: { name: string; field: DocPropertyDefinition },
-  removedProperty?: string,
+  values: Record<string, DocPropValue>,
+  newProp?: { name: string; field: DocPropDefinition },
+  removedProp?: string,
 ): Promise<string | undefined> {
   const pair = await getActiveDocPair();
   if (!pair || pair.markdownPath !== targetPath) {
@@ -446,9 +446,9 @@ export async function saveProperties(
     );
   }
 
-  const markdown = await fs.readFile(targetPath, "utf8");
-  const verifyDoc = guardDoc(targetPath, markdown);
-  const match = FRONT_MATTER_REGEX.exec(markdown);
+  const md = await fs.readFile(targetPath, "utf8");
+  const verifyDoc = guardDoc(targetPath, md);
+  const match = FRONT_MATTER_REGEX.exec(md);
   if (!match) throw new Error("The Markdown file has no YAML frontmatter.");
 
   const current: unknown = YAML.parse(match[1]);
@@ -457,14 +457,14 @@ export async function saveProperties(
   }
 
   const currentProps = current;
-  const documentDefinitions = readDocPropertyDefinitions(
-    markdown.slice(match[0].length),
+  const documentDefinitions = readDocPropDefinitions(
+    md.slice(match[0].length),
   );
   for (const key of Object.keys(documentDefinitions)) {
     if (
       hasCaseInsensitiveName(
         key,
-        getDocPropertyDefinitions(),
+        getDocPropDefinitions(),
         getCustomDocProps(),
       )
     ) {
@@ -474,24 +474,24 @@ export async function saveProperties(
     }
   }
   for (const [key, value] of Object.entries(values)) {
-    if (key === newProperty?.name) {
+    if (key === newProp?.name) {
       if (
         !key.trim() ||
         key !== key.trim() ||
-        isReservedDocPropertyName(key) ||
+        isReservedDocPropName(key) ||
         Object.hasOwn(Object.prototype, key) ||
         hasCaseInsensitiveName(
           key,
           currentProps,
-          getDocPropertyDefinitions(),
+          getDocPropDefinitions(),
           getCustomDocProps(),
           documentDefinitions,
         ) ||
-        validateDocPropertyDefinition(key, newProperty.field) ||
-        !isDocPropertyValue(
-          newProperty.field.type,
+        validateDocPropDefinition(key, newProp.field) ||
+        !isDocPropValue(
+          newProp.field.type,
           value,
-          newProperty.field.validValues,
+          newProp.field.validValues,
         )
       ) {
         throw new Error(
@@ -500,11 +500,11 @@ export async function saveProperties(
       }
       continue;
     }
-    if (READ_ONLY_PROPERTIES.has(key)) {
+    if (READ_ONLY_PROPS.has(key)) {
       throw new Error(`Documentation property "${key}" is display-only.`);
     }
     if (
-      HIDDEN_DOC_PROPERTIES.has(key) ||
+      HIDDEN_DOC_PROPS.has(key) ||
       !(
         Object.hasOwn(currentProps, key) ||
         Object.hasOwn(getCustomDocProps(), key)
@@ -514,41 +514,41 @@ export async function saveProperties(
     }
     const field =
       documentDefinitions[key] ??
-      (Object.hasOwn(getDocPropertyDefinitions(), key)
-        ? getDocPropertyDefinitions()[key]
+      (Object.hasOwn(getDocPropDefinitions(), key)
+        ? getDocPropDefinitions()[key]
         : undefined);
     if (
       field &&
-      !isDocPropertyValue(
+      !isDocPropValue(
         field.type,
         value,
-        getPropertyOptions(key, documentDefinitions),
+        getPropOptions(key, documentDefinitions),
       )
     ) {
       throw new Error(`Invalid value for documentation property "${key}".`);
     }
     if (
       key === "componentType" &&
-      (typeof value !== "string" || !getPropertyOptions(key).includes(value))
+      (typeof value !== "string" || !getPropOptions(key).includes(value))
     ) {
       throw new Error("The selected component type has no matching template.");
     }
   }
 
-  const updatedProperties = { ...currentProps, ...values };
-  if (removedProperty !== undefined) {
-    if (!Object.hasOwn(documentDefinitions, removedProperty)) {
+  const updatedProps = { ...currentProps, ...values };
+  if (removedProp !== undefined) {
+    if (!Object.hasOwn(documentDefinitions, removedProp)) {
       throw new Error(
-        `Cannot remove documentation property "${removedProperty}": it is not a document-only property.`,
+        `Cannot remove documentation property "${removedProp}": it is not a document-only property.`,
       );
     }
-    delete updatedProperties[removedProperty];
+    delete updatedProps[removedProp];
   }
-  let updatedMarkdown =
-    `---\n${YAML.stringify(updatedProperties, YAML_HEADER_OPTIONS)}---` +
-    markdown.slice(match[0].length);
+  let updatedMD =
+    `---\n${YAML.stringify(updatedProps, YAML_HEADER_OPTIONS)}---` +
+    md.slice(match[0].length);
   let verifyTemplate: (() => Promise<void>) | undefined;
-  let recordDependencies: ((markdown: string) => void) | undefined;
+  let recordDependencies: ((md: string) => void) | undefined;
   let linkUpdates: ObsidianLinkUpdate | undefined;
   if (
     typeof values.componentType === "string" &&
@@ -566,40 +566,40 @@ export async function saveProperties(
     }
     linkUpdates = await prepareObsidianLinkUpdates(
       targetPath,
-      markdown,
+      md,
       updatedTemplate.markdown,
       { promptForReplacements: false },
     );
     if (!linkUpdates)
       throw new Error("Link update cancelled; no changes were saved.");
-    updatedMarkdown = linkUpdates.markdown;
+    updatedMD = linkUpdates.markdown;
     verifyTemplate = updatedTemplate.verifyTemplate;
     recordDependencies = updatedTemplate.recordDependencies;
   }
-  if (newProperty) {
-    const updatedMatch = FRONT_MATTER_REGEX.exec(updatedMarkdown);
+  if (newProp) {
+    const updatedMatch = FRONT_MATTER_REGEX.exec(updatedMD);
     if (!updatedMatch)
       throw new Error("The updated Markdown file has no YAML frontmatter.");
     const frontMatterEnd = updatedMatch.index + updatedMatch[0].length;
-    const updatedBody = updatedMarkdown.slice(frontMatterEnd);
-    updatedMarkdown =
-      updatedMarkdown.slice(0, frontMatterEnd) +
-      writeDocPropertyDefinition(
+    const updatedBody = updatedMD.slice(frontMatterEnd);
+    updatedMD =
+      updatedMD.slice(0, frontMatterEnd) +
+      writeDocPropDefinition(
         updatedBody,
-        newProperty.name,
-        newProperty.field,
+        newProp.name,
+        newProp.field,
       );
   }
-  if (removedProperty !== undefined) {
-    const updatedMatch = FRONT_MATTER_REGEX.exec(updatedMarkdown);
+  if (removedProp !== undefined) {
+    const updatedMatch = FRONT_MATTER_REGEX.exec(updatedMD);
     if (!updatedMatch)
       throw new Error("The updated Markdown file has no YAML frontmatter.");
     const frontMatterEnd = updatedMatch.index + updatedMatch[0].length;
-    updatedMarkdown =
-      updatedMarkdown.slice(0, frontMatterEnd) +
-      removeDocPropertyDefinition(
-        updatedMarkdown.slice(frontMatterEnd),
-        removedProperty,
+    updatedMD =
+      updatedMD.slice(0, frontMatterEnd) +
+      removeDocPropDefinition(
+        updatedMD.slice(frontMatterEnd),
+        removedProp,
       );
   }
 
@@ -628,9 +628,9 @@ export async function saveProperties(
     root,
     relativePath,
     ".md",
-    updatedMarkdown,
+    updatedMD,
     verifyBeforeWrite,
   );
   await linkUpdates?.writeLinks();
-  recordDependencies?.(updatedMarkdown);
+  recordDependencies?.(updatedMD);
 }

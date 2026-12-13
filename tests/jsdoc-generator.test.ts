@@ -5,8 +5,8 @@ vi.mock("../src/config", () => ({}));
 vi.mock("../src/fileSync/paths", () => ({}));
 
 import { getMissingJsDocInsertions } from "../src/commands/jsDocGenerator";
-import { getFunctionDetails } from "../src/fileSync/tsParsing/functions";
-import { isFunctionDetailComplete } from "../src/fileSync/markdown/functionDetails";
+import { getFuncDetails } from "../src/fileSync/tsParsing/functions";
+import { isFuncDetailComplete } from "../src/fileSync/markdown/functionDetails";
 
 function applyInsertions(
   source: string,
@@ -210,9 +210,9 @@ export function local(window: { location: string }) {
 
     const project = new Project({ useInMemoryFileSystem: true });
     const fn = project.createSourceFile("example.ts", result).getFunctionOrThrow("run");
-    const environment = getFunctionDetails(fn).environment;
+    const environment = getFuncDetails(fn).environment;
     expect(environment).toContain("Observed imports:");
-    expect(isFunctionDetailComplete(environment)).toBe(false);
+    expect(isFuncDetailComplete(environment)).toBe(false);
   });
 
   it("preserves existing environment tags, including empty tags", () => {

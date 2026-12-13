@@ -247,13 +247,13 @@ describe("Obsidian link updates", () => {
   });
 
   it("reports links in YAML properties without modifying them", async () => {
-    const properties = '---\nreference: "[[docs/Target#Old]]"\n---\n';
-    mocks.files.set(other, properties);
+    const props = '---\nreference: "[[docs/Target#Old]]"\n---\n';
+    mocks.files.set(other, props);
     const plan = await prepareObsidianLinkUpdates(target, original, updated);
     if (!plan) throw new Error("Unexpected cancellation.");
     mocks.files.set(target, plan.markdown);
     await plan.writeLinks();
-    expect(mocks.files.get(other)).toBe(properties);
+    expect(mocks.files.get(other)).toBe(props);
     expect(mocks.showWarningMessage).toHaveBeenCalledWith(
       expect.stringContaining(`${other}: docs/Target#Old`),
     );

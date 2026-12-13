@@ -140,8 +140,8 @@ export function isValidSettingValue(
     case "object":
       if (!isRecord(value)) return false;
       return Object.entries(value).every(([key, item]) => {
-        const propertySchema = schema.properties?.[key];
-        if (propertySchema) return isValidSettingValue(propertySchema, item);
+        const propSchema = schema.properties?.[key];
+        if (propSchema) return isValidSettingValue(propSchema, item);
         if (schema.additionalProperties === false) return false;
         return (
           !isSettingSchema(schema.additionalProperties) ||

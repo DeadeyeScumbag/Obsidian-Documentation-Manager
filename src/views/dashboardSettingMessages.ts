@@ -61,12 +61,12 @@ export function handleDashboardSettingMessage(
     }
 
     const key = message.key;
-    const index = "index" in message ? message.index : undefined;
+    const i = "index" in message ? message.index : undefined;
     let expectedRoot: string | undefined;
-    if (index !== undefined) {
+    if (i !== undefined) {
       if (
-        typeof index !== "number" ||
-        !Number.isInteger(index) ||
+        typeof i !== "number" ||
+        !Number.isInteger(i) ||
         !("expectedRoot" in message) ||
         typeof message.expectedRoot !== "string"
       ) {
@@ -78,7 +78,7 @@ export function handleDashboardSettingMessage(
     }
     state.saveQueue = state.saveQueue
       .then(() =>
-        browseSettingDirectory(configurationGroups, key, index, expectedRoot),
+        browseSettingDirectory(configurationGroups, key, i, expectedRoot),
       )
       .then(async (result) => {
         await view.webview.postMessage({

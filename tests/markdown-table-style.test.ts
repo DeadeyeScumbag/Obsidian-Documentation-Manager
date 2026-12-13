@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest";
 import { Project } from "ts-morph";
-import MarkdownIt from "markdown-it";
+import MDIt from "markdown-it";
 
 vi.mock("../src/config", () => ({
   CELL_STYLE_LEFT: "",
@@ -37,7 +37,7 @@ import { mdHeader } from "../src/fileSync/markdown/blocks/header";
 import { PROPS_TABLE_HEADER } from "../src/config";
 import {
   getArguments,
-  getExportedFunctions,
+  getExportedFuncs,
 } from "../src/fileSync/tsParsing/functions";
 
 describe("table cell styles", () => {
@@ -56,17 +56,17 @@ describe("table cell styles", () => {
   });
 
   it("always renders the configured property table row as a header", () => {
-    const markdown = renderPropsSection({
+    const md = renderPropsSection({
       name: "example",
       table: { id: "propsTable", content: [{ id: "row", content: [] }] },
       returns: "void",
     });
-    expect(markdown).toContain("<th>Name</th>");
+    expect(md).toContain("<th>Name</th>");
     expect(PROPS_TABLE_HEADER.header).toBe(false);
   });
 
   it("names the arguments section by parameter shape and omits it without arguments", () => {
-    const markdown = [
+    const md = [
       {
         name: "first",
         arguments: [
@@ -86,14 +86,14 @@ describe("table cell styles", () => {
       .map(renderPropsSection)
       .join("\n");
 
-    expect(markdown).toContain("## Arguments");
-    expect(markdown).not.toContain("## Props");
-    expect(markdown.match(/^## Arguments$/gm)).toHaveLength(1);
-    expect(markdown).not.toContain("## Properties");
-    expect(markdown).toContain("<td>`value`</td>");
-    expect(markdown).toContain("### Returns: void");
+    expect(md).toContain("## Arguments");
+    expect(md).not.toContain("## Props");
+    expect(md.match(/^## Arguments$/gm)).toHaveLength(1);
+    expect(md).not.toContain("## Properties");
+    expect(md).toContain("<td>`value`</td>");
+    expect(md).toContain("### Returns: void");
 
-    const properties = renderPropsSection(
+    const props = renderPropsSection(
       metaToPropTable({
         name: "component",
         arguments: [
@@ -114,7 +114,7 @@ describe("table cell styles", () => {
         return: "void",
       }),
     );
-    expect(properties).toContain("## Properties");
+    expect(props).toContain("## Properties");
 
     const noArguments = renderPropsSection(
       metaToPropTable({ name: "second", arguments: [], return: "void" }),
@@ -124,7 +124,7 @@ describe("table cell styles", () => {
   });
 
   it("escapes generic return types in Markdown headings", () => {
-    const markdown = renderPropsSection(
+    const md = renderPropsSection(
       metaToPropTable({
         name: "load",
         arguments: [],
@@ -132,8 +132,8 @@ describe("table cell styles", () => {
       }),
     );
 
-    expect(markdown).toContain("### Returns: Promise&lt;string&gt;");
-    expect(markdown).not.toContain("### Returns: Promise<string>");
+    expect(md).toContain("### Returns: Promise&lt;string&gt;");
+    expect(md).not.toContain("### Returns: Promise<string>");
   });
 
   it("renders a top-level heading for each function instead of Documentation", () => {
@@ -151,19 +151,19 @@ describe("table cell styles", () => {
         description: "Second description.",
       },
     ].map(metaToPropTable);
-    const markdown = mdHeader(
+    const md = mdHeader(
       { fileName: "example.ts" },
       tables,
       "Shared notes",
     );
 
-    expect(markdown.match(/^# .+$/gm)).toEqual(["# first", "# second"]);
-    expect(markdown).toContain("# first\n---First description.");
-    expect(markdown).toContain("# second\n---Second description.");
-    expect(markdown).not.toMatch(/^### Description$/m);
-    expect(markdown).toContain("Shared notes");
-    expect(markdown).not.toContain("## Notes");
-    expect(markdown).not.toContain("id:notes");
+    expect(md.match(/^# .+$/gm)).toEqual(["# first", "# second"]);
+    expect(md).toContain("# first\n---First description.");
+    expect(md).toContain("# second\n---Second description.");
+    expect(md).not.toMatch(/^### Description$/m);
+    expect(md).toContain("Shared notes");
+    expect(md).not.toContain("## Notes");
+    expect(md).not.toContain("id:notes");
     expect(mdHeader({ fileName: "example.ts" }, [])).not.toContain(
       "# Documentation",
     );
@@ -174,14 +174,14 @@ describe("table cell styles", () => {
       { name: "first", arguments: [], return: "void", notes: ["First note."] },
       { name: "second", arguments: [], return: "void" },
     ].map(metaToPropTable);
-    const markdown = mdHeader({ fileName: "example.ts" }, tables, "Shared notes");
+    const md = mdHeader({ fileName: "example.ts" }, tables, "Shared notes");
     const separator = "\n---\n<br>\n<br>\n";
-    expect(markdown.split(separator)).toHaveLength(3);
-    expect(markdown.indexOf("First note.")).toBeLessThan(markdown.indexOf(separator));
-    expect(markdown.lastIndexOf(separator)).toBeLessThan(markdown.indexOf("Shared notes"));
+    expect(md.split(separator)).toHaveLength(3);
+    expect(md.indexOf("First note.")).toBeLessThan(md.indexOf(separator));
+    expect(md.lastIndexOf(separator)).toBeLessThan(md.indexOf("Shared notes"));
 
     const element = document.createElement("div");
-    element.innerHTML = new MarkdownIt({ html: true }).render(markdown);
+    element.innerHTML = new MDIt({ html: true }).render(md);
     expect(element.querySelector("hr + br + br + h1")?.textContent).toBe("second");
     expect(mdHeader({ fileName: "example.ts" }, [])).not.toContain(separator);
   });
@@ -200,8 +200,8 @@ describe("table cell styles", () => {
       export function Button(props: Props, count: number) {}
     `,
     );
-    const [{ name, node }] = getExportedFunctions(sourceFile);
-    const markdown = renderPropsSection(
+    const [{ name, node }] = getExportedFuncs(sourceFile);
+    const md = renderPropsSection(
       metaToPropTable({
         name,
         arguments: getArguments(node),
@@ -209,13 +209,13 @@ describe("table cell styles", () => {
       }),
     );
 
-    expect(markdown).toContain("## Properties\n");
-    expect(markdown).toContain("<td>`label`</td>");
-    expect(markdown).toContain("<td>The button label.</td>");
-    expect(markdown).toContain("<td>`disabled`</td>");
-    expect(markdown).toContain("<td>Whether the button is disabled.</td>");
-    expect(markdown).toContain("<td>`count`</td>");
-    expect(markdown).not.toContain("<td>`props`</td>");
+    expect(md).toContain("## Properties\n");
+    expect(md).toContain("<td>`label`</td>");
+    expect(md).toContain("<td>The button label.</td>");
+    expect(md).toContain("<td>`disabled`</td>");
+    expect(md).toContain("<td>Whether the button is disabled.</td>");
+    expect(md).toContain("<td>`count`</td>");
+    expect(md).not.toContain("<td>`props`</td>");
   });
 
   it("retains positional rows when no properties are declared locally", () => {
@@ -231,7 +231,7 @@ describe("table cell styles", () => {
       export function use(value: string, items: number[], options: External) {}
     `,
     );
-    const [{ node }] = getExportedFunctions(sourceFile);
+    const [{ node }] = getExportedFuncs(sourceFile);
 
     expect(getArguments(node).map((arg) => "name" in arg && arg.name)).toEqual([
       "value",

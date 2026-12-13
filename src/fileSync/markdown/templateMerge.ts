@@ -278,8 +278,8 @@ export async function mergeTemplateBody(
     const before = new Map<string, SectionNode[]>();
     const trailing: SectionNode[] = [];
     let nextKey: string | undefined;
-    for (let index = existingChildren.length - 1; index >= 0; index--) {
-      const child = existingChildren[index];
+    for (let i = existingChildren.length - 1; i >= 0; i--) {
+      const child = existingChildren[i];
       const childKey = nodeKey(child);
       if (templateKeys.has(childKey)) {
         nextKey = childKey;

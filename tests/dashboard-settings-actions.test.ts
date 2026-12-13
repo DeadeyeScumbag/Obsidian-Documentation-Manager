@@ -21,13 +21,13 @@ it("places function filtering first under Markdown Generation", () => {
       }>;
     };
   };
-  const markdownGeneration = manifest.contributes.configuration.find(
+  const mdGeneration = manifest.contributes.configuration.find(
     ({ title }) => title === "Markdown Generation",
   );
   const key = "source-doc-watcher.includeNonExportedFunctions";
 
-  expect(markdownGeneration?.properties[key]?.order).toBe(0);
-  expect(Object.keys(markdownGeneration?.properties ?? {})[0]).toBe(key);
+  expect(mdGeneration?.properties[key]?.order).toBe(0);
+  expect(Object.keys(mdGeneration?.properties ?? {})[0]).toBe(key);
 });
 
 it("reports tab changes and runs scheduler analysis from Settings", async () => {

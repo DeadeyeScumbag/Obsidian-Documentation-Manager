@@ -16,13 +16,13 @@ export interface ChangedSourceHealth {
 }
 
 /**
- *
- * @param previous
- * @param changes
- * @param scoreSum
- * @param sources
- * @param projectRoot
- * @returns
+ * Updates the project health report based on the changes in source health.
+ * @param previous The previous project health report.
+ * @param changes The list of changes in source health.
+ * @param scoreSum The current sum of scores for the project.
+ * @param sources The map of source file paths to their cached health information.
+ * @param projectRoot The root directory of the project.
+ * @returns The updated project health report and the new score sum, or `undefined` if the update could not be performed.
  * @environment Needs review. Observed imports: `node:path`, `../fileSync/paths/formatting`.
  */
 export function updateProjectHealthReport(
@@ -81,7 +81,7 @@ export function updateProjectHealthReport(
     }
     if (
       entry.previous.length !== file.findings.length ||
-      entry.previous.some((finding, index) => finding !== file.findings[index])
+      entry.previous.some((finding, i) => finding !== file.findings[i])
     )
       return undefined;
     if (entry.current.length) {
@@ -94,21 +94,21 @@ export function updateProjectHealthReport(
     }
     affected.delete(file.filePath);
   }
-  const sourcesByMarkdown = new Map<string, string | undefined>();
+  const sourcesByMD = new Map<string, string | undefined>();
   if (affected.size) {
     for (const [sourcePath, source] of sources) {
-      const markdownPath = path.resolve(source.markdownPath);
-      if (!affected.has(markdownPath)) continue;
-      if (sourcesByMarkdown.has(markdownPath))
-        sourcesByMarkdown.set(markdownPath, undefined);
-      else sourcesByMarkdown.set(markdownPath, sourcePath);
+      const mdPath = path.resolve(source.markdownPath);
+      if (!affected.has(mdPath)) continue;
+      if (sourcesByMD.has(mdPath))
+        sourcesByMD.set(mdPath, undefined);
+      else sourcesByMD.set(mdPath, sourcePath);
     }
   }
   let added = false;
   for (const [filePath, entry] of affected) {
     if (entry.previous.length) return undefined;
     if (!entry.current.length) continue;
-    const sourceFilePath = sourcesByMarkdown.get(filePath);
+    const sourceFilePath = sourcesByMD.get(filePath);
     files.push({
       filePath,
       ...(sourceFilePath ? { sourceFilePath } : {}),
@@ -121,8 +121,8 @@ export function updateProjectHealthReport(
   }
   if (added) {
     files.sort((a, b) => a.label.localeCompare(b.label));
-    for (let index = 1; index < files.length; index++) {
-      if (files[index - 1].label.localeCompare(files[index].label) === 0)
+    for (let i = 1; i < files.length; i++) {
+      if (files[i - 1].label.localeCompare(files[i].label) === 0)
         return undefined;
     }
   }
@@ -139,12 +139,12 @@ export function updateProjectHealthReport(
 }
 
 /**
- *
- * @param reports
- * @param linkAudit
- * @param sources
- * @param projectRoot
- * @returns
+ * Creates a project health report by summarizing the individual documentation health reports and link audit results.
+ * @param reports The list of individual documentation health reports.
+ * @param linkAudit The results of the documentation link audit.
+ * @param sources The map of source file paths to their cached health information.
+ * @param projectRoot The root directory of the project.
+ * @returns The aggregated project health report and the total score sum.
  * @environment Needs review. Observed imports: `../fileSync/markdown/documentationHealth`, `node:path`.
  */
 export function createProjectHealthReport(
@@ -169,15 +169,15 @@ export function createProjectHealthReport(
     ],
     projectRoot,
   );
-  const sourcesByMarkdown = new Map<string, string | undefined>();
+  const sourcesByMD = new Map<string, string | undefined>();
   for (const [sourcePath, source] of sources) {
-    const markdownPath = path.resolve(source.markdownPath);
-    if (sourcesByMarkdown.has(markdownPath))
-      sourcesByMarkdown.set(markdownPath, undefined);
-    else sourcesByMarkdown.set(markdownPath, sourcePath);
+    const mdPath = path.resolve(source.markdownPath);
+    if (sourcesByMD.has(mdPath))
+      sourcesByMD.set(mdPath, undefined);
+    else sourcesByMD.set(mdPath, sourcePath);
   }
   for (const file of report.files) {
-    const sourceFilePath = sourcesByMarkdown.get(file.filePath);
+    const sourceFilePath = sourcesByMD.get(file.filePath);
     if (sourceFilePath) file.sourceFilePath = sourceFilePath;
   }
   const scoreSum = reports.reduce((sum, source) => sum + source.score, 0);

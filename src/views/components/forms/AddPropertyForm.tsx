@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import type { DocPropertyDefinition } from "../../../config/docProperties";
-import { isReservedDocPropertyName } from "../../../config/docProperties";
+import type { DocPropDefinition } from "../../../config/docProperties";
+import { isReservedDocPropName } from "../../../config/docProperties";
 import { StatusMessage } from "../display/StatusMessage";
-import { DocPropertyCreationForm } from "./DocPropsEditor";
+import { DocPropCreationForm } from "./DocPropsEditor";
 
 /**
  * Renders an expandable form for adding a custom document property.
@@ -15,7 +15,7 @@ import { DocPropertyCreationForm } from "./DocPropsEditor";
  * @returns The add-property control and form.
  * @environment Needs review. Observed imports: `react`, `../../../config/docProperties`, `./DocPropsEditor`, `../display/StatusMessage`.
  */
-export function AddPropertyForm({
+export function AddPropForm({
   busy,
   error,
   existingNames,
@@ -26,7 +26,7 @@ export function AddPropertyForm({
   error: string;
   existingNames: string[];
   componentKinds: string[];
-  onAdd(name: string, field: DocPropertyDefinition): void;
+  onAdd(name: string, field: DocPropDefinition): void;
 }) {
   const [open, setOpen] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -48,7 +48,7 @@ export function AddPropertyForm({
   const validateName = (name: string) => {
     if (!name) return "Enter a property name.";
     if (
-      isReservedDocPropertyName(name) ||
+      isReservedDocPropName(name) ||
       Object.hasOwn(Object.prototype, name)
     ) {
       return `"${name}" is a reserved property name.`;
@@ -88,7 +88,7 @@ export function AddPropertyForm({
         inert={!open}
       >
         <div className="add-property-reveal-inner">
-          <DocPropertyCreationForm
+          <DocPropCreationForm
             key={formVersion}
             componentKinds={componentKinds}
             busy={busy}

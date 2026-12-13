@@ -54,10 +54,10 @@ import {
 } from "../indexing";
 import { metaToPropTable, updateDoc } from "../markdown";
 import {
-  getFunctionBugDependents,
-  getFunctionBugState,
-  setFunctionBugState,
-  removeFunctionBugDependencies,
+  getFuncBugDependents,
+  getFuncBugState,
+  setFuncBugState,
+  removeFuncBugDependencies,
 } from "../fileParsing/functionBugDependencies";
 import { SourceChangedError } from "./errors";
 
@@ -324,7 +324,7 @@ export async function tryHandleRename(
         isPathInSubtree(filePath, oldPath),
       )
     : [oldPath];
-  const affectedCallers = getFunctionBugDependents(oldPaths);
+  const affectedCallers = getFuncBugDependents(oldPaths);
 
   clearPendingDelete(oldPath);
 
@@ -337,7 +337,7 @@ export async function tryHandleRename(
   );
 
   if (wasRenamed !== false) {
-    removeFunctionBugDependencies(oldPaths);
+    removeFuncBugDependencies(oldPaths);
     remapKnownSubtree(oldPath, targetPath);
     const affectedDependencies = remapDirectImportsSubtree(oldPath, targetPath);
     if (stats.isDirectory()) markRenamedDir(targetPath);
@@ -364,7 +364,7 @@ export async function tryHandleRename(
 
     if (affectedCallers.length)
       for (const oldSource of oldPaths) refreshSourceAcrossProjects(oldSource);
-    await refreshFunctionBugCallers(
+    await refreshFuncBugCallers(
       affectedCallers.map((caller) =>
         isPathInSubtree(caller, oldPath)
           ? targetPath + caller.slice(oldPath.length)
@@ -376,9 +376,9 @@ export async function tryHandleRename(
 
   deleteKnownFile(oldPath);
   deleteKnownHash(oldPath);
-  removeFunctionBugDependencies([oldPath]);
+  removeFuncBugDependencies([oldPath]);
   if (affectedCallers.length) refreshSourceAcrossProjects(oldPath);
-  await refreshFunctionBugCallers(affectedCallers);
+  await refreshFuncBugCallers(affectedCallers);
   console.log("Old doc entry missing; creating new entry:", targetPath);
   return false;
 }
@@ -387,10 +387,10 @@ export async function tryHandleRename(
  * Synchronizes a changed source file and its dependent documentation.
  * @param targetPath The source path relative to the project root.
  * @param detectCopies Whether to check for another file with the same hash.
+ * @param force Whether to force handling the file even if its content hash matches the known hash.
+ * @param refreshCallers Whether to refresh the callers of the file after handling it.
  * @returns A promise that resolves after processing the file.
  * @environment Needs review. Observed imports: `../paths`, `../../config`, `../indexing`, `.`, `../tsParsing`, `../fileParsing`, `../markdown`.
- * @param force
- * @param refreshCallers
  */
 export async function handleFile(
   targetPath: string,
@@ -418,7 +418,7 @@ export async function handleFile(
   await syncDependentWhereUsed(targetPath);
 
   const propTables = metadata.map(metaToPropTable);
-  const previousBugState = getFunctionBugState(targetPath);
+  const previousBugState = getFuncBugState(targetPath);
 
   if (
     !(await updateDoc(targetPath, propTables, async () => {
@@ -432,12 +432,13 @@ export async function handleFile(
 
   if (
     refreshCallers &&
-    (previousBugState === undefined || previousBugState !== getFunctionBugState(targetPath))
+    (previousBugState === undefined ||
+      previousBugState !== getFuncBugState(targetPath))
   ) {
     try {
-      await refreshFunctionBugCallers(getFunctionBugDependents([targetPath]));
+      await refreshFuncBugCallers(getFuncBugDependents([targetPath]));
     } catch (error) {
-      setFunctionBugState(targetPath, previousBugState);
+      setFuncBugState(targetPath, previousBugState);
       throw error;
     }
   }
@@ -451,7 +452,7 @@ export async function handleFile(
  * @returns A promise that resolves when the callers are synchronized.
  * @environment Needs review. Observed imports: `../scheduling`, `../paths`, `../../config`.
  */
-export async function refreshFunctionBugCallers(
+export async function refreshFuncBugCallers(
   callers: Iterable<string>,
 ): Promise<void> {
   for (const caller of callers) {

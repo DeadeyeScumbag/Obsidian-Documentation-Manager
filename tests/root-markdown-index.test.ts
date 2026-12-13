@@ -242,9 +242,9 @@ describe("documentation root indexes", () => {
     const directory = path.join(state.docRoot, "src", "nested");
     await writeFile(path.join(directory, "sample.md"), "");
     const [template] = await readdir(directory, { withFileTypes: true });
-    const entries = Array.from({ length: 130_000 }, (_, index) => {
+    const entries = Array.from({ length: 130_000 }, (_, i) => {
       const entry: typeof template = Object.create(template);
-      entry.name = `note-${index}.md`;
+      entry.name = `note-${i}.md`;
       return entry;
     });
     const readDirectory = vi.mocked(readManagedDirectory);

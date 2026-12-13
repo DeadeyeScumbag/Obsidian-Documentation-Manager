@@ -9,12 +9,12 @@ export interface LinkResolutionIndex {
 }
 
 /**
- *
- * @param index
- * @param docRoot
- * @param vaultRoot
- * @param overlay
- * @returns
+ * Creates a resolver for documentation links, capable of resolving both wiki-style and markdown-style links based on the provided index and overlay information.
+ * @param index The link resolution index containing mappings of paths and wiki paths by name and location.
+ * @param docRoot The root directory of the documentation files.
+ * @param vaultRoot The root directory of the vault.
+ * @param overlay Optional overlay information for the current file, including its path, name, aliases, and availability.
+ * @returns An object containing functions to resolve wiki-style and markdown-style link targets.
  * @environment Needs review. Observed imports: `node:path`.
  */
 export function createDocLinkResolver(
@@ -78,7 +78,7 @@ export function createDocLinkResolver(
     return resolveName(index.wikiPathsByName, name, true);
   };
 
-  const resolveMarkdownTarget = (
+  const resolveMDTarget = (
     destination: string,
     currentFile: string,
   ): Iterable<string> => {
@@ -100,5 +100,5 @@ export function createDocLinkResolver(
     return resolveName(index.pathsByName, name, false);
   };
 
-  return { resolveWikiTarget, resolveMarkdownTarget };
+  return { resolveWikiTarget, resolveMDTarget };
 }

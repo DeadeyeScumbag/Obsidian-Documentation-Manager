@@ -5,10 +5,10 @@ import * as vscode from "vscode";
 import { getWatcherConfig, sourceFileFilter } from "../config/config";
 import { isInsideRoot } from "../fileSync/paths";
 import {
-  getExportedFunctions,
-  getFunctionJsDocs,
+  getExportedFuncs,
+  getFuncJsDocs,
 } from "../fileSync/tsParsing/functionDeclarations";
-import { getFunctionDescription } from "../fileSync/tsParsing/functions";
+import { getFuncDescription } from "../fileSync/tsParsing/functions";
 import {
   getParamDescriptionChecks,
   hasReturnDescription,
@@ -97,13 +97,13 @@ export function registerJsDocDiagnostics(): vscode.Disposable {
           diagnostic.source = "ODM";
           diagnostics.push(diagnostic);
         };
-        for (const { name, node } of getExportedFunctions(
+        for (const { name, node } of getExportedFuncs(
           sourceFile,
           config.includeNonExportedFunctions,
         )) {
-          const docs = getFunctionJsDocs(node);
+          const docs = getFuncJsDocs(node);
           if (!docs.length) continue;
-          if (!getFunctionDescription(node).trim()) {
+          if (!getFuncDescription(node).trim()) {
             const doc = docs[docs.length - 1];
             const firstTag = doc.getTags()[0]?.getStart() ?? doc.getEnd();
             const prefix = text.slice(doc.getStart(), firstTag);

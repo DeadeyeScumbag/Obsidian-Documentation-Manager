@@ -2,8 +2,8 @@ import { SyntaxKind } from "ts-morph";
 import type { JSDocParameterTag } from "ts-morph";
 import type { ExtractedFunctionNode } from "../../types";
 import {
-  getFunctionJsDocs,
-  getFunctionParamNames,
+  getFuncJsDocs,
+  getFuncParamNames,
   getJsDocParamName,
 } from "./functionDeclarations";
 
@@ -23,7 +23,7 @@ function hasDescription(comment: string | undefined): boolean {
  * @environment Needs review. Observed imports: `./functionDeclarations`, `ts-morph`.
  */
 export function getParamDescriptionChecks(node: ExtractedFunctionNode) {
-  const docs = getFunctionJsDocs(node);
+  const docs = getFuncJsDocs(node);
   const tags = docs.flatMap((doc) =>
     doc.getDescendantsOfKind(SyntaxKind.JSDocParameterTag),
   );
@@ -54,7 +54,7 @@ export function getParamDescriptionChecks(node: ExtractedFunctionNode) {
   );
   const tagsByName = new Map<string, JSDocParameterTag>();
   for (const tag of tags) tagsByName.set(getJsDocParamName(tag), tag);
-  return getFunctionParamNames(node, docs).map((name) => ({
+  return getFuncParamNames(node, docs).map((name) => ({
     name,
     passed: described.has(name),
     tag: tagsByName.get(name),
@@ -77,7 +77,7 @@ export function hasReturnDescription(
     types.every((type) => type.isVoid() || type.isUndefined() || type.isNever())
   )
     return undefined;
-  return getFunctionJsDocs(node).some((doc) =>
+  return getFuncJsDocs(node).some((doc) =>
     doc
       .getTags()
       .some(

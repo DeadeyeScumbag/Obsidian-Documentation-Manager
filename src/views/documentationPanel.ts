@@ -3,9 +3,9 @@ import { getErrorMessage } from "../errorMessage";
 import { hashContent } from "../hashContent";
 import {
   DEFAULT_DASHBOARD_CACHE_REFRESH_SECONDS,
-  DEFAULT_DASHBOARD_MARKDOWN_CACHE_MIB,
+  DEFAULT_DASHBOARD_MD_CACHE_MIB,
   getDashboardCacheRefreshMs,
-  getDashboardMarkdownCacheBytes,
+  getDashboardMDCacheBytes,
 } from "../config/dashboardCache";
 import { getFrameworkManifestPaths } from "../config/frameworks";
 import { initializeDashboardWebview } from "./dashboardProvider";
@@ -23,7 +23,7 @@ import { DocVaultCache } from "../fileSync/markdown/documentationVaultCache";
 import {
   getActiveDocIdentity,
   isDocumentEditorActive,
-  isMarkdownWebviewPreviewActive,
+  isMDWebviewPreviewActive,
   openBugLink,
 } from "./documentActions";
 import { onDidChangeEditorDoc } from "../fileSync/editorDocumentContext";
@@ -62,9 +62,9 @@ import {
 import { RootCompletionCache } from "../editorFeatures";
 import type { CompletionTask } from "../editorFeatures/helpers";
 import type {
-  DocPropertyScalar,
-  DocPropertyType,
-  DocPropertyValue,
+  DocPropScalar,
+  DocPropType,
+  DocPropValue,
 } from "../config/docProperties";
 import { syncAllDoc } from "../commands/docSync";
 import {
@@ -87,11 +87,11 @@ const getDocRoot = () =>
   workspaceRuntime.isReady ? workspaceRuntime.docRoot : docRoot;
 const getSrcRoots = () =>
   workspaceRuntime.isReady ? workspaceRuntime.srcRoots : srcRoots;
-export interface PanelProperty {
+export interface PanelProp {
   key: string;
-  value: DocPropertyValue;
-  options: DocPropertyScalar[];
-  type?: DocPropertyType;
+  value: DocPropValue;
+  options: DocPropScalar[];
+  type?: DocPropType;
   invalidValue?: boolean;
   readOnly?: boolean;
   documentOnly?: boolean;
@@ -106,7 +106,7 @@ export interface PanelState {
   componentKinds: string[];
   detectedRootFrameworks?: Record<string, { frameworks?: string[]; error?: string }>;
   propertiesFile?: string;
-  properties?: PanelProperty[];
+  properties?: PanelProp[];
   propertiesError?: string;
   propertiesLoading?: boolean;
   previewReadOnly?: boolean;
@@ -190,7 +190,7 @@ export interface WebviewMessageContext {
   ) => PromiseLike<boolean>;
   refreshRoot: (target?: string) => void;
   refreshProjectHealth: (force?: boolean) => void;
-  auditHealthFinding: (source: string, markdown: string, content: string | undefined) => Promise<DocumentationHealthReport>;
+  auditHealthFinding: (source: string, md: string, content: string | undefined) => Promise<DocumentationHealthReport>;
   refreshHealthFinding: (sourcePath: string, filePath: string) => void;
   refreshBugs: (force?: boolean) => void;
 }
@@ -318,9 +318,9 @@ export class DocPanelProvider implements vscode.WebviewViewProvider {
       if (sessionState.settingsTab && view.visible) update(true, true);
     };
     const vaultIndex = new DocVaultCache(() =>
-      getDashboardMarkdownCacheBytes(
+      getDashboardMDCacheBytes(
         vscode.workspace.getConfiguration("source-doc-watcher", vscode.Uri.file(getProjectRoot()))
-          .get<unknown>("dashboardMarkdownCacheMiB", DEFAULT_DASHBOARD_MARKDOWN_CACHE_MIB),
+          .get<unknown>("dashboardMarkdownCacheMiB", DEFAULT_DASHBOARD_MD_CACHE_MIB),
       ),
     );
     const docHealth = new DocHealthCache(getDocRoot, vaultIndex);
@@ -352,7 +352,7 @@ export class DocPanelProvider implements vscode.WebviewViewProvider {
       }
       return accountName;
     };
-    const readPropertiesFingerprint = (state: CachedPropertiesState) =>
+    const readPropsFingerprint = (state: CachedPropertiesState) =>
       getPropertiesFingerprint(state, this.storage, () => docHealth.revision);
     const hashSection = (value: object | undefined) => {
       if (!value) return undefined;
@@ -380,7 +380,7 @@ export class DocPanelProvider implements vscode.WebviewViewProvider {
           ? getBaseName(sessionState.activeDocumentationRoot)
           : undefined,
         propertiesLoading,
-        previewReadOnly: isMarkdownWebviewPreviewActive() || isDocumentEditorActive(),
+        previewReadOnly: isMDWebviewPreviewActive() || isDocumentEditorActive(),
         readOnlyNotice: isDocumentEditorActive()
           ? "Document actions are disabled while the issue or collision editor is active."
           : undefined,
@@ -399,14 +399,14 @@ export class DocPanelProvider implements vscode.WebviewViewProvider {
         bugsLoading: bugController.loading,
         bugsRevision: sessionState.bugsRevision,
       };
-      const { projectHealth, documentHealth, bugs, completionTasks, properties, ...otherState } = state;
+      const { projectHealth, documentHealth, bugs, completionTasks, properties: props, ...otherState } = state;
       const stateHash = hashContent(JSON.stringify([
         otherState,
         hashSection(projectHealth),
         hashSection(documentHealth),
         hashSection(bugs),
         hashSection(completionTasks),
-        hashSection(properties),
+        hashSection(props),
       ]));
       if (skipUnchanged && stateHash === lastDeliveredStateHash) return;
       const sequence = ++publishSequence;
@@ -547,16 +547,16 @@ export class DocPanelProvider implements vscode.WebviewViewProvider {
             const forceRefresh = forceRefreshRequested;
             refreshRequested = false;
             forceRefreshRequested = false;
-            if (refresh && isMarkdownWebviewPreviewActive()) {
+            if (refresh && isMDWebviewPreviewActive()) {
               propertiesLoading = false;
             } else if (refresh) {
               const version = sessionState.editorVersion;
               const before = forceRefresh
                 ? undefined
-                : await readPropertiesFingerprint(
+                : await readPropsFingerprint(
                     sessionState.cachedPropertiesState,
                   );
-              const nextPropertiesState =
+              const nextPropsState =
                 before && before === propertiesFingerprint
                   ? sessionState.cachedPropertiesState
                   : await getActivePropertiesState(
@@ -572,11 +572,11 @@ export class DocPanelProvider implements vscode.WebviewViewProvider {
               if (
                 before &&
                 before !== propertiesFingerprint &&
-                !nextPropertiesState.propertiesError &&
-                !nextPropertiesState.documentHealthError
+                !nextPropsState.propertiesError &&
+                !nextPropsState.documentHealthError
               ) {
                 const after =
-                  await readPropertiesFingerprint(nextPropertiesState);
+                  await readPropsFingerprint(nextPropsState);
                 if (version !== sessionState.editorVersion) {
                   refreshRequested = true;
                   forceRefreshRequested = true;
@@ -587,7 +587,7 @@ export class DocPanelProvider implements vscode.WebviewViewProvider {
               }
               if (
                 sessionState.cachedPropertiesState.documentationRoot &&
-                !nextPropertiesState.documentationRoot &&
+                !nextPropsState.documentationRoot &&
                 delayedEditorVersion !== version
               ) {
                 if (!editorTransitionTimer) {
@@ -603,12 +603,12 @@ export class DocPanelProvider implements vscode.WebviewViewProvider {
                 clearTimeout(editorTransitionTimer);
                 editorTransitionTimer = undefined;
               }
-              if (nextPropertiesState.documentationRoot) {
+              if (nextPropsState.documentationRoot) {
                 delayedEditorVersion = undefined;
               }
-              if (sessionState.cachedPropertiesState.documentHealth !== nextPropertiesState.documentHealth)
+              if (sessionState.cachedPropertiesState.documentHealth !== nextPropsState.documentHealth)
                 sessionState.documentHealthRevision++;
-              sessionState.cachedPropertiesState = nextPropertiesState;
+              sessionState.cachedPropertiesState = nextPropsState;
               propertiesLoading = false;
               if (!profiledProperties) {
                 profiledProperties = true;
@@ -703,7 +703,7 @@ export class DocPanelProvider implements vscode.WebviewViewProvider {
         } catch (error) {
           console.error("Failed to refresh documentation panel:", error);
           propertiesLoading = false;
-          if (!isMarkdownWebviewPreviewActive()) {
+          if (!isMDWebviewPreviewActive()) {
             sessionState.cachedPropertiesState = {
               propertiesError: getErrorMessage(error),
             };
@@ -918,9 +918,9 @@ export class DocPanelProvider implements vscode.WebviewViewProvider {
           refreshRoot,
           refreshProjectHealth,
           refreshBugs,
-          auditHealthFinding: (source, markdown, content) => {
+          auditHealthFinding: (source, md, content) => {
             docHealth.invalidate();
-            return docHealth.audit(source, markdown, content);
+            return docHealth.audit(source, md, content);
           },
           refreshHealthFinding: (sourcePath, filePath) => {
             if (disposed) return;

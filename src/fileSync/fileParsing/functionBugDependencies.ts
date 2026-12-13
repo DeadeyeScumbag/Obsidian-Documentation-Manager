@@ -43,7 +43,7 @@ function currentDependencies(): Map<string, Set<string>> {
  * @param dependencies Project-relative dependency paths.
  * @environment
  */
-export function setFunctionBugDependencies(
+export function setFuncBugDependencies(
   sourcePath: string,
   dependencies: Iterable<string>,
 ): void {
@@ -74,7 +74,7 @@ export function setFunctionBugDependencies(
  * @returns The current function bug state for the specified source file, or `undefined` if not set.
  * @environment Needs review. Observed imports: `../../config`.
  */
-export function getFunctionBugState(sourcePath: string): string | undefined {
+export function getFuncBugState(sourcePath: string): string | undefined {
   currentDependencies();
   return stateByFile.get(sourcePath);
 }
@@ -85,7 +85,7 @@ export function getFunctionBugState(sourcePath: string): string | undefined {
  * @param state The function bug state to set for the source file.
  * @environment Needs review. Observed imports: `../../config`.
  */
-export function setFunctionBugState(
+export function setFuncBugState(
   sourcePath: string,
   state: string | undefined,
 ): void {
@@ -100,15 +100,15 @@ export function setFunctionBugState(
  * @returns Project-relative caller paths.
  * @environment Needs review. Observed imports: `../../config`.
  */
-export function getFunctionBugDependents(
+export function getFuncBugDependents(
   sourcePaths: Iterable<string>,
 ): string[] {
   currentDependencies();
   const seen = new Set(sourcePaths);
   const queue = [...seen];
   const result: string[] = [];
-  for (let index = 0; index < queue.length; index++) {
-    const ordered = getOrderedCallers(queue[index]);
+  for (let i = 0; i < queue.length; i++) {
+    const ordered = getOrderedCallers(queue[i]);
     for (const source of ordered) {
       if (seen.has(source)) continue;
       seen.add(source);
@@ -124,7 +124,7 @@ export function getFunctionBugDependents(
  * @param sourcePaths Project-relative source paths.
  * @environment Needs review. Observed imports: `../../config`.
  */
-export function removeFunctionBugDependencies(
+export function removeFuncBugDependencies(
   sourcePaths: Iterable<string>,
 ): void {
   const dependencies = currentDependencies();
@@ -146,7 +146,7 @@ export function removeFunctionBugDependencies(
  * @returns Project-relative callers and their dependencies.
  * @environment Needs review. Observed imports: `../../config`.
  */
-export function getFunctionBugDependencySnapshot(): [string, string[]][] {
+export function getFuncBugDependencySnapshot(): [string, string[]][] {
   const snapshot: [string, string[]][] = [];
   for (const [source, dependencies] of currentDependencies()) {
     const targets: string[] = [];
@@ -161,7 +161,7 @@ export function getFunctionBugDependencySnapshot(): [string, string[]][] {
  * @param entries Project-relative callers and their dependencies.
  * @environment Needs review. Observed imports: `../../config`.
  */
-export function restoreFunctionBugDependencies(
+export function restoreFuncBugDependencies(
   entries: ReadonlyArray<readonly [string, readonly string[]]>,
 ): void {
   const dependencies = currentDependencies();
@@ -172,5 +172,5 @@ export function restoreFunctionBugDependencies(
   nextSourceOrder = 0;
   stateByFile.clear();
   for (const [source, targets] of entries)
-    setFunctionBugDependencies(source, targets);
+    setFuncBugDependencies(source, targets);
 }

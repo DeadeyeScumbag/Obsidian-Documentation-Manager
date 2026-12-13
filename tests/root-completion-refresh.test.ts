@@ -1,7 +1,7 @@
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import YAML from "yaml";
-import { readDocPropertyDefinitions } from "../src/views/documentPropertyMetadata";
+import { readDocPropDefinitions } from "../src/views/documentPropertyMetadata";
 
 const mocks = vi.hoisted(() => ({
   bugRefresh: vi.fn(async (..._args: unknown[]): Promise<import("../src/views/bugDashboard").BugDashboardReport> =>
@@ -68,8 +68,8 @@ const mocks = vi.hoisted(() => ({
   showWarningMessage: vi.fn(),
   applyEdit: vi.fn(),
   getAccount: vi.fn(),
-  countCompletion: vi.fn((markdown: string) =>
-    markdown.includes("- [x]")
+  countCompletion: vi.fn((md: string) =>
+    md.includes("- [x]")
       ? { checked: 1, total: 1, percent: 100 }
       : { checked: 0, total: 1, percent: 0 },
   ),
@@ -426,7 +426,7 @@ vi.mock("../src/config", () => ({
     return mocks.customDefaults;
   },
   CUSTOM_DOC_PROP_OPTIONS: {},
-  get DOC_PROPERTY_DEFINITIONS() {
+  get DOC_PROP_DEFINITIONS() {
     return mocks.definitions;
   },
   FRONT_MATTER_REGEX: /^---\n([\s\S]*?)\n---/,
@@ -446,7 +446,7 @@ vi.mock("../src/config", () => ({
   getSignedInAccountName: mocks.getAccount,
 }));
 vi.mock("../src/editorFeatures", () => ({
-  getPairedMarkdownPath: (document: { uri: { fsPath: string } }) =>
+  getPairedMDPath: (document: { uri: { fsPath: string } }) =>
     document.uri.fsPath.includes("/admin/")
       ? "/workspace/docs/admin/file.md"
       : "/workspace/docs/mobile/file.md",
@@ -456,8 +456,8 @@ vi.mock("../src/editorFeatures", () => ({
       : "/workspace/docs/mobile",
   readCompletionStats: async () => ({ checked: 0, total: 1, percent: 0 }),
   countCompletionStats: mocks.countCompletion,
-  getCompletionTasks: (markdown: string) =>
-    markdown.split(/\r?\n/).flatMap((source, line) => {
+  getCompletionTasks: (md: string) =>
+    md.split(/\r?\n/).flatMap((source, line) => {
       const match = /^\s*[-*+]\s+\[([ x])\](?:\s|$)/i.exec(source);
       return match
         ? [
@@ -471,16 +471,16 @@ vi.mock("../src/editorFeatures", () => ({
           ]
         : [];
     }),
-  removeCompletedTodoTasks: (markdown: string) => {
-    if (!/^#+\s*to\s*do\s*$/im.test(markdown)) return markdown;
-    const lines = markdown.split(/\r?\n/);
+  removeCompletedTodoTasks: (md: string) => {
+    if (!/^#+\s*to\s*do\s*$/im.test(md)) return md;
+    const lines = md.split(/\r?\n/);
     const taskLines = lines
       .map((source, line) => ({ source, line }))
       .filter(({ source }) => /^\s*[-*+]\s+\[([ x])\](?:\s|$)/i.test(source));
     if (!taskLines.length || taskLines.some(({ source }) =>
-      !/\[\s*[x]\s*\]/i.test(source))) return markdown;
+      !/\[\s*[x]\s*\]/i.test(source))) return md;
     const completed = new Set(taskLines.map(({ line }) => line));
-    const ending = markdown.match(/\r\n|\n|\r/)?.[0] ?? "\n";
+    const ending = md.match(/\r\n|\n|\r/)?.[0] ?? "\n";
     return lines.filter((_source, line) => !completed.has(line)).join(ending);
   },
   RootCompletionCache: class {
@@ -667,7 +667,7 @@ describe("root completion refresh", () => {
   it("generates a missing document and refreshes the issue list without opening an editor", async () => {
     const previous = mocks.editor.document;
     const sourcePath = "/workspace/admin/src/file.ts";
-    const markdownPath = "/workspace/docs/admin/file.md";
+    const mdPath = "/workspace/docs/admin/file.md";
     let generated = false;
     mocks.editor.document = { uri: { scheme: "file", fsPath: sourcePath }, languageId: "typescript" };
     mocks.sourceRoots = ["/workspace/admin/src"];
@@ -687,10 +687,10 @@ describe("root completion refresh", () => {
       findings: generated ? [] : [{
         category: "document", filePath: sourcePath, line: 0, destination: "",
         message: "Missing paired documentation",
-        target: { kind: "document", markdownPath },
+        target: { kind: "document", markdownPath: mdPath },
       }],
     }));
-    mocks.createMissingHealthDocument.mockReset().mockImplementation(async (_source, _markdown, verify: () => void) => {
+    mocks.createMissingHealthDocument.mockReset().mockImplementation(async (_source, _md, verify: () => void) => {
       verify();
       generated = true;
       return true;
@@ -723,7 +723,7 @@ describe("root completion refresh", () => {
         ([message]) => message.state?.documentHealth?.pairedDocument === true &&
           message.state.documentHealth.findings.length === 0,
       )).toBe(true));
-      expect(mocks.createMissingHealthDocument).toHaveBeenCalledWith(sourcePath, markdownPath, expect.any(Function));
+      expect(mocks.createMissingHealthDocument).toHaveBeenCalledWith(sourcePath, mdPath, expect.any(Function));
       expect(mocks.showTextDocument).not.toHaveBeenCalled();
       expect(mocks.prepareHealthFinding).not.toHaveBeenCalled();
     } finally {
@@ -1002,7 +1002,7 @@ describe("root completion refresh", () => {
       await vi.waitFor(() => expect(postMessage.mock.calls.some(
         ([message]) => message.state?.previewReadOnly === true &&
           message.state.propertiesFile === "/workspace/docs/admin/file.md" &&
-          message.state.properties?.some((property) => property.key === "title" && property.value === "Admin") &&
+          message.state.properties?.some((prop) => prop.key === "title" && prop.value === "Admin") &&
           message.state.readOnlyNotice?.includes("issue or collision editor"),
       )).toBe(true));
       expect(await getActiveDocPair()).toBeUndefined();
@@ -1013,7 +1013,7 @@ describe("root completion refresh", () => {
       await vi.waitFor(() => expect(postMessage.mock.calls.some(
         ([message]) => message.state?.previewReadOnly === true &&
           message.state.propertiesFile === "/workspace/docs/admin/file.md" &&
-          message.state.properties?.some((property) => property.key === "title" && property.value === "Admin"),
+          message.state.properties?.some((prop) => prop.key === "title" && prop.value === "Admin"),
       )).toBe(true));
 
       issue.active = false;
@@ -1025,7 +1025,7 @@ describe("root completion refresh", () => {
       await vi.waitFor(() => expect(postMessage.mock.calls.some(
         ([message]) => message.state?.previewReadOnly === true &&
           message.state.propertiesFile === "/workspace/docs/mobile/file.md" &&
-          message.state.properties?.some((property) => property.key === "title" && property.value === "Mobile"),
+          message.state.properties?.some((prop) => prop.key === "title" && prop.value === "Mobile"),
       )).toBe(true));
       expect(await getActiveDocPair()).toBeUndefined();
 
@@ -1035,7 +1035,7 @@ describe("root completion refresh", () => {
       await vi.waitFor(() => expect(postMessage.mock.calls.some(
         ([message]) => message.state?.previewReadOnly === true &&
           message.state.propertiesFile === "/workspace/docs/mobile/file.md" &&
-          message.state.properties?.some((property) => property.key === "title" && property.value === "Mobile"),
+          message.state.properties?.some((prop) => prop.key === "title" && prop.value === "Mobile"),
       )).toBe(true));
       expect(await getDashboardDocPair()).toEqual({
         sourcePath: "/workspace/mobile/src/file.ts",
@@ -1214,7 +1214,7 @@ describe("root completion refresh", () => {
   });
 
   it("resolves nested and entry roots without guessing missing or ambiguous sources", async () => {
-    const markdown = (file: string) => ({
+    const md = (file: string) => ({
       uri: { scheme: "file", fsPath: file },
       languageId: "markdown",
     }) as vscode.TextDocument;
@@ -1228,27 +1228,27 @@ describe("root completion refresh", () => {
       return { mtimeMs: 1, size: 1, isFile: () => true };
     });
     try {
-      expect(await resolveDocPair(markdown("/workspace/docs/src/admin/file.md"))).toEqual({
+      expect(await resolveDocPair(md("/workspace/docs/src/admin/file.md"))).toEqual({
         sourcePath: "/workspace/src/admin/src/file.TSX",
         markdownPath: "/workspace/docs/src/admin/file.md",
       });
-      expect(await resolveDocPair(markdown("/workspace/docs/index.md"))).toEqual({
+      expect(await resolveDocPair(md("/workspace/docs/index.md"))).toEqual({
         sourcePath: "/workspace/index.ts",
         markdownPath: "/workspace/docs/index.md",
       });
-      await expect(resolveDocPair(markdown("/workspace/docs/src/admin/src/file.md")))
+      await expect(resolveDocPair(md("/workspace/docs/src/admin/src/file.md")))
         .rejects.toThrow("No watched source file");
       files.add("/workspace/src/admin/file.ts");
-      await expect(resolveDocPair(markdown("/workspace/docs/src/admin/file.md")))
+      await expect(resolveDocPair(md("/workspace/docs/src/admin/file.md")))
         .rejects.toThrow("Multiple watched source files");
       mocks.shouldIgnorePath.mockImplementation((file: string) => file === "/workspace/src/admin/file.ts");
-      expect((await resolveDocPair(markdown("/workspace/docs/src/admin/file.md")))?.sourcePath)
+      expect((await resolveDocPair(md("/workspace/docs/src/admin/file.md")))?.sourcePath)
         .toBe("/workspace/src/admin/src/file.TSX");
       files.clear();
-      await expect(resolveDocPair(markdown("/workspace/docs/src/admin/file.md")))
+      await expect(resolveDocPair(md("/workspace/docs/src/admin/file.md")))
         .rejects.toThrow("No watched source file");
       mocks.readdir.mockRejectedValueOnce(Object.assign(new Error("Access denied"), { code: "EACCES" }));
-      await expect(resolveDocPair(markdown("/workspace/docs/src/admin/file.md")))
+      await expect(resolveDocPair(md("/workspace/docs/src/admin/file.md")))
         .rejects.toThrow("Access denied");
     } finally {
       mocks.sourceRoots = [];
@@ -1288,10 +1288,10 @@ describe("root completion refresh", () => {
       languageId: "typescriptreact",
       lineCount: 1,
     };
-    const markdownText = "---\ncomponentType: generic\ntitle: Guide\n---\n- [ ] Task\n";
-    let text = markdownText;
-    let disk = markdownText;
-    const markdown = {
+    const mdText = "---\ncomponentType: generic\ntitle: Guide\n---\n- [ ] Task\n";
+    let text = mdText;
+    let disk = mdText;
+    const md = {
       uri: { scheme: "file", fsPath: "/workspace/docs/admin/file.md" },
       languageId: "markdown",
       isDirty: false,
@@ -1301,7 +1301,7 @@ describe("root completion refresh", () => {
       lineAt: (line: number) => ({ text: text.split("\n")[line] }),
       offsetAt: ({ line, character }: { line: number; character: number }) =>
         text.split("\n").slice(0, line).reduce((total, item) => total + item.length + 1, 0) + character,
-      save: vi.fn(async () => { disk = text; markdown.isDirty = false; return true; }),
+      save: vi.fn(async () => { disk = text; md.isDirty = false; return true; }),
     };
     mocks.editor.document = source;
     mocks.sourceRoots = ["/workspace/admin/src"];
@@ -1313,13 +1313,13 @@ describe("root completion refresh", () => {
     mocks.updateFile.mockReset().mockResolvedValue(undefined);
     mocks.syncFileDocumentation.mockReset().mockResolvedValue("admin/src/file.tsx");
     mocks.openTextDocument.mockReset().mockImplementation(async (uri: { fsPath: string }) =>
-      uri.fsPath === source.uri.fsPath ? source : markdown,
+      uri.fsPath === source.uri.fsPath ? source : md,
     );
     mocks.lstat.mockResolvedValue({ isFile: () => true, isSymbolicLink: () => false });
     mocks.applyEdit.mockReset().mockImplementation(async () => {
       text = text.replace("- [ ] Task", "- [x] Task");
-      markdown.version++;
-      markdown.isDirty = true;
+      md.version++;
+      md.isDirty = true;
       return true;
     });
     mocks.openExternal.mockClear();
@@ -1337,8 +1337,8 @@ describe("root completion refresh", () => {
       }],
     });
     const healthSession = {
-      pair: { sourcePath: source.uri.fsPath, markdownPath: markdown.uri.fsPath },
-      target: { document: markdown },
+      pair: { sourcePath: source.uri.fsPath, markdownPath: md.uri.fsPath },
+      target: { document: md },
     };
     mocks.prepareHealthFinding.mockReset().mockResolvedValue({
       session: healthSession, title: "Missing description", content: "", formatReplacement: (value: string) => value,
@@ -1364,7 +1364,7 @@ describe("root completion refresh", () => {
     };
     const vscodeModule = await import("vscode");
     const openDocuments = vscodeModule.workspace.textDocuments as vscode.TextDocument[];
-    openDocuments.push(markdown as unknown as vscode.TextDocument);
+    openDocuments.push(md as unknown as vscode.TextDocument);
     new DocPanelProvider([], {} as vscode.Uri, () => undefined, storage)
       .attachWebviewView(view as unknown as vscode.WebviewView, true);
     try {
@@ -1374,34 +1374,34 @@ describe("root completion refresh", () => {
       const sourceState = postMessage.mock.calls.map(([message]) => message.state)
         .find((state) => state?.componentSuggestion === "hook")!;
       postMessage.mockClear();
-      mocks.editor.document = markdown;
+      mocks.editor.document = md;
       mocks.onEditorChange?.();
       await vi.waitFor(() => expect(postMessage.mock.calls.some(
         ([message]) => message.state?.componentSuggestion === "hook",
       )).toBe(true));
-      const markdownState = postMessage.mock.calls.map(([message]) => message.state)
+      const mdState = postMessage.mock.calls.map(([message]) => message.state)
         .find((state) => state?.componentSuggestion === "hook")!;
-      expect(markdownState.hasDocumentBackup).toBe(true);
+      expect(mdState.hasDocumentBackup).toBe(true);
       mocks.onDocumentationWatcherChange?.({ status: "starting" });
       expect(postMessage).toHaveBeenCalledWith({
         type: "documentationWatcherStatus",
         watcher: { status: "starting" },
       });
       for (const key of ["propertiesFile", "properties", "completionStats", "completionTasks", "documentName", "documentationRoot", "documentHealth", "componentSuggestion"] as const) {
-        expect(markdownState[key]).toEqual(sourceState[key]);
+        expect(mdState[key]).toEqual(sourceState[key]);
       }
 
-      mocks.onMessage?.({ type: "syncDocument", filePath: markdown.uri.fsPath });
+      mocks.onMessage?.({ type: "syncDocument", filePath: md.uri.fsPath });
       await vi.waitFor(() => expect(mocks.syncFileDocumentation).toHaveBeenCalledWith(source));
       mocks.restoreDocument.mockReset().mockResolvedValue({
-        sourcePath: source.uri.fsPath, markdownPath: markdown.uri.fsPath,
+        sourcePath: source.uri.fsPath, markdownPath: md.uri.fsPath,
       });
-      mocks.onMessage?.({ type: "restoreDocument", filePath: markdown.uri.fsPath });
+      mocks.onMessage?.({ type: "restoreDocument", filePath: md.uri.fsPath });
       await vi.waitFor(() => expect(postMessage).toHaveBeenCalledWith(expect.objectContaining({
-        type: "restoreDocumentResult", filePath: markdown.uri.fsPath, success: true, cancelled: false,
+        type: "restoreDocumentResult", filePath: md.uri.fsPath, success: true, cancelled: false,
       })));
-      expect(mocks.restoreDocument).toHaveBeenCalledWith(markdown.uri.fsPath, storage);
-      mocks.onMessage?.({ type: "openInObsidian", filePath: markdown.uri.fsPath });
+      expect(mocks.restoreDocument).toHaveBeenCalledWith(md.uri.fsPath, storage);
+      mocks.onMessage?.({ type: "openInObsidian", filePath: md.uri.fsPath });
       await vi.waitFor(() => expect(mocks.openExternal).toHaveBeenCalledOnce());
       mocks.onMessage?.({ type: "openHealthFinding", index: 0, requestId: 99, revision: -1 });
       await vi.waitFor(() => expect(postMessage).toHaveBeenCalledWith(expect.objectContaining({
@@ -1424,37 +1424,37 @@ describe("root completion refresh", () => {
       mocks.healthEditorClose?.();
       await expect(resolvePair()).rejects.toThrow("no longer active");
       mocks.onMessage?.({
-        type: "componentSuggestion", filePath: markdown.uri.fsPath, suggestion: "hook", accept: false,
+        type: "componentSuggestion", filePath: md.uri.fsPath, suggestion: "hook", accept: false,
       });
       await vi.waitFor(() => expect(storage.update).toHaveBeenCalledWith(
         `componentSuggestion:${source.uri.fsPath}`, "hook",
       ));
 
-      markdown.isDirty = true;
+      md.isDirty = true;
       mocks.onMessage?.({
-        type: "saveProperties", filePath: markdown.uri.fsPath, revision: 1, values: { title: "Changed" },
+        type: "saveProperties", filePath: md.uri.fsPath, revision: 1, values: { title: "Changed" },
       });
       await vi.waitFor(() => expect(postMessage).toHaveBeenCalledWith(expect.objectContaining({
         type: "saveResult", revision: 1, success: false,
         error: expect.stringContaining("Save or review the changed Markdown"),
       })));
       mocks.onMessage?.({
-        type: "saveTask", filePath: markdown.uri.fsPath, line: 4, source: "- [ ] Task", checked: true,
+        type: "saveTask", filePath: md.uri.fsPath, line: 4, source: "- [ ] Task", checked: true,
       });
       await vi.waitFor(() => expect(postMessage).toHaveBeenCalledWith(expect.objectContaining({
         type: "taskSaveResult", success: false,
         error: expect.stringContaining("Save the Markdown file"),
       })));
       expect(mocks.updateFile).not.toHaveBeenCalled();
-      markdown.isDirty = false;
+      md.isDirty = false;
       mocks.onMessage?.({
-        type: "saveProperties", filePath: markdown.uri.fsPath, revision: 2, values: { title: "Changed" },
+        type: "saveProperties", filePath: md.uri.fsPath, revision: 2, values: { title: "Changed" },
       });
       await vi.waitFor(() => expect(mocks.updateFile).toHaveBeenCalledOnce());
       mocks.onMessage?.({
-        type: "saveTask", filePath: markdown.uri.fsPath, line: 4, source: "- [ ] Task", checked: true,
+        type: "saveTask", filePath: md.uri.fsPath, line: 4, source: "- [ ] Task", checked: true,
       });
-      await vi.waitFor(() => expect(markdown.save).toHaveBeenCalledOnce());
+      await vi.waitFor(() => expect(md.save).toHaveBeenCalledOnce());
       expect(disk).toContain("- [x] Task");
 
       mocks.readdir.mockResolvedValue(["file.ts", "file.tsx"]);
@@ -1467,7 +1467,7 @@ describe("root completion refresh", () => {
           }),
         }),
       ));
-      mocks.onMessage?.({ type: "syncDocument", filePath: markdown.uri.fsPath });
+      mocks.onMessage?.({ type: "syncDocument", filePath: md.uri.fsPath });
       await vi.waitFor(() => expect(postMessage).toHaveBeenCalledWith(
         expect.objectContaining({
           type: "syncDocumentResult",
@@ -1478,7 +1478,7 @@ describe("root completion refresh", () => {
       expect(mocks.syncFileDocumentation).toHaveBeenCalledOnce();
     } finally {
       mocks.onDispose?.();
-      openDocuments.splice(openDocuments.indexOf(markdown as unknown as vscode.TextDocument), 1);
+      openDocuments.splice(openDocuments.indexOf(md as unknown as vscode.TextDocument), 1);
       mocks.editor.document = previous;
       mocks.sourceRoots = [];
       mocks.readdir.mockReset();
@@ -1526,10 +1526,10 @@ describe("root completion refresh", () => {
 
       mocks.activeFileEvents = true;
       mocks.onSyncChange?.();
-      for (let index = 0; index < 3; index++) {
-        mocks.onVaultChange?.({ fsPath: `/workspace/docs/admin/${index}.md` });
+      for (let i = 0; i < 3; i++) {
+        mocks.onVaultChange?.({ fsPath: `/workspace/docs/admin/${i}.md` });
         mocks.onSave?.({
-          uri: { scheme: "file", fsPath: `/workspace/admin/src/${index}.ts` },
+          uri: { scheme: "file", fsPath: `/workspace/admin/src/${i}.ts` },
         });
         await vi.advanceTimersByTimeAsync(1000);
       }
@@ -2219,8 +2219,8 @@ describe("root completion refresh", () => {
     mocks.updateFile.mockReset().mockResolvedValue(undefined);
     mocks.updateComponentTemplate
       .mockReset()
-      .mockImplementation(async (markdown: string) => ({
-        markdown,
+      .mockImplementation(async (md: string) => ({
+        markdown: md,
         verifyTemplate: vi.fn(async () => undefined),
         recordDependencies: vi.fn(),
       }));
@@ -2824,7 +2824,7 @@ describe("root completion refresh", () => {
         expect(
           postMessage.mock.calls.some(([message]) =>
             message.state?.properties?.some(
-              (property) => property.key === "broken",
+              (prop) => prop.key === "broken",
             ),
           ),
         ).toBe(true),
@@ -2832,9 +2832,9 @@ describe("root completion refresh", () => {
       const state = postMessage.mock.calls
         .map(([message]) => message.state)
         .find((item) =>
-          item?.properties?.some((property) => property.key === "broken"),
+          item?.properties?.some((prop) => prop.key === "broken"),
         );
-      expect(state?.properties?.map((property) => property.key)).toEqual([
+      expect(state?.properties?.map((prop) => prop.key)).toEqual([
         "componentType",
         "lastReviewed",
         "Author",
@@ -2906,13 +2906,13 @@ describe("root completion refresh", () => {
     mocks.editor.document.uri.fsPath = "/workspace/admin/src/file.ts";
     mocks.getAccount.mockResolvedValue("User");
     mocks.readRoot.mockResolvedValue({ checked: 0, total: 0, percent: 0 });
-    let markdown =
+    let md =
       "---\nnote: original\nnested:\n  value: true\nempty: null\n---\nBody";
-    mocks.readFile.mockImplementation(async () => markdown);
+    mocks.readFile.mockImplementation(async () => md);
     mocks.updateFile
       .mockReset()
       .mockImplementation(async (_root, _relative, _ext, content: string) => {
-        markdown = content;
+        md = content;
       });
     mocks.customDefaults = {};
     mocks.definitions = {};
@@ -2942,7 +2942,7 @@ describe("root completion refresh", () => {
         expect(
           postMessage.mock.calls.some(([message]) =>
             message.state?.properties?.some(
-              (property) => property.key === "nested",
+              (prop) => prop.key === "nested",
             ),
           ),
         ).toBe(true),
@@ -2950,7 +2950,7 @@ describe("root completion refresh", () => {
       const state = postMessage.mock.calls
         .map(([message]) => message.state)
         .find((item) =>
-          item?.properties?.some((property) => property.key === "nested"),
+          item?.properties?.some((prop) => prop.key === "nested"),
         );
       expect(state?.properties).toEqual(
         expect.arrayContaining([
@@ -2976,15 +2976,15 @@ describe("root completion refresh", () => {
         field: countField,
       });
       await vi.waitFor(() => expect(mocks.updateFile).toHaveBeenCalledTimes(1));
-      expect(YAML.parse(/^---\n([\s\S]*?)\n---/.exec(markdown)![1])).toEqual({
+      expect(YAML.parse(/^---\n([\s\S]*?)\n---/.exec(md)![1])).toEqual({
         note: "original",
         nested: { value: true },
         empty: null,
         count: 0,
       });
-      const frontmatter = /^---\n[\s\S]*?\n---\n/.exec(markdown)![0];
+      const frontmatter = /^---\n[\s\S]*?\n---\n/.exec(md)![0];
       expect(
-        readDocPropertyDefinitions(markdown.slice(frontmatter.length)),
+        readDocPropDefinitions(md.slice(frontmatter.length)),
       ).toEqual({
         count: countField,
       });
@@ -2997,11 +2997,11 @@ describe("root completion refresh", () => {
         expect(
           postMessage.mock.calls.some(([message]) =>
             message.state?.properties?.some(
-              (property) =>
-                property.key === "count" &&
-                property.value === 0 &&
-                property.type === "number" &&
-                property.documentOnly,
+              (prop) =>
+                prop.key === "count" &&
+                prop.value === 0 &&
+                prop.type === "number" &&
+                prop.documentOnly,
             ),
           ),
         ).toBe(true),
@@ -3032,14 +3032,14 @@ describe("root completion refresh", () => {
         values: { count: 3, note: "updated" },
       });
       await vi.waitFor(() => expect(mocks.updateFile).toHaveBeenCalledTimes(2));
-      expect(YAML.parse(/^---\n([\s\S]*?)\n---/.exec(markdown)![1])).toEqual({
+      expect(YAML.parse(/^---\n([\s\S]*?)\n---/.exec(md)![1])).toEqual({
         note: "updated",
         nested: { value: true },
         empty: null,
         count: 3,
       });
       expect(
-        readDocPropertyDefinitions(markdown.slice(frontmatter.length)),
+        readDocPropDefinitions(md.slice(frontmatter.length)),
       ).toEqual({
         count: countField,
       });
@@ -3090,17 +3090,17 @@ describe("root completion refresh", () => {
           }),
         ),
       );
-      expect(YAML.parse(/^---\n([\s\S]*?)\n---/.exec(markdown)![1])).toEqual({
+      expect(YAML.parse(/^---\n([\s\S]*?)\n---/.exec(md)![1])).toEqual({
         note: "updated",
         nested: { value: true },
         empty: null,
       });
       expect(
-        readDocPropertyDefinitions(
-          markdown.slice(/^---\n[\s\S]*?\n---\n/.exec(markdown)![0].length),
+        readDocPropDefinitions(
+          md.slice(/^---\n[\s\S]*?\n---\n/.exec(md)![0].length),
         ),
       ).toEqual({});
-      expect(markdown).toContain("Body");
+      expect(md).toContain("Body");
     } finally {
       mocks.onDispose?.();
       mocks.readFile.mockReset();
@@ -3867,7 +3867,7 @@ describe("root completion refresh", () => {
       .mockReset()
       .mockResolvedValue({ checked: 0, total: 0, percent: 0 });
     mocks.getAccount.mockReset().mockResolvedValue("User");
-    let releaseFile!: (markdown: string) => void;
+    let releaseFile!: (md: string) => void;
     mocks.readFile
       .mockReset()
       .mockImplementationOnce(

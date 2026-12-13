@@ -91,16 +91,16 @@ function ContentEditor({
 
   return (
     <div className="setting-list">
-      {cells.map((cell, index) => (
+      {cells.map((cell, i) => (
         <TableHeaderCellEditor
-          key={index}
+          key={i}
           cell={cell}
-          index={index}
-          editing={editingId === index}
+          index={i}
+          editing={editingId === i}
           busy={busy}
-          onEdit={() => setEditingId(index)}
+          onEdit={() => setEditingId(i)}
           onChange={(next) => {
-            if (newColumn === index) {
+            if (newColumn === i) {
               if (next.value !== cell.value) setContentEdited(true);
               else if (!contentEdited && next.id !== cell.id) {
                 next = {
@@ -111,25 +111,25 @@ function ContentEditor({
             }
             update(
               cells.map((item, itemIndex) =>
-                itemIndex === index ? next : item,
+                itemIndex === i ? next : item,
               ),
             );
           }}
           onFinishId={() => {
             if (dirty && !save()) return;
-            if (newColumn === index) setNewColumn(undefined);
+            if (newColumn === i) setNewColumn(undefined);
             setEditingId(undefined);
           }}
           onBlur={() => {
             if (dirty) save();
           }}
           onRemove={() => {
-            const next = cells.filter((_, itemIndex) => itemIndex !== index);
+            const next = cells.filter((_, itemIndex) => itemIndex !== i);
             setEditingId(undefined);
             setNewColumn((current) =>
-              current === undefined || current === index
+              current === undefined || current === i
                 ? undefined
-                : current > index
+                : current > i
                   ? current - 1
                   : current,
             );

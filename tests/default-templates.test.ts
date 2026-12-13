@@ -35,8 +35,8 @@ vi.mock("node:fs/promises", () => ({
     },
     mkdir: async (directory: string) => {
       const parts = directory.split("/");
-      for (let index = 2; index <= parts.length; index++) {
-        mocks.directories.add(parts.slice(0, index).join("/"));
+      for (let i = 2; i <= parts.length; i++) {
+        mocks.directories.add(parts.slice(0, i).join("/"));
       }
     },
     stat: async (directory: string) => {

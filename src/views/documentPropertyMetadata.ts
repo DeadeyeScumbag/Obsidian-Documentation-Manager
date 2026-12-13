@@ -1,8 +1,8 @@
 import {
-  isReservedDocPropertyName,
-  validateDocPropertyDefinition,
+  isReservedDocPropName,
+  validateDocPropDefinition,
 } from "../config/docProperties";
-import type { DocPropertyDefinition } from "../config/docProperties";
+import type { DocPropDefinition } from "../config/docProperties";
 import { isRecord } from "../isRecord";
 import { getLineEnding } from "../lineEnding";
 
@@ -18,9 +18,9 @@ const markerPrefix = "<!-- odm-doc-properties:v1:";
 function isDefinition(
   name: string,
   value: unknown,
-): value is DocPropertyDefinition {
+): value is DocPropDefinition {
   return (
-    isRecord(value) && validateDocPropertyDefinition(name, value) === undefined
+    isRecord(value) && validateDocPropDefinition(name, value) === undefined
   );
 }
 
@@ -50,9 +50,9 @@ function findMarker(body: string): RegExpMatchArray[] {
  * @returns The custom definitions keyed by name.
  * @environment Needs review. Observed imports: `../config/docProperties`. Observed runtime references: `Buffer`.
  */
-export function readDocPropertyDefinitions(
+export function readDocPropDefinitions(
   body: string,
-): Record<string, DocPropertyDefinition> {
+): Record<string, DocPropDefinition> {
   const [match] = findMarker(body);
   if (!match) return {};
   let parsed: unknown;
@@ -68,14 +68,14 @@ export function readDocPropertyDefinitions(
       "The Markdown document has invalid ODM custom-property metadata.",
     );
   }
-  const definitions: Record<string, DocPropertyDefinition> = {};
+  const definitions: Record<string, DocPropDefinition> = {};
   const normalizedNames = new Set<string>();
   for (const [name, definition] of Object.entries(parsed)) {
     const normalizedName = name.toLowerCase();
     if (
       !name ||
       name !== name.trim() ||
-      isReservedDocPropertyName(name) ||
+      isReservedDocPropName(name) ||
       Object.hasOwn(Object.prototype, name) ||
       normalizedNames.has(normalizedName) ||
       !isDefinition(name, definition)
@@ -98,17 +98,17 @@ export function readDocPropertyDefinitions(
  * @returns The body with updated metadata.
  * @environment Needs review. Observed imports: `../config/docProperties`. Observed runtime references: `Buffer`.
  */
-export function writeDocPropertyDefinition(
+export function writeDocPropDefinition(
   body: string,
   name: string,
-  definition: DocPropertyDefinition,
+  definition: DocPropDefinition,
 ): string {
-  const definitions = readDocPropertyDefinitions(body);
+  const definitions = readDocPropDefinitions(body);
   const normalizedName = name.toLowerCase();
   if (
     !name ||
     name !== name.trim() ||
-    isReservedDocPropertyName(name) ||
+    isReservedDocPropName(name) ||
     Object.hasOwn(Object.prototype, name) ||
     Object.keys(definitions).some(
       (existing) => existing.toLowerCase() === normalizedName,
@@ -141,11 +141,11 @@ export function writeDocPropertyDefinition(
  * @returns The body with updated metadata.
  * @environment Needs review. Observed runtime references: `Buffer`.
  */
-export function removeDocPropertyDefinition(
+export function removeDocPropDefinition(
   body: string,
   name: string,
 ): string {
-  const definitions = readDocPropertyDefinitions(body);
+  const definitions = readDocPropDefinitions(body);
   if (!Object.hasOwn(definitions, name)) {
     throw new Error(
       `Cannot remove the custom-property definition for "${name}".`,

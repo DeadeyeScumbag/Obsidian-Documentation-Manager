@@ -13,7 +13,10 @@ import {
 } from "./src/commands/defaultTemplates";
 import { getErrorMessage } from "./src/errorMessage";
 import { initializeDocBackups } from "./src/fileSync/markdown/documentBackups";
-import { initializeGitHubBugIssues, refreshGitHubBugIssues } from "./src/fileSync/markdown/githubBugIssues";
+import {
+  initializeGitHubBugIssues,
+  refreshGitHubBugIssues,
+} from "./src/fileSync/markdown/githubBugIssues";
 
 const COMMENT_PATTERN = /\/\/[^\r\n]*|\/\*[\s\S]*?\*\//g;
 const OBSIDIAN_URI_PATTERN = /obsidian:\/\/[^\s*]+/g;
@@ -29,9 +32,7 @@ let saveSyncState: (() => Promise<void>) | undefined;
  * @param document The source document to inspect.
  * @returns The document links.
  */
-function createDocLinks(
-  document: vscode.TextDocument,
-): vscode.DocumentLink[] {
+function createDocLinks(document: vscode.TextDocument): vscode.DocumentLink[] {
   const links: vscode.DocumentLink[] = [];
 
   for (const commentMatch of document.getText().matchAll(COMMENT_PATTERN)) {
@@ -152,8 +153,13 @@ export async function activate(
       const { isInsideRoot } = await import("./src/fileSync/paths");
       for (const source of sources) {
         const absolute = path.resolve(root, source);
-        if (!runtime.config.srcRoots.some((sourceRoot) => isInsideRoot(sourceRoot, absolute)) ||
-            !runtime.watchers.isWatchedFile(absolute) || runtime.watchers.shouldIgnorePath(absolute))
+        if (
+          !runtime.config.srcRoots.some((sourceRoot) =>
+            isInsideRoot(sourceRoot, absolute),
+          ) ||
+          !runtime.watchers.isWatchedFile(absolute) ||
+          runtime.watchers.shouldIgnorePath(absolute)
+        )
           continue;
         const stats = await fsStat(absolute);
         if (runtime.config.projectRoot !== root) return false;
@@ -161,45 +167,48 @@ export async function activate(
           void runtime.scheduling.queueFileEvent(source, stats, false, 0, true);
       }
     }),
-    vscode.commands.registerCommand("source-doc-watcher.refreshGitHubBugs", async () => {
-      try {
-        await getRuntime();
-        await refreshGitHubBugIssues();
-      } catch (error) {
-        console.error("Failed to refresh GitHub bugs:", error);
-        void vscode.window.showErrorMessage(`Failed to refresh GitHub bugs: ${getErrorMessage(error)}`);
-      }
-    }),
+    vscode.commands.registerCommand(
+      "source-doc-watcher.refreshGitHubBugs",
+      async () => {
+        try {
+          await getRuntime();
+          await refreshGitHubBugIssues();
+        } catch (error) {
+          console.error("Failed to refresh GitHub bugs:", error);
+          void vscode.window.showErrorMessage(
+            `Failed to refresh GitHub bugs: ${getErrorMessage(error)}`,
+          );
+        }
+      },
+    ),
   );
-  const docPropertyKeys = Object.keys(
+  const docPropKeys = Object.keys(
     configGroups.find((group) => group.title === "Document Properties")
       ?.properties ?? {},
   );
   const otherSettingKeys = configGroups
     .filter((group) => group.title !== "Document Properties")
     .flatMap((group) => Object.keys(group.properties));
-  const handleConfigChange = (
-    event: vscode.ConfigurationChangeEvent,
-  ) => {
+  const handleConfigChange = (event: vscode.ConfigurationChangeEvent) => {
     if (applyingSchedulerDefaults) {
       deferredConfigChanges.push(event);
       return;
     }
     if (!event.affectsConfiguration("source-doc-watcher")) return;
     if (!vscode.workspace.workspaceFolders?.length) return;
-    const docPropertiesChanged = docPropertyKeys.some((key) =>
+    const docPropsChanged = docPropKeys.some((key) =>
       event.affectsConfiguration(key),
     );
-    const deferProperties = settingsTabActive && docPropertiesChanged;
+    const deferProps = settingsTabActive && docPropsChanged;
     const otherSettingsChanged = otherSettingKeys.some((key) =>
       event.affectsConfiguration(key),
     );
     const resource = vscode.window.activeTextEditor?.document.uri;
-    if (deferProperties) pendingDocPropertiesSync = true;
+    if (deferProps) pendingDocPropertiesSync = true;
     configWork = configWork
       .then(() => getRuntime())
       .then(async (runtime) => {
-        if (deferProperties) {
+        if (deferProps) {
           await runtime.commands.invalidateSyncSnapshot(
             context.workspaceState,
             runtime.config.projectRoot,
@@ -217,8 +226,8 @@ export async function activate(
           event.affectsConfiguration("source-doc-watcher.templateRoot");
 
         try {
-          if (deferProperties && !otherSettingsChanged) {
-            runtime.config.reloadDocPropertyConstants(resource);
+          if (deferProps && !otherSettingsChanged) {
+            runtime.config.reloadDocPropConstants(resource);
             await runtime.commands.deferDocPropertiesSync();
             return;
           }
@@ -242,7 +251,7 @@ export async function activate(
         if (docPathsChanged) {
           await runtime.watchers.reconfigureDocWatcher();
         }
-        if (deferProperties) {
+        if (deferProps) {
           await runtime.commands.deferDocPropertiesSync();
           if (!otherSettingsChanged) return;
         }
@@ -272,7 +281,7 @@ export async function activate(
         );
       });
   };
-  const flushDocPropertiesSync = (): Promise<boolean> => {
+  const flushDocPropsSync = (): Promise<boolean> => {
     if (propertiesSync) return propertiesSync;
     const request = (async () => {
       let flushed = false;
@@ -345,7 +354,7 @@ export async function activate(
       "source-doc-watcher.dashboardTabChanged",
       async (settingsActive: boolean) => {
         settingsTabActive = settingsActive;
-        if (!settingsActive) await flushDocPropertiesSync();
+        if (!settingsActive) await flushDocPropsSync();
       },
     ),
     vscode.commands.registerCommand(
@@ -490,15 +499,15 @@ export async function activate(
     ),
     vscode.commands.registerCommand(
       "source-doc-watcher.openPropEditor",
-      async (markdownPath?: string) => {
+      async (mdPath?: string) => {
         const { commands, editorFeatures } = await getRuntime();
         const activeDoc = vscode.window.activeTextEditor?.document;
         const pairedPath =
-          markdownPath ??
+          mdPath ??
           (activeDoc &&
           (activeDoc.languageId === "typescript" ||
             activeDoc.languageId === "typescriptreact")
-            ? editorFeatures.getPairedMarkdownPath(activeDoc)
+            ? editorFeatures.getPairedMDPath(activeDoc)
             : undefined);
         if (!pairedPath) {
           void vscode.window.showErrorMessage(
@@ -510,7 +519,7 @@ export async function activate(
           activeDoc &&
           (activeDoc.languageId === "typescript" ||
             activeDoc.languageId === "typescriptreact") &&
-          editorFeatures.getPairedMarkdownPath(activeDoc) === pairedPath
+          editorFeatures.getPairedMDPath(activeDoc) === pairedPath
             ? activeDoc.uri.fsPath
             : undefined;
         return commands.openPropsEditor(pairedPath, sourcePath);
@@ -729,7 +738,7 @@ export async function activate(
           context,
           runtime,
           initializeTemplates,
-          flushDocPropertiesSync,
+          flushDocPropsSync,
           () => pendingDocPropertiesSync,
           async () => {
             settingsTabActive = false;
@@ -883,7 +892,11 @@ async function initializeRuntime(
     let checkpointUnsafe = false;
     runtime.scheduling.setBeforeFilesystemTask(async () => {
       if (!checkpointAvailable) return;
-      await runtime.commands.invalidateSyncSnapshot(context.workspaceState, root, context.storageUri);
+      await runtime.commands.invalidateSyncSnapshot(
+        context.workspaceState,
+        root,
+        context.storageUri,
+      );
       checkpointAvailable = false;
     });
 
@@ -1095,7 +1108,7 @@ async function handleSourceRootRenames(
       oldUri.fsPath,
       newUri.fsPath,
     );
-    if (nextRoots.every((root, index) => root === config.srcRoots[index])) {
+    if (nextRoots.every((root, i) => root === config.srcRoots[i])) {
       continue;
     }
 
@@ -1107,16 +1120,16 @@ async function handleSourceRootRenames(
     );
     const docMoves = new Map<string, string>();
 
-    for (let index = 0; index < config.srcRoots.length; index++) {
-      if (config.srcRoots[index] === nextRoots[index]) continue;
+    for (let i = 0; i < config.srcRoots.length; i++) {
+      if (config.srcRoots[i] === nextRoots[i]) continue;
 
       const oldDocPath = mapSourcePathToDocumentationPath(
-        config.srcRoots[index],
+        config.srcRoots[i],
         config.projectRoot,
         oldAbsoluteRoots,
       );
       const newDocPath = mapSourcePathToDocumentationPath(
-        nextRoots[index],
+        nextRoots[i],
         config.projectRoot,
         newAbsoluteRoots,
       );
@@ -1134,9 +1147,9 @@ async function handleSourceRootRenames(
     );
     let updatedFrameworks = { ...config.rootFrameworks };
     let frameworksChanged = false;
-    for (let index = 0; index < config.srcRoots.length; index++) {
-      const oldRoot = config.srcRoots[index];
-      const newRoot = nextRoots[index];
+    for (let i = 0; i < config.srcRoots.length; i++) {
+      const oldRoot = config.srcRoots[i];
+      const newRoot = nextRoots[i];
       if (oldRoot === newRoot || !Object.hasOwn(config.rootFrameworks, oldRoot))
         continue;
       if (

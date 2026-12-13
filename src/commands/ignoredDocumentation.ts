@@ -32,10 +32,10 @@ export async function removeIgnoredDoc(): Promise<void> {
     null,
   );
   for (const file of files) {
-    const markdownPath = path.resolve(file.fsPath);
-    if (!isInsideRoot(root, markdownPath) || activeDocs.has(markdownPath))
+    const mdPath = path.resolve(file.fsPath);
+    if (!isInsideRoot(root, mdPath) || activeDocs.has(mdPath))
       continue;
-    const content = await readFile(markdownPath, "utf8");
+    const content = await readFile(mdPath, "utf8");
     const frontMatter = /^---\s*\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(
       content,
     );
@@ -61,7 +61,7 @@ export async function removeIgnoredDoc(): Promise<void> {
       !roots.some((sourceRoot) => isInsideRoot(sourceRoot, sourcePath)) ||
       !shouldIgnorePath(sourcePath) ||
       path.resolve(root, repExt(getDocRelativePath(sourcePath), ".md")) !==
-        markdownPath ||
+        mdPath ||
       !(await fsStat(sourcePath))?.isFile()
     )
       continue;
@@ -69,7 +69,7 @@ export async function removeIgnoredDoc(): Promise<void> {
       root !== docRoot ||
       workspace !== projectRoot ||
       roots.length !== srcRoots.length ||
-      roots.some((sourceRoot, index) => sourceRoot !== srcRoots[index])
+      roots.some((sourceRoot, i) => sourceRoot !== srcRoots[i])
     )
       throw new Error(
         "Source configuration changed during ignored documentation cleanup.",
@@ -78,20 +78,20 @@ export async function removeIgnoredDoc(): Promise<void> {
       vscode.workspace.textDocuments.some(
         (doc) =>
           doc.uri.scheme === "file" &&
-          path.resolve(doc.uri.fsPath) === markdownPath &&
+          path.resolve(doc.uri.fsPath) === mdPath &&
           doc.isDirty,
       )
     )
       throw new Error(
-        `Save the documentation file before removing it: ${markdownPath}`,
+        `Save the documentation file before removing it: ${mdPath}`,
       );
     if (
       !shouldIgnorePath(sourcePath) ||
-      (await readFile(markdownPath, "utf8")) !== content
+      (await readFile(mdPath, "utf8")) !== content
     )
       throw new Error(
-        `Documentation or ignore settings changed during cleanup: ${markdownPath}`,
+        `Documentation or ignore settings changed during cleanup: ${mdPath}`,
       );
-    await remove(root, path.relative(root, markdownPath), "file");
+    await remove(root, path.relative(root, mdPath), "file");
   }
 }

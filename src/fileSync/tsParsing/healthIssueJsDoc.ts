@@ -3,9 +3,9 @@ import type { JSDoc, JSDocTag, SourceFile } from "ts-morph";
 import type { DocumentationFindingTarget } from "../markdown/documentationHealth";
 import { getLineEnding } from "../../lineEnding";
 import {
-  getFunctionAtOffset,
-  getFunctionJsDocDeclaration,
-  getFunctionJsDocs,
+  getFuncAtOffset,
+  getFuncJsDocDeclaration,
+  getFuncJsDocs,
   getJsDocParamName,
 } from "./functionDeclarations";
 import {
@@ -40,14 +40,14 @@ export function resolveJsDocFindingEdit(
 ): JsDocFindingEdit {
   if (sourceFile.getFullText() !== content)
     throw new Error("The source changed. Refresh the health report.");
-  const node = getFunctionAtOffset(
+  const node = getFuncAtOffset(
     sourceFile,
     target.functionName,
     target.sourceOffset,
   );
   if (!node)
     throw new Error("The function changed. Refresh the health report.");
-  const docs = getFunctionJsDocs(node);
+  const docs = getFuncJsDocs(node);
   let tag: JSDocTag | undefined;
   if (target.field === "description") {
     if (docs.at(-1)?.getDescription().trim())
@@ -139,7 +139,7 @@ export function resolveJsDocFindingEdit(
 
   if (doc) return insertTag(doc, content, tagName, lineEnding, indent, format);
 
-  const declaration = getFunctionJsDocDeclaration(node);
+  const declaration = getFuncJsDocDeclaration(node);
   if (!declaration)
     throw new Error("The function cannot be safely documented.");
   const start = declaration.getStart();

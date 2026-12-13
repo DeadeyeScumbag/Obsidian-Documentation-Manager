@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { Project } from "ts-morph";
-import MarkdownIt from "markdown-it";
+import MDIt from "markdown-it";
 
 const mocks = vi.hoisted(() => ({
   project: undefined as Project | undefined,
@@ -11,7 +11,7 @@ vi.mock("../src/config", () => ({
   projectRoot: "/project",
   srcRoots: ["/project/src"],
   getSourceProjects: () => [mocks.project],
-  get INCLUDE_NON_EXPORTED_FUNCTIONS() {
+  get INCLUDE_NON_EXPORTED_FUNCS() {
     return mocks.includeNonExported;
   },
 }));
@@ -40,9 +40,9 @@ import {
 } from "../src/fileSync/markdown/blocks/propTables";
 import {
   getArguments,
-  getExportedFunctions,
+  getExportedFuncs,
   getDetailedUsageExample,
-  getFunctionDetails,
+  getFuncDetails,
   getUsageExample,
 } from "../src/fileSync/tsParsing/functions";
 import { parseFile } from "../src/fileSync/tsParsing/files";
@@ -60,7 +60,7 @@ describe("function usage examples", () => {
         save = () => 3;
       }
     `);
-    expect(getExportedFunctions(sourceFile).map(({ name }) => name)).toEqual([
+    expect(getExportedFuncs(sourceFile).map(({ name }) => name)).toEqual([
       "run",
       "first",
       "Service.start",
@@ -105,14 +105,14 @@ describe("function usage examples", () => {
       }
     `,
     );
-    const functions = getExportedFunctions(sourceFile);
-    expect(getFunctionDetails(functions[0].node)).toEqual({
+    const funcs = getExportedFuncs(sourceFile);
+    expect(getFuncDetails(funcs[0].node)).toEqual({
       returnDetails: "The stored value.",
       sideEffects: "Writes to the store.",
       failureBehavior: "When saving fails.",
       environment: "Requires an initialized store.",
     });
-    expect(getFunctionDetails(functions[1].node)).toEqual({
+    expect(getFuncDetails(funcs[1].node)).toEqual({
       returnDetails: "Needs review.",
       sideEffects: "Needs review. Observed calls: `save`.",
       failureBehavior: "Needs review. Observed throw messages: `unavailable`.",
@@ -128,10 +128,10 @@ describe("function usage examples", () => {
       "  throw new Error('use ``code``');",
       "}",
     ].join("\n"));
-    const details = getFunctionDetails(getExportedFunctions(sourceFile)[0].node);
-    const markdown = new MarkdownIt();
+    const details = getFuncDetails(getExportedFuncs(sourceFile)[0].node);
+    const md = new MDIt();
     const code = (value: string) =>
-      markdown.parse(value, {})[1].children?.filter((token) => token.type === "code_inline").map((token) => token.content);
+      md.parse(value, {})[1].children?.filter((token) => token.type === "code_inline").map((token) => token.content);
 
     expect(code(details.sideEffects)).toContain("[notes ? `\\n${notes}` : ''].join");
     expect(code(details.failureBehavior)).toEqual(["use ``code``"]);
@@ -155,12 +155,12 @@ describe("function usage examples", () => {
       "Needs review.",
       "Writes to the cache.\n\n## User notes\n---\nKept.",
     );
-    const merge = (markdown: string, value: string) =>
+    const merge = (md: string, value: string) =>
       renderPropsSection(
         mergePropDescriptions(
           [table(value)],
-          extractExistingPropDescriptions(markdown),
-          markdown,
+          extractExistingPropDescriptions(md),
+          md,
         )[0],
       );
     const updated = merge(previous, "Updated result.");
@@ -223,17 +223,17 @@ describe("function usage examples", () => {
       export function third(options: { value: string }) {}
     `,
     );
-    const functions = getExportedFunctions(sourceFile);
+    const funcs = getExportedFuncs(sourceFile);
     expect(
-      functions.map(({ name, node }) => getUsageExample(name, node)),
+      funcs.map(({ name, node }) => getUsageExample(name, node)),
     ).toEqual([
       "first(arg1, count, ...items);",
       "third(options);",
       "second();",
     ]);
 
-    const { name, node } = functions[0];
-    const markdown = renderPropsSection(
+    const { name, node } = funcs[0];
+    const md = renderPropsSection(
       metaToPropTable({
         name,
         arguments: getArguments(node),
@@ -241,11 +241,11 @@ describe("function usage examples", () => {
         example: getUsageExample(name, node),
       }),
     );
-    expect(markdown).toContain(
+    expect(md).toContain(
       "### Usage example\n\n```ts\nfirst(arg1, count, ...items);\n```",
     );
-    expect(markdown.indexOf("<!-- /id:propsTable -->")).toBeLessThan(
-      markdown.indexOf("### Usage example"),
+    expect(md.indexOf("<!-- /id:propsTable -->")).toBeLessThan(
+      md.indexOf("### Usage example"),
     );
   });
 
@@ -274,8 +274,8 @@ describe("function usage examples", () => {
       }
     `,
     );
-    const functions = getExportedFunctions(sourceFile);
-    const detailed = functions.map(({ name, node }) => getDetailedUsageExample(name, node));
+    const funcs = getExportedFuncs(sourceFile);
+    const detailed = funcs.map(({ name, node }) => getDetailedUsageExample(name, node));
     expect(detailed[0]).toContain("Read one record\n\n```ts\nconst record = await read(\"sample\");\n```");
     expect(detailed[0]).toContain("~~~ts\nawait read(\"other\");\n~~~");
     expect(detailed[1]).not.toContain("// id:");
@@ -360,7 +360,7 @@ describe("function usage examples", () => {
         name: "Panel",
         arguments: [],
         return: "JSX.Element",
-        exampleMarkdown: "### Usage example\n\n```ts\nconst result = Panel(arg1);\n```",
+        exampleMD: "### Usage example\n\n```ts\nconst result = Panel(arg1);\n```",
       }),
     );
     const refreshed = mergePropDescriptions(
@@ -396,11 +396,11 @@ describe("function usage examples", () => {
       export const Profile = ({ name: label, onPress }: Props) =>
         <View><Text>{label}</Text><Pressable onPress={onPress} /></View>;
     `);
-    const page = getExportedFunctions(next)[0];
+    const page = getExportedFuncs(next)[0];
     const nextExample = getDetailedUsageExample(page.name, page.node);
     expect(nextExample).toContain("<Page params={params} searchParams={searchParams} />;");
     expect(nextExample).toContain("```text\n<Link />\n<PageContent />\n```");
-    const profile = getExportedFunctions(native)[0];
+    const profile = getExportedFuncs(native)[0];
     const nativeExample = getDetailedUsageExample(profile.name, profile.node);
     expect(nativeExample).toContain("<Profile name={name} onPress={onPress} />;");
     expect(nativeExample).toContain("```text\n<View>\n  <Text />\n  <Pressable />\n</View>\n```");
@@ -416,7 +416,7 @@ describe("function usage examples", () => {
       export const Rest = ({ title, ...rest }: any) => <Shell />;
       export const Scalar = (value: string) => <Shell />;
     `);
-    const examples = getExportedFunctions(file).map(({ name, node }) => getDetailedUsageExample(name, node));
+    const examples = getExportedFuncs(file).map(({ name, node }) => getDetailedUsageExample(name, node));
     expect(examples[0]).toContain('<Card title={title} type={type} aria-label={props["aria-label"]} default={props["default"]} {...{ "display name": props["display name"] }} />;');
     expect(examples[1]).toContain("<Unknown {...props} />;");
     expect(examples[2]).toContain("<Extra {...props} title={title} />;");
@@ -429,13 +429,13 @@ describe("function usage examples", () => {
   });
 
   it("refreshes untouched examples without overwriting edits", () => {
-    const table = (exampleMarkdown: string) =>
+    const table = (exampleMD: string) =>
       metaToPropTable({
         name: "run",
         arguments: [],
         return: "number",
         example: "run();",
-        exampleMarkdown,
+        exampleMD,
       });
     const initial = table("### Usage example\n\n```ts\nconst result = run();\n```");
     const merge = (previous: string, next: ReturnType<typeof table>) =>

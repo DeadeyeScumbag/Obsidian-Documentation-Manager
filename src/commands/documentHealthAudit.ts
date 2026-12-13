@@ -1,9 +1,9 @@
 import path from "node:path";
-import { INCLUDE_NON_EXPORTED_FUNCTIONS } from "../config";
+import { INCLUDE_NON_EXPORTED_FUNCS } from "../config";
 import {
-  calculateDocHealthScore,
+  calcDocHealthScore,
   inspectDocLinks,
-  inspectFunctionSections,
+  inspectFuncSections,
 } from "../fileSync/markdown/documentationHealth";
 import type {
   DocumentationHealthCheck,
@@ -12,17 +12,17 @@ import type {
   DocumentationLinkAudit,
   DocLinkCache,
   FunctionSectionHealth,
-  MarkdownFileContent,
+  MDFileContent,
 } from "../fileSync/markdown/documentationHealth";
 import {
-  FUNCTION_DETAIL_KEYS,
-  FUNCTION_DETAIL_LABELS,
-  isFunctionDetailComplete,
+  FUNC_DETAIL_KEYS,
+  FUNC_DETAIL_LABELS,
+  isFuncDetailComplete,
 } from "../fileSync/markdown/functionDetails";
 import { hasUsageExample } from "../fileSync/markdown/usageExample";
 import {
-  getExportedFunctions,
-  getFunctionDescription,
+  getExportedFuncs,
+  getFuncDescription,
   getSourceFile,
 } from "../fileSync/tsParsing";
 import {
@@ -40,23 +40,23 @@ export interface HealthFinding {
  * Collects missing or unreviewed function contract details.
  * @param name The function name.
  * @param sourceOffset The function's start offset in the source.
- * @param markdownPath The paired Markdown path.
+ * @param mdPath The paired Markdown path.
  * @param section The function section, if present.
  * @returns The contract findings for the function.
  */
 function getContractFindings(
   name: string,
   sourceOffset: number,
-  markdownPath: string,
+  mdPath: string,
   section: FunctionSectionHealth | undefined,
 ): DocumentationHealthFinding[] {
-  return FUNCTION_DETAIL_KEYS.flatMap((key) => {
+  return FUNC_DETAIL_KEYS.flatMap((key) => {
     const detail = section?.details.find((item) => item.key === key);
-    if (isFunctionDetailComplete(detail?.value)) return [];
+    if (isFuncDetailComplete(detail?.value)) return [];
     return [
       {
         category: "contract" as const,
-        filePath: markdownPath,
+        filePath: mdPath,
         line: detail?.line ?? section?.line ?? 0,
         destination: "",
         target: {
@@ -65,7 +65,7 @@ function getContractFindings(
           sourceOffset,
           field: key,
         },
-        message: `Missing or unreviewed ${FUNCTION_DETAIL_LABELS[key].toLowerCase()} for ${name}`,
+        message: `Missing or unreviewed ${FUNC_DETAIL_LABELS[key].toLowerCase()} for ${name}`,
       },
     ];
   });
@@ -74,41 +74,41 @@ function getContractFindings(
 /**
  * Collects JSDoc and generated section findings for a source file.
  * @param sourcePath The source file path.
- * @param markdownPath The paired Markdown path.
- * @param markdown The Markdown content, if the document exists.
+ * @param mdPath The paired Markdown path.
+ * @param md The Markdown content, if the document exists.
  * @returns The findings for the source and paired document.
  * @environment Needs review. Observed imports: `../fileSync/tsParsing`, `../config`, `../fileSync/markdown/documentationHealth`, `node:path`, `../fileSync/tsParsing/jsDocHealth`, `../fileSync/markdown/usageExample`.
  */
 export function getFindings(
   sourcePath: string,
-  markdownPath: string,
-  markdown: string | undefined,
+  mdPath: string,
+  md: string | undefined,
 ): HealthFinding[] {
   const sourceFile = getSourceFile(sourcePath);
   if (!sourceFile) return [];
 
-  const functions = getExportedFunctions(
+  const funcs = getExportedFuncs(
     sourceFile,
-    INCLUDE_NON_EXPORTED_FUNCTIONS,
+    INCLUDE_NON_EXPORTED_FUNCS,
   );
   const sections =
-    markdown === undefined
+    md === undefined
       ? undefined
-      : inspectFunctionSections(
-          markdown,
-          functions.map(({ name }) => name),
+      : inspectFuncSections(
+          md,
+          funcs.map(({ name }) => name),
         );
   const findings: HealthFinding[] = [];
-  if (markdown === undefined) {
+  if (md === undefined) {
     findings.push({
       filePath: sourcePath,
       line: 0,
-      message: `Missing paired documentation: ${path.basename(markdownPath)}`,
+      message: `Missing paired documentation: ${path.basename(mdPath)}`,
     });
   }
 
-  for (const { name, node } of functions) {
-    const sourceDescription = getFunctionDescription(node).trim();
+  for (const { name, node } of funcs) {
+    const sourceDescription = getFuncDescription(node).trim();
     if (!sourceDescription) {
       findings.push({
         filePath: sourcePath,
@@ -132,23 +132,23 @@ export function getFindings(
         message: `Missing JSDoc return description for ${name}`,
       });
     }
-    if (markdown === undefined) continue;
+    if (md === undefined) continue;
 
     const section = sections?.get(name);
     findings.push(
-      ...getContractFindings(name, node.getStart(), markdownPath, section),
+      ...getContractFindings(name, node.getStart(), mdPath, section),
     );
     if (!section) continue;
     if (sourceDescription && !section.description?.trim()) {
       findings.push({
-        filePath: markdownPath,
+        filePath: mdPath,
         line: section.descriptionLine ?? section.line,
         message: `Empty generated description for ${name}`,
       });
     }
     if (!hasUsageExample(section.example)) {
       findings.push({
-        filePath: markdownPath,
+        filePath: mdPath,
         line: section.line,
         message: `Missing or empty usage example for ${name}`,
       });
@@ -161,8 +161,8 @@ export function getFindings(
 /**
  * Audits the current documentation for a source file, checking for missing or incomplete JSDoc comments and paired markdown documentation.
  * @param sourcePath The path to the source file being audited.
- * @param markdownPath The path to the paired markdown documentation file.
- * @param markdown The content of the paired markdown documentation file, if available.
+ * @param mdPath The path to the paired markdown documentation file.
+ * @param md The content of the paired markdown documentation file, if available.
  * @param docRoot The root directory of the documentation.
  * @param docs The collection of markdown file contents.
  * @param availableFiles The list of available documentation files.
@@ -174,10 +174,10 @@ export function getFindings(
  */
 export function auditCurrentDoc(
   sourcePath: string,
-  markdownPath: string,
-  markdown: string | undefined,
+  mdPath: string,
+  md: string | undefined,
   docRoot: string,
-  docs: MarkdownFileContent[],
+  docs: MDFileContent[],
   availableFiles: string[],
   vaultRoot = docRoot,
   projectLinkAudit?: DocumentationLinkAudit,
@@ -189,30 +189,30 @@ export function auditCurrentDoc(
       `Could not load source file for health audit: ${sourcePath}`,
     );
   }
-  const functions = getExportedFunctions(
+  const funcs = getExportedFuncs(
     sourceFile,
-    INCLUDE_NON_EXPORTED_FUNCTIONS,
+    INCLUDE_NON_EXPORTED_FUNCS,
   );
   const sections =
-    markdown === undefined
+    md === undefined
       ? undefined
-      : inspectFunctionSections(
-          markdown,
-          functions.map(({ name }) => name),
+      : inspectFuncSections(
+          md,
+          funcs.map(({ name }) => name),
         );
   const findings: DocumentationHealthFinding[] = [];
-  const documentedFunctions = functions.filter(
-    ({ node }) => !!getFunctionDescription(node).trim(),
+  const documentedFuncs = funcs.filter(
+    ({ node }) => !!getFuncDescription(node).trim(),
   );
-  const describedFunctions =
-    markdown === undefined
+  const describedFuncs =
+    md === undefined
       ? []
-      : documentedFunctions.filter(({ name, node }) => {
+      : documentedFuncs.filter(({ name, node }) => {
           const section = sections?.get(name);
           if (section?.description?.trim()) return true;
           findings.push({
             category: "description",
-            filePath: markdownPath,
+            filePath: mdPath,
             line: section?.descriptionLine ?? section?.line ?? 0,
             destination: "",
             target: {
@@ -228,12 +228,12 @@ export function auditCurrentDoc(
           return false;
         });
   let documentedJsDoc = 0;
-  let jsDocTotal = functions.length;
+  let jsDocTotal = funcs.length;
   let exampleCount = 0;
   let contractPassed = 0;
 
-  for (const { name, node } of functions) {
-    const sourceDescription = getFunctionDescription(node).trim();
+  for (const { name, node } of funcs) {
+    const sourceDescription = getFuncDescription(node).trim();
     if (sourceDescription) {
       documentedJsDoc++;
     } else {
@@ -296,22 +296,22 @@ export function auditCurrentDoc(
       }
     }
 
-    if (markdown === undefined) continue;
+    if (md === undefined) continue;
     const section = sections?.get(name);
     const contractFindings = getContractFindings(
       name,
       node.getStart(),
-      markdownPath,
+      mdPath,
       section,
     );
-    contractPassed += FUNCTION_DETAIL_KEYS.length - contractFindings.length;
+    contractPassed += FUNC_DETAIL_KEYS.length - contractFindings.length;
     findings.push(...contractFindings);
     if (hasUsageExample(section?.example)) {
       exampleCount++;
     } else {
       findings.push({
         category: "example",
-        filePath: markdownPath,
+        filePath: mdPath,
         line: section?.line ?? 0,
         destination: "",
         target: {
@@ -325,41 +325,41 @@ export function auditCurrentDoc(
     }
   }
 
-  if (markdown === undefined) {
+  if (md === undefined) {
     findings.unshift({
       category: "document",
       filePath: sourcePath,
       line: 0,
       destination: "",
-      target: { kind: "document", markdownPath },
-      message: `Missing paired documentation: ${path.basename(markdownPath)}`,
+      target: { kind: "document", markdownPath: mdPath },
+      message: `Missing paired documentation: ${path.basename(mdPath)}`,
     });
   }
 
   const linkAudit =
-    markdown === undefined
+    md === undefined
       ? { issues: [], checkedByFile: new Map<string, number>() }
       : (projectLinkAudit ??
         inspectDocLinks(
           [
             ...docs.filter(
-              (doc) => path.resolve(doc.path) !== path.resolve(markdownPath),
+              (doc) => path.resolve(doc.path) !== path.resolve(mdPath),
             ),
-            { path: markdownPath, content: markdown },
+            { path: mdPath, content: md },
           ],
           docRoot,
-          availableFiles.includes(markdownPath)
+          availableFiles.includes(mdPath)
             ? availableFiles
-            : [...availableFiles, markdownPath],
-          [markdownPath],
+            : [...availableFiles, mdPath],
+          [mdPath],
           vaultRoot,
           linkCache,
         ));
   const brokenLinks = linkAudit.issues.filter(
-    (issue) => path.resolve(issue.filePath) === path.resolve(markdownPath),
+    (issue) => path.resolve(issue.filePath) === path.resolve(mdPath),
   );
   const linkCount =
-    linkAudit.checkedByFile.get(path.resolve(markdownPath)) ?? 0;
+    linkAudit.checkedByFile.get(path.resolve(mdPath)) ?? 0;
   for (const issue of brokenLinks) {
     findings.push({
       ...issue,
@@ -379,15 +379,15 @@ export function auditCurrentDoc(
     {
       key: "description",
       label: "Generated descriptions",
-      passed: describedFunctions.length,
-      total: markdown === undefined ? 0 : documentedFunctions.length,
+      passed: describedFuncs.length,
+      total: md === undefined ? 0 : documentedFuncs.length,
       weight: 10,
     },
     {
       key: "example",
       label: "Usage examples",
       passed: exampleCount,
-      total: markdown === undefined ? 0 : functions.length,
+      total: md === undefined ? 0 : funcs.length,
       weight: 10,
     },
     {
@@ -402,16 +402,16 @@ export function auditCurrentDoc(
       label: "Function contract details",
       passed: contractPassed,
       total:
-        markdown === undefined
+        md === undefined
           ? 0
-          : functions.length * FUNCTION_DETAIL_KEYS.length,
-      weight: markdown !== undefined && functions.length ? 10 : 0,
+          : funcs.length * FUNC_DETAIL_KEYS.length,
+      weight: md !== undefined && funcs.length ? 10 : 0,
     },
   ];
 
   return {
-    score: calculateDocHealthScore(markdown !== undefined, checks),
-    pairedDocument: markdown !== undefined,
+    score: calcDocHealthScore(md !== undefined, checks),
+    pairedDocument: md !== undefined,
     checks,
     findings,
   };

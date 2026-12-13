@@ -1,6 +1,6 @@
 import { isRecord } from "../isRecord";
 
-export const BUILT_IN_DOC_PROPERTIES = [
+export const BUILT_IN_DOC_PROPS = [
   "fileName",
   "componentType",
   "Status",
@@ -9,7 +9,7 @@ export const BUILT_IN_DOC_PROPERTIES = [
   "reviewedBy",
 ] as const;
 
-export const HIDDEN_DOC_PROPERTIES = new Set(["fileName", "whereUsed"]);
+export const HIDDEN_DOC_PROPS = new Set(["fileName", "whereUsed"]);
 
 /**
  * Checks whether a document property name is reserved.
@@ -17,10 +17,10 @@ export const HIDDEN_DOC_PROPERTIES = new Set(["fileName", "whereUsed"]);
  * @returns Whether the trimmed name matches a reserved name, ignoring case.
  * @environment
  */
-export function isReservedDocPropertyName(name: string): boolean {
+export function isReservedDocPropName(name: string): boolean {
   const normalized = name.trim().toLowerCase();
-  return [...BUILT_IN_DOC_PROPERTIES, "Author", "whereUsed"].some(
-    (property) => property.toLowerCase() === normalized,
+  return [...BUILT_IN_DOC_PROPS, "Author", "whereUsed"].some(
+    (prop) => prop.toLowerCase() === normalized,
   );
 }
 
@@ -51,11 +51,11 @@ export function resolveDefaultComponentType(
  * @returns The allowed values, filtered to available kinds for componentType.
  * @environment
  */
-export function getDocPropertyOptions(
+export function getDocPropOptions(
   name: string,
-  definitions: Record<string, DocPropertyDefinition>,
+  definitions: Record<string, DocPropDefinition>,
   componentKinds: Iterable<string>,
-): DocPropertyScalar[] {
+): DocPropScalar[] {
   const configured = definitions[name]?.validValues ?? [];
   return name === "componentType"
     ? [...componentKinds].filter(
@@ -64,7 +64,7 @@ export function getDocPropertyOptions(
     : configured;
 }
 
-export type DocPropertyType =
+export type DocPropType =
   | "text"
   | "link"
   | "list"
@@ -73,8 +73,8 @@ export type DocPropertyType =
   | "date"
   | "datetime"
   | "tags";
-export type DocPropertyScalar = string | number | boolean;
-export type DocPropertyValue = DocPropertyScalar | (string | number)[];
+export type DocPropScalar = string | number | boolean;
+export type DocPropValue = DocPropScalar | (string | number)[];
 
 /**
  * Checks whether a value has a supported document property shape.
@@ -82,9 +82,9 @@ export type DocPropertyValue = DocPropertyScalar | (string | number)[];
  * @returns Whether the value is a supported scalar or list.
  * @environment
  */
-export function isUntypedDocPropertyValue(
+export function isUntypedDocPropValue(
   value: unknown,
-): value is DocPropertyValue {
+): value is DocPropValue {
   return (
     typeof value === "string" ||
     typeof value === "boolean" ||
@@ -98,11 +98,11 @@ export function isUntypedDocPropertyValue(
   );
 }
 
-export interface DocPropertyDefinition {
-  type: DocPropertyType;
-  default: DocPropertyValue;
-  validValues: DocPropertyScalar[];
-  rootDefaults?: Record<string, DocPropertyValue | null>;
+export interface DocPropDefinition {
+  type: DocPropType;
+  default: DocPropValue;
+  validValues: DocPropScalar[];
+  rootDefaults?: Record<string, DocPropValue | null>;
 }
 
 /**
@@ -114,10 +114,10 @@ export interface DocPropertyDefinition {
  * @environment
  */
 export function copyRenamedRootDefaults(
-  fields: Record<string, DocPropertyDefinition>,
+  fields: Record<string, DocPropDefinition>,
   oldRoots: string[],
   newRoots: string[],
-): Record<string, DocPropertyDefinition> | undefined {
+): Record<string, DocPropDefinition> | undefined {
   if (oldRoots.length !== newRoots.length)
     throw new Error("Cannot remap source root defaults: root counts differ.");
   let changed = false;
@@ -126,9 +126,9 @@ export function copyRenamedRootDefaults(
     if (!field.rootDefaults) continue;
     const rootDefaults = { ...field.rootDefaults };
     let fieldChanged = false;
-    for (let index = 0; index < oldRoots.length; index++) {
-      const oldRoot = oldRoots[index];
-      const newRoot = newRoots[index];
+    for (let i = 0; i < oldRoots.length; i++) {
+      const oldRoot = oldRoots[i];
+      const newRoot = newRoots[i];
       if (oldRoot === newRoot || !Object.hasOwn(field.rootDefaults, oldRoot))
         continue;
       const value = field.rootDefaults[oldRoot];
@@ -149,7 +149,7 @@ export function copyRenamedRootDefaults(
   return changed ? updated : undefined;
 }
 
-export const DOC_PROPERTY_TYPES: DocPropertyType[] = [
+export const DOC_PROP_TYPES: DocPropType[] = [
   "text",
   "link",
   "list",
@@ -160,9 +160,9 @@ export const DOC_PROPERTY_TYPES: DocPropertyType[] = [
   "tags",
 ];
 
-export const BUILT_IN_DOC_PROPERTY_TYPES: Record<
-  (typeof BUILT_IN_DOC_PROPERTIES)[number],
-  DocPropertyType
+export const BUILT_IN_DOC_PROP_TYPES: Record<
+  (typeof BUILT_IN_DOC_PROPS)[number],
+  DocPropType
 > = {
   fileName: "link",
   componentType: "text",
@@ -172,9 +172,9 @@ export const BUILT_IN_DOC_PROPERTY_TYPES: Record<
   reviewedBy: "text",
 };
 
-export const DEFAULT_DOC_PROPERTY_DEFINITIONS: Record<
+export const DEFAULT_DOC_PROP_DEFINITIONS: Record<
   string,
-  DocPropertyDefinition
+  DocPropDefinition
 > = {
   fileName: {
     type: "link",
@@ -218,11 +218,11 @@ function isDate(value: string): boolean {
  * @returns Whether the value is valid for the property.
  * @environment
  */
-export function isDocPropertyValue(
-  type: DocPropertyType,
+export function isDocPropValue(
+  type: DocPropType,
   value: unknown,
-  validValues: DocPropertyScalar[] = [],
-): value is DocPropertyValue {
+  validValues: DocPropScalar[] = [],
+): value is DocPropValue {
   let valid = false;
   switch (type) {
     case "text":
@@ -264,7 +264,7 @@ export function isDocPropertyValue(
   if (!valid || !validValues.length) return valid;
   return Array.isArray(value)
     ? value.every((item) => validValues.includes(item))
-    : validValues.includes(value as DocPropertyScalar);
+    : validValues.includes(value as DocPropScalar);
 }
 
 /**
@@ -274,21 +274,21 @@ export function isDocPropertyValue(
  * @returns A validation error message, or undefined when valid.
  * @environment
  */
-export function validateDocPropertyDefinition(
+export function validateDocPropDefinition(
   name: string,
   value: unknown,
 ): string | undefined {
   if (!isRecord(value))
     return `Invalid field "${name}".`;
-  const field = value as Partial<DocPropertyDefinition>;
-  if (!field.type || !DOC_PROPERTY_TYPES.includes(field.type))
+  const field = value as Partial<DocPropDefinition>;
+  if (!field.type || !DOC_PROP_TYPES.includes(field.type))
     return `Invalid type for "${name}".`;
   if (name === "tags" ? field.type !== "tags" : field.type === "tags") {
     return 'The tags type is only available for the "tags" property.';
   }
-  const builtInType = Object.hasOwn(BUILT_IN_DOC_PROPERTY_TYPES, name)
-    ? BUILT_IN_DOC_PROPERTY_TYPES[
-        name as keyof typeof BUILT_IN_DOC_PROPERTY_TYPES
+  const builtInType = Object.hasOwn(BUILT_IN_DOC_PROP_TYPES, name)
+    ? BUILT_IN_DOC_PROP_TYPES[
+        name as keyof typeof BUILT_IN_DOC_PROP_TYPES
       ]
     : undefined;
   if (builtInType && field.type !== builtInType)
@@ -304,7 +304,7 @@ export function validateDocPropertyDefinition(
             typeof option === "string" ||
             (typeof option === "number" && Number.isFinite(option))
           )
-        : !isDocPropertyValue(optionType, option),
+        : !isDocPropValue(optionType, option),
     )
   )
     return `Invalid allowed values for "${name}".`;
@@ -316,7 +316,7 @@ export function validateDocPropertyDefinition(
       typeof entry === "string" &&
       entry.includes("{{")) ||
     (name === "componentType" && entry === "") ||
-    isDocPropertyValue(type, entry, validValues);
+    isDocPropValue(type, entry, validValues);
   if (!validDefault(field.default))
     return `Invalid default value for "${name}".`;
   if (field.rootDefaults !== undefined) {
@@ -347,7 +347,7 @@ export function validateDocProperties(
   fields: Record<string, unknown>,
   context: "config" | "dashboard" = "config",
 ): string | undefined {
-  for (const name of BUILT_IN_DOC_PROPERTIES) {
+  for (const name of BUILT_IN_DOC_PROPS) {
     if (
       !(context === "dashboard" ? name in fields : Object.hasOwn(fields, name))
     ) {
@@ -364,15 +364,15 @@ export function validateDocProperties(
       !normalized || name !== name.trim() || names.has(normalized);
     names.add(normalized);
     const reservedName =
-      isReservedDocPropertyName(name) &&
-      !BUILT_IN_DOC_PROPERTIES.some((property) => property === name);
+      isReservedDocPropName(name) &&
+      !BUILT_IN_DOC_PROPS.some((prop) => prop === name);
     if (invalidName || reservedName) {
       return reservedName
         ? `Document property "${name}" uses a reserved name.`
         : `Invalid or duplicate document property name "${name}".`;
     }
 
-    const error = validateDocPropertyDefinition(name, field);
+    const error = validateDocPropDefinition(name, field);
     if (error) return error;
   }
   return undefined;

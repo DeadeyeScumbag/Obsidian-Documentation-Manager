@@ -66,7 +66,7 @@ vi.mock("../src/config", () => ({
   ROOT_FRAMEWORKS: {},
   FRAMEWORK_DEFINITIONS: {},
   mdCheckboxString: "- [ ]",
-  INCLUDE_NON_EXPORTED_FUNCTIONS: false,
+  INCLUDE_NON_EXPORTED_FUNCS: false,
   srcRoots: ["/workspace/src"],
 }));
 vi.mock("../src/config/frameworks", () => ({
@@ -118,7 +118,7 @@ import {
   updateComponentTemplate,
   updateDoc,
 } from "../src/fileSync/markdown/crud";
-import { getFunctionBugState, setFunctionBugState } from "../src/fileSync/fileParsing/functionBugDependencies";
+import { getFuncBugState, setFuncBugState } from "../src/fileSync/fileParsing/functionBugDependencies";
 import {
   addTemplateBaseline,
   createTemplateBaseline,
@@ -153,8 +153,8 @@ beforeEach(() => {
   mocks.writeLinks.mockReset().mockResolvedValue(undefined);
   mocks.prepareLinks
     .mockReset()
-    .mockImplementation(async (_path, _original, markdown) => ({
-      markdown,
+    .mockImplementation(async (_path, _original, md) => ({
+      markdown: md,
       verify: mocks.verifyLinks,
       writeLinks: mocks.writeLinks,
     }));
@@ -168,15 +168,15 @@ describe("documentation component fallback", () => {
     mocks.existingComponent = "view";
     mocks.markdown = "---\n---\n<!-- component-type:text -->\n<!-- DOC-BODY -->\nold body";
     mocks.source = "/** @bug New issue */\nexport function run() {}";
-    setFunctionBugState("src/example.ts", "previous");
+    setFuncBugState("src/example.ts", "previous");
     mocks.updateFile.mockRejectedValueOnce(new Error("Save failed"));
     try {
       await expect(updateDoc("src/example.ts", [])).rejects.toThrow("Save failed");
-      expect(getFunctionBugState("src/example.ts")).toBe("previous");
+      expect(getFuncBugState("src/example.ts")).toBe("previous");
       await updateDoc("src/example.ts", []);
-      expect(getFunctionBugState("src/example.ts")).not.toBe("previous");
+      expect(getFuncBugState("src/example.ts")).not.toBe("previous");
     } finally {
-      setFunctionBugState("src/example.ts", undefined);
+      setFuncBugState("src/example.ts", undefined);
     }
   });
 

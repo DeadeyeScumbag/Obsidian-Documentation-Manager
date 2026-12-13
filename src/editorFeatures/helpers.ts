@@ -21,7 +21,7 @@ import { isMissingFileError } from "../fileSync/errorHandling";
 import { readFile } from "../fileSync/fileSystem";
 import { mapVaultFiles, VAULT_READ_BATCH_SIZE } from "../fileSync/markdown/vaultReads";
 import { getFenceMarker, updateFence } from "../fileSync/markdown/primitives/codeFence";
-import type { MarkdownFence } from "../fileSync/markdown/primitives/codeFence";
+import type { MDFence } from "../fileSync/markdown/primitives/codeFence";
 
 /**
  * Maps a file-backed source document to its paired Markdown path.
@@ -29,7 +29,7 @@ import type { MarkdownFence } from "../fileSync/markdown/primitives/codeFence";
  * @returns The paired Markdown path, or undefined if the document is outside the project.
  * @environment Needs review. Observed imports: `../fileSync/paths`, `../config`.
  */
-export function getPairedMarkdownPath(
+export function getPairedMDPath(
   doc: vscode.TextDocument,
 ): string | undefined {
   if (doc.uri.scheme !== "file") return undefined;
@@ -48,30 +48,30 @@ export function getPairedMarkdownPath(
 
 /**
  * Reads task completion statistics from a Markdown file.
- * @param markdownPath The Markdown file path.
+ * @param mdPath The Markdown file path.
  * @returns The completion statistics, or undefined if the file is missing.
  * @environment Needs review. Observed imports: `../fileSync/fileSystem`, `../fileSync/errorHandling`.
  */
 export async function readCompletionStats(
-  markdownPath: string,
+  mdPath: string,
 ): Promise<{ checked: number; total: number; percent: number } | undefined> {
   try {
-    const markdown = await readFile(markdownPath, "utf8");
-    return countCompletionStats(markdown);
+    const md = await readFile(mdPath, "utf8");
+    return countCompletionStats(md);
   } catch (error) {
     if (isMissingFileError(error)) return undefined;
     throw error;
   }
 }
 
-function* markdownLines(markdown: string): Generator<string> {
+function* mdLines(md: string): Generator<string> {
   let start = 0;
-  while (start <= markdown.length) {
-    const newline = markdown.indexOf("\n", start);
-    const end = newline === -1 ? markdown.length : newline;
-    yield markdown.slice(
+  while (start <= md.length) {
+    const newline = md.indexOf("\n", start);
+    const end = newline === -1 ? md.length : newline;
+    yield md.slice(
       start,
-      newline !== -1 && markdown[end - 1] === "\r" ? end - 1 : end,
+      newline !== -1 && md[end - 1] === "\r" ? end - 1 : end,
     );
     if (newline === -1) break;
     start = newline + 1;
@@ -80,18 +80,18 @@ function* markdownLines(markdown: string): Generator<string> {
 
 /**
  * Counts checked and total task checkboxes in Markdown.
- * @param markdown The Markdown content to inspect.
+ * @param md The Markdown content to inspect.
  * @returns The checked count, total count, and rounded completion percentage.
  * @environment Needs review. Observed imports: `../config`.
  */
-export function countCompletionStats(markdown: string): {
+export function countCompletionStats(md: string): {
   checked: number;
   total: number;
   percent: number;
 } {
   let checked = 0;
   let total = 0;
-  for (const line of markdownLines(markdown)) {
+  for (const line of mdLines(md)) {
     const match = TASK_CHECKBOX_REGEX.exec(line);
     if (match) {
       total++;
@@ -121,33 +121,33 @@ export interface CompletionHeading {
 
 /**
  * Removes all To Do checklist lines when every todo is completed.
- * @param markdown The Markdown content to inspect.
+ * @param md The Markdown content to inspect.
  * @returns The Markdown with completed todo lines removed, if all todos were complete.
  * @environment Needs review. Observed imports: `../config`.
  */
-export function removeCompletedTodoTasks(markdown: string): string {
-  const tasks = getCompletionTasks(markdown).filter((task) =>
+export function removeCompletedTodoTasks(md: string): string {
+  const tasks = getCompletionTasks(md).filter((task) =>
     task.headings.some((heading) => /^to\s*do$/i.test(heading.label)),
   );
-  if (!tasks.length || !tasks.every((task) => task.checked)) return markdown;
+  if (!tasks.length || !tasks.every((task) => task.checked)) return md;
   const completedLines = new Set(tasks.map((task) => task.line));
-  const lineEnding = markdown.match(/\r\n|\n|\r/)?.[0] ?? "\n";
-  return markdown
+  const lineEnding = md.match(/\r\n|\n|\r/)?.[0] ?? "\n";
+  return md
     .split(/\r\n|\n|\r/)
-    .filter((_source, index) => !completedLines.has(index))
+    .filter((_source, i) => !completedLines.has(i))
     .join(lineEnding);
 }
 
 /**
  * Extracts task checkboxes and their surrounding heading hierarchy.
- * @param markdown The Markdown content to inspect.
+ * @param md The Markdown content to inspect.
  * @returns The task entries with source lines and heading context.
  * @environment Needs review. Observed imports: `../config`.
  */
-export function getCompletionTasks(markdown: string): CompletionTask[] {
+export function getCompletionTasks(md: string): CompletionTask[] {
   const tasks: CompletionTask[] = [];
   const headings: CompletionHeading[] = [];
-  const initialLines = markdownLines(markdown);
+  const initialLines = mdLines(md);
   let frontmatter = false;
   if (initialLines.next().value?.trim() === "---") {
     for (const source of initialLines) {
@@ -157,7 +157,7 @@ export function getCompletionTasks(markdown: string): CompletionTask[] {
       }
     }
   }
-  let fence: MarkdownFence | undefined;
+  let fence: MDFence | undefined;
   let comment = false;
   const addHeading = (heading: CompletionHeading) => {
     while (
@@ -170,7 +170,7 @@ export function getCompletionTasks(markdown: string): CompletionTask[] {
   };
   let line = 0;
   let previous = "";
-  for (const source of markdownLines(markdown)) {
+  for (const source of mdLines(md)) {
     if (frontmatter) {
       if (line > 0 && /^(?:---|\.\.\.)\s*$/.test(source)) frontmatter = false;
     } else {
@@ -259,8 +259,8 @@ export class RootCompletionCache {
     const pending: string[] = [];
     const readPending = async () => {
       const results = await mapVaultFiles(pending, readCompletionStats);
-      for (const [index, stats] of results.entries())
-        if (stats) entries.set(pending[index], stats);
+      for (const [i, stats] of results.entries())
+        if (stats) entries.set(pending[i], stats);
       pending.length = 0;
     };
     while (directories.length) {

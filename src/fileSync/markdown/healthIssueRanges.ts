@@ -1,8 +1,8 @@
 import type { DocumentationFindingTarget } from "./documentationHealth";
-import { FUNCTION_DETAIL_LABELS, functionDetailId } from "./functionDetails";
-import { markdownEvents } from "./templateSections";
+import { FUNC_DETAIL_LABELS, funcDetailId } from "./functionDetails";
+import { mdEvents } from "./templateSections";
 
-type MarkdownFindingTarget = Extract<
+type MDFindingTarget = Extract<
   DocumentationFindingTarget,
   { kind: "markdown" }
 >;
@@ -16,16 +16,16 @@ interface Marker {
 
 /**
  * Resolves a generated function field to the contents of its unique ID block.
- * @param content
- * @param target
- * @returns
+ * @param content The markdown content to inspect.
+ * @param target The markdown finding target to resolve.
+ * @returns The start and end positions of the resolved range, with optional before and after context.
  * @environment Needs review. Observed imports: `./templateSections`, `./functionDetails`.
  */
-export function resolveMarkdownFindingRange(
+export function resolveMDFindingRange(
   content: string,
-  target: MarkdownFindingTarget,
+  target: MDFindingTarget,
 ): { start: number; end: number; before?: string; after?: string } {
-  const events = markdownEvents(content);
+  const events = mdEvents(content);
   const markers: Marker[] = [];
   const markerPattern =
     /(?:^|\n)[ \t]*(<!-- (\/?)id:(functionDescription|example|functionNotes|function-(?:returnDetails|sideEffects|failureBehavior|environment)) -->)[ \t]*(?=\r?(?:\n|$))/g;
@@ -102,7 +102,7 @@ export function resolveMarkdownFindingRange(
       ? "functionDescription"
       : target.field === "example"
         ? "example"
-        : functionDetailId(target.field);
+        : funcDetailId(target.field);
   const matchingBlocks = blocks.filter(
     (block) =>
       block.id === id &&
@@ -131,7 +131,7 @@ export function resolveMarkdownFindingRange(
       target.field !== "description" &&
       target.field !== "example" &&
       target.field !== "returnDetails"
-        ? `### ${FUNCTION_DETAIL_LABELS[target.field]}${lineEnding}${lineEnding}`
+        ? `### ${FUNC_DETAIL_LABELS[target.field]}${lineEnding}${lineEnding}`
         : "";
     const exampleHeading =
       target.field === "example"

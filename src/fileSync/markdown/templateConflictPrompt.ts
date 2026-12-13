@@ -153,7 +153,7 @@ export async function chooseTemplateSections(
           console.warn("Invalid collision diff request.");
           return;
         }
-        const { type, index, revision, original, generated } = message;
+        const { type, index: i, revision, original, generated } = message;
         diffWordsWithSpace(original, generated, {
           timeout: 1000,
           callback: (changes) => {
@@ -161,7 +161,7 @@ export async function chooseTemplateSections(
               if (!changes) console.warn("Collision highlighting timed out.");
               void panel.webview.postMessage({
                 type,
-                index,
+                index: i,
                 revision,
                 changes,
               });
@@ -189,11 +189,11 @@ export async function chooseTemplateSections(
         const current: boolean[] = message.current;
         const edits: Array<string | null> = message.edits;
         const replacements = new Map<string, string>();
-        for (const [index, edit] of edits.entries()) {
+        for (const [i, edit] of edits.entries()) {
           if (edit === null) continue;
-          const original = current[index]
-            ? conflicts[index].existing
-            : conflicts[index].template;
+          const original = current[i]
+            ? conflicts[i].existing
+            : conflicts[i].template;
           if (original === undefined) {
             console.warn("Invalid template conflict edit.");
             return;
@@ -204,14 +204,14 @@ export async function chooseTemplateSections(
               ? "\r"
               : "\n";
           replacements.set(
-            conflicts[index].key,
+            conflicts[i].key,
             edit.replace(/\r\n|\r|\n/g, ending),
           );
         }
         finish({
           keepExisting: new Set(
             conflicts
-              .filter((_, index) => current[index])
+              .filter((_, i) => current[i])
               .map((conflict) => conflict.key),
           ),
           edits: replacements,
@@ -337,8 +337,8 @@ export async function chooseTemplateSections(
     window.addEventListener("resize", () => {
       form.querySelectorAll(".editor:not([hidden]) textarea, .merged-card:not([hidden]) textarea").forEach(fitContent);
     });
-    const updateHighlights = (index, changes) => {
-      const cards = sections[index].querySelectorAll(".card");
+    const updateHighlights = (i, changes) => {
+      const cards = sections[i].querySelectorAll(".card");
       cards.forEach((card, side) => {
         const textarea = card.querySelector("textarea");
         if (!textarea) return;
@@ -355,14 +355,14 @@ export async function chooseTemplateSections(
           .forEach((change) => {
             const changed = side === 0 ? change.removed : change.added;
             const parts = change.value.split("\\n");
-            parts.forEach((text, index) => {
-              if (changed && (text || index < parts.length - 1)) line.classList.add("changed");
+            parts.forEach((text, i) => {
+              if (changed && (text || i < parts.length - 1)) line.classList.add("changed");
               if (text) {
                 const node = changed ? document.createElement("mark") : document.createTextNode("");
                 node.textContent = text;
                 line.append(node);
               }
-              if (index < parts.length - 1) {
+              if (i < parts.length - 1) {
                 line.append(document.createTextNode("\\n"));
                 line = newLine();
                 nodes.push(line);
@@ -390,12 +390,12 @@ export async function chooseTemplateSections(
       section.querySelector(".diff-status").textContent = message.changes ? "" : "Difference highlighting timed out.";
       if (message.changes) updateHighlights(message.index, message.changes);
     });
-    sections.forEach((section, index) => {
+    sections.forEach((section, i) => {
       const cards = Array.from(section.querySelectorAll(".card"));
       section.revision = 0;
       const update = () => {
         const values = cards.map((card) => card.querySelector("textarea")?.value ?? "");
-        vscode.postMessage({ type: "diff", index, revision: section.revision, original: values[0], generated: values[1] });
+        vscode.postMessage({ type: "diff", index: i, revision: section.revision, original: values[0], generated: values[1] });
       };
       let timer;
       const drafts = new Map(cards.map((card) => {
@@ -492,7 +492,7 @@ export async function chooseTemplateSections(
           mergeButton.disabled = true;
           status.textContent = "Preparing merge...";
           vscode.postMessage({
-            type: "merge", index, revision: section.revision,
+            type: "merge", index: i, revision: section.revision,
             original: cards[0].querySelector("textarea").value,
             generated: cards[1].querySelector("textarea").value,
           });

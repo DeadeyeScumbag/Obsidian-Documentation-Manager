@@ -23,7 +23,7 @@ export function BugsPanel({
   state: PanelState;
   hidden: boolean;
   onRefresh(): void;
-  onOpen(index: number, location: number, target: BugLinkTarget): void;
+  onOpen(i: number, location: number, target: BugLinkTarget): void;
 }) {
   return (
     <PanelTabPanel

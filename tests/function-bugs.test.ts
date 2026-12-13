@@ -1,6 +1,6 @@
 import { Project, ts } from "ts-morph";
 import { describe, expect, it } from "vitest";
-import { analyzeFunctionBugs } from "../src/fileSync/tsParsing/functionBugs";
+import { analyzeFuncBugs } from "../src/fileSync/tsParsing/functionBugs";
 import type { FunctionBugGraph } from "../src/fileSync/tsParsing/functionBugs";
 
 function project(files: Record<string, string>) {
@@ -22,8 +22,8 @@ function section(graph: FunctionBugGraph, name: string) {
   return result!;
 }
 
-function bug(description: string, functionName: string, file = "main.ts") {
-  return { description, origin: { sourcePath: `/project/${file}`, functionName } };
+function bug(description: string, funcName: string, file = "main.ts") {
+  return { description, origin: { sourcePath: `/project/${file}`, functionName: funcName } };
 }
 
 describe("function bug graph", () => {
@@ -45,7 +45,7 @@ describe("function bug graph", () => {
       `,
     }).getSourceFileOrThrow("/project/main.ts");
     const original = file.getFullText();
-    const graph = analyzeFunctionBugs(file);
+    const graph = analyzeFuncBugs(file);
     expect(section(graph, "caller")).toEqual({
       sourcePath: "/project/main.ts",
       functionName: "caller",
@@ -63,7 +63,7 @@ describe("function bug graph", () => {
       .toEqual(["caller", "internal", "clean"]);
     expect(graph.dependencySourcePaths).toEqual([]);
     expect(file.getFullText()).toBe(original);
-    expect(analyzeFunctionBugs(file)).toEqual(graph);
+    expect(analyzeFuncBugs(file)).toEqual(graph);
   });
 
   it("follows imported, re-exported and local aliases across transitive calls", () => {
@@ -89,7 +89,7 @@ describe("function bug graph", () => {
       `,
       "clean.ts": `export function clean() {}`,
     });
-    const graph = analyzeFunctionBugs(files.getSourceFileOrThrow("/project/main.ts"));
+    const graph = analyzeFuncBugs(files.getSourceFileOrThrow("/project/main.ts"));
     expect(section(graph, "main").directCalls).toEqual([
       { sourcePath: "/project/middle.ts", functionName: "middle" },
       { sourcePath: "/project/leaf.ts", functionName: "leaf" },
@@ -116,7 +116,7 @@ describe("function bug graph", () => {
         export function entry() { alias(); }
       `,
     }).getSourceFileOrThrow("/project/main.ts");
-    expect(section(analyzeFunctionBugs(file), "entry").calledBugs)
+    expect(section(analyzeFuncBugs(file), "entry").calledBugs)
       .toEqual([bug("Wrapped issue", "leaf")]);
   });
 
@@ -134,7 +134,7 @@ describe("function bug graph", () => {
         export function other() { first(); }
       `,
     });
-    const graph = analyzeFunctionBugs(files.getSourceFileOrThrow("/project/main.ts"));
+    const graph = analyzeFuncBugs(files.getSourceFileOrThrow("/project/main.ts"));
     expect(section(graph, "first").ownBugs).toEqual(["First issue"]);
     expect(section(graph, "first").calledBugs)
       .toEqual([bug("Second issue", "other", "other.ts")]);
@@ -159,7 +159,7 @@ describe("function bug graph", () => {
         const distinct = function () {};
       `,
     }).getSourceFileOrThrow("/project/main.ts");
-    const graph = analyzeFunctionBugs(file);
+    const graph = analyzeFuncBugs(file);
     expect(section(graph, "entry").directCalls).toHaveLength(2);
     expect(section(graph, "entry").calledBugs).toEqual([
       bug("Same issue", "shared"),
@@ -185,7 +185,7 @@ describe("function bug graph", () => {
       `,
     });
     const file = files.getSourceFileOrThrow("/project/main.ts");
-    const graph = analyzeFunctionBugs(file, {
+    const graph = analyzeFuncBugs(file, {
       isLinkable: (target, node) =>
         target.functionName !== "hidden" && node.getSourceFile() !== file,
     });
@@ -193,7 +193,7 @@ describe("function bug graph", () => {
       .toEqual([bug("Visible issue", "visible", "visible.ts")]);
     expect(graph.dependencySourcePaths)
       .toEqual(["/project/hidden.ts", "/project/visible.ts"]);
-    const excluded = analyzeFunctionBugs(file, { isLinkable: () => false });
+    const excluded = analyzeFuncBugs(file, { isLinkable: () => false });
     expect(section(excluded, "entry").calledBugs).toEqual([]);
     expect(excluded.dependencySourcePaths).toEqual(graph.dependencySourcePaths);
   });
@@ -218,7 +218,7 @@ describe("function bug graph", () => {
         }
       `,
     });
-    const graph = analyzeFunctionBugs(files.getSourceFileOrThrow("/project/main.ts"));
+    const graph = analyzeFuncBugs(files.getSourceFileOrThrow("/project/main.ts"));
     expect(section(graph, "entry").calledBugs).toEqual([
       bug("Run issue", "Service.run", "service.ts"),
       bug("Start issue", "Service.start", "service.ts"),
@@ -248,7 +248,7 @@ describe("function bug graph", () => {
         function withDefault(value = leaf()) {}
       `,
     }).getSourceFileOrThrow("/project/main.ts");
-    const graph = analyzeFunctionBugs(file);
+    const graph = analyzeFuncBugs(file);
     expect(section(graph, "outer").calledBugs).toEqual([]);
     expect(section(graph, "outer").directCalls).toEqual([]);
     expect(section(graph, "Service.outer").calledBugs).toEqual([]);
@@ -270,7 +270,7 @@ describe("function bug graph", () => {
         function entry() { overloaded("value"); }
       `,
     }).getSourceFileOrThrow("/project/main.ts");
-    const graph = analyzeFunctionBugs(file);
+    const graph = analyzeFuncBugs(file);
     expect(section(graph, "shadowed").calledBugs).toEqual([]);
     expect(section(graph, "entry").calledBugs).toEqual([
       bug("Overload issue", "overloaded"),

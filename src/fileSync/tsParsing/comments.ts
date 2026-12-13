@@ -47,27 +47,27 @@ export function extractParamJsDoc(param: ParameterDeclaration): string {
 
 /**
  * Builds a property definition from a TypeScript symbol.
- * @param property The property symbol to inspect.
+ * @param prop The property symbol to inspect.
  * @param fallbackNode The context to use when the symbol has no value declaration.
  * @returns The property definition with its type, requiredness, and description.
  * @environment Needs review. Observed imports: `ts-morph`, `.`.
  */
 export function extractPropDefinition(
-  property: TsSymbol,
+  prop: TsSymbol,
   fallbackNode: Node,
 ): PropDefinition {
-  const declaration = property.getValueDeclaration();
+  const declaration = prop.getValueDeclaration();
   const contextNode = declaration ?? fallbackNode;
-  const propertyType = property.getTypeAtLocation(contextNode);
+  const propType = prop.getTypeAtLocation(contextNode);
   const signature = declaration?.asKind(SyntaxKind.PropertySignature);
   const explicitType = normalizeTypeText(
     signature?.getTypeNode()?.getText() ?? "",
   );
 
   return {
-    propName: property.getName(),
-    propType: explicitType || formatResolvedType(propertyType, contextNode),
-    required: !property.isOptional(),
+    propName: prop.getName(),
+    propType: explicitType || formatResolvedType(propType, contextNode),
+    required: !prop.isOptional(),
     default: "-",
     description: extractJsDocDescription(signature),
   };

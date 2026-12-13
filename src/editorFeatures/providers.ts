@@ -1,6 +1,6 @@
 import { codeLensChangeEmitter } from "../config";
 import * as vscode from "vscode";
-import { getPairedMarkdownPath, readCompletionStats } from ".";
+import { getPairedMDPath, readCompletionStats } from ".";
 import { getObsidianUri } from "./obsidianUri";
 
 /**
@@ -12,11 +12,11 @@ export function createHeaderCodeLensProvider(): vscode.CodeLensProvider {
   return {
     onDidChangeCodeLenses: codeLensChangeEmitter.event,
     async provideCodeLenses(doc) {
-      const markdownPath = getPairedMarkdownPath(doc);
-      if (!markdownPath) return [];
+      const mdPath = getPairedMDPath(doc);
+      if (!mdPath) return [];
 
       const topRange = new vscode.Range(0, 0, 0, 0);
-      const stats = await readCompletionStats(markdownPath);
+      const stats = await readCompletionStats(mdPath);
       const label = stats
         ? `$(checklist) Docs: ${stats.percent}% (${stats.checked}/${stats.total} tasks)`
         : "$(markdown) Open Markdown Doc";
@@ -29,12 +29,12 @@ export function createHeaderCodeLensProvider(): vscode.CodeLensProvider {
         new vscode.CodeLens(topRange, {
           title: "$(link-external) Open in Obsidian",
           command: "obsidian-comment-links.open",
-          arguments: [getObsidianUri(markdownPath)],
+          arguments: [getObsidianUri(mdPath)],
         }),
         new vscode.CodeLens(topRange, {
           title: "$(edit) Edit Markdown Properties",
           command: "source-doc-watcher.openPropEditor",
-          arguments: [markdownPath],
+          arguments: [mdPath],
         }),
       ];
     },

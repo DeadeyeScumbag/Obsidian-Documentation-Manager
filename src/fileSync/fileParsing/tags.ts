@@ -45,14 +45,14 @@ export async function refreshWhereUsedField(targetPath: string): Promise<void> {
   if (!INCLUDE_WHERE_USED) return;
 
   const docPath = getDocRelativePath(targetPath);
-  const markdownPath = await resInRoot(
+  const mdPath = await resInRoot(
     docRoot,
     repExt(docPath, ".md"),
   );
 
   let existingContent: string;
   try {
-    existingContent = await readFile(markdownPath, "utf8");
+    existingContent = await readFile(mdPath, "utf8");
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
     throw error;
@@ -76,7 +76,7 @@ export async function refreshWhereUsedField(targetPath: string): Promise<void> {
   const updatedContent =
     updatedFrontMatter + existingContent.slice(frontMatterMatch[0].length);
 
-  markInternalWrite(markdownPath);
+  markInternalWrite(mdPath);
   await updateFile(docRoot, docPath, ".md", updatedContent);
 }
 
@@ -201,7 +201,7 @@ export function getWhereUsed(targetPath: string): string[] {
     whereUsedIndex.filter !== filter ||
     whereUsedIndex.programs.length !== programs.length ||
     programs.some(
-      (program, index) => program !== whereUsedIndex?.programs[index].deref(),
+      (program, i) => program !== whereUsedIndex?.programs[i].deref(),
     )
   ) {
     whereUsedIndex = buildWhereUsedIndex(projects, programs, filter);
@@ -209,8 +209,8 @@ export function getWhereUsed(targetPath: string): string[] {
   const { sourceOrder, reExports, imports } = whereUsedIndex;
   const reExportChain = new Set([targetAbsolutePath]);
   const pending = [targetAbsolutePath];
-  for (let index = 0; index < pending.length; index++) {
-    for (const exporter of reExports.get(pending[index]) ?? []) {
+  for (let i = 0; i < pending.length; i++) {
+    for (const exporter of reExports.get(pending[i]) ?? []) {
       if (reExportChain.has(exporter)) continue;
       reExportChain.add(exporter);
       pending.push(exporter);
@@ -231,14 +231,14 @@ export function getWhereUsed(targetPath: string): string[] {
   );
   for (const sourcePath of orderedConsumers) {
     const sourceRelativePath = getRelPath(projectRoot, sourcePath);
-    const relativeMarkdownPath = toPosixPath(
+    const relativeMDPath = toPosixPath(
       repExt(getDocRelativePath(sourceRelativePath), ".md"),
     );
-    const markdownPath = getAbsPath(docRoot, relativeMarkdownPath);
+    const mdPath = getAbsPath(docRoot, relativeMDPath);
 
     linksByPath.set(
-      relativeMarkdownPath,
-      mdLink(getDocName(markdownPath), relativeMarkdownPath),
+      relativeMDPath,
+      mdLink(getDocName(mdPath), relativeMDPath),
     );
   }
 

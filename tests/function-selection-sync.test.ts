@@ -8,7 +8,7 @@ const state = vi.hoisted(() => ({
   otherSources: new Map<string, string>(),
   otherDocs: new Map<string, string>(),
   prompt: false as boolean | undefined,
-  tableMarkdown: "",
+  tableMD: "",
   created: "",
   cachedProject: undefined as Project | undefined,
   saveBackup: vi.fn().mockResolvedValue(undefined),
@@ -53,7 +53,7 @@ vi.mock("../src/config", () => ({
   ROOT_FRAMEWORKS: {},
   FRAMEWORK_DEFINITIONS: {},
   mdCheckboxString: "- [ ]",
-  INCLUDE_NON_EXPORTED_FUNCTIONS: false,
+  INCLUDE_NON_EXPORTED_FUNCS: false,
   MAX_READ_ATTEMPTS: 3,
   srcRoots: ["/workspace/src"],
 }));
@@ -106,12 +106,12 @@ vi.mock("../src/fileSync/markdown", () => ({
   getDefaultComponentType: () => "generic",
   extractDocProps: () => ({ componentType: "generic" }),
   resolveComponentKind: (value: string) => value,
-  extractExistingPropDescriptions: (markdown: string) =>
-    extractExistingPropDescriptions(markdown),
+  extractExistingPropDescriptions: (md: string) =>
+    extractExistingPropDescriptions(md),
   mergePropDescriptions: (...args: Parameters<typeof mergePropDescriptions>) =>
     mergePropDescriptions(...args),
-  extractIdBlock: (markdown: string, id: string) =>
-    extractIdBlock(markdown, id),
+  extractIdBlock: (md: string, id: string) =>
+    extractIdBlock(md, id),
   addComponentTypeMarker: (header: string, type: string) =>
     `${header}\n<!-- component-type:${type} -->\n`,
   readComponentTypeMarker: (header: string) =>
@@ -132,7 +132,7 @@ vi.mock("../src/fileSync/markdown", () => ({
   mdIDMarker: (id: string, value: string) =>
     `\n<!-- id:${id} -->\n${value}\n<!-- /id:${id} -->`,
   mdCode: (value: string) => value,
-  mdTable: () => state.tableMarkdown,
+  mdTable: () => state.tableMD,
   createLeftCell: (id: string, value: string) => ({ id, value }),
   createCenteredCell: (id: string, value: string) => ({ id, value }),
 }));
@@ -148,14 +148,14 @@ import { scaffoldNewDoc, updateDoc } from "../src/fileSync/markdown/crud";
 import { addGeneratedBaseline } from "../src/fileSync/markdown/generatedCollisions";
 import { FileKeptChangingError } from "../src/fileSync/fileSystem/errors";
 import { initializeGitHubBugIssues } from "../src/fileSync/markdown/githubBugIssues";
-import { getFunctionBugDependencySnapshot, getFunctionBugState } from "../src/fileSync/fileParsing/functionBugDependencies";
+import { getFuncBugDependencySnapshot, getFuncBugState } from "../src/fileSync/fileParsing/functionBugDependencies";
 import { extractIdBlock } from "../src/fileSync/markdown/blocks/idBlocks";
 import {
   extractExistingPropDescriptions,
   mergePropDescriptions,
   metaToPropTable,
   renderPropsSection,
-  getFunctionSections,
+  getFuncSections,
 } from "../src/fileSync/markdown/blocks/propTables";
 
 it("backs up the previous document only when sync changes it", async () => {
@@ -234,12 +234,12 @@ it("reads documentation only for bug origins while tracking all called sources",
   const table = metaToPropTable({ name: "caller", arguments: [], return: "void" });
   const count = 12;
   state.source = 'import { f0 } from "./f0";\nexport function caller() { f0(); }';
-  for (let index = 0; index < count; index++) {
+  for (let i = 0; i < count; i++) {
     state.otherSources.set(
-      `/workspace/src/f${index}.ts`,
-      index + 1 < count
-        ? `import { f${index + 1} } from "./f${index + 1}";\nexport function f${index}() { f${index + 1}(); }`
-        : `/** @bug Leaf issue */\nexport function f${index}() {}`,
+      `/workspace/src/f${i}.ts`,
+      i + 1 < count
+        ? `import { f${i + 1} } from "./f${i + 1}";\nexport function f${i}() { f${i + 1}(); }`
+        : `/** @bug Leaf issue */\nexport function f${i}() {}`,
     );
   }
   const leafDoc = `/docs/src/f${count - 1}.md`;
@@ -255,7 +255,7 @@ it("reads documentation only for bug origins while tracking all called sources",
       .filter((file) => typeof file === "string" && /^\/docs\/src\/f\d+\.md$/.test(file));
     expect(new Set(dependencyDocs)).toEqual(new Set([leafDoc]));
     expect(state.markdown).toContain(`[[src/f${count - 1}.md#f${count - 1}]]`);
-    const dependencies = getFunctionBugDependencySnapshot()
+    const dependencies = getFuncBugDependencySnapshot()
       .find(([file]) => file === "src/example.ts")?.[1];
     expect(dependencies).toHaveLength(count);
   } finally {
@@ -424,7 +424,7 @@ it("omits closed GitHub bugs at file, function, and called-function levels witho
     expect(state.markdown).not.toContain("[[#leaf]]");
     expect(state.markdown).toContain("Manual file note.");
     expect(state.markdown).toContain("Manual function note.");
-    expect(getFunctionSections(state.markdown).find((section) => section.name === "leaf")?.content)
+    expect(getFuncSections(state.markdown).find((section) => section.name === "leaf")?.content)
       .not.toMatch(/^### Bugs$/m);
     state.markdown = state.markdown.replace("Manual file note.\n", "").replace("Manual function note.\n", "");
     await updateDoc("src/example.ts", tables);
@@ -449,20 +449,20 @@ it("changes caller-refresh state only for bugs, calls, or documented function he
   state.prompt = false;
   try {
     await updateDoc("src/example.ts", tables);
-    const original = getFunctionBugState("src/example.ts");
+    const original = getFuncBugState("src/example.ts");
     state.source = "/** Description changed */\nexport function run() {}\nexport function leaf() {}";
     await updateDoc("src/example.ts", tables);
-    expect(getFunctionBugState("src/example.ts")).toBe(original);
+    expect(getFuncBugState("src/example.ts")).toBe(original);
     state.source = "export function run() { leaf(); }\nexport function leaf() {}";
     await updateDoc("src/example.ts", tables);
-    const called = getFunctionBugState("src/example.ts");
+    const called = getFuncBugState("src/example.ts");
     expect(called).not.toBe(original);
     state.source = "/** @bug New issue */\nexport function run() { leaf(); }\nexport function leaf() {}";
     await updateDoc("src/example.ts", tables);
-    const bug = getFunctionBugState("src/example.ts");
+    const bug = getFuncBugState("src/example.ts");
     expect(bug).not.toBe(called);
     await updateDoc("src/example.ts", tables.slice(0, 1));
-    expect(getFunctionBugState("src/example.ts")).not.toBe(bug);
+    expect(getFuncBugState("src/example.ts")).not.toBe(bug);
   } finally {
     state.source = "";
   }
@@ -682,7 +682,7 @@ it.each([
 ])("handles a property table edit with setting %s", async (setting, prompts) => {
   state.prompt = setting;
   state.choose.mockReset().mockResolvedValue(new Set());
-  state.tableMarkdown = "\n<!-- id:propsTable -->\n<table><th>Name</th></table>\n<!-- /id:propsTable -->";
+  state.tableMD = "\n<!-- id:propsTable -->\n<table><th>Name</th></table>\n<!-- /id:propsTable -->";
   const argument = { name: "value", type: "string", required: true, default: "-", description: "" };
   const table = metaToPropTable({
     name: "mdHeader", arguments: [argument, { ...argument, name: "notes" }], return: "string",
@@ -705,7 +705,7 @@ it.each([
     }
   } finally {
     state.prompt = false;
-    state.tableMarkdown = "";
+    state.tableMD = "";
   }
 });
 

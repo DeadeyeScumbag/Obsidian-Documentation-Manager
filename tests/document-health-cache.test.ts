@@ -186,7 +186,7 @@ it("rejects changed evicted content rather than returning a stale health audit",
 });
 
 it("keeps vault scan results free of note text when caching is disabled", async () => {
-  const files = Array.from({ length: 64 }, (_, index) => `/vault/${index}.md`);
+  const files = Array.from({ length: 64 }, (_, i) => `/vault/${i}.md`);
   mocks.findFiles.mockResolvedValue(files.map((fsPath) => ({ fsPath })));
   mocks.readFile.mockImplementation(async (file: string) => `Content of ${file}`);
   const vault = new DocVaultCache(() => 0);
@@ -240,7 +240,7 @@ it("shares an in-flight vault scan and rereads only invalidated files", async ()
 });
 
 it("updates only affected vault index chunks and preserves earlier snapshots", async () => {
-  const files = Array.from({ length: 800 }, (_, index) => `/vault/${index}.md`);
+  const files = Array.from({ length: 800 }, (_, i) => `/vault/${i}.md`);
   const contents = new Map(files.map((file) => [file, `Original ${file}`]));
   mocks.findFiles.mockResolvedValue(files.map((fsPath) => ({ fsPath })));
   mocks.readFile.mockImplementation(async (file: string) => contents.get(file));
@@ -251,9 +251,9 @@ it("updates only affected vault index chunks and preserves earlier snapshots", a
   const copies = chunks.map((chunk) => vi.spyOn(chunk, "slice"));
   const materialize = vi.spyOn(original, "entries", "get");
   const iterate = vi.spyOn(original.entrySequence, Symbol.iterator);
-  for (const index of [1, 2, 600]) {
-    contents.set(files[index], `Updated ${files[index]}`);
-    vault.invalidate(files[index]);
+  for (const i of [1, 2, 600]) {
+    contents.set(files[i], `Updated ${files[i]}`);
+    vault.invalidate(files[i]);
   }
 
   const refreshed = await vault.load("/vault");
@@ -341,7 +341,7 @@ it("rescans after a known file is deleted or a new file appears", async () => {
 });
 
 it("refreshes multiple invalidated files with bounded concurrent reads", async () => {
-  const files = Array.from({ length: 10 }, (_, index) => `/vault/${index}.md`);
+  const files = Array.from({ length: 10 }, (_, i) => `/vault/${i}.md`);
   mocks.findFiles.mockResolvedValue(files.map((fsPath) => ({ fsPath })));
   const vault = new DocVaultCache();
   await vault.load("/vault");
@@ -410,7 +410,7 @@ it("keeps overlapping vault refresh snapshots independent", async () => {
 
 it("bounds concurrent vault reads and propagates failures", async () => {
   mocks.findFiles.mockResolvedValue(
-    Array.from({ length: 25 }, (_, index) => ({ fsPath: `/vault/${index}.md` })),
+    Array.from({ length: 25 }, (_, i) => ({ fsPath: `/vault/${i}.md` })),
   );
   let active = 0;
   let maximum = 0;
@@ -433,7 +433,7 @@ it("bounds concurrent vault reads and propagates failures", async () => {
 
 it("waits for other reads to settle before reporting a failed batch", async () => {
   mocks.findFiles.mockResolvedValue(
-    Array.from({ length: 8 }, (_, index) => ({ fsPath: `/vault/${index}.md` })),
+    Array.from({ length: 8 }, (_, i) => ({ fsPath: `/vault/${i}.md` })),
   );
   let release!: () => void;
   const gate = new Promise<void>((resolve) => { release = resolve; });
@@ -453,7 +453,7 @@ it("waits for other reads to settle before reporting a failed batch", async () =
 
 it("shares the read limit across overlapping invalidated scans", async () => {
   mocks.findFiles.mockResolvedValue(
-    Array.from({ length: 8 }, (_, index) => ({ fsPath: `/vault/${index}.md` })),
+    Array.from({ length: 8 }, (_, i) => ({ fsPath: `/vault/${i}.md` })),
   );
   let release!: () => void;
   const gate = new Promise<void>((resolve) => { release = resolve; });

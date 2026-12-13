@@ -35,9 +35,9 @@ import {
 } from "../fileSync/markdown";
 import { getDirectDependencies } from "../fileSync/fileParsing";
 import {
-  getFunctionBugDependents,
-  removeFunctionBugDependencies,
-  restoreFunctionBugDependencies,
+  getFuncBugDependents,
+  removeFuncBugDependencies,
+  restoreFuncBugDependencies,
 } from "../fileSync/fileParsing/functionBugDependencies";
 import { isMissingFileError } from "../fileSync/errorHandling";
 import { getSourceFile } from "../fileSync/tsParsing";
@@ -224,7 +224,7 @@ export async function syncChangedDoc(
   await queueFilesystemCheckpoint(removeIgnoredDoc);
   const previousHashes = new Map(snapshot.hashes);
   const previousBugDependencies = new Map(snapshot.functionBugDependencies ?? []);
-  restoreFunctionBugDependencies(snapshot.functionBugDependencies ?? []);
+  restoreFuncBugDependencies(snapshot.functionBugDependencies ?? []);
   const previousDependencies = new Map<string, Set<string>>();
   for (const [file, dependencies] of snapshot.dependencies)
     previousDependencies.set(file, new Set(dependencies));
@@ -243,8 +243,8 @@ export async function syncChangedDoc(
     const stats = await Promise.all(pending.map((file) => fsStat(file)));
     const batch: [string, { absolutePath: string; stats: Stats }][] = [];
     const paths = new Set<string>();
-    for (const [index, absolutePath] of pending.entries()) {
-      const fileStats = stats[index];
+    for (const [i, absolutePath] of pending.entries()) {
+      const fileStats = stats[i];
       if (!fileStats?.isFile()) continue;
       const relativePath = getRelPath(projectRoot, absolutePath);
       if (files.has(relativePath) || paths.has(relativePath)) continue;
@@ -260,13 +260,13 @@ export async function syncChangedDoc(
           sourceLoaded = !!getSourceFile(relativePath);
           const previousHash = previousHashes.get(relativePath);
           if (previousHash !== undefined && sourceLoaded) {
-            const markdownPath = await resInRoot(
+            const mdPath = await resInRoot(
               docRoot,
               repExt(getDocRelativePath(relativePath), ".md"),
             );
-            const markdownStats = await fsStat(markdownPath);
+            const mdStats = await fsStat(mdPath);
             unchanged =
-              !!markdownStats?.isFile() &&
+              !!mdStats?.isFile() &&
               (await readStableHash(absolutePath)) === previousHash;
           }
         } catch (error) {
@@ -328,8 +328,8 @@ export async function syncChangedDoc(
     previousDependencies,
     currentDependencies,
   );
-  for (const file of getFunctionBugDependents(affected)) affected.add(file);
-  removeFunctionBugDependencies(removedBugFiles);
+  for (const file of getFuncBugDependents(affected)) affected.add(file);
+  removeFuncBugDependencies(removedBugFiles);
 
   const enqueueFileEvent = createBackpressuredFileEventQueue();
   let count = 0;
@@ -362,17 +362,17 @@ export async function syncDocForComponentType(
   let count = 0;
   const enqueueFileEvent = createBackpressuredFileEventQueue();
   await forEachWatchedSourceFile(async (_absolutePath, relativePath, stats) => {
-    const markdownPath = await resInRoot(
+    const mdPath = await resInRoot(
       docRoot,
       repExt(getDocRelativePath(relativePath), ".md"),
     );
-    const markdownStats = await fsStat(markdownPath);
-    if (!markdownStats?.isFile()) return;
+    const mdStats = await fsStat(mdPath);
+    if (!mdStats?.isFile()) return;
 
-    const markdown = await readFile(markdownPath, "utf8");
-    const properties = extractDocProps(markdown);
+    const md = await readFile(mdPath, "utf8");
+    const props = extractDocProps(md);
     const docType =
-      resolveComponentKind(properties.componentType) ??
+      resolveComponentKind(props.componentType) ??
       getDefaultComponentType(relativePath);
     if (docType !== componentType) return;
 

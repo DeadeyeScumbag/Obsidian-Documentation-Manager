@@ -11,7 +11,7 @@ import {
 
 describe("Obsidian links", () => {
   it("only scans for block targets when the document body contains a caret", () => {
-    const mask = vi.spyOn(templateSections, "maskMarkdownExamples");
+    const mask = vi.spyOn(templateSections, "maskMDExamples");
     try {
       expect(obsidianTargets("---\ntitle: ^hidden\n---\n# Heading\n")).toEqual([
         { kind: "heading", parts: ["Heading"] },
@@ -29,7 +29,7 @@ describe("Obsidian links", () => {
   });
 
   it("finds heading and block targets outside comments, code and frontmatter", () => {
-    const markdown = [
+    const md = [
       "---",
       "title: hidden",
       "---",
@@ -48,7 +48,7 @@ describe("Obsidian links", () => {
       "# Math",
       "$$",
     ].join("\n");
-    const targets = obsidianTargets(markdown);
+    const targets = obsidianTargets(md);
     expect(targets).toEqual([
       { kind: "heading", parts: ["Parent"] },
       { kind: "heading", parts: ["Parent", "Callout heading"] },
@@ -71,7 +71,7 @@ describe("Obsidian links", () => {
   });
 
   it("skips anchor-link parsing when a link opener or anchor delimiter is absent", () => {
-    const mask = vi.spyOn(templateSections, "maskMarkdownExamples");
+    const mask = vi.spyOn(templateSections, "maskMDExamples");
     try {
       expect(obsidianLinks("# Heading\n<https://example.com/#anchor>")).toEqual([]);
       expect(obsidianLinks("[[Note]] [Link](Note.md) [encoded](Note%23anchor)")).toEqual([]);
@@ -85,7 +85,7 @@ describe("Obsidian links", () => {
   });
 
   it("finds real links but not examples, preserving aliases and encoded destinations", () => {
-    const markdown = [
+    const md = [
       "`[[#Old]]`",
       "%% [[#Old]] %%",
       "[[#Old|alias]] ![[path/Note#^old]]",
@@ -94,7 +94,7 @@ describe("Obsidian links", () => {
       "",
       "[ref]: ./Note.md#Old",
     ].join("\n");
-    const links = obsidianLinks(markdown);
+    const links = obsidianLinks(md);
     expect(
       links.map((link) => [link.destination, link.anchor, link.wiki]),
     ).toEqual([
@@ -105,7 +105,7 @@ describe("Obsidian links", () => {
       ["./Note.md", "Old", false],
     ]);
     const updated = replaceObsidianLinks(
-      markdown,
+      md,
       links.map((link) => ({
         link,
         target: { kind: "heading", parts: ["New heading"] },

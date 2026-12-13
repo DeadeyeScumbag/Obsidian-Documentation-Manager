@@ -23,7 +23,7 @@ vi.mock("vscode", () => ({
 import { createDeferredDashboardProvider } from "../src/views/dashboardProvider";
 import {
   loadingFooter,
-  loadingProperties,
+  loadingProps,
 } from "../src/views/dashboardLoading";
 
 function createView() {
@@ -86,7 +86,7 @@ describe("deferred dashboard provider", () => {
       );
       expect(view.webview.html).toContain("Loading properties…");
       expect(view.webview.html).not.toContain('class="status-card"');
-      expect(view.webview.html).toContain(loadingProperties);
+      expect(view.webview.html).toContain(loadingProps);
       expect(view.webview.html).toContain(loadingFooter);
       expect(view.webview.html).toContain("default-src 'none'; style-src test; script-src test;");
       expect(view.webview.html).toContain('<link rel="stylesheet" href="resource">');

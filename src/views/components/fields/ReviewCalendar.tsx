@@ -84,27 +84,27 @@ export function ReviewCalendar({
         </button>
       </div>
       <div className="date-calendar-grid">
-        {Array.from({ length: 7 }, (_, index) => (
-          <span key={`weekday-${index}`} aria-hidden="true">
+        {Array.from({ length: 7 }, (_, i) => (
+          <span key={`weekday-${i}`} aria-hidden="true">
             {weekdayFormat.format(
-              utcDate(year, monthIndex, 1 - firstDay + index),
+              utcDate(year, monthIndex, 1 - firstDay + i),
             )}
           </span>
         ))}
-        {Array.from({ length: firstDay }, (_, index) => (
-          <span key={`empty-${index}`} />
+        {Array.from({ length: firstDay }, (_, i) => (
+          <span key={`empty-${i}`} />
         ))}
-        {Array.from({ length: daysInMonth }, (_, index) => {
-          const date = utcDate(year, monthIndex, index + 1);
+        {Array.from({ length: daysInMonth }, (_, i) => {
+          const date = utcDate(year, monthIndex, i + 1);
           return (
             <button
               type="button"
-              key={index}
+              key={i}
               aria-label={dateFormat.format(date)}
               aria-pressed={selected?.getTime() === date.getTime()}
               onClick={() => onSelect(formatDate(date))}
             >
-              {index + 1}
+              {i + 1}
             </button>
           );
         })}

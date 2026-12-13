@@ -21,7 +21,7 @@ export function BugSummary({
   report?: BugDashboardReport;
   loading?: boolean;
   compact?: boolean;
-  onOpen(index: number, location: number, target: BugLinkTarget): void;
+  onOpen(i: number, location: number, target: BugLinkTarget): void;
 }) {
   return (
     <div aria-busy={loading}>
@@ -54,7 +54,7 @@ export function BugSummary({
               ` · Last checked ${new Date(report.checkedAt).toLocaleString()}`}
           </p>
           <ul className="health-findings health-audit-content native-scrollbar">
-            {report.bugs.map((bug, index) => (
+            {report.bugs.map((bug, i) => (
               <li key={bug.key} className="bug-entry">
                 <strong>{bug.title}</strong>
                 <span className="muted">
@@ -76,7 +76,7 @@ export function BugSummary({
                     <button
                       type="button"
                       disabled={loading}
-                      onClick={() => onOpen(index, 0, "github")}
+                      onClick={() => onOpen(i, 0, "github")}
                     >
                       GitHub{bug.issueNumber ? ` #${bug.issueNumber}` : ""}
                     </button>
@@ -89,7 +89,7 @@ export function BugSummary({
                       <button
                         type="button"
                         disabled={loading}
-                        onClick={() => onOpen(index, locationIndex, "source")}
+                        onClick={() => onOpen(i, locationIndex, "source")}
                       >
                         {location.functionName ?? "File"} ·{" "}
                         {location.sourcePath
@@ -104,7 +104,7 @@ export function BugSummary({
                           disabled={loading}
                           aria-label={`Open documentation for ${location.functionName ?? location.sourcePath}`}
                           onClick={() =>
-                            onOpen(index, locationIndex, "documentation")
+                            onOpen(i, locationIndex, "documentation")
                           }
                         >
                           Documentation

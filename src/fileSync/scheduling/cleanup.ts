@@ -1,4 +1,4 @@
-import { remove, targType, refreshFunctionBugCallers } from "../fileSystem";
+import { remove, targType, refreshFuncBugCallers } from "../fileSystem";
 import {
   CLEANUP_DEBOUNCE_MS,
   directImportsByFile,
@@ -18,8 +18,8 @@ import {
 import { getDocRelativePath } from "../paths";
 import { refreshSourceAcrossProjects } from "../tsParsing";
 import {
-  getFunctionBugDependents,
-  removeFunctionBugDependencies,
+  getFuncBugDependents,
+  removeFuncBugDependencies,
 } from "../fileParsing/functionBugDependencies";
 
 /**
@@ -66,14 +66,14 @@ export async function executeCleanup(
     const removedPaths = kind === "file"
       ? [targetPath]
       : [...knownFiles.keys()].filter((filePath) => isPathInSubtree(filePath, targetPath));
-    const callers = getFunctionBugDependents(removedPaths);
+    const callers = getFuncBugDependents(removedPaths);
     if (await remove(docRoot, getDocRelativePath(targetPath), kind)) {
       await clearKnownTarget(targetPath, kind);
     }
-    removeFunctionBugDependencies(removedPaths);
+    removeFuncBugDependencies(removedPaths);
     if (callers.length) {
       for (const removed of removedPaths) refreshSourceAcrossProjects(removed);
-      await refreshFunctionBugCallers(callers);
+      await refreshFuncBugCallers(callers);
     }
   } catch (error) {
     console.error("Cleanup error:", error);

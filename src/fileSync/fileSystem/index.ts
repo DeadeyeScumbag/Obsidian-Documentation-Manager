@@ -16,7 +16,7 @@ export {
   fsStat,
   tryHandleRename,
   handleFile,
-  refreshFunctionBugCallers,
+  refreshFuncBugCallers,
 } from "./crud";
 
 export { FileKeptChangingError } from "./errors";

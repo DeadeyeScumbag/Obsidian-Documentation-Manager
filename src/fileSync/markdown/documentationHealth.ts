@@ -1,7 +1,7 @@
 import path from "node:path";
 import { toPosixPath } from "../paths/formatting";
 import { matchingTargets, obsidianTargets } from "./obsidianLinks";
-import type { FUNCTION_DETAIL_KEYS } from "./functionDetails";
+import type { FUNC_DETAIL_KEYS } from "./functionDetails";
 import {
   DocLinkCache,
   needsLinkContent,
@@ -14,13 +14,13 @@ import type { LinkResolutionIndex } from "./documentationLinkResolution";
 import { mapVaultFiles, VAULT_READ_BATCH_SIZE } from "./vaultReads";
 
 export {
-  inspectFunctionSection,
-  inspectFunctionSections,
+  inspectFuncSection,
+  inspectFuncSections,
 } from "./functionSectionHealth";
 export { resolveDocLinkRange } from "./documentationLinkParsing";
 export { DocLinkCache } from "./documentationLinkCache";
 
-export interface MarkdownFileContent {
+export interface MDFileContent {
   path: string;
   content: string;
   /** Hash of the bytes used to decode this content. */
@@ -61,7 +61,7 @@ export type DocumentationFindingTarget =
       kind: "markdown";
       functionName: string;
       sourceOffset: number;
-      field: "description" | "example" | (typeof FUNCTION_DETAIL_KEYS)[number];
+      field: "description" | "example" | (typeof FUNC_DETAIL_KEYS)[number];
     }
   | LinkFindingTarget;
 
@@ -162,7 +162,7 @@ export interface FunctionSectionHealth {
   descriptionLine?: number;
   example?: string;
   details: {
-    key: (typeof FUNCTION_DETAIL_KEYS)[number];
+    key: (typeof FUNC_DETAIL_KEYS)[number];
     value?: string;
     line: number;
   }[];
@@ -196,14 +196,14 @@ function docName(filePath: string): string {
  * @environment Needs review. Observed imports: `node:path`, `./obsidianLinks`.
  */
 export function inspectDocLinks(
-  files: MarkdownFileContent[],
+  files: MDFileContent[],
   docsRoot: string,
   availableFiles: string[] = files.map(({ path: filePath }) => filePath),
   onlyFiles?: string[],
   vaultRoot = docsRoot,
   cache = new DocLinkCache(),
 ): DocumentationLinkAudit {
-  const contents = new Map<string, MarkdownFileContent>();
+  const contents = new Map<string, MDFileContent>();
   for (const file of files) contents.set(path.resolve(file.path), file);
   const linkFiles = new Map<string, CachedLinkFile>();
   for (const [filePath, file] of contents)
@@ -365,8 +365,8 @@ export class DocLinkIndexCache {
     ) {
       const loading = (pending.loading ??= (async () => {
         if (!pending.file.aliases) {
-          const markdown = await readContent(pending.path, pending.file.hash);
-          populateLinkContent(pending.file, markdown, false);
+          const md = await readContent(pending.path, pending.file.hash);
+          populateLinkContent(pending.file, md, false);
         }
         const name = docName(pending.path);
         const aliases = new Set(
@@ -539,8 +539,12 @@ function* inspectResolvedLinks(
     checkedByFile.set(filePath, (checkedByFile.get(filePath) ?? 0) + 1);
   };
 
-  const { resolveWikiTarget, resolveMarkdownTarget } =
-    createDocLinkResolver(index, docsRoot, vaultRoot, overlay);
+  const { resolveWikiTarget, resolveMDTarget } = createDocLinkResolver(
+    index,
+    docsRoot,
+    vaultRoot,
+    overlay,
+  );
 
   for (const [filePath, file] of files) {
     if (selectedFiles && !selectedFiles.has(filePath)) continue;
@@ -551,7 +555,7 @@ function* inspectResolvedLinks(
         link.kind === "wiki"
           ? resolveWikiTarget(link.destination, filePath)
           : link.destination
-            ? resolveMarkdownTarget(link.destination, filePath)
+            ? resolveMDTarget(link.destination, filePath)
             : [filePath];
       let found = false;
       for (const targetFile of targetFiles) {
@@ -597,7 +601,7 @@ function* inspectResolvedLinks(
  * @returns The rounded score from zero to one hundred.
  * @environment
  */
-export function calculateDocHealthScore(
+export function calcDocHealthScore(
   pairedDoc: boolean,
   checks: DocumentationHealthCheck[],
 ): number {

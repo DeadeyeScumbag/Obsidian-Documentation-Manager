@@ -13,7 +13,7 @@ import { isMissingFileError } from "../fileSync/errorHandling/checks";
 import { knownHashes } from "../fileSync/indexing";
 import { scanTemplateFilesAsync } from "../fileSync/templateFiles";
 import { getFrameworkManifestPaths } from "../config/frameworks";
-import { getFunctionBugDependencySnapshot } from "../fileSync/fileParsing/functionBugDependencies";
+import { getFuncBugDependencySnapshot } from "../fileSync/fileParsing/functionBugDependencies";
 import { SyncSnapshotStorage } from "./syncSnapshotStorage";
 
 // Bump when existing documents require a sync despite unchanged settings and templates.
@@ -70,17 +70,17 @@ export async function getSyncFingerprint(
   const files = [...new Set([...templates, ...tsconfigs, ...manifests])].sort();
   const hashes: [string, string][] = [];
   for (
-    let index = 0;
-    index < files.length;
-    index += FINGERPRINT_HASH_CONCURRENCY
+    let i = 0;
+    i < files.length;
+    i += FINGERPRINT_HASH_CONCURRENCY
   ) {
     const batchSize = Math.min(
       FINGERPRINT_HASH_CONCURRENCY,
-      files.length - index,
+      files.length - i,
     );
     const batch: Array<Promise<[string, string]>> = [];
     for (let offset = 0; offset < batchSize; offset++) {
-      const file = files[index + offset];
+      const file = files[i + offset];
       batch.push(
         (async (): Promise<[string, string]> => {
           try {
@@ -179,7 +179,7 @@ export async function saveSyncSnapshot(
     fingerprint,
     hashes: [...knownHashes],
     dependencies,
-    functionBugDependencies: getFunctionBugDependencySnapshot(),
+    functionBugDependencies: getFuncBugDependencySnapshot(),
   };
   if (!storageUri) {
     await storage.update(`syncSnapshot:${root}`, snapshot);

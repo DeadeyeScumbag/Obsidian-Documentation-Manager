@@ -4,7 +4,7 @@ import type { TextDocument } from "vscode";
 const mocks = vi.hoisted(() => ({
   files: Array.from(
     { length: 130 },
-    (_, index) => `/workspace/src/${index}.ts`,
+    (_, i) => `/workspace/src/${i}.ts`,
   ),
   queueFileEvent: vi.fn(),
   hashes: new Map<string, string>(),
@@ -84,8 +84,8 @@ vi.mock("../src/fileSync/scheduling", () => ({
 }));
 
 vi.mock("../src/fileSync/markdown", () => ({
-  extractDocProps: (markdown: string) => ({
-    componentType: /^componentType: (.+)$/m.exec(markdown)?.[1],
+  extractDocProps: (md: string) => ({
+    componentType: /^componentType: (.+)$/m.exec(md)?.[1],
   }),
   resolveComponentKind: (value: unknown) =>
     typeof value === "string" ? value : undefined,
@@ -113,7 +113,7 @@ describe("syncAllDocumentation backpressure", () => {
     mocks.removeIgnoredDocumentation.mockReset().mockResolvedValue(undefined);
     mocks.files = Array.from(
       { length: 130 },
-      (_, index) => `/workspace/src/${index}.ts`,
+      (_, i) => `/workspace/src/${i}.ts`,
     );
     mocks.queueFileEvent.mockReset();
     mocks.queueFileEvent.mockResolvedValue(undefined);
@@ -279,7 +279,7 @@ describe("syncAllDocumentation backpressure", () => {
   });
 
   it("prepares source documents concurrently within a bounded window", async () => {
-    mocks.files = Array.from({ length: 10 }, (_, index) => `/workspace/src/${index}.ts`);
+    mocks.files = Array.from({ length: 10 }, (_, i) => `/workspace/src/${i}.ts`);
     const releases: Array<() => void> = [];
     mocks.openTextDocument.mockImplementation(
       () => new Promise((resolve) => releases.push(() => resolve({ isDirty: false }))),
@@ -370,7 +370,7 @@ describe("syncAllDocumentation backpressure", () => {
   });
 
   it("streams source discovery and checks metadata in bounded batches", async () => {
-    mocks.files = Array.from({ length: 10 }, (_, index) => `/workspace/src/${index}.ts`);
+    mocks.files = Array.from({ length: 10 }, (_, i) => `/workspace/src/${i}.ts`);
     const stats = { dev: 1, ino: 2, isFile: () => true };
     const releases: Array<() => void> = [];
     let visited = 0;
@@ -418,7 +418,7 @@ describe("syncAllDocumentation backpressure", () => {
   });
 
   it("checks unchanged source hashes concurrently with bounded reads", async () => {
-    mocks.files = Array.from({ length: 10 }, (_, index) => `/workspace/src/${index}.ts`);
+    mocks.files = Array.from({ length: 10 }, (_, i) => `/workspace/src/${i}.ts`);
     const releases: Array<() => void> = [];
     mocks.readStableHash.mockImplementation(
       () => new Promise<string>((resolve) => releases.push(() => resolve("saved hash"))),

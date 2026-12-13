@@ -4,7 +4,7 @@ import { mergeTemplateSections } from "../src/fileSync/markdown/templateBody";
 import {
   addTemplateBaseline,
   createTemplateBaseline,
-  maskMarkdownRanges,
+  maskMDRanges,
   parseMarkedSections,
   parseTemplateSections,
   readTemplateBaseline,
@@ -26,17 +26,17 @@ describe("Markdown range masking", () => {
   });
 
   it("preserves line endings and handles overlapping or unordered ranges", () => {
-    const markdown = "aB\r\ncDe\nfG";
-    expect(maskMarkdownRanges(markdown, [[1, 6], [4, 9]])).toBe("a \r\n   \n G");
-    expect(maskMarkdownRanges(markdown, [[1, 2], [4, 6]], false)).toBe("a\r\ne\nfG");
-    expect(maskMarkdownRanges(markdown, [[4, 6], [1, 2]], false)).toBe("a\r\nc\nfG");
-    expect(maskMarkdownRanges("abcdef", [[1, 4], [2, 5]], false)).toBe("a");
+    const md = "aB\r\ncDe\nfG";
+    expect(maskMDRanges(md, [[1, 6], [4, 9]])).toBe("a \r\n   \n G");
+    expect(maskMDRanges(md, [[1, 2], [4, 6]], false)).toBe("a\r\ne\nfG");
+    expect(maskMDRanges(md, [[4, 6], [1, 2]], false)).toBe("a\r\nc\nfG");
+    expect(maskMDRanges("abcdef", [[1, 4], [2, 5]], false)).toBe("a");
   });
 
   it("masks many ordered ranges without changing unmasked content", () => {
-    const ranges: Array<[number, number]> = Array.from({ length: 5000 }, (_, index) => [index * 2 + 1, index * 2 + 2]);
-    expect(maskMarkdownRanges("ax".repeat(ranges.length), ranges)).toBe("a ".repeat(ranges.length));
-    expect(maskMarkdownRanges("ax".repeat(ranges.length), ranges, false)).toBe("a".repeat(ranges.length));
+    const ranges: Array<[number, number]> = Array.from({ length: 5000 }, (_, i) => [i * 2 + 1, i * 2 + 2]);
+    expect(maskMDRanges("ax".repeat(ranges.length), ranges)).toBe("a ".repeat(ranges.length));
+    expect(maskMDRanges("ax".repeat(ranges.length), ranges, false)).toBe("a".repeat(ranges.length));
   });
 });
 
@@ -52,13 +52,13 @@ describe("baseline-aware template merge", () => {
   });
 
   it("merges 5000 siblings without changing section order", async () => {
-    const template = ["# Items", ...Array.from({ length: 5000 }, (_, index) => `## Item ${index}\ntext ${index}`)].join("\n");
+    const template = ["# Items", ...Array.from({ length: 5000 }, (_, i) => `## Item ${i}\ntext ${i}`)].join("\n");
     const result = await mergeTemplateBody("", template, "view", undefined, async () => new Set());
     expect(result?.body).toBe(template);
   });
 
   it("assembles a large template body in order", async () => {
-    const template = ["# Notes", ...Array.from({ length: 20000 }, (_, index) => `line ${index}`)].join("\n");
+    const template = ["# Notes", ...Array.from({ length: 20000 }, (_, i) => `line ${i}`)].join("\n");
     const existing = template;
     const result = await mergeTemplateBody(existing, template, "view", undefined, async () => new Set());
     expect(result?.body).toBe(template);
@@ -819,18 +819,18 @@ describe("template sections and baseline", () => {
   it("finds section markers in deeply nested HTML", () => {
     const opening = "<div>".repeat(12000);
     const marker = "<!-- section:notes -->Text<!-- /section:notes -->";
-    const markdown = opening + marker + "</div>".repeat(12000);
-    const sections = parseMarkedSections(markdown);
+    const md = opening + marker + "</div>".repeat(12000);
+    const sections = parseMarkedSections(md);
     expect(sections).toHaveLength(1);
     expect(sections[0].start).toBe(opening.length);
-    expect(markdown.slice(sections[0].contentStart, sections[0].contentEnd)).toBe("Text");
+    expect(md.slice(sections[0].contentStart, sections[0].contentEnd)).toBe("Text");
   });
 
   it("finds section markers inside HTML template content", () => {
-    const markdown = "<template><!-- section:notes -->Text<!-- /section:notes --></template>";
-    const sections = parseMarkedSections(markdown);
+    const md = "<template><!-- section:notes -->Text<!-- /section:notes --></template>";
+    const sections = parseMarkedSections(md);
     expect(sections.map((section) => section.id)).toEqual(["notes"]);
-    expect(markdown.slice(sections[0].contentStart, sections[0].contentEnd)).toBe("Text");
+    expect(md.slice(sections[0].contentStart, sections[0].contentEnd)).toBe("Text");
   });
 
   it("skips marker parsing when comments cannot contain section markers", () => {
@@ -864,8 +864,8 @@ describe("template sections and baseline", () => {
   });
 
   it("collects checklist items across mixed line endings", () => {
-    const markdown = "# Tasks\r\nplain\r- [x] Done\n  + [X] Also\r\n* [ ] Open\r- [x]Suffix\n- [x]\u2028wrapped\n";
-    const baseline = createTemplateBaseline("view", markdown);
+    const md = "# Tasks\r\nplain\r- [x] Done\n  + [X] Also\r\n* [ ] Open\r- [x]Suffix\n- [x]\u2028wrapped\n";
+    const baseline = createTemplateBaseline("view", md);
     expect(baseline.sections[0].todoTasks).toBeUndefined();
     expect(baseline.sections[1].todoTasks).toEqual([
       "- [ ] Done",
@@ -876,14 +876,14 @@ describe("template sections and baseline", () => {
   });
 
   it("creates large baselines incrementally without splitting section content", () => {
-    const markdown = ["# Tasks", ...Array.from({ length: 20000 }, (_, index) => `- [ ] Task ${index}`)].join("\n");
-    const baseline = createTemplateBaseline("view", markdown);
+    const md = ["# Tasks", ...Array.from({ length: 20000 }, (_, i) => `- [ ] Task ${i}`)].join("\n");
+    const baseline = createTemplateBaseline("view", md);
     expect(baseline.sections[1].todoTasks).toHaveLength(20000);
     expect(baseline.sections[1].todoTasks?.at(-1)).toBe("- [ ] Task 19999");
   });
 
   it("parses independent hierarchical sections without treating code or comments as headings", () => {
-    const markdown = [
+    const md = [
       "Introduction",
       "# Parent",
       "Parent text",
@@ -902,7 +902,7 @@ describe("template sections and baseline", () => {
       "# Next",
       "End",
     ].join("\r\n");
-    const sections = parseTemplateSections(markdown);
+    const sections = parseTemplateSections(md);
     expect(
       sections.map((section) => section.path.map((part) => part.title)),
     ).toEqual([
@@ -912,18 +912,18 @@ describe("template sections and baseline", () => {
       ["Parent", "Other child"],
       ["Next"],
     ]);
-    expect(sections.map((section) => section.content).join("")).toBe(markdown);
+    expect(sections.map((section) => section.content).join("")).toBe(md);
     expect(sections[1].content).toContain("# Not a heading");
     expect(sections[1].content).not.toContain("Child text");
   });
 
   it("preserves section offsets across mixed line endings and masked comments", () => {
-    const markdown = "Intro\r%% hidden\r\nstill hidden %%\n# First\rtext\r\n> ## Child\n> body\r\n\rTitle\r---\nEnd";
-    const sections = parseTemplateSections(markdown, true);
-    const starts = [0, markdown.indexOf("# First"), markdown.indexOf("> ## Child"), markdown.indexOf("Title")];
+    const md = "Intro\r%% hidden\r\nstill hidden %%\n# First\rtext\r\n> ## Child\n> body\r\n\rTitle\r---\nEnd";
+    const sections = parseTemplateSections(md, true);
+    const starts = [0, md.indexOf("# First"), md.indexOf("> ## Child"), md.indexOf("Title")];
     expect(sections.map((section) => section.start)).toEqual(starts);
-    expect(sections.map((section) => section.end)).toEqual([...starts.slice(1), markdown.length]);
-    expect(sections.map((section) => section.content).join("")).toBe(markdown);
+    expect(sections.map((section) => section.end)).toEqual([...starts.slice(1), md.length]);
+    expect(sections.map((section) => section.content).join("")).toBe(md);
   });
 
   it("marks repeated headings and their descendants ambiguous", () => {
@@ -943,9 +943,9 @@ describe("template sections and baseline", () => {
   });
 
   it("keeps list and blockquote headings within their top-level section", () => {
-    const markdown =
+    const md =
       "# Parent\n- ## List heading\n  List text\n\n> [!note]\n> ## Quote heading\n> Quote text\n\n# Next\n";
-    const sections = parseTemplateSections(markdown);
+    const sections = parseTemplateSections(md);
     expect(
       sections.map((section) => section.path.map((part) => part.title)),
     ).toEqual([[], ["Parent"], ["Next"]]);
@@ -986,8 +986,8 @@ describe("template sections and baseline", () => {
     const baseline = createTemplateBaseline("view", "# To Do\n- [ ] Task\n");
     const encoded = encodeMetadata({
       ...baseline,
-      sections: baseline.sections.map((section, index) =>
-        index === 1 ? { ...section, todoTasks: ["- [ ] Task", 42] } : section,
+      sections: baseline.sections.map((section, i) =>
+        i === 1 ? { ...section, todoTasks: ["- [ ] Task", 42] } : section,
       ),
     });
     expect(() =>

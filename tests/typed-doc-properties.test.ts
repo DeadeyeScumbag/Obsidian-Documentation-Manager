@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import YAML from "yaml";
 import path from "node:path";
-import { DEFAULT_DOC_PROPERTY_DEFINITIONS } from "../src/config/docProperties";
+import { DEFAULT_DOC_PROP_DEFINITIONS } from "../src/config/docProperties";
 
 const mocks = vi.hoisted(() => ({
   componentKinds: new Set(["generic"]),
@@ -12,7 +12,7 @@ vi.mock("../src/fileSync/tsParsing/componentInference", () => ({
 }));
 
 vi.mock("../src/config", async () => {
-  const { DEFAULT_DOC_PROPERTY_DEFINITIONS } =
+  const { DEFAULT_DOC_PROP_DEFINITIONS } =
     await import("../src/config/docProperties");
   return {
     COMPONENT_KINDS: mocks.componentKinds,
@@ -28,13 +28,13 @@ vi.mock("../src/config", async () => {
     srcRoots: ["/project/src", "/project/src/nested", "/project/other"],
     sourceRootNames: ["src", "src/nested", "other"],
     DEFAULT_DOC_PROPS: Object.fromEntries(
-      Object.entries(DEFAULT_DOC_PROPERTY_DEFINITIONS).map(([name, field]) => [
+      Object.entries(DEFAULT_DOC_PROP_DEFINITIONS).map(([name, field]) => [
         name,
         field.default,
       ]),
     ),
-    DOC_PROPERTY_DEFINITIONS: {
-      ...DEFAULT_DOC_PROPERTY_DEFINITIONS,
+    DOC_PROP_DEFINITIONS: {
+      ...DEFAULT_DOC_PROP_DEFINITIONS,
       link: {
         type: "link",
         default: "[Example](https://example.com)",
@@ -81,12 +81,12 @@ import {
   getDefaultComponentType,
   mdYAMLHeader,
 } from "../src/fileSync/markdown/blocks/docProps";
-import { DEFAULT_DOC_PROPS, DOC_PROPERTY_DEFINITIONS } from "../src/config";
+import { DEFAULT_DOC_PROPS, DOC_PROP_DEFINITIONS } from "../src/config";
 import {
   copyRenamedRootDefaults,
-  isDocPropertyValue,
+  isDocPropValue,
   validateDocProperties,
-  validateDocPropertyDefinition,
+  validateDocPropDefinition,
 } from "../src/config/docProperties";
 
 beforeEach(() => {
@@ -94,18 +94,18 @@ beforeEach(() => {
   mocks.componentKinds.clear();
   mocks.componentKinds.add("generic");
   DEFAULT_DOC_PROPS.componentType = "";
-  for (const field of Object.values(DOC_PROPERTY_DEFINITIONS))
+  for (const field of Object.values(DOC_PROP_DEFINITIONS))
     delete field.rootDefaults;
 });
 
 describe("typed document properties", () => {
   it("validates shared property rules", () => {
     expect(
-      validateDocProperties(DEFAULT_DOC_PROPERTY_DEFINITIONS),
+      validateDocProperties(DEFAULT_DOC_PROP_DEFINITIONS),
     ).toBeUndefined();
     expect(
       validateDocProperties({
-        ...DEFAULT_DOC_PROPERTY_DEFINITIONS,
+        ...DEFAULT_DOC_PROP_DEFINITIONS,
         owner: { type: "text", default: "alpha", validValues: [] },
         OWNER: { type: "text", default: "alpha", validValues: [] },
       }),
@@ -180,7 +180,7 @@ describe("typed document properties", () => {
     mocks.componentKinds.add("view");
     mocks.componentKinds.add("service");
     DEFAULT_DOC_PROPS.componentType = "view";
-    DOC_PROPERTY_DEFINITIONS.componentType.rootDefaults = {
+    DOC_PROP_DEFINITIONS.componentType.rootDefaults = {
       src: "service",
       "src/nested": "view",
     };
@@ -206,16 +206,16 @@ describe("typed document properties", () => {
 
   it("applies typed root overrides while falling back to global values for other roots", async () => {
     mocks.componentKinds.add("view");
-    DOC_PROPERTY_DEFINITIONS.componentType.rootDefaults = { src: "view" };
-    DOC_PROPERTY_DEFINITIONS.fileName.rootDefaults = {
+    DOC_PROP_DEFINITIONS.componentType.rootDefaults = { src: "view" };
+    DOC_PROP_DEFINITIONS.fileName.rootDefaults = {
       src: "[Source](vscode:/custom)",
     };
-    DOC_PROPERTY_DEFINITIONS.Status.rootDefaults = { src: "beta" };
-    DOC_PROPERTY_DEFINITIONS.Platforms.rootDefaults = { src: "Web" };
-    DOC_PROPERTY_DEFINITIONS.lastReviewed.rootDefaults = { src: "2028-02-29" };
-    DOC_PROPERTY_DEFINITIONS.reviewedBy.rootDefaults = { src: "Alice" };
-    DOC_PROPERTY_DEFINITIONS.sizes.rootDefaults = { src: [2] };
-    DOC_PROPERTY_DEFINITIONS.enabled.rootDefaults = { src: false };
+    DOC_PROP_DEFINITIONS.Status.rootDefaults = { src: "beta" };
+    DOC_PROP_DEFINITIONS.Platforms.rootDefaults = { src: "Web" };
+    DOC_PROP_DEFINITIONS.lastReviewed.rootDefaults = { src: "2028-02-29" };
+    DOC_PROP_DEFINITIONS.reviewedBy.rootDefaults = { src: "Alice" };
+    DOC_PROP_DEFINITIONS.sizes.rootDefaults = { src: [2] };
+    DOC_PROP_DEFINITIONS.enabled.rootDefaults = { src: false };
 
     expect(getCustomDocDefaults("/project/src/file.ts")).toMatchObject({
       sizes: [2],
@@ -254,7 +254,7 @@ describe("typed document properties", () => {
   });
 
   it("treats a cleared root override as the global default", async () => {
-    DOC_PROPERTY_DEFINITIONS.Status.rootDefaults = { src: null };
+    DOC_PROP_DEFINITIONS.Status.rootDefaults = { src: null };
     expect((await buildInitialDocProps("/project/src/file.ts")).Status).toBe(
       "alpha",
     );
@@ -267,11 +267,11 @@ describe("typed document properties", () => {
       validValues: [2],
       rootDefaults: { src: [3] },
     };
-    expect(validateDocPropertyDefinition("sizes", field)).toContain(
+    expect(validateDocPropDefinition("sizes", field)).toContain(
       'source root "src"',
     );
     expect(
-      validateDocPropertyDefinition("sizes", {
+      validateDocPropDefinition("sizes", {
         ...field,
         rootDefaults: { src: null },
       }),
@@ -281,7 +281,7 @@ describe("typed document properties", () => {
   it("copies overrides to renamed roots without losing old values and reports conflicts", () => {
     const fields = {
       Status: {
-        ...DEFAULT_DOC_PROPERTY_DEFINITIONS.Status,
+        ...DEFAULT_DOC_PROP_DEFINITIONS.Status,
         rootDefaults: { src: "beta" },
       },
     };
@@ -321,23 +321,23 @@ describe("typed document properties", () => {
   });
 
   it("validates dates, tags, and constraints on individual list values", () => {
-    expect(isDocPropertyValue("date", "2028-02-29")).toBe(true);
-    expect(isDocPropertyValue("date", "2027-02-29")).toBe(false);
-    expect(isDocPropertyValue("date", "0000-01-01")).toBe(false);
-    expect(isDocPropertyValue("datetime", "2028-02-29T24:00")).toBe(false);
-    expect(isDocPropertyValue("list", ["small", 2], ["small", 2])).toBe(true);
-    expect(isDocPropertyValue("list", ["small", 3], ["small", 2])).toBe(false);
-    expect(isDocPropertyValue("tags", ["example", 2])).toBe(false);
+    expect(isDocPropValue("date", "2028-02-29")).toBe(true);
+    expect(isDocPropValue("date", "2027-02-29")).toBe(false);
+    expect(isDocPropValue("date", "0000-01-01")).toBe(false);
+    expect(isDocPropValue("datetime", "2028-02-29T24:00")).toBe(false);
+    expect(isDocPropValue("list", ["small", 2], ["small", 2])).toBe(true);
+    expect(isDocPropValue("list", ["small", 3], ["small", 2])).toBe(false);
+    expect(isDocPropValue("tags", ["example", 2])).toBe(false);
     expect(
-      validateDocPropertyDefinition("custom", {
+      validateDocPropDefinition("custom", {
         type: "tags",
         default: [],
         validValues: [],
       }),
     ).toBeTruthy();
     expect(
-      validateDocPropertyDefinition("lastReviewed", {
-        ...DEFAULT_DOC_PROPERTY_DEFINITIONS.lastReviewed,
+      validateDocPropDefinition("lastReviewed", {
+        ...DEFAULT_DOC_PROP_DEFINITIONS.lastReviewed,
         validValues: ["2028-02-29"],
       }),
     ).toBeUndefined();

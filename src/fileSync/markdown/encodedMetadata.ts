@@ -1,8 +1,8 @@
 /**
- *
- * @param encoded
- * @param invalidMessage
- * @returns
+ * Decodes a base64url-encoded JSON metadata string.
+ * @param encoded The base64url-encoded JSON metadata string to decode.
+ * @param invalidMessage The error message to throw if the encoded string is invalid.
+ * @returns The decoded metadata as a JavaScript object.
  * @environment Needs review. Observed runtime references: `Buffer`.
  */
 export function decodeMetadata(
@@ -10,8 +10,8 @@ export function decodeMetadata(
   invalidMessage: string,
 ): unknown {
   if (!encoded.length) throw new Error(invalidMessage);
-  for (let index = 0; index < encoded.length; index++) {
-    const code = encoded.charCodeAt(index);
+  for (let i = 0; i < encoded.length; i++) {
+    const code = encoded.charCodeAt(i);
     if (
       !(code >= 48 && code <= 57) &&
       !(code >= 65 && code <= 90) &&
@@ -30,9 +30,9 @@ export function decodeMetadata(
 }
 
 /**
- *
- * @param value
- * @returns
+ * Encodes a JavaScript object as a base64url-encoded JSON metadata string.
+ * @param value The metadata value to encode as a base64url string.
+ * @returns The encoded base64url string representing the metadata.
  * @environment Needs review. Observed runtime references: `Buffer`.
  */
 export function encodeMetadata(value: unknown): string {

@@ -2,37 +2,37 @@ import type { FormEvent, RefObject } from "react";
 import type { PanelState } from "../documentationPanel";
 import type { BugLinkTarget } from "./display/BugSummary";
 import { StatusMessage } from "./display/StatusMessage";
-import { AddPropertyForm } from "./forms/AddPropertyForm";
+import { AddPropForm } from "./forms/AddPropertyForm";
 import { PropertiesForm } from "./forms/PropertiesForm";
 import { PanelCard } from "./layout/PanelCard";
 import { PanelTabPanel } from "./layout/PanelTabPanel";
-import { loadingProperties } from "../dashboardLoading";
+import { loadingProps } from "../dashboardLoading";
 import type {
-  DocPropertyDefinition,
-  DocPropertyValue,
+  DocPropDefinition,
+  DocPropValue,
 } from "../../config/docProperties";
 import { useActivityPanelAnimation } from "./useActivityPanelAnimation";
 
 interface ActivityPanelProps {
   state: PanelState;
   hidden: boolean;
-  draftProperties: Record<string, DocPropertyValue>;
+  draftProperties: Record<string, DocPropValue>;
   propertiesForm: RefObject<HTMLFormElement | null>;
   actionStatus: string;
   actionError: boolean;
-  addPropertyStatus: string;
-  addingProperty: boolean;
-  removingProperty?: boolean;
-  removePropertyDisabled?: boolean;
+  addPropStatus: string;
+  addingProp: boolean;
+  removingProp?: boolean;
+  removePropDisabled?: boolean;
   restoreBusy?: boolean;
   suggestionBusy?: boolean;
-  onPropertyChange(key: string, value: DocPropertyValue): void;
-  onAddProperty(name: string, field: DocPropertyDefinition): void;
-  onRemoveProperty?(name: string): void;
-  onPropertyTextFocus(): void;
-  onPropertyTextBlur(nextTextInput: boolean): void;
+  onPropChange(key: string, value: DocPropValue): void;
+  onAddProp(name: string, field: DocPropDefinition): void;
+  onRemoveProp?(name: string): void;
+  onPropTextFocus(): void;
+  onPropTextBlur(nextTextInput: boolean): void;
   onRefreshBugs?(): void;
-  onOpenBug?(index: number, location: number, target: BugLinkTarget): void;
+  onOpenBug?(i: number, location: number, target: BugLinkTarget): void;
   onComponentSuggestion?(accept: boolean): void;
   onSubmit(event: FormEvent<HTMLFormElement>): void;
 }
@@ -46,17 +46,17 @@ interface ActivityPanelProps {
  * @param param1.propertiesForm A reference to the properties form.
  * @param param1.actionStatus The current document action status.
  * @param param1.actionError Whether the document action status is an error.
- * @param param1.addPropertyStatus The add-property error or status.
- * @param param1.addingProperty Whether a property is being added.
- * @param param1.removingProperty Whether a property is being removed.
- * @param param1.removePropertyDisabled Whether property removal is disabled.
+ * @param param1.addPropStatus The add-property error or status.
+ * @param param1.addingProp Whether a property is being added.
+ * @param param1.removingProp Whether a property is being removed.
+ * @param param1.removePropDisabled Whether property removal is disabled.
  * @param param1.restoreBusy Whether document restoration is in progress.
  * @param param1.suggestionBusy Whether a component suggestion action is in progress.
- * @param param1.onPropertyChange Updates a draft property.
- * @param param1.onAddProperty Adds a custom document property.
- * @param param1.onRemoveProperty Removes a custom document property.
- * @param param1.onPropertyTextFocus Reports focus entering a property text field.
- * @param param1.onPropertyTextBlur Reports focus leaving a property text field.
+ * @param param1.onPropChange Updates a draft property.
+ * @param param1.onAddProp Adds a custom document property.
+ * @param param1.onRemoveProp Removes a custom document property.
+ * @param param1.onPropTextFocus Reports focus entering a property text field.
+ * @param param1.onPropTextBlur Reports focus leaving a property text field.
  * @param param1.onComponentSuggestion Accepts or dismisses a component suggestion.
  * @param param1.onSubmit Handles property form submission.
  * @returns The Props tab panel.
@@ -69,17 +69,17 @@ export function ActivityPanel({
   propertiesForm,
   actionStatus,
   actionError,
-  addPropertyStatus,
-  addingProperty,
-  removingProperty,
-  removePropertyDisabled,
+  addPropStatus,
+  addingProp,
+  removingProp,
+  removePropDisabled,
   restoreBusy,
   suggestionBusy,
-  onPropertyChange,
-  onAddProperty,
-  onRemoveProperty,
-  onPropertyTextFocus,
-  onPropertyTextBlur,
+  onPropChange,
+  onAddProp,
+  onRemoveProp,
+  onPropTextFocus,
+  onPropTextBlur,
   onComponentSuggestion,
   onSubmit,
 }: ActivityPanelProps) {
@@ -101,7 +101,7 @@ export function ActivityPanel({
           className="content-card"
           aria-labelledby="properties-title"
           aria-busy="true"
-          dangerouslySetInnerHTML={{ __html: loadingProperties }}
+          dangerouslySetInnerHTML={{ __html: loadingProps }}
         />
       ) : (
         <PanelCard className="content-card" aria-labelledby="properties-title">
@@ -128,13 +128,13 @@ export function ActivityPanel({
                 formRef={propertiesForm}
                 componentSuggestion={state.componentSuggestion}
                 suggestionBusy={suggestionBusy}
-                removeBusy={removingProperty}
-                removeDisabled={removePropertyDisabled}
-                onRemoveProperty={onRemoveProperty}
+                removeBusy={removingProp}
+                removeDisabled={removePropDisabled}
+                onRemoveProp={onRemoveProp}
                 onComponentSuggestion={onComponentSuggestion}
-                onChange={onPropertyChange}
-                onTextFocus={onPropertyTextFocus}
-                onTextBlur={onPropertyTextBlur}
+                onChange={onPropChange}
+                onTextFocus={onPropTextFocus}
+                onTextBlur={onPropTextBlur}
                 onSubmit={onSubmit}
               />
             ) : (
@@ -145,15 +145,15 @@ export function ActivityPanel({
             {state.propertiesFile &&
               !state.propertiesError &&
               state.hasSyncedMarkdown && (
-                <AddPropertyForm
+                <AddPropForm
                   key={state.propertiesFile}
-                  busy={addingProperty || !!removingProperty}
-                  error={addPropertyStatus}
+                  busy={addingProp || !!removingProp}
+                  error={addPropStatus}
                   existingNames={
-                    state.properties?.map((property) => property.key) ?? []
+                    state.properties?.map((prop) => prop.key) ?? []
                   }
                   componentKinds={state.componentKinds}
-                  onAdd={onAddProperty}
+                  onAdd={onAddProp}
                 />
               )}
           </fieldset>

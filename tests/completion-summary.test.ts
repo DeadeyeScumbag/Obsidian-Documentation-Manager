@@ -8,7 +8,7 @@ import {
   CompletionTaskList,
 } from "../src/views/components/display/CompletionSummary";
 import { PanelTabs } from "../src/views/components/layout/PanelTabs";
-import { loadingProperties } from "../src/views/dashboardLoading";
+import { loadingProps } from "../src/views/dashboardLoading";
 import { applyPendingTask } from "../src/views/taskChanges";
 
 describe("completion summaries", () => {
@@ -28,17 +28,17 @@ describe("completion summaries", () => {
         propertiesForm: createRef<HTMLFormElement>(),
         actionStatus: "",
         actionError: false,
-        addPropertyStatus: "",
-        addingProperty: false,
-        onPropertyChange: () => undefined,
-        onAddProperty: () => undefined,
-        onPropertyTextFocus: () => undefined,
-        onPropertyTextBlur: () => undefined,
+        addPropStatus: "",
+        addingProp: false,
+        onPropChange: () => undefined,
+        onAddProp: () => undefined,
+        onPropTextFocus: () => undefined,
+        onPropTextBlur: () => undefined,
         onSubmit: () => undefined,
       }),
     );
 
-    expect(html).toContain(loadingProperties);
+    expect(html).toContain(loadingProps);
     expect(html).not.toContain('class="status-card"');
     expect(html).toContain("componentType");
     expect(html).toContain("Approve document");
@@ -67,12 +67,12 @@ describe("completion summaries", () => {
         propertiesForm: createRef<HTMLFormElement>(),
         actionStatus: "",
         actionError: false,
-        addPropertyStatus: "",
-        addingProperty: false,
-        onPropertyChange: () => undefined,
-        onAddProperty: () => undefined,
-        onPropertyTextFocus: () => undefined,
-        onPropertyTextBlur: () => undefined,
+        addPropStatus: "",
+        addingProp: false,
+        onPropChange: () => undefined,
+        onAddProp: () => undefined,
+        onPropTextFocus: () => undefined,
+        onPropTextBlur: () => undefined,
         onSubmit: () => undefined,
       }),
     );
@@ -101,12 +101,12 @@ describe("completion summaries", () => {
         propertiesForm: createRef<HTMLFormElement>(),
         actionStatus: "",
         actionError: false,
-        addPropertyStatus: "",
-        addingProperty: false,
-        onPropertyChange: () => undefined,
-        onAddProperty: () => undefined,
-        onPropertyTextFocus: () => undefined,
-        onPropertyTextBlur: () => undefined,
+        addPropStatus: "",
+        addingProp: false,
+        onPropChange: () => undefined,
+        onAddProp: () => undefined,
+        onPropTextFocus: () => undefined,
+        onPropTextBlur: () => undefined,
         onSubmit: () => undefined,
       }),
     );

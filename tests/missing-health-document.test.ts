@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   sourcePath: "/workspace/src/file.ts",
-  markdownPath: "/workspace/docs/src/file.md",
+  mdPath: "/workspace/docs/src/file.md",
   source: {
     version: 1,
     isDirty: false,
@@ -10,8 +10,8 @@ const mocks = vi.hoisted(() => ({
     getText() { return this.text; },
     save: vi.fn(),
   },
-  markdownDirty: false,
-  markdownExists: false,
+  mdDirty: false,
+  mdExists: false,
   disk: "export function run() {}",
   getPair: vi.fn(),
   checkpoint: vi.fn(),
@@ -30,7 +30,7 @@ vi.mock("vscode", () => ({
   workspace: {
     openTextDocument: async () => mocks.source,
     get textDocuments() {
-      return [{ uri: { scheme: "file", fsPath: mocks.markdownPath }, isDirty: mocks.markdownDirty }];
+      return [{ uri: { scheme: "file", fsPath: mocks.mdPath }, isDirty: mocks.mdDirty }];
     },
   },
 }));
@@ -59,48 +59,48 @@ describe("missing health document creation", () => {
     mocks.source.text = "export function run() {}";
     mocks.source.save.mockReset();
     mocks.disk = mocks.source.text;
-    mocks.markdownDirty = false;
-    mocks.markdownExists = false;
+    mocks.mdDirty = false;
+    mocks.mdExists = false;
     mocks.getPair.mockReset().mockResolvedValue({
-      sourcePath: mocks.sourcePath, markdownPath: mocks.markdownPath,
+      sourcePath: mocks.sourcePath, markdownPath: mocks.mdPath,
     });
     mocks.checkpoint.mockReset().mockImplementation(async (task: () => Promise<void>) => task());
     mocks.lstat.mockReset().mockImplementation(async (file: string) => {
-      if (file === mocks.markdownPath && !mocks.markdownExists)
+      if (file === mocks.mdPath && !mocks.mdExists)
         throw Object.assign(new Error("Missing"), { code: "ENOENT" });
       return { isFile: () => true, isSymbolicLink: () => false };
     });
     mocks.parseFile.mockReset().mockReturnValue(["function"]);
     mocks.scaffold.mockReset().mockImplementation(async (_path, _tables, verify: () => Promise<void>) => {
       await verify();
-      mocks.markdownExists = true;
+      mocks.mdExists = true;
       return true;
     });
   });
 
   it("serializes generation and creates from source metadata without saving the source", async () => {
     const verifyReport = vi.fn();
-    await expect(createMissingHealthDoc(mocks.sourcePath, mocks.markdownPath, verifyReport)).resolves.toBe(true);
+    await expect(createMissingHealthDoc(mocks.sourcePath, mocks.mdPath, verifyReport)).resolves.toBe(true);
     expect(verifyReport).toHaveBeenCalledOnce();
     expect(mocks.checkpoint).toHaveBeenCalledOnce();
     expect(mocks.scaffold).toHaveBeenCalledWith(mocks.sourcePath, ["table:function"], expect.any(Function));
     expect(mocks.source.save).not.toHaveBeenCalled();
-    expect(mocks.markdownExists).toBe(true);
+    expect(mocks.mdExists).toBe(true);
   });
 
   it("only refreshes when the document appeared since the report", async () => {
-    mocks.markdownExists = true;
-    await expect(createMissingHealthDoc(mocks.sourcePath, mocks.markdownPath, vi.fn())).resolves.toBe(false);
+    mocks.mdExists = true;
+    await expect(createMissingHealthDoc(mocks.sourcePath, mocks.mdPath, vi.fn())).resolves.toBe(false);
     expect(mocks.scaffold).not.toHaveBeenCalled();
     expect(mocks.parseFile).not.toHaveBeenCalled();
   });
 
   it("rejects dirty source and Markdown buffers before generating", async () => {
     mocks.source.isDirty = true;
-    await expect(createMissingHealthDoc(mocks.sourcePath, mocks.markdownPath, vi.fn())).rejects.toThrow("Save the source");
+    await expect(createMissingHealthDoc(mocks.sourcePath, mocks.mdPath, vi.fn())).rejects.toThrow("Save the source");
     mocks.source.isDirty = false;
-    mocks.markdownDirty = true;
-    await expect(createMissingHealthDoc(mocks.sourcePath, mocks.markdownPath, vi.fn())).rejects.toThrow("changed Markdown");
+    mocks.mdDirty = true;
+    await expect(createMissingHealthDoc(mocks.sourcePath, mocks.mdPath, vi.fn())).rejects.toThrow("changed Markdown");
     expect(mocks.scaffold).not.toHaveBeenCalled();
   });
 
@@ -108,22 +108,22 @@ describe("missing health document creation", () => {
     mocks.scaffold.mockImplementationOnce(async (_path, _tables, verify: () => Promise<void>) => {
       mocks.disk = "changed";
       await verify();
-      mocks.markdownExists = true;
+      mocks.mdExists = true;
       return true;
     });
-    await expect(createMissingHealthDoc(mocks.sourcePath, mocks.markdownPath, vi.fn())).rejects.toThrow("source changed");
-    expect(mocks.markdownExists).toBe(false);
+    await expect(createMissingHealthDoc(mocks.sourcePath, mocks.mdPath, vi.fn())).rejects.toThrow("source changed");
+    expect(mocks.mdExists).toBe(false);
     mocks.disk = mocks.source.text;
     mocks.getPair.mockResolvedValue(undefined);
-    await expect(createMissingHealthDoc(mocks.sourcePath, mocks.markdownPath, vi.fn())).rejects.toThrow("active document changed");
+    await expect(createMissingHealthDoc(mocks.sourcePath, mocks.mdPath, vi.fn())).rejects.toThrow("active document changed");
   });
 
   it("surfaces stale reports and generation failures", async () => {
-    await expect(createMissingHealthDoc(mocks.sourcePath, mocks.markdownPath, () => {
+    await expect(createMissingHealthDoc(mocks.sourcePath, mocks.mdPath, () => {
       throw new Error("Report changed");
     })).rejects.toThrow("Report changed");
     mocks.scaffold.mockRejectedValueOnce(new Error("Template unavailable"));
-    await expect(createMissingHealthDoc(mocks.sourcePath, mocks.markdownPath, vi.fn())).rejects.toThrow("Template unavailable");
+    await expect(createMissingHealthDoc(mocks.sourcePath, mocks.mdPath, vi.fn())).rejects.toThrow("Template unavailable");
     expect(mocks.source.save).not.toHaveBeenCalled();
   });
 });

@@ -94,9 +94,9 @@ describe("documentation root completion", () => {
   });
 
   it("extracts the same task lines counted by completion, preserving line identity", () => {
-    const markdown =
+    const md =
       "Text\r\n- [ ] first\r\n  * [X] second [link]\r\n+ [ ]\r\n- [-] skipped\r\n";
-    const tasks = getCompletionTasks(markdown);
+    const tasks = getCompletionTasks(md);
     expect(tasks).toEqual([
       {
         line: 1,
@@ -114,7 +114,7 @@ describe("documentation root completion", () => {
       },
       { line: 3, source: "+ [ ]", label: "", checked: false, headings: [] },
     ]);
-    expect(countCompletionStats(markdown)).toEqual({
+    expect(countCompletionStats(md)).toEqual({
       checked: 1,
       total: 3,
       percent: 33,
@@ -122,14 +122,14 @@ describe("documentation root completion", () => {
   });
 
   it("counts large mixed-ending documents without allocating a line array", () => {
-    const markdown = Array.from({ length: 10_000 }, () =>
+    const md = Array.from({ length: 10_000 }, () =>
       "- [x] done\r\n- [ ] pending\n",
     ).join("") + "- [x] one\r- [ ] same line";
     const split = vi.spyOn(String.prototype, "split");
     let stats;
     let splitCalls;
     try {
-      stats = countCompletionStats(markdown);
+      stats = countCompletionStats(md);
       splitCalls = split.mock.calls.length;
     } finally {
       split.mockRestore();
@@ -139,12 +139,12 @@ describe("documentation root completion", () => {
   });
 
   it("extracts tasks from large documents without allocating a line array", () => {
-    const markdown = "# Root\r\n" + "Filler\r\n".repeat(10_000) + "- [x] Last";
+    const md = "# Root\r\n" + "Filler\r\n".repeat(10_000) + "- [x] Last";
     const split = vi.spyOn(String.prototype, "split");
     let tasks;
     let splitCalls;
     try {
-      tasks = getCompletionTasks(markdown);
+      tasks = getCompletionTasks(md);
       splitCalls = split.mock.calls.length;
     } finally {
       split.mockRestore();
@@ -172,7 +172,7 @@ describe("documentation root completion", () => {
   });
 
   it("tracks task headings and parents without treating frontmatter or fenced code as headings", () => {
-    const markdown = [
+    const md = [
       "---",
       "title: Example",
       "---",
@@ -192,7 +192,7 @@ describe("documentation root completion", () => {
       "============",
       "- [ ] last",
     ].join("\n");
-    const tasks = getCompletionTasks(markdown);
+    const tasks = getCompletionTasks(md);
     expect(tasks.map((task) => task.headings)).toEqual([
       [],
       [
@@ -213,16 +213,16 @@ describe("documentation root completion", () => {
   });
 
   it("does not mistake a rule after an ATX heading for a setext heading", () => {
-    const markdown = "# To Do\n---\n## Overview\n---\n- [ ] Task\n";
-    expect(getCompletionTasks(markdown)[0].headings).toEqual([
+    const md = "# To Do\n---\n## Overview\n---\n- [ ] Task\n";
+    expect(getCompletionTasks(md)[0].headings).toEqual([
       { line: 0, level: 1, label: "To Do" },
       { line: 2, level: 2, label: "Overview" },
     ]);
   });
 
   it("recognizes headings after an opening rule and skips commented headings", () => {
-    const markdown = "---\n# Real\n<!--\n# Hidden\n-->\n- [ ] Task\n";
-    expect(getCompletionTasks(markdown)[0].headings).toEqual([
+    const md = "---\n# Real\n<!--\n# Hidden\n-->\n- [ ] Task\n";
+    expect(getCompletionTasks(md)[0].headings).toEqual([
       { line: 1, level: 1, label: "Real" },
     ]);
   });
@@ -270,7 +270,7 @@ describe("documentation root completion", () => {
 
   it("reads completion files concurrently in bounded batches", async () => {
     mocks.readdir.mockResolvedValue(
-      Array.from({ length: 11 }, (_, index) => entry(`${index}.md`, "file")),
+      Array.from({ length: 11 }, (_, i) => entry(`${i}.md`, "file")),
     );
     let release!: () => void;
     const gate = new Promise<void>((resolve) => { release = resolve; });
@@ -281,9 +281,9 @@ describe("documentation root completion", () => {
       maximum = Math.max(maximum, active);
       await gate;
       active--;
-      const index = Number(file.match(/(\d+)\.md$/)?.[1]);
-      if (index === 9) throw Object.assign(new Error("Missing"), { code: "ENOENT" });
-      return index % 2 === 0 ? "- [x] done" : "- [ ] pending";
+      const i = Number(file.match(/(\d+)\.md$/)?.[1]);
+      if (i === 9) throw Object.assign(new Error("Missing"), { code: "ENOENT" });
+      return i % 2 === 0 ? "- [x] done" : "- [ ] pending";
     });
     const cache = new RootCompletionCache("/docs/admin");
     const scan = cache.load();

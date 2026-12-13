@@ -41,7 +41,7 @@ const pausedEvents: Array<{
   removed: boolean;
   root: string;
 }> = [];
-let handleMarkdownEvent: (
+let handleMDEvent: (
   filePath: string,
   isTemplateChange?: boolean,
   refreshRootIndex?: boolean,
@@ -97,7 +97,7 @@ function requestRootIndexRefresh(): void {
 /**
  * Gets the current documentation watcher state.
  * @returns The status and optional error.
- * @environment
+ * @environment Node.js
  */
 export function getDocWatcherStatus(): {
   status: DocumentationWatcherStatus;
@@ -110,10 +110,10 @@ export function getDocWatcherStatus(): {
 }
 
 /**
- *
- * @param listener
- * @returns
- * @environment
+ * Registers a listener for changes to the documentation watcher status.
+ * @param listener The callback function to invoke when the documentation watcher status changes.
+ * @returns A function to unregister the listener.
+ * @environment Node.js
  */
 export function onDidChangeDocWatcherStatus(
   listener: (status: ReturnType<typeof getDocWatcherStatus>) => void,
@@ -137,13 +137,10 @@ function updateDocWatcherStatus(
  * @returns A promise that resolves after the state change and any replay.
  * @environment Needs review. Observed imports: `../../config`, `../markdown`, `../fileSystem`.
  */
-export async function setDocWatcherPaused(
-  value: boolean,
-): Promise<void> {
+export async function setDocWatcherPaused(value: boolean): Promise<void> {
   if (
     !docWatcher ||
-    (docWatcherStatus !== "watching" &&
-      docWatcherStatus !== "paused")
+    (docWatcherStatus !== "watching" && docWatcherStatus !== "paused")
   ) {
     throw new Error("The documentation watcher is not available.");
   }
@@ -183,7 +180,7 @@ export async function setDocWatcherPaused(
         }
         isTemplateChange = !!stats?.isFile();
       }
-      handleMarkdownEvent(
+      handleMDEvent(
         event.path,
         isTemplateChange,
         event.refreshRootIndex,
@@ -212,9 +209,7 @@ function getDocWatchPaths(): string[] {
  * @param context The extension context used to register cleanup.
  * @environment Needs review. Observed imports: `chokidar`, `../paths`, `../markdown`, `node:path`, `../../config`, `../templateFiles`, `vscode`, `../../editorFeatures`, `./writeStability`.
  */
-export function startDocWatcher(
-  context: vscode.ExtensionContext,
-): void {
+export function startDocWatcher(context: vscode.ExtensionContext): void {
   const watchPaths = getDocWatchPaths();
   updateDocWatcherStatus("starting");
   let watcher: FSWatcher;
@@ -230,7 +225,7 @@ export function startDocWatcher(
     throw error;
   }
 
-  handleMarkdownEvent = (
+  handleMDEvent = (
     filePath: string,
     isTemplateChange = false,
     refreshRootIndex = false,
@@ -303,7 +298,7 @@ export function startDocWatcher(
     if (refreshRootIndex) scheduleRootIndexRefresh();
   };
 
-  const receiveMarkdownEvent = (
+  const receiveMDEvent = (
     path: string,
     isTemplateChange = false,
     refreshRootIndex = false,
@@ -319,7 +314,7 @@ export function startDocWatcher(
         root: watchedProjectRoot,
       });
     } else {
-      handleMarkdownEvent(path, isTemplateChange, refreshRootIndex, removed);
+      handleMDEvent(path, isTemplateChange, refreshRootIndex, removed);
     }
   };
 
@@ -328,20 +323,19 @@ export function startDocWatcher(
     console.error("Documentation watcher error:", error);
   };
   const writes = new WriteStability(
-    (type, path) => receiveMarkdownEvent(path, true, type === "add"),
+    (type, path) => receiveMDEvent(path, true, type === "add"),
     reportError,
   );
   clearPendingWrites = () => writes.clear();
   const queueWrite = (type: "add" | "change", path: string) => {
     if (getExt(path).toLowerCase() !== ".md") return;
-    if (!ready) receiveMarkdownEvent(path, type === "change");
+    if (!ready) receiveMDEvent(path, type === "change");
     else writes.queue(type, path, WRITE_STABILITY_MS, WRITE_POLL_INTERVAL_MS);
   };
   watcher
     .on("ready", () => {
       ready = true;
-      if (docWatcherStatus === "starting")
-        updateDocWatcherStatus("watching");
+      if (docWatcherStatus === "starting") updateDocWatcherStatus("watching");
       requestRootIndexRefresh();
     })
     .on("add", (filePath) => queueWrite("add", filePath))
@@ -353,7 +347,7 @@ export function startDocWatcher(
         path.dirname(filePath) ===
           path.join(templateRoot, TEMPLATE_FRAGMENTS_DIRECTORY)
       ) {
-        receiveMarkdownEvent(filePath, false, true, true);
+        receiveMDEvent(filePath, false, true, true);
       }
     })
     .on("error", reportError);

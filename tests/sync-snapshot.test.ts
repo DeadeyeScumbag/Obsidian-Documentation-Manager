@@ -64,8 +64,8 @@ import {
   takeSyncSnapshot,
 } from "../src/commands/startupSync";
 import {
-  restoreFunctionBugDependencies,
-  setFunctionBugDependencies,
+  restoreFuncBugDependencies,
+  setFuncBugDependencies,
 } from "../src/fileSync/fileParsing/functionBugDependencies";
 
 class MemoryMemento implements vscode.Memento {
@@ -122,7 +122,7 @@ describe("source sync snapshots", () => {
   beforeEach(() => {
     mocks.hashes.clear();
     mocks.imports.clear();
-    restoreFunctionBugDependencies([]);
+    restoreFuncBugDependencies([]);
     mocks.templateHash = "template-v1";
     mocks.config = { docRoot: "docs" };
     mocks.readdir
@@ -158,7 +158,7 @@ describe("source sync snapshots", () => {
 
   it("persists function bug dependencies for later caller refreshes", async () => {
     const storage = new MemoryMemento();
-    setFunctionBugDependencies("src/caller.ts", ["src/target.ts"]);
+    setFuncBugDependencies("src/caller.ts", ["src/target.ts"]);
     await saveSyncSnapshot(storage, "/workspace", "fingerprint");
     const snapshot = await takeSyncSnapshot(storage, "/workspace");
     expect(snapshot?.functionBugDependencies).toEqual([
@@ -180,7 +180,7 @@ describe("source sync snapshots", () => {
     expect(storage.keys()).toEqual([]);
     mocks.hashes.set("src/file.ts", "hash");
     mocks.imports.set("src/file.ts", new Set(["src/target.ts"]));
-    setFunctionBugDependencies("src/file.ts", ["src/target.ts"]);
+    setFuncBugDependencies("src/file.ts", ["src/target.ts"]);
     await saveSyncSnapshot(storage, "/workspace", "fingerprint", storageUri);
     expect(storage.keys()).toEqual([]);
     expect([...files.keys()].some((file) => file.endsWith("/index.json"))).toBe(true);
@@ -191,11 +191,11 @@ describe("source sync snapshots", () => {
   it("rewrites only the changed bucket and preserves graph order", async () => {
     mockSnapshotFiles();
     const storage = new MemoryMemento();
-    const sources = Array.from({ length: 60 }, (_, index) => `src/${index}.ts`);
+    const sources = Array.from({ length: 60 }, (_, i) => `src/${i}.ts`);
     for (const file of sources) {
       mocks.hashes.set(file, "saved");
       mocks.imports.set(file, new Set(["src/shared.ts"]));
-      setFunctionBugDependencies(file, ["src/shared.ts"]);
+      setFuncBugDependencies(file, ["src/shared.ts"]);
     }
     await saveSyncSnapshot(storage, "/workspace", "fingerprint", storageUri);
     mocks.storageRead.mockClear();
@@ -242,13 +242,13 @@ describe("source sync snapshots", () => {
     for (const file of ["src/a.ts", "src/b.ts", "src/c.ts"]) {
       mocks.hashes.set(file, file);
       mocks.imports.set(file, new Set([file]));
-      setFunctionBugDependencies(file, [file]);
+      setFuncBugDependencies(file, [file]);
     }
     await saveSyncSnapshot(storage, "/workspace", "fingerprint", storageUri);
     await invalidateSyncSnapshot(storage, "/workspace", storageUri);
     mocks.hashes.delete("src/b.ts");
     mocks.imports.delete("src/b.ts");
-    restoreFunctionBugDependencies([
+    restoreFuncBugDependencies([
       ["src/a.ts", ["src/a.ts"]],
       ["src/c.ts", ["src/c.ts"]],
     ]);
@@ -514,8 +514,8 @@ describe("source sync snapshots", () => {
 
   it("limits simultaneous fingerprint reads across batches", async () => {
     mocks.readdir.mockResolvedValue(
-      Array.from({ length: 10 }, (_, index) => ({
-        name: `${index}.md`,
+      Array.from({ length: 10 }, (_, i) => ({
+        name: `${i}.md`,
         isFile: () => true,
         isDirectory: () => false,
       })),

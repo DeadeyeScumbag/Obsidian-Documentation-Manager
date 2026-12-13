@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { isDocPropertyValue } from "../../../config/docProperties";
+import { isDocPropValue } from "../../../config/docProperties";
 
 type ListValue = string | number;
 
@@ -47,7 +47,7 @@ export function ListDefaultEditor({
   const [focused, setFocused] = useState(false);
   const [active, setActive] = useState(-1);
   const [error, setError] = useState("");
-  const validValues = isDocPropertyValue(
+  const validValues = isDocPropValue(
     tags ? "tags" : "list",
     values,
     constrained ? options : [],
@@ -133,22 +133,22 @@ export function ListDefaultEditor({
           label === "Default value" ? "Default values" : `${label} values`
         }
       >
-        {values.map((value, index) => (
+        {values.map((value, i) => (
           <span
             className="author-chip default-list-chip"
             role="listitem"
-            key={index}
+            key={i}
           >
             {displayOption(value)}
             <button
               type="button"
               className="setting-action-button setting-remove-button"
-              aria-label={`Remove ${label === "Default value" ? "default" : label} value ${value === "" ? "(empty)" : String(value)} (${index + 1})`}
+              aria-label={`Remove ${label === "Default value" ? "default" : label} value ${value === "" ? "(empty)" : String(value)} (${i + 1})`}
               disabled={disabled}
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => {
                 setActive(-1);
-                onChange(values.filter((_, itemIndex) => itemIndex !== index));
+                onChange(values.filter((_, itemIndex) => itemIndex !== i));
               }}
             >
               <span className="setting-action-symbol" aria-hidden="true">
@@ -235,13 +235,13 @@ export function ListDefaultEditor({
                 : `Suggested ${label} values`
             }
           >
-            {suggestions.map((option, index) => (
+            {suggestions.map((option, i) => (
               <button
                 type="button"
                 role="option"
-                id={`${listId}-${index}`}
+                id={`${listId}-${i}`}
                 key={`${typeof option}:${String(option)}`}
-                aria-selected={active === index}
+                aria-selected={active === i}
                 tabIndex={-1}
                 disabled={disabled}
                 onMouseDown={(event) => event.preventDefault()}

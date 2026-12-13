@@ -127,8 +127,8 @@ export function DocHealthPanel({
   onRestoreDocument?(): void;
   onSyncAll?(): void;
   onRefreshProjectHealth?(): void;
-  onOpenFinding(index: number): void;
-  onOpenFile(index: number): void;
+  onOpenFinding(i: number): void;
+  onOpenFile(i: number): void;
 }) {
   const rootName = state.documentationRootName || "Root";
   return (

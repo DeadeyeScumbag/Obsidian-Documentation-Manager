@@ -1,10 +1,15 @@
-import MarkdownIt from "markdown-it";
-import { parse, postprocess, preprocess } from "micromark";
-import { gfmTable } from "micromark-extension-gfm-table";
-import { math } from "micromark-extension-math";
+import MDIt from "markdown-it";
 import { parseFragment, type DefaultTreeAdapterTypes } from "parse5";
 import { hashContent } from "../../hashContent";
 import { decodeMetadata, encodeMetadata } from "./encodedMetadata";
+import { mdEvents, maskMDRanges, maskObsidianComments } from "./markdownMasking";
+
+export {
+  mdEvents,
+  maskMDRanges,
+  maskObsidianComments,
+  maskMDExamples,
+} from "./markdownMasking";
 
 interface HeadingPathPart {
   level: number;
@@ -46,7 +51,7 @@ const CODE_ELEMENTS = new Set([
   "noembed",
   "noframes",
 ]);
-const parser = new MarkdownIt({ html: true });
+const parser = new MDIt({ html: true });
 
 interface SectionMarker {
   id: string;
@@ -64,189 +69,19 @@ export interface MarkedSection {
 }
 
 /**
- * Parses Markdown into micromark events with table and math extensions.
- * @param markdown The Markdown content to parse.
- * @returns The parsed events.
- * @environment Needs review. Observed imports: `micromark`, `micromark-extension-gfm-table`, `micromark-extension-math`.
- */
-export function markdownEvents(markdown: string) {
-  return postprocess(
-    parse({ extensions: [gfmTable(), math()] })
-      .document()
-      .write(preprocess()(markdown, undefined, true)),
-  );
-}
-
-/**
- * Masks the specified ranges in the Markdown content, optionally preserving column alignment.
- * @param markdown The Markdown content.
- * @param ranges The character ranges to mask.
- * @param preserveColumns Whether masked characters should be replaced with spaces to preserve column alignment.
- * @returns The Markdown with the specified ranges masked.
- * @environment Needs review. Observed imports: `micromark`.
- */
-export function maskMarkdownRanges(
-  markdown: string,
-  ranges: ReadonlyArray<readonly [number, number]>,
-  preserveColumns = true,
-): string {
-  let previousStart = 0;
-  let previousEnd = 0;
-  const ordered = ranges.every(([start, end]) => {
-    const valid =
-      Number.isInteger(start) &&
-      Number.isInteger(end) &&
-      start >= previousStart &&
-      end >= start &&
-      end <= markdown.length &&
-      (preserveColumns || start >= previousEnd);
-    previousStart = start;
-    previousEnd = end;
-    return valid;
-  });
-  if (ordered) {
-    const parts: string[] = [];
-    let position = 0;
-    for (const [start, end] of ranges) {
-      if (end <= position) continue;
-      const next = Math.max(start, position);
-      parts.push(
-        markdown.slice(position, next),
-        markdown
-          .slice(next, end)
-          .replace(/[^\r\n]/g, preserveColumns ? " " : ""),
-      );
-      position = end;
-    }
-    parts.push(markdown.slice(position));
-    return parts.join("");
-  }
-
-  let result = markdown;
-  for (let index = ranges.length - 1; index >= 0; index--) {
-    const [start, end] = ranges[index];
-    result =
-      result.slice(0, start) +
-      result.slice(start, end).replace(/[^\r\n]/g, preserveColumns ? " " : "") +
-      result.slice(end);
-  }
-  return result;
-}
-
-/**
- * Masks Obsidian comments while leaving protected Markdown constructs intact.
- * @param markdown The Markdown content.
- * @param preserveColumns Whether masked characters should be replaced with spaces.
- * @returns The Markdown with comments masked.
- * @environment
- */
-export function maskObsidianComments(
-  markdown: string,
-  preserveColumns: boolean,
-): string {
-  if (!markdown.includes("%%")) return markdown;
-  const protectedRanges = markdownEvents(markdown)
-    .filter(
-      ([event, token]) =>
-        event === "enter" &&
-        [
-          "codeFenced",
-          "codeIndented",
-          "codeText",
-          "mathFlow",
-          "mathText",
-          "htmlFlow",
-          "htmlText",
-          "characterEscape",
-          "resource",
-          "definition",
-        ].includes(token.type),
-    )
-    .map(([, token]) => [token.start.offset, token.end.offset] as const)
-    .sort((a, b) => a[0] - b[0]);
-  const ranges: Array<readonly [number, number]> = [];
-  let protectedIndex = 0;
-  let position = 0;
-  while (position < markdown.length) {
-    const start = markdown.indexOf("%%", position);
-    if (start === -1) break;
-    while (
-      protectedIndex < protectedRanges.length &&
-      protectedRanges[protectedIndex][1] <= start
-    )
-      protectedIndex++;
-    const protectedRange = protectedRanges[protectedIndex];
-    if (
-      protectedRange &&
-      protectedRange[0] <= start &&
-      start < protectedRange[1]
-    ) {
-      position = protectedRange[1];
-      continue;
-    }
-    const lineStart =
-      Math.max(
-        markdown.lastIndexOf("\n", start - 1),
-        markdown.lastIndexOf("\r", start - 1),
-      ) + 1;
-    const block = /^[ \t]*(?:>[ \t]*)*$/.test(markdown.slice(lineStart, start));
-    const close = markdown.indexOf("%%", start + 2);
-    const lineEnd = markdown.slice(start).search(/[\r\n]/);
-    if (
-      !block &&
-      (close === -1 || (lineEnd !== -1 && close >= start + lineEnd))
-    ) {
-      position = start + 2;
-      continue;
-    }
-    const end = close === -1 ? markdown.length : close + 2;
-    ranges.push([start, end]);
-    position = end;
-  }
-  return maskMarkdownRanges(markdown, ranges, preserveColumns);
-}
-
-/**
- * Masks comments and example-like Markdown constructs while preserving offsets.
- * @param markdown The Markdown content.
- * @returns The masked Markdown.
- * @environment
- */
-export function maskMarkdownExamples(markdown: string): string {
-  const masked = maskObsidianComments(markdown, true);
-  const ranges = markdownEvents(masked)
-    .filter(
-      ([event, token]) =>
-        event === "enter" &&
-        [
-          "codeFenced",
-          "codeIndented",
-          "codeText",
-          "mathFlow",
-          "mathText",
-          "htmlFlow",
-          "htmlText",
-          "characterEscape",
-        ].includes(token.type),
-    )
-    .map(([, token]) => [token.start.offset, token.end.offset] as const);
-  return maskMarkdownRanges(masked, ranges);
-}
-
-/**
  * Finds Markdown HTML comments outside code and other protected constructs.
- * @param markdown The Markdown content.
+ * @param md The Markdown content.
  * @returns Comment offsets in the original content.
  * @environment Needs review. Observed imports: `parse5`.
  */
-export function markdownHtmlComments(
-  markdown: string,
+export function mdHtmlComments(
+  md: string,
 ): Array<{ start: number; end: number }> {
-  if (!markdown.includes("<!--")) return [];
-  const masked = maskObsidianComments(markdown, true);
+  if (!md.includes("<!--")) return [];
+  const masked = maskObsidianComments(md, true);
   let html = "";
   let offset = 0;
-  for (const [event, token] of markdownEvents(masked)) {
+  for (const [event, token] of mdEvents(masked)) {
     if (
       event !== "enter" ||
       (token.type !== "htmlFlow" && token.type !== "htmlText")
@@ -275,8 +110,8 @@ export function markdownHtmlComments(
     }
     if ("content" in node) nodes.push(node.content);
     if ("childNodes" in node) {
-      for (let index = node.childNodes.length - 1; index >= 0; index--)
-        nodes.push(node.childNodes[index]);
+      for (let i = node.childNodes.length - 1; i >= 0; i--)
+        nodes.push(node.childNodes[i]);
     }
   }
   return comments.sort((a, b) => a.start - b.start);
@@ -284,15 +119,15 @@ export function markdownHtmlComments(
 
 /**
  * Parses and validates named template section markers.
- * @param markdown The Markdown content.
+ * @param md The Markdown content.
  * @returns The marked sections and their content offsets.
  * @environment Needs review. Observed imports: `parse5`.
  */
-export function parseMarkedSections(markdown: string): MarkedSection[] {
-  if (!markdown.includes("section:")) return [];
+export function parseMarkedSections(md: string): MarkedSection[] {
+  if (!md.includes("section:")) return [];
   const markers: SectionMarker[] = [];
-  for (const { start, end } of markdownHtmlComments(markdown)) {
-    const match = SECTION_MARKER_PATTERN.exec(markdown.slice(start, end));
+  for (const { start, end } of mdHtmlComments(md)) {
+    const match = SECTION_MARKER_PATTERN.exec(md.slice(start, end));
     if (match) markers.push({ id: match[2], closing: !!match[1], start, end });
   }
   markers.sort((a, b) => a.start - b.start);
@@ -328,20 +163,20 @@ export function parseMarkedSections(markdown: string): MarkedSection[] {
 
 /**
  * Splits Markdown into heading-based template sections.
- * @param markdown The Markdown content.
+ * @param md The Markdown content.
  * @param includeContainerHeadings Whether to include headings inside containers.
  * @returns The sections with heading paths, offsets, and ambiguity flags.
  * @environment
  */
 export function parseTemplateSections(
-  markdown: string,
+  md: string,
   includeContainerHeadings = false,
 ): TemplateSection[] {
-  const masked = maskObsidianComments(markdown, false);
+  const masked = maskObsidianComments(md, false);
   const withoutMath = masked.includes("$$")
-    ? maskMarkdownRanges(
+    ? maskMDRanges(
         masked,
-        markdownEvents(masked)
+        mdEvents(masked)
           .filter(
             ([event, token]) => event === "enter" && token.type === "mathFlow",
           )
@@ -354,19 +189,19 @@ export function parseTemplateSections(
       path: [],
       content: "",
       start: 0,
-      end: markdown.length,
+      end: md.length,
       ambiguous: false,
     },
   ];
   const stack: HeadingPathPart[] = [];
   const counts = new Map<string, number>();
   // Heading tokens are in source order, so line offsets can be advanced once.
-  const lineBreaks = markdown.matchAll(/\r\n|\r|\n/g);
+  const lineBreaks = md.matchAll(/\r\n|\r|\n/g);
   let line = 0;
   let start = 0;
 
-  for (let index = 0; index < tokens.length; index++) {
-    const token = tokens[index];
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
     if (
       token.type !== "heading_open" ||
       (!includeContainerHeadings && token.level !== 0) ||
@@ -374,7 +209,7 @@ export function parseTemplateSections(
     )
       continue;
     const level = Number(token.tag.slice(1));
-    const title = tokens[index + 1].content;
+    const title = tokens[i + 1].content;
     while (stack.length && stack[stack.length - 1].level >= level) stack.pop();
     const key = JSON.stringify([stack, level, title]);
     const occurrence = (counts.get(key) ?? 0) + 1;
@@ -383,7 +218,7 @@ export function parseTemplateSections(
     while (line < token.map[0]) {
       const newline = lineBreaks.next().value;
       if (!newline) {
-        start = markdown.length;
+        start = md.length;
         line = token.map[0];
         break;
       }
@@ -395,18 +230,18 @@ export function parseTemplateSections(
       path: stack.map((part) => ({ ...part })),
       content: "",
       start,
-      end: markdown.length,
+      end: md.length,
       ambiguous: false,
     });
   }
 
   for (const section of sections) {
-    section.content = markdown.slice(section.start, section.end);
+    section.content = md.slice(section.start, section.end);
     section.ambiguous = section.path.some(
-      (part, index) =>
+      (part, i) =>
         (counts.get(
           JSON.stringify([
-            section.path.slice(0, index),
+            section.path.slice(0, i),
             part.level,
             part.title,
           ]),

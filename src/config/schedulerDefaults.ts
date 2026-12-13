@@ -57,7 +57,7 @@ async function benchmarkWorkspace(root: string): Promise<number> {
   try {
     const sample = Buffer.alloc(SAMPLE_BYTES);
     let slowest = 0;
-    for (let index = 0; index < SAMPLE_COUNT; index++) {
+    for (let i = 0; i < SAMPLE_COUNT; i++) {
       randomFillSync(sample);
       const start = performance.now();
       let written = 0;

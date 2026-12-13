@@ -8,12 +8,12 @@ import type {
 import type { ExtractedFunctionNode } from "../../types";
 
 /**
- *
- * @param node
- * @returns
+ * Gets the declaration node that contains the JSDoc for a function.
+ * @param node The function node to inspect.
+ * @returns The declaration node that contains the JSDoc for the function.
  * @environment Needs review. Observed imports: `ts-morph`.
  */
-export function getFunctionJsDocDeclaration(node: ExtractedFunctionNode) {
+export function getFuncJsDocDeclaration(node: ExtractedFunctionNode) {
   const variable = node.getParentIfKind(SyntaxKind.VariableDeclaration);
   const statement = variable?.getVariableStatement();
   return Node.isFunctionDeclaration(node) || Node.isMethodDeclaration(node)
@@ -28,12 +28,12 @@ export function getFunctionJsDocDeclaration(node: ExtractedFunctionNode) {
  * @returns The attached JSDoc blocks.
  * @environment Needs review. Observed imports: `ts-morph`.
  */
-export function getFunctionJsDocs(node: ExtractedFunctionNode) {
+export function getFuncJsDocs(node: ExtractedFunctionNode) {
   if (Node.isFunctionDeclaration(node) || Node.isMethodDeclaration(node)) {
     return node.getJsDocs();
   }
-  const property = node.getParentIfKind(SyntaxKind.PropertyDeclaration);
-  if (property) return property.getJsDocs();
+  const prop = node.getParentIfKind(SyntaxKind.PropertyDeclaration);
+  if (prop) return prop.getJsDocs();
   const variable = node.getParentIfKind(SyntaxKind.VariableDeclaration);
   const statement = variable?.getVariableStatement();
   if (!variable || !statement) return [];
@@ -48,7 +48,7 @@ export function getFunctionJsDocs(node: ExtractedFunctionNode) {
  * Get a parameter tag's full name, including bracketed property paths.
  * @param tag The JSDoc parameter tag.
  * @returns The parameter name.
- * @environment
+ * @environment Needs review. Observed imports: `ts-morph`.
  */
 export function getJsDocParamName(tag: JSDocParameterTag): string {
   // TypeScript's JSDoc parser truncates bracketed property paths.
@@ -70,7 +70,7 @@ export function getJsDocParamName(tag: JSDocParameterTag): string {
  * @returns The expected parameter names.
  * @environment Needs review. Observed imports: `ts-morph`.
  */
-export function getFunctionParamNames(
+export function getFuncParamNames(
   node: ExtractedFunctionNode,
   docs: JSDoc[],
 ): string[] {
@@ -90,26 +90,26 @@ export function getFunctionParamNames(
   const visit = (binding: BindingName, name: string) => {
     names.push(name);
     if (Node.isIdentifier(binding)) return;
-    for (const [index, element] of binding.getElements().entries()) {
+    for (const [i, element] of binding.getElements().entries()) {
       if (!Node.isBindingElement(element)) continue;
       if (Node.isObjectBindingPattern(binding) && element.getDotDotDotToken())
         continue;
-      let property = element.getPropertyNameNode() ?? element.getNameNode();
-      if (Node.isComputedPropertyName(property)) {
-        const expression = property.getExpression();
+      let prop = element.getPropertyNameNode() ?? element.getNameNode();
+      if (Node.isComputedPropertyName(prop)) {
+        const expression = prop.getExpression();
         if (
           !Node.isStringLiteral(expression) &&
           !Node.isNumericLiteral(expression)
         )
           continue;
-        property = expression;
+        prop = expression;
       }
       const key =
-        Node.isStringLiteral(property) || Node.isNumericLiteral(property)
-          ? property.getLiteralValue().toString()
-          : property.getText();
+        Node.isStringLiteral(prop) || Node.isNumericLiteral(prop)
+          ? prop.getLiteralValue().toString()
+          : prop.getText();
       const childName = Node.isArrayBindingPattern(binding)
-        ? `${name}[${index}]`
+        ? `${name}[${i}]`
         : /^[A-Za-z_$][\w$]*$/.test(key)
           ? `${name}.${key}`
           : `${name}[${JSON.stringify(key)}]`;
@@ -120,12 +120,12 @@ export function getFunctionParamNames(
   const roots = documented.flatMap(
     (name) => name.match(/^[\p{ID_Start}_$][\p{ID_Continue}$]*/u)?.[0] ?? [],
   );
-  for (const [index, parameter] of params.entries()) {
+  for (const [i, parameter] of params.entries()) {
     const binding = parameter.getNameNode();
     let name = parameter.getName();
     if (!Node.isIdentifier(binding)) {
       const existing = roots.find((root) => !reservedNames.has(root));
-      name = existing ?? `param${index + 1}`;
+      name = existing ?? `param${i + 1}`;
       while (reservedNames.has(name)) name += "_";
       reservedNames.add(name);
     }
@@ -141,14 +141,14 @@ export function getFunctionParamNames(
  * @returns The names and nodes of the selected functions.
  * @environment Needs review. Observed imports: `ts-morph`.
  */
-export function getExportedFunctions(
+export function getExportedFuncs(
   sourceFile: SourceFile,
   includeNonExported = false,
 ): Array<{ name: string; node: ExtractedFunctionNode }> {
-  const functions: Array<{ name: string; node: ExtractedFunctionNode }> = [];
+  const funcs: Array<{ name: string; node: ExtractedFunctionNode }> = [];
   for (const fn of sourceFile.getFunctions()) {
     if (includeNonExported || fn.isExported())
-      functions.push({ name: fn.getName() ?? "anonymous", node: fn });
+      funcs.push({ name: fn.getName() ?? "anonymous", node: fn });
   }
   for (const decl of sourceFile.getVariableDeclarations()) {
     if (!includeNonExported && !decl.isExported()) continue;
@@ -156,7 +156,7 @@ export function getExportedFunctions(
     const fnNode =
       initializer?.asKind(SyntaxKind.ArrowFunction) ??
       initializer?.asKind(SyntaxKind.FunctionExpression);
-    if (fnNode) functions.push({ name: decl.getName(), node: fnNode });
+    if (fnNode) funcs.push({ name: decl.getName(), node: fnNode });
   }
   for (const classNode of sourceFile.getClasses()) {
     if (!includeNonExported && !classNode.isExported()) continue;
@@ -171,28 +171,28 @@ export function getExportedFunctions(
         ? member
         : (member.getInitializerIfKind(SyntaxKind.ArrowFunction) ??
           member.getInitializerIfKind(SyntaxKind.FunctionExpression));
-      if (node) functions.push({ name: `${className}.${member.getName()}`, node });
+      if (node) funcs.push({ name: `${className}.${member.getName()}`, node });
     }
   }
-  return functions;
+  return funcs;
 }
 
 /**
- *
- * @param sourceFile
- * @param functionName
- * @param sourceOffset
- * @returns
- * @environment
+ * Gets the function node at the specified offset within the source file.
+ * @param sourceFile The source file to inspect.
+ * @param funcName The name of the function to locate.
+ * @param sourceOffset The offset within the source file to locate the function at.
+ * @returns The function node at the specified offset, or undefined if not found.
+ * @environment Needs review. Observed imports: `ts-morph`.
  */
-export function getFunctionAtOffset(
+export function getFuncAtOffset(
   sourceFile: SourceFile,
-  functionName: string,
+  funcName: string,
   sourceOffset: number,
 ): ExtractedFunctionNode | undefined {
-  const matches = getExportedFunctions(sourceFile, true).filter(
+  const matches = getExportedFuncs(sourceFile, true).filter(
     ({ name, node }) =>
-      name === functionName && node.getStart() === sourceOffset,
+      name === funcName && node.getStart() === sourceOffset,
   );
   return matches.length === 1 ? matches[0].node : undefined;
 }

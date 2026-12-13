@@ -23,9 +23,9 @@ export function lintCssDeclarations(source: string): string {
     } else if (type === tokenTypes.String) {
       let backslashes = 0;
       for (
-        let index = token.length - 2;
-        index >= 0 && token[index] === "\\";
-        index--
+        let i = token.length - 2;
+        i >= 0 && token[i] === "\\";
+        i--
       )
         backslashes++;
       if (

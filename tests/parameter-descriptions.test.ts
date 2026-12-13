@@ -11,23 +11,23 @@ vi.mock("../src/fileSync/markdown", () => ({
 
 import {
   extractExistingPropDescriptions,
-  getFunctionSections,
-  getUniqueFunctionSections,
+  getFuncSections,
+  getUniqueFuncSections,
   mergePropDescriptions,
   metaToPropTable,
-  prepareFunctionSections,
+  prepareFuncSections,
 } from "../src/fileSync/markdown/blocks/propTables";
 import {
   getArguments,
-  getExportedFunctions,
+  getExportedFuncs,
 } from "../src/fileSync/tsParsing/functions";
 import { extractIdBlock } from "../src/fileSync/markdown/blocks/idBlocks";
 
 describe("parameter descriptions", () => {
   it("treats marker identifiers as literal text", () => {
-    const markdown = "<!-- id:prop.[a]+? -->\nCorrect\n<!-- /id:prop.[a]+? -->";
-    expect(extractIdBlock(markdown, "prop.[a]+?")).toBe("Correct");
-    expect(extractIdBlock(markdown, "propXaaa")).toBeUndefined();
+    const md = "<!-- id:prop.[a]+? -->\nCorrect\n<!-- /id:prop.[a]+? -->";
+    expect(extractIdBlock(md, "prop.[a]+?")).toBe("Correct");
+    expect(extractIdBlock(md, "propXaaa")).toBeUndefined();
   });
 
   it.each([
@@ -36,17 +36,17 @@ describe("parameter descriptions", () => {
     { entry: ["name", "content", "extra"] },
   ])("rejects malformed excluded-function metadata entries", ({ entry }) => {
     const encoded = Buffer.from(JSON.stringify([entry])).toString("base64url");
-    expect(() => prepareFunctionSections(`\n<!-- odm:excluded-functions:${encoded} -->`, []))
+    expect(() => prepareFuncSections(`\n<!-- odm:excluded-functions:${encoded} -->`, []))
       .toThrow("Invalid excluded-function metadata.");
   });
 
   it.each(["\n", "\r\n"])("recognizes spaced function and bugs headings with %j line endings", (ending) => {
-    const markdown = [
+    const md = [
       "# first", "", "---", "<!-- id:functionDescription -->", "Details.", "<!-- /id:functionDescription -->",
       "# second", "", "---", "<!-- id:functionDescription -->", "Other.", "<!-- /id:functionDescription -->",
       "## Bugs", "", "---", "Manual bug.",
     ].join(ending);
-    const sections = getFunctionSections(markdown);
+    const sections = getFuncSections(md);
     expect(sections.map(({ name }) => name)).toEqual(["first", "second"]);
     expect(sections[0].content).toContain("Details.");
     expect(sections[1].content).toContain("Other.");
@@ -54,14 +54,14 @@ describe("parameter descriptions", () => {
   });
 
   it.each(["\n", "\r\n"])("keeps section boundaries and masked headings with %j line endings", (ending) => {
-    const markdown = [
+    const md = [
       "# first", "---",
       "<!-- id:functionDescription -->", "## Notes", "---", "<!-- /id:functionDescription -->",
       "first details", "## Bugs", "---", "excluded bug",
       "# second", "---", "second details", "## Notes", "---", "excluded note",
       "# third", "---", "third details",
     ].join(ending);
-    const sections = getFunctionSections(markdown);
+    const sections = getFuncSections(md);
     expect(sections.map(({ name }) => name)).toEqual(["first", "second", "third"]);
     expect(sections[0].content).toContain("first details");
     expect(sections[0].content).not.toContain("excluded bug");
@@ -69,12 +69,12 @@ describe("parameter descriptions", () => {
     expect(sections[1].content).not.toContain("excluded note");
     expect(sections[2].content).toContain("third details");
     for (const section of sections)
-      expect(markdown.slice(section.start, section.end)).toBe(section.content);
+      expect(md.slice(section.start, section.end)).toBe(section.content);
   });
 
   it("does not rescan the remaining document for every function without an end heading", () => {
-    const markdown = Array.from({ length: 500 }, (_, index) =>
-      `# function${index}\n---\nContent\n`,
+    const md = Array.from({ length: 500 }, (_, i) =>
+      `# function${i}\n---\nContent\n`,
     ).join("");
     const exec = RegExp.prototype.exec;
     let boundarySearches = 0;
@@ -83,7 +83,7 @@ describe("parameter descriptions", () => {
       return exec.call(this, value);
     });
     try {
-      expect(getFunctionSections(markdown)).toHaveLength(500);
+      expect(getFuncSections(md)).toHaveLength(500);
       expect(boundarySearches).toBeLessThanOrEqual(1);
     } finally {
       spy.mockRestore();
@@ -91,13 +91,13 @@ describe("parameter descriptions", () => {
   });
 
   it("indexes unique function sections without linking repeated names", () => {
-    const markdown = [
+    const md = [
       "# repeated\n---\nFirst\n",
       "# unique\n---\nUnique\n",
       "# repeated\n---\nSecond\n",
       "# repeated\n---\nThird\n",
     ].join("");
-    const sections = getUniqueFunctionSections(markdown);
+    const sections = getUniqueFuncSections(md);
     expect(sections.get("unique")?.content).toContain("Unique");
     expect(sections.has("repeated")).toBe(true);
     expect(sections.get("repeated")).toBeUndefined();
@@ -126,7 +126,7 @@ describe("parameter descriptions", () => {
       ) {}
     `,
     );
-    const [{ name, node }] = getExportedFunctions(sourceFile);
+    const [{ name, node }] = getExportedFuncs(sourceFile);
 
     const args = getArguments(node);
     expect(args).toMatchObject([
@@ -171,7 +171,7 @@ describe("parameter descriptions", () => {
       export const arrow = (value: string) => value;
     `,
     );
-    const [named, arrow] = getExportedFunctions(sourceFile);
+    const [named, arrow] = getExportedFuncs(sourceFile);
 
     expect(getArguments(named.node)).toMatchObject([
       { name: "first", description: "The first value." },
@@ -194,7 +194,7 @@ describe("parameter descriptions", () => {
       export function save(storage: string, root: string, fingerprint: string) {}
     `,
     );
-    const tables = getExportedFunctions(sourceFile).map(({ name, node }) =>
+    const tables = getExportedFuncs(sourceFile).map(({ name, node }) =>
       metaToPropTable({ name, arguments: getArguments(node), return: "void" }),
     );
     expect(tables[1].table.content.map((row) => row.content[4].value)).toEqual([
@@ -278,13 +278,13 @@ describe("parameter descriptions", () => {
       section("exported", "Exported edit") +
       section("private", "Private edit") +
       "## Notes\n---\n";
-    const excluded = prepareFunctionSections(original, [table("exported")]);
+    const excluded = prepareFuncSections(original, [table("exported")]);
     expect(excluded.hidden).toContain("<!-- odm:excluded-functions:");
     const persisted =
       section("exported", "Exported edit") +
       "## Notes\n---\n" +
       excluded.hidden;
-    const restored = prepareFunctionSections(persisted, [
+    const restored = prepareFuncSections(persisted, [
       table("exported"),
       table("private"),
     ]);
@@ -298,7 +298,7 @@ describe("parameter descriptions", () => {
     expect(merged[1].table.content[0].content[4].value).toBe("Private edit");
     expect(merged[1].example).toContain("private('custom');");
     expect(() =>
-      prepareFunctionSections(
+      prepareFuncSections(
         "<!--\n-->\n<!-- odm:excluded-functions:! -->",
         [],
       ),

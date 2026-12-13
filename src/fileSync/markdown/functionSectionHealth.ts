@@ -1,39 +1,39 @@
 import { extractIdBlock } from "./blocks/idBlocks";
 import type { FunctionSectionHealth } from "./documentationHealth";
-import { FUNCTION_DETAIL_KEYS, functionDetailId } from "./functionDetails";
+import { FUNC_DETAIL_KEYS, funcDetailId } from "./functionDetails";
 import { getFenceMarker, updateFence } from "./primitives/codeFence";
-import type { MarkdownFence } from "./primitives/codeFence";
+import type { MDFence } from "./primitives/codeFence";
 
 /**
  * Finds a function section and its description, example, and contract blocks.
  * @param content The Markdown document content.
- * @param functionName The heading identifying the function.
+ * @param funcName The heading identifying the function.
  * @returns The section details, or undefined if the heading is absent.
  * @environment Needs review. Observed imports: `./functionDetails`, `./blocks/idBlocks`.
  */
-export function inspectFunctionSection(
+export function inspectFuncSection(
   content: string,
-  functionName: string,
+  funcName: string,
 ): FunctionSectionHealth | undefined {
-  return inspectFunctionSectionLines(content.split(/\r?\n/), functionName);
+  return inspectFuncSectionLines(content.split(/\r?\n/), funcName);
 }
 
 /**
  * Inspects multiple function sections in a Markdown document.
  * @param content The Markdown document content.
- * @param functionNames The headings identifying the functions.
+ * @param funcNames The headings identifying the functions.
  * @returns A map of function names to their section details.
  * @environment Needs review. Observed imports: `./functionDetails`, `./primitives/codeFence`.
  */
-export function inspectFunctionSections(
+export function inspectFuncSections(
   content: string,
-  functionNames: Iterable<string>,
+  funcNames: Iterable<string>,
 ): Map<string, FunctionSectionHealth> {
-  const names = new Set(functionNames);
+  const names = new Set(funcNames);
   const sections = new Map<string, FunctionSectionHealth>();
   if (!names.size) return sections;
   const lines = content.split(/\r?\n/);
-  const detailIds = FUNCTION_DETAIL_KEYS.map(functionDetailId);
+  const detailIds = FUNC_DETAIL_KEYS.map(funcDetailId);
   const openings = new Map(detailIds.map((id) => [`<!-- id:${id} -->`, id]));
   const closings = new Map(detailIds.map((id) => [`<!-- /id:${id} -->`, id]));
   const closed = new Map<string, number>();
@@ -51,7 +51,7 @@ export function inspectFunctionSections(
   const headings = new Uint8Array(lines.length);
   const fenceCounts = new Uint32Array(lines.length + 1);
   const starts = new Map<string, number>();
-  let fence: MarkdownFence | undefined;
+  let fence: MDFence | undefined;
   for (let line = 0; line < lines.length; line++) {
     const marker = getFenceMarker(lines[line]);
     fenceCounts[line + 1] = fenceCounts[line] + (marker ? 1 : 0);
@@ -75,9 +75,9 @@ export function inspectFunctionSections(
     if (outsideFence[line] && closing !== -1) {
       if (fenceCounts[closing] !== fenceCounts[line + 1]) {
         // Fences inside a detail block can change where an individual lookup starts.
-        for (const functionName of names) {
-          const section = inspectFunctionSectionLines(lines, functionName);
-          if (section) sections.set(functionName, section);
+        for (const funcName of names) {
+          const section = inspectFuncSectionLines(lines, funcName);
+          if (section) sections.set(funcName, section);
         }
         return sections;
       }
@@ -94,13 +94,13 @@ export function inspectFunctionSections(
   return sections;
 }
 
-function inspectFunctionSectionLines(
+function inspectFuncSectionLines(
   lines: string[],
-  functionName: string,
+  funcName: string,
 ): FunctionSectionHealth | undefined {
   let start = -1;
   let end = lines.length;
-  let fence: MarkdownFence | undefined;
+  let fence: MDFence | undefined;
   let detailBlock: string | undefined;
 
   for (let line = 0; line < lines.length; line++) {
@@ -116,7 +116,7 @@ function inspectFunctionSectionLines(
     }
     if (fence) continue;
     if (start !== -1) {
-      const marker = FUNCTION_DETAIL_KEYS.map(functionDetailId).find(
+      const marker = FUNC_DETAIL_KEYS.map(funcDetailId).find(
         (id) => lines[line].trim() === `<!-- id:${id} -->`,
       );
       if (
@@ -135,7 +135,7 @@ function inspectFunctionSectionLines(
       end = line;
       break;
     }
-    if (heading[1].trim() === functionName) start = line;
+    if (heading[1].trim() === funcName) start = line;
   }
 
   if (start === -1) return undefined;
@@ -155,41 +155,41 @@ function inspectSectionLines(
     .slice(start, end)
     .findIndex((line) => line.trim() === "<!-- id:functionDescription -->");
   const foundDetails = new Map<
-    (typeof FUNCTION_DETAIL_KEYS)[number],
+    (typeof FUNC_DETAIL_KEYS)[number],
     { value?: string; line: number }
   >();
-  let detailFence: MarkdownFence | undefined;
-  for (let index = 0; index < sectionLines.length; index++) {
-    const line = sectionLines[index];
+  let detailFence: MDFence | undefined;
+  for (let i = 0; i < sectionLines.length; i++) {
+    const line = sectionLines[i];
     const marker = getFenceMarker(line);
     if (marker) {
       detailFence = updateFence(marker, detailFence);
       continue;
     }
     if (detailFence) continue;
-    const key = FUNCTION_DETAIL_KEYS.find(
+    const key = FUNC_DETAIL_KEYS.find(
       (candidate) =>
-        line.trim() === `<!-- id:${functionDetailId(candidate)} -->`,
+        line.trim() === `<!-- id:${funcDetailId(candidate)} -->`,
     );
     if (!key) continue;
     const close = sectionLines
-      .slice(index + 1)
+      .slice(i + 1)
       .findIndex(
         (candidate) =>
-          candidate.trim() === `<!-- /id:${functionDetailId(key)} -->`,
+          candidate.trim() === `<!-- /id:${funcDetailId(key)} -->`,
       );
     if (!foundDetails.has(key)) {
       foundDetails.set(key, {
         value:
           close === -1
             ? undefined
-            : sectionLines.slice(index + 1, index + close + 1).join("\n"),
-        line: start + index,
+            : sectionLines.slice(i + 1, i + close + 1).join("\n"),
+        line: start + i,
       });
     }
-    if (close !== -1) index += close + 1;
+    if (close !== -1) i += close + 1;
   }
-  const details = FUNCTION_DETAIL_KEYS.map((key) => ({
+  const details = FUNC_DETAIL_KEYS.map((key) => ({
     key,
     ...foundDetails.get(key),
     line: foundDetails.get(key)?.line ?? start,

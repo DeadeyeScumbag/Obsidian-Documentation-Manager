@@ -2,7 +2,7 @@ import { SourceFile } from "ts-morph";
 import { isAbsolute } from "node:path";
 import {
   getSourceProjects,
-  INCLUDE_NON_EXPORTED_FUNCTIONS,
+  INCLUDE_NON_EXPORTED_FUNCS,
   projectRoot,
   srcRoots,
 } from "../../config";
@@ -10,10 +10,10 @@ import { getAbsPath, getRelPath, pathSep } from "../paths";
 import { FunctionMetaData } from "../../types";
 import {
   getArguments,
-  getExportedFunctions,
-  getFunctionDescription,
-  getFunctionDetails,
-  getFunctionNotes,
+  getExportedFuncs,
+  getFuncDescription,
+  getFuncDetails,
+  getFuncNotes,
   getUsageExample,
   getDetailedUsageExample,
   formatResolvedType,
@@ -76,18 +76,18 @@ export function parseFile(targetPath: string): FunctionMetaData[] | undefined {
   const sourceFile = getSourceFile(targetPath);
 
   return sourceFile
-    ? getExportedFunctions(sourceFile, INCLUDE_NON_EXPORTED_FUNCTIONS).map(
+    ? getExportedFuncs(sourceFile, INCLUDE_NON_EXPORTED_FUNCS).map(
         ({ name, node }) => {
           const args = getArguments(node);
           return {
             name,
             arguments: args,
             return: formatResolvedType(node.getReturnType(), node),
-            description: getFunctionDescription(node),
-            details: getFunctionDetails(node),
+            description: getFuncDescription(node),
+            details: getFuncDetails(node),
             example: getUsageExample(name, node),
-            exampleMarkdown: getDetailedUsageExample(name, node),
-            notes: getFunctionNotes(node),
+            exampleMD: getDetailedUsageExample(name, node),
+            notes: getFuncNotes(node),
           };
         },
       )

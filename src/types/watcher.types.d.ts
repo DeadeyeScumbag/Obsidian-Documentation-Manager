@@ -124,7 +124,7 @@ export type FunctionMetaData = {
   return: string;
   description?: string;
   example?: string;
-  exampleMarkdown?: string;
+  exampleMD?: string;
   notes?: string[];
   details?: FunctionDetails;
 };

@@ -3,11 +3,11 @@ import {
   inspectDocLinks,
   resolveDocLinkRange,
 } from "../src/fileSync/markdown/documentationHealth";
-import { resolveMarkdownFindingRange } from "../src/fileSync/markdown/healthIssueRanges";
+import { resolveMDFindingRange } from "../src/fileSync/markdown/healthIssueRanges";
 
 describe("health issue ranges", () => {
   it("finds the requested function block while ignoring fenced markers and headings", () => {
-    const markdown = [
+    const md = [
       "# first",
       "<!-- id:functionDescription -->",
       "First.",
@@ -28,54 +28,54 @@ describe("health issue ranges", () => {
       "<!-- /id:function-sideEffects -->",
       "# third",
     ].join("\r\n");
-    const range = resolveMarkdownFindingRange(markdown, {
+    const range = resolveMDFindingRange(md, {
       kind: "markdown",
       functionName: "second",
       sourceOffset: 100,
       field: "sideEffects",
     });
-    expect(markdown.slice(range.start, range.end)).toBe(
+    expect(md.slice(range.start, range.end)).toBe(
       "Needs review.\r\n# User heading\r\nMore detail.",
     );
-    expect(markdown.slice(0, range.start)).toContain("<!-- id:function-sideEffects -->\r\n");
-    expect(markdown.slice(range.end)).toMatch(/^\r\n<!-- \/id:function-sideEffects -->/);
+    expect(md.slice(0, range.start)).toContain("<!-- id:function-sideEffects -->\r\n");
+    expect(md.slice(range.end)).toMatch(/^\r\n<!-- \/id:function-sideEffects -->/);
   });
 
   it("resolves empty blocks without consuming their markers", () => {
-    const markdown = "# run\n<!-- id:functionDescription -->\n\n<!-- /id:functionDescription -->";
-    const range = resolveMarkdownFindingRange(markdown, {
+    const md = "# run\n<!-- id:functionDescription -->\n\n<!-- /id:functionDescription -->";
+    const range = resolveMDFindingRange(md, {
       kind: "markdown", functionName: "run", sourceOffset: 0, field: "description",
     });
     expect(range.start).toBe(range.end);
-    expect(markdown.slice(0, range.start) + "Description." + markdown.slice(range.end))
+    expect(md.slice(0, range.start) + "Description." + md.slice(range.end))
       .toBe("# run\n<!-- id:functionDescription -->\nDescription.\n<!-- /id:functionDescription -->");
   });
 
   it("provides an insertion scaffold for a missing field", () => {
-    const markdown = "# run\r\n---\r\n<!-- id:functionDescription -->\r\nDescription.\r\n<!-- /id:functionDescription -->";
-    const range = resolveMarkdownFindingRange(markdown, {
+    const md = "# run\r\n---\r\n<!-- id:functionDescription -->\r\nDescription.\r\n<!-- /id:functionDescription -->";
+    const range = resolveMDFindingRange(md, {
       kind: "markdown", functionName: "run", sourceOffset: 0, field: "sideEffects",
     });
     expect(range.start).toBe(range.end);
-    expect(markdown.slice(0, range.start) + range.before + "Writes files." + range.after + markdown.slice(range.end))
+    expect(md.slice(0, range.start) + range.before + "Writes files." + range.after + md.slice(range.end))
       .toBe("# run\r\n---\r\n### Side effects\r\n\r\n<!-- id:function-sideEffects -->\r\nWrites files.\r\n<!-- /id:function-sideEffects -->\r\n<!-- id:functionDescription -->\r\nDescription.\r\n<!-- /id:functionDescription -->");
   });
 
   it("keeps a missing example heading inside its generated block", () => {
-    const markdown = "# run\n---\n";
-    const range = resolveMarkdownFindingRange(markdown, {
+    const md = "# run\n---\n";
+    const range = resolveMDFindingRange(md, {
       kind: "markdown", functionName: "run", sourceOffset: 0, field: "example",
     });
-    expect(markdown + range.before + "```ts\nrun();\n```" + range.after)
+    expect(md + range.before + "```ts\nrun();\n```" + range.after)
       .toBe("# run\n---\n<!-- id:example -->\n### Usage example\n\n```ts\nrun();\n```\n<!-- /id:example -->\n");
   });
 
   it("rejects missing sections and duplicate or malformed function blocks", () => {
     const target = { kind: "markdown", functionName: "run", sourceOffset: 0, field: "example" } as const;
-    expect(() => resolveMarkdownFindingRange("# other\nNo block.", target)).toThrow("missing or ambiguous");
-    expect(() => resolveMarkdownFindingRange("# run\n# run\n", target)).toThrow("missing or ambiguous");
-    expect(() => resolveMarkdownFindingRange("# run\n<!-- id:example -->\nMissing close", target)).toThrow("incomplete");
-    expect(() => resolveMarkdownFindingRange(
+    expect(() => resolveMDFindingRange("# other\nNo block.", target)).toThrow("missing or ambiguous");
+    expect(() => resolveMDFindingRange("# run\n# run\n", target)).toThrow("missing or ambiguous");
+    expect(() => resolveMDFindingRange("# run\n<!-- id:example -->\nMissing close", target)).toThrow("incomplete");
+    expect(() => resolveMDFindingRange(
       "# run\n<!-- id:example -->\nOne\n<!-- /id:example -->\n<!-- id:example -->\nTwo\n<!-- /id:example -->",
       target,
     )).toThrow("ambiguous");

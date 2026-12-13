@@ -11,7 +11,7 @@ import {
 import { isSourceEntryRoot } from "../config/sourceEntries";
 import {
   getCompletionTasks,
-  getPairedMarkdownPath,
+  getPairedMDPath,
   removeCompletedTodoTasks,
   readCompletionStats,
 } from "../editorFeatures";
@@ -154,7 +154,7 @@ export function getActiveDocIdentity():
  * @returns Whether its file cannot be identified through the tab API.
  * @environment Needs review. Observed imports: `vscode`.
  */
-export function isMarkdownWebviewPreviewActive(): boolean {
+export function isMDWebviewPreviewActive(): boolean {
   const input = getActiveDocIdentity();
   return (
     !!input &&
@@ -186,8 +186,8 @@ export async function resolveDocPair(
       shouldIgnorePath(filePath)
     )
       return undefined;
-    const markdownPath = getPairedMarkdownPath(document);
-    return markdownPath ? { sourcePath: filePath, markdownPath } : undefined;
+    const mdPath = getPairedMDPath(document);
+    return mdPath ? { sourcePath: filePath, markdownPath: mdPath } : undefined;
   }
   if (
     !isInsideRoot(docRoot, filePath) ||
@@ -196,7 +196,7 @@ export async function resolveDocPair(
     return undefined;
   }
 
-  const markdownRelative = getRelPath(docRoot, filePath);
+  const mdRelative = getRelPath(docRoot, filePath);
   const candidates = new Set<string>();
   for (const root of srcRoots) {
     if (isSourceEntryRoot(root)) {
@@ -204,7 +204,7 @@ export async function resolveDocPair(
       continue;
     }
     const prefix = getDocRelativePath(root);
-    const relative = path.relative(prefix, markdownRelative);
+    const relative = path.relative(prefix, mdRelative);
     if (
       !relative ||
       relative === ".." ||
@@ -276,7 +276,7 @@ export async function getActiveDocPair(): Promise<
   DocumentPair | undefined
 > {
   const identity = getActiveDocIdentity();
-  if (isMarkdownWebviewPreviewActive())
+  if (isMDWebviewPreviewActive())
     throw new Error(
       "The Markdown preview file cannot be verified. Open its source to make changes.",
     );

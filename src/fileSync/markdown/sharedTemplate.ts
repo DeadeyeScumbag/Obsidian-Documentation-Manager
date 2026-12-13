@@ -18,10 +18,10 @@ const TEXT_INPUT_EXAMPLE = `## Example
 \`\`\``;
 
 /**
- *
- * @param body
- * @param title
- * @returns
+ * Retrieves the sections of a Markdown body that match the specified title at level 2.
+ * @param body The Markdown content to search within.
+ * @param title The title of the sections to retrieve.
+ * @returns An array of sections that match the specified title at level 2.
  * @environment Needs review. Observed imports: `./templateSections`.
  */
 export function sharedSections(body: string, title: string) {
@@ -36,7 +36,7 @@ export function sharedSections(body: string, title: string) {
 
 function removeSharedContracts(body: string): string {
   const sections = parseTemplateSections(body);
-  const ranges = sections.flatMap((section, index) => {
+  const ranges = sections.flatMap((section, i) => {
     if (
       section.path.length !== 1 ||
       section.path[0].level !== 2 ||
@@ -44,7 +44,7 @@ function removeSharedContracts(body: string): string {
     )
       return [];
     const next = sections
-      .slice(index + 1)
+      .slice(i + 1)
       .find((item) => item.path.length === 1);
     return [{ start: section.start, end: next?.start ?? body.length }];
   });
@@ -87,12 +87,12 @@ function removeSharedContracts(body: string): string {
 }
 
 /**
- *
- * @param template
- * @param tables
- * @param existingBody
- * @param hidden
- * @returns
+ * Prepares a shared template by removing shared contracts and handling example sections.
+ * @param template The shared template content.
+ * @param tables The property tables associated with the template.
+ * @param existingBody The existing body content to merge with the template.
+ * @param hidden A flag indicating whether the template is hidden.
+ * @returns An object containing the processed template and the updated body content.
  * @environment Needs review. Observed imports: `./templateSections`, `./usageExample`.
  */
 export function prepareSharedTemplate(

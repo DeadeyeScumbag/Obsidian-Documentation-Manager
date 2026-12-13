@@ -1,7 +1,7 @@
 import { createElement, createRef } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { PropertyEditor } from "../src/views/components/fields/PropertyEditor";
+import { PropEditor } from "../src/views/components/fields/PropertyEditor";
 import { PropertiesForm } from "../src/views/components/forms/PropertiesForm";
 import {
   advanceReviewDateInput,
@@ -11,13 +11,13 @@ import {
 
 describe("review date field", () => {
   const props = {
-    property: { key: "lastReviewed", value: "2026-12-06", options: [] },
+    prop: { key: "lastReviewed", value: "2026-12-06", options: [] },
     value: "2026-12-06",
     onChange: vi.fn(),
   };
 
   it("renders an editable date field with an accessible today button", () => {
-    const html = renderToStaticMarkup(createElement(PropertyEditor, props));
+    const html = renderToStaticMarkup(createElement(PropEditor, props));
     expect(html).toContain('type="text"');
     expect(html).toContain('value="2026-12-06"');
     expect(html).toContain('placeholder="YYYY-MM-DD"');
@@ -37,9 +37,9 @@ describe("review date field", () => {
   });
 
   it("keeps ordinary properties as text inputs", () => {
-    const field = PropertyEditor({
+    const field = PropEditor({
       ...props,
-      property: { key: "description", value: "", options: [] },
+      prop: { key: "description", value: "", options: [] },
       value: "",
     });
 
@@ -48,15 +48,15 @@ describe("review date field", () => {
   });
 
   it("omits the component type placeholder while retaining other select placeholders", () => {
-    const property = {
+    const prop = {
       key: "componentType",
       value: "view",
       options: ["view", "screen"],
     };
     const render = (key: string, value: string) =>
       renderToStaticMarkup(
-        createElement(PropertyEditor, {
-          property: { ...property, key },
+        createElement(PropEditor, {
+          prop: { ...prop, key },
           value,
           onChange: vi.fn(),
         }),
@@ -95,7 +95,7 @@ describe("review date field", () => {
 
   it("shows a validation message for an invalid typed date", () => {
     const html = renderToStaticMarkup(
-      createElement(PropertyEditor, { ...props, value: "2027-02-29" }),
+      createElement(PropEditor, { ...props, value: "2027-02-29" }),
     );
 
     expect(html).toContain('aria-invalid="true"');

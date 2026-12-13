@@ -4,7 +4,7 @@ import { createElement } from "react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
-import { AddPropertyForm } from "../src/views/components/forms/AddPropertyForm";
+import { AddPropForm } from "../src/views/components/forms/AddPropertyForm";
 
 afterEach(cleanup);
 
@@ -13,7 +13,7 @@ it("right-aligns the add-property toggle without constraining the form", () => {
   style.textContent = readFileSync(join(__dirname, "../src/views/documentationPanel.css"), "utf8");
   document.head.append(style);
   try {
-    const { container } = render(createElement(AddPropertyForm, {
+    const { container } = render(createElement(AddPropForm, {
       busy: false, error: "", existingNames: [], componentKinds: [], onAdd: vi.fn(),
     }));
     const toggle = screen.getByRole("button", { name: "Add custom property" });
@@ -35,7 +35,7 @@ it("reveals the DocProps creation form and collapses to the added property after
     componentKinds: ["generic"],
     onAdd,
   };
-  const { container, rerender } = render(createElement(AddPropertyForm, props));
+  const { container, rerender } = render(createElement(AddPropForm, props));
   const toggle = screen.getByRole("button", { name: "Add custom property" });
   const reveal = container.querySelector(".add-property-reveal");
 
@@ -60,8 +60,8 @@ it("reveals the DocProps creation form and collapses to the added property after
     validValues: [],
   });
 
-  rerender(createElement(AddPropertyForm, { ...props, busy: true }));
-  rerender(createElement(AddPropertyForm, props));
+  rerender(createElement(AddPropForm, { ...props, busy: true }));
+  rerender(createElement(AddPropForm, props));
   expect(reveal?.getAttribute("data-expanded")).toBe("false");
   fireEvent.click(screen.getByRole("button", { name: "Add custom property" }));
   expect((screen.getByLabelText("Name") as HTMLInputElement).value).toBe("");

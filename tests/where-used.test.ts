@@ -260,10 +260,10 @@ describe("getWhereUsed", () => {
     vi.mocked(readFile).mockResolvedValueOnce("---\nwhereUsed: []\n---\nBody");
     try {
       await refreshWhereUsedField("src/target.ts");
-      const markdown = vi.mocked(updateFile).mock.calls.at(-1)?.[3];
+      const md = vi.mocked(updateFile).mock.calls.at(-1)?.[3];
       const link = "[consumer](src/views/components/forms/VeryLongTableHeaderCellEditorComponent.md)";
-      expect(markdown).toContain(`  - "${link}"\n`);
-      const frontMatter = /^---\n([\s\S]*?)\n---/.exec(markdown ?? "");
+      expect(md).toContain(`  - "${link}"\n`);
+      const frontMatter = /^---\n([\s\S]*?)\n---/.exec(md ?? "");
       expect(frontMatter).not.toBeNull();
       expect(YAML.parse(frontMatter?.[1] ?? "").whereUsed).toEqual([link]);
     } finally {

@@ -23,7 +23,7 @@ vi.mock("../src/fileSync/fileSystem", () => ({
 
 import { getWatcherConfig } from "../src/config/config";
 import * as constants from "../src/config/constants";
-import { DEFAULT_DOC_PROPERTY_DEFINITIONS } from "../src/config/docProperties";
+import { DEFAULT_DOC_PROP_DEFINITIONS } from "../src/config/docProperties";
 import { initializeSchedulerDefaults } from "../src/config/schedulerDefaults";
 
 describe("document property configuration", () => {
@@ -42,16 +42,16 @@ describe("document property configuration", () => {
     expect(getWatcherConfig().includeNonExportedFunctions).toBe(false);
     mocks.values = { includeNonExportedFunctions: true };
     constants.reloadConstants();
-    expect(constants.INCLUDE_NON_EXPORTED_FUNCTIONS).toBe(true);
+    expect(constants.INCLUDE_NON_EXPORTED_FUNCS).toBe(true);
     mocks.values = {};
     constants.reloadConstants();
-    expect(constants.INCLUDE_NON_EXPORTED_FUNCTIONS).toBe(false);
+    expect(constants.INCLUDE_NON_EXPORTED_FUNCS).toBe(false);
   });
 
   it("reads built-in and custom defaults from the combined setting", () => {
     mocks.values = {
       docProps: {
-        ...DEFAULT_DOC_PROPERTY_DEFINITIONS,
+        ...DEFAULT_DOC_PROP_DEFINITIONS,
         Status: { type: "text", default: "beta", validValues: ["beta"] },
         owner: { type: "text", default: "Alice", validValues: [] },
       },
@@ -71,7 +71,7 @@ describe("document property configuration", () => {
     (name) => {
       mocks.values = {
         docProps: {
-          ...DEFAULT_DOC_PROPERTY_DEFINITIONS,
+          ...DEFAULT_DOC_PROP_DEFINITIONS,
           [name]: { type: "text", default: "value", validValues: [] },
         },
       };
@@ -116,7 +116,7 @@ describe("document property configuration", () => {
     mocks.values = {
       includeAuthor: false,
       docProps: {
-        ...DEFAULT_DOC_PROPERTY_DEFINITIONS,
+        ...DEFAULT_DOC_PROP_DEFINITIONS,
         Status: { type: "text", default: "beta", validValues: ["beta"] },
       },
     };
@@ -125,7 +125,7 @@ describe("document property configuration", () => {
       [".ts", ".js"],
       [],
     );
-    constants.reloadDocPropertyConstants();
+    constants.reloadDocPropConstants();
     expect(constants.DEFAULT_DOC_PROPS.Status).toBe("beta");
     expect(constants.INCLUDE_AUTHOR).toBe(false);
     expect(constants.SOURCE_LANGUAGE).toBe("mixed");

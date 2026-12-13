@@ -84,7 +84,7 @@ it("queues the current document and saves pending edits before syncing", async (
     state: {
       ...state,
       properties: state.properties.filter(
-        (property) => property.key !== "lastReviewed",
+        (prop) => prop.key !== "lastReviewed",
       ),
     },
   });

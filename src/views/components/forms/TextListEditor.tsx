@@ -1,15 +1,15 @@
 import { useState } from "react";
-import type { DocPropertyScalar } from "../../../config/docProperties";
+import type { DocPropScalar } from "../../../config/docProperties";
 import { EditIcon } from "../display/EditIcon";
 
 type ValueType = "text" | "number" | "boolean" | "mixed";
 
 interface TextListEditorProps {
   label: string;
-  items: DocPropertyScalar[];
+  items: DocPropScalar[];
   valueType?: ValueType;
   disabled: boolean;
-  onChange(items: DocPropertyScalar[]): string | undefined;
+  onChange(items: DocPropScalar[]): string | undefined;
   onDirty(): void;
   onCancel?(): void;
   onEditingChange?(editing: boolean): void;
@@ -53,12 +53,12 @@ export function TextListEditor({
     onEditingChange?.(false);
   };
   const startEditing = (
-    index: number,
-    item: DocPropertyScalar,
+    i: number,
+    item: DocPropScalar,
     isNew: boolean,
   ) => {
     setEditing({
-      index,
+      index: i,
       draft: String(item),
       numeric: typeof item === "number",
       isNew,
@@ -68,7 +68,7 @@ export function TextListEditor({
   const saveItem = () => {
     if (!editing) return;
     const text = editing.draft.trim();
-    let value: DocPropertyScalar = text;
+    let value: DocPropScalar = text;
     if (
       text &&
       (valueType === "number" || (valueType === "mixed" && editing.numeric))
@@ -99,32 +99,32 @@ export function TextListEditor({
     }
     stopEditing();
   };
-  const removeItem = (index: number) => {
+  const removeItem = (i: number) => {
     const saveError = onChange(
-      items.filter((_, itemIndex) => itemIndex !== index),
+      items.filter((_, itemIndex) => itemIndex !== i),
     );
     setError(saveError ?? "");
   };
 
   return (
     <div className="setting-list">
-      {(editing?.isNew ? [...items, ""] : items).map((item, index) => (
+      {(editing?.isNew ? [...items, ""] : items).map((item, i) => (
         <div
           className="setting-list-item"
-          key={`${index}-${item}`}
+          key={`${i}-${item}`}
           onBlur={(event) => {
             if (
-              editing?.index === index &&
+              editing?.index === i &&
               !event.currentTarget.contains(event.relatedTarget)
             )
               saveItem();
           }}
         >
-          {editing?.index === index ? (
+          {editing?.index === i ? (
             <>
               {valueType === "mixed" && (
                 <select
-                  aria-label={`${label} item ${index + 1} type`}
+                  aria-label={`${label} item ${i + 1} type`}
                   value={editing.numeric ? "number" : "text"}
                   disabled={disabled}
                   onChange={(event) => {
@@ -141,7 +141,7 @@ export function TextListEditor({
                 </select>
               )}
               <input
-                aria-label={`${label} item ${index + 1}`}
+                aria-label={`${label} item ${i + 1}`}
                 value={editing.draft}
                 disabled={disabled}
                 autoFocus
@@ -171,14 +171,14 @@ export function TextListEditor({
             </span>
           )}
           <div className="list-actions">
-            {editing?.index !== index && (
+            {editing?.index !== i && (
               <button
                 className="setting-action-button"
                 type="button"
                 disabled={disabled || Boolean(editing)}
-                aria-label={`Edit ${label} item ${index + 1}`}
+                aria-label={`Edit ${label} item ${i + 1}`}
                 title="Edit item"
-                onClick={() => startEditing(index, item, false)}
+                onClick={() => startEditing(i, item, false)}
               >
                 <EditIcon />
               </button>
@@ -189,7 +189,7 @@ export function TextListEditor({
               disabled={disabled || Boolean(editing)}
               aria-label={`Remove ${label} item`}
               title={`Remove ${label} item`}
-              onClick={() => removeItem(index)}
+              onClick={() => removeItem(i)}
             >
               <span className="setting-action-symbol" aria-hidden="true">
                 ×

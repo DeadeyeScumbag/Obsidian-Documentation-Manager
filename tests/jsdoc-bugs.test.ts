@@ -102,8 +102,8 @@ const last = 0;
     const project = new Project({ useInMemoryFileSystem: true });
     const source = project.createSourceFile(
       "many-bugs.ts",
-      Array.from({ length: 24 }, (_, index) =>
-        `/** @bug Issue ${index} */\nconst value${index} = ${index};`,
+      Array.from({ length: 24 }, (_, i) =>
+        `/** @bug Issue ${i} */\nconst value${i} = ${i};`,
       ).join("\n"),
     );
     const remove = Project.prototype.removeSourceFile;
@@ -116,7 +116,7 @@ const last = 0;
     });
     try {
       expect(extractJsDocBugsFromSource(source)).toEqual(
-        Array.from({ length: 24 }, (_, index) => `Issue ${index}`),
+        Array.from({ length: 24 }, (_, i) => `Issue ${i}`),
       );
       expect(retainedCounts).toEqual(Array(24).fill(1));
       expect(project.getSourceFiles()).toEqual([source]);

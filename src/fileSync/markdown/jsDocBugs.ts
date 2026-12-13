@@ -1,12 +1,12 @@
-import { hashNormalizedMarkdown as hash } from "./normalizedHash";
+import { hashNormalizedMD as hash } from "./normalizedHash";
 import { Project, SyntaxKind, ts } from "ts-morph";
 import type { SourceFile } from "ts-morph";
 import { mdCheckboxString } from "../../config";
 import {
-  getExportedFunctions,
-  getFunctionJsDocs,
+  getExportedFuncs,
+  getFuncJsDocs,
 } from "../tsParsing/functionDeclarations";
-import { markdownHtmlComments } from "./templateSections";
+import { mdHtmlComments } from "./templateSections";
 import {
   getGitHubBugIssueState,
   getGitHubBugIssueUrl,
@@ -37,7 +37,7 @@ export function bugMarkerPositions(
     return { starts: [], ends: [] };
   const starts: number[] = [];
   const ends: number[] = [];
-  for (const { start, end } of markdownHtmlComments(header)) {
+  for (const { start, end } of mdHtmlComments(header)) {
     const comment = header.slice(start, end);
     if (comment.startsWith(opening)) starts.push(start);
     else if (comment === closing) ends.push(start);
@@ -94,30 +94,30 @@ export function removeEmptyFileBugSection(header: string): string {
  * @param content The saved source text.
  * @param fileName The source filename, including its extension.
  * @returns The bug descriptions in source order.
- * @param excludeFunctionComments Whether to exclude bug comments found within function JSDoc blocks.
+ * @param excludeFuncComments Whether to exclude bug comments found within function JSDoc blocks.
  * @environment Needs review. Observed imports: `ts-morph`, `../tsParsing/functionDeclarations`.
  */
 export function extractJsDocBugs(
   content: string,
   fileName: string,
-  excludeFunctionComments = false,
+  excludeFuncComments = false,
 ): string[] {
   if (!content.includes("@bug")) return [];
   const project = new Project({ useInMemoryFileSystem: true });
   const source = project.createSourceFile(`/source/${fileName}`, content);
-  return extractJsDocBugsFromSource(source, excludeFunctionComments);
+  return extractJsDocBugsFromSource(source, excludeFuncComments);
 }
 
 /**
  * Extracts bug descriptions from an already parsed source file.
  * @param source The parsed source file.
- * @param excludeFunctionComments Whether to exclude function JSDoc blocks.
+ * @param excludeFuncComments Whether to exclude function JSDoc blocks.
  * @returns The bug descriptions in source order.
  * @environment Needs review. Observed imports: `ts-morph`, `../tsParsing/functionDeclarations`.
  */
 export function extractJsDocBugsFromSource(
   source: SourceFile,
-  excludeFunctionComments = false,
+  excludeFuncComments = false,
 ): string[] {
   const content = source.getFullText();
   if (!content.includes("@bug")) return [];
@@ -133,8 +133,8 @@ export function extractJsDocBugsFromSource(
       node.kind !== SyntaxKind.MultiLineCommentTrivia
     ) tokens.push(node);
     const children = node.getChildren(compilerSource);
-    for (let index = children.length - 1; index >= 0; index--)
-      pending.push(children[index]);
+    for (let i = children.length - 1; i >= 0; i--)
+      pending.push(children[i]);
   }
   const spans = tokens
     .map((token) => ({ start: token.getStart(compilerSource), end: token.getEnd() }))
@@ -150,10 +150,10 @@ export function extractJsDocBugsFromSource(
     return low > 0 && spans[low - 1].end > position;
   };
   const comments = new Map<number, string>();
-  const functionComments = excludeFunctionComments
+  const funcComments = excludeFuncComments
     ? new Set(
-        getExportedFunctions(source, true).flatMap(({ node }) =>
-          getFunctionJsDocs(node).map((doc) => doc.getStart()),
+        getExportedFuncs(source, true).flatMap(({ node }) =>
+          getFuncJsDocs(node).map((doc) => doc.getStart()),
         ),
       )
     : new Set<number>();
@@ -165,7 +165,7 @@ export function extractJsDocBugsFromSource(
       ]) {
         if (
           content.startsWith("/**", range.pos) &&
-          !functionComments.has(range.pos) &&
+          !funcComments.has(range.pos) &&
           !insideToken(range.pos)
         ) {
           const comment = content.slice(range.pos, range.end);

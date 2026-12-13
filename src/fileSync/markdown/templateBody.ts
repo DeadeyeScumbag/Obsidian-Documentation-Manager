@@ -2,17 +2,17 @@ import { parseMarkedSections } from "./templateSections";
 
 /**
  * Reads the blockquote prefix preceding a template section marker.
- * @param markdown The Markdown content.
+ * @param md The Markdown content.
  * @param markerStart The marker's character offset.
  * @returns The blockquote prefix, or an empty string.
  */
-function quotePrefix(markdown: string, markerStart: number): string {
+function quotePrefix(md: string, markerStart: number): string {
   const lineStart =
     Math.max(
-      markdown.lastIndexOf("\n", markerStart - 1),
-      markdown.lastIndexOf("\r", markerStart - 1),
+      md.lastIndexOf("\n", markerStart - 1),
+      md.lastIndexOf("\r", markerStart - 1),
     ) + 1;
-  const prefix = markdown.slice(lineStart, markerStart);
+  const prefix = md.slice(lineStart, markerStart);
   return /^( {0,3}(?:>[ \t]?)+)[ \t]*$/.exec(prefix)?.[1] ?? "";
 }
 

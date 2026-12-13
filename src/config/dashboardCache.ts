@@ -1,5 +1,5 @@
 export const DEFAULT_DASHBOARD_CACHE_REFRESH_SECONDS = 30;
-export const DEFAULT_DASHBOARD_MARKDOWN_CACHE_MIB = 256;
+export const DEFAULT_DASHBOARD_MD_CACHE_MIB = 256;
 const BYTES_PER_MIB = 1024 * 1024;
 
 /**
@@ -29,7 +29,7 @@ export function getDashboardCacheRefreshMs(value: unknown): number {
  * @returns The dashboard Markdown cache limit in bytes.
  * @environment Node.js
  */
-export function getDashboardMarkdownCacheBytes(value: unknown): number {
+export function getDashboardMDCacheBytes(value: unknown): number {
   if (
     typeof value !== "number" ||
     !Number.isSafeInteger(value) ||

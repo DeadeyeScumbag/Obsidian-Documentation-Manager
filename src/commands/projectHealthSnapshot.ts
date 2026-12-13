@@ -3,7 +3,7 @@ import type {
   DocumentationHealthReport,
   DocumentationLinkAudit,
 } from "../fileSync/markdown/documentationHealth";
-import { FUNCTION_DETAIL_KEYS } from "../fileSync/markdown/functionDetails";
+import { FUNC_DETAIL_KEYS } from "../fileSync/markdown/functionDetails";
 
 export interface FileVersion {
   mtimeMs: number;
@@ -89,7 +89,7 @@ function isFindingTarget(category: string, value: unknown): boolean {
   return (
     category === "contract" &&
     typeof value.field === "string" &&
-    FUNCTION_DETAIL_KEYS.some((key) => key === value.field)
+    FUNC_DETAIL_KEYS.some((key) => key === value.field)
   );
 }
 
@@ -166,9 +166,9 @@ export function isProjectHealthSnapshot(
 }
 
 /**
- *
- * @param value
- * @returns
+ * Validates a persisted project health index.
+ * @param value The value to validate as a project health index.
+ * @returns Whether the value is a valid project health index.
  * @environment Needs review. Observed imports: `../isRecord`.
  */
 export function isProjectHealthIndex(
@@ -192,9 +192,9 @@ export function isProjectHealthIndex(
 }
 
 /**
- *
- * @param value
- * @returns
+ * Validates a persisted project health sources array.
+ * @param value The value to validate as project health sources.
+ * @returns Whether the value is a valid project health sources array.
  * @environment Needs review. Observed imports: `../isRecord`.
  */
 export function isProjectHealthSources(

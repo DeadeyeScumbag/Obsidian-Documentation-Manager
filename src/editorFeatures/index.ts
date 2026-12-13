@@ -1,5 +1,5 @@
 export {
-  getPairedMarkdownPath,
+  getPairedMDPath,
   getDocRootForSourceFile,
   countCompletionStats,
   getCompletionTasks,

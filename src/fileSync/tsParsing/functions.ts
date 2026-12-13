@@ -14,10 +14,10 @@ import {
   extractParamJsDoc,
   extractPropDefinition,
 } from ".";
-import { getFunctionJsDocs } from "./functionDeclarations";
+import { getFuncJsDocs } from "./functionDeclarations";
 import { getWrappedExpression } from "./wrappedExpression";
 
-export { getExportedFunctions } from "./functionDeclarations";
+export { getExportedFuncs } from "./functionDeclarations";
 
 /**
  * Extracts positional arguments and object properties from a function.
@@ -48,8 +48,8 @@ export function getArguments(fn: ExtractedFunctionNode): ExtractedArgs[] {
  * @returns The description, or an empty string if none exists.
  * @environment Needs review. Observed imports: `./functionDeclarations`.
  */
-export function getFunctionDescription(fn: ExtractedFunctionNode): string {
-  return getFunctionJsDocs(fn).at(-1)?.getDescription().trim() ?? "";
+export function getFuncDescription(fn: ExtractedFunctionNode): string {
+  return getFuncJsDocs(fn).at(-1)?.getDescription().trim() ?? "";
 }
 
 function inlineCode(value: string): string {
@@ -70,8 +70,8 @@ function inlineCode(value: string): string {
  * @returns The function's return, side effect, failure, and environment details.
  * @environment Needs review. Observed imports: `./functionDeclarations`, `ts-morph`.
  */
-export function getFunctionDetails(fn: ExtractedFunctionNode): FunctionDetails {
-  const tags = getFunctionJsDocs(fn).flatMap((doc) => doc.getTags());
+export function getFuncDetails(fn: ExtractedFunctionNode): FunctionDetails {
+  const tags = getFuncJsDocs(fn).flatMap((doc) => doc.getTags());
   const comments = (...names: string[]) =>
     tags
       .filter((tag) => names.includes(tag.getTagName().toLowerCase()))
@@ -127,7 +127,7 @@ export function getFunctionDetails(fn: ExtractedFunctionNode): FunctionDetails {
  * @returns The normalized, nonempty notes.
  * @environment Needs review. Observed imports: `ts-morph`.
  */
-export function getFunctionNotes(fn: ExtractedFunctionNode): string[] {
+export function getFuncNotes(fn: ExtractedFunctionNode): string[] {
   return (
     fn
       .getBody()
@@ -151,11 +151,11 @@ export function getUsageExample(
   const args = fn
     .getParameters()
     .filter((param) => param.getName() !== "this")
-    .map((param, index) => {
+    .map((param, i) => {
       const nameNode = param.getNameNode();
       const name = Node.isIdentifier(nameNode)
         ? nameNode.getText()
-        : `arg${index + 1}`;
+        : `arg${i + 1}`;
       return `${param.isRestParameter() ? "..." : ""}${name}`;
     });
 
@@ -264,17 +264,17 @@ function getComponentProps(parameter: ParameterDeclaration): string {
     part.isUndefined() || part.isNull(),
   );
   const names = (objectProps ? type.getProperties() : [])
-    .map((property) => property.getName())
+    .map((prop) => prop.getName())
     .filter((name) => !name.startsWith("__@"));
   const binding = parameter.getNameNode();
   if (!names.length && Node.isObjectBindingPattern(binding)) {
     for (const element of binding.getElements()) {
       if (!Node.isBindingElement(element) || element.getDotDotDotToken()) continue;
-      let property: Node = element.getPropertyNameNode() ?? element.getNameNode();
-      if (Node.isComputedPropertyName(property)) property = property.getExpression();
-      if (Node.isIdentifier(property)) names.push(property.getText());
-      else if (Node.isStringLiteral(property) || Node.isNumericLiteral(property))
-        names.push(property.getLiteralValue().toString());
+      let prop: Node = element.getPropertyNameNode() ?? element.getNameNode();
+      if (Node.isComputedPropertyName(prop)) prop = prop.getExpression();
+      if (Node.isIdentifier(prop)) names.push(prop.getText());
+      else if (Node.isStringLiteral(prop) || Node.isNumericLiteral(prop))
+        names.push(prop.getLiteralValue().toString());
     }
   }
   const placeholder = Node.isIdentifier(binding) ? binding.getText() : "arg1";
@@ -309,7 +309,7 @@ export function getDetailedUsageExample(
   name: string,
   fn: ExtractedFunctionNode,
 ): string {
-  const examples = getFunctionJsDocs(fn)
+  const examples = getFuncJsDocs(fn)
     .flatMap((doc) => doc.getTags())
     .filter((tag) => tag.getTagName().toLowerCase() === "example")
     .map((tag) => tag.getCommentText()?.trim())
@@ -404,16 +404,16 @@ export function extractDestructuredParam(
   type: Type,
 ): ExtractedProps {
   const currentFilePath = param.getSourceFile().getFilePath();
-  const localProperties = type
+  const localProps = type
     .getProperties()
-    .filter((property) => isDeclaredInFile(property, currentFilePath));
+    .filter((prop) => isDeclaredInFile(prop, currentFilePath));
 
   return {
     argumentType:
       param.getTypeNode()?.getText() ?? formatResolvedType(type, param),
     extends: extractExternalIntersection(type, param, currentFilePath),
-    properties: localProperties.map((property) =>
-      extractPropDefinition(property, param),
+    properties: localProps.map((prop) =>
+      extractPropDefinition(prop, param),
     ),
   };
 }

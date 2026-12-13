@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import MarkdownIt from "markdown-it";
+import MDIt from "markdown-it";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HealthIssueEditor } from "../src/views/components/HealthIssueEditor";
 import type { Editor } from "@tiptap/react";
@@ -55,17 +55,17 @@ describe("health issue editor", () => {
   });
 
   it("shows the full function as read-only source above the editor", async () => {
-    const functionSource = 'export function run() {\n  return "<script>unsafe</script>";\n}';
+    const funcSource = 'export function run() {\n  return "<script>unsafe</script>";\n}';
     const style = document.createElement("style");
     style.textContent = readFileSync(join(__dirname, "../src/views/documentationPanel.css"), "utf8");
     document.head.append(style);
     try {
       render(createElement(HealthIssueEditor, {
-        content: "Details.", functionSource, onSave: vi.fn(), onCancel: vi.fn(),
+        content: "Details.", functionSource: funcSource, onSave: vi.fn(), onCancel: vi.fn(),
       }));
       const source = screen.getByRole("region", { name: "Function source" });
       const editor = await screen.findByRole("textbox", { name: "Issue content" });
-      expect(source.textContent).toBe(functionSource);
+      expect(source.textContent).toBe(funcSource);
       expect(source.querySelector("script")).toBeNull();
       expect(source.querySelector(".hljs-keyword")?.textContent).toBe("export");
       expect(source.querySelector(".hljs-string")?.textContent).toBe('"<script>unsafe</script>"');
@@ -82,13 +82,13 @@ describe("health issue editor", () => {
     }
   });
 
-  it.each(["javascript", "typescript"] as const)("highlights %s JSX without changing the source", (functionLanguage) => {
-    const functionSource = 'export const Component = () => <div className="card">Hello</div>;';
+  it.each(["javascript", "typescript"] as const)("highlights %s JSX without changing the source", (funcLanguage) => {
+    const funcSource = 'export const Component = () => <div className="card">Hello</div>;';
     render(createElement(HealthIssueEditor, {
-      content: "", functionSource, functionLanguage, onSave: vi.fn(), onCancel: vi.fn(),
+      content: "", functionSource: funcSource, functionLanguage: funcLanguage, onSave: vi.fn(), onCancel: vi.fn(),
     }));
     const source = screen.getByRole("region", { name: "Function source" });
-    expect(source.textContent).toBe(functionSource);
+    expect(source.textContent).toBe(funcSource);
     expect(source.querySelector(".hljs-keyword")).not.toBeNull();
     expect(source.querySelector(".hljs-name")?.textContent).toBe("div");
     expect(source.querySelector(".hljs-string")?.textContent).toBe('"card"');
@@ -153,7 +153,7 @@ describe("health issue editor", () => {
     const instance = (editor as HTMLElement & { editor: Editor }).editor;
     instance.commands.insertContentAt(1, "Reviewed. ");
     fireEvent.click(save);
-    const tokens = new MarkdownIt().parse(onSave.mock.lastCall?.[0], {});
+    const tokens = new MDIt().parse(onSave.mock.lastCall?.[0], {});
     expect(tokens[1].children?.find((token) => token.type === "code_inline")?.content)
       .toBe("[notes ? `\\n${notes}` : ''].join");
   });

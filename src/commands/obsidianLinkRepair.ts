@@ -11,7 +11,7 @@ import {
 } from "../fileSync/markdown/documentGuard";
 import {
   findVaultRoot,
-  markdownFiles,
+  mdFiles,
 } from "../fileSync/markdown/obsidianLinkUpdates";
 import {
   linkTargetsDoc,
@@ -24,7 +24,7 @@ import {
   type ObsidianTarget,
 } from "../fileSync/markdown/obsidianLinks";
 import {
-  markdownEvents,
+  mdEvents,
   maskObsidianComments,
 } from "../fileSync/markdown/templateSections";
 
@@ -76,13 +76,13 @@ function similarity(anchor: string, target: ObsidianTarget): number {
   const second = normalize(target.parts.at(-1) ?? "");
   if (first.length < 2 || second.length < 2) return 0;
   const pairs = new Map<string, number>();
-  for (let index = 1; index < first.length; index++) {
-    const pair = first[index - 1] + first[index];
+  for (let i = 1; i < first.length; i++) {
+    const pair = first[i - 1] + first[i];
     pairs.set(pair, (pairs.get(pair) ?? 0) + 1);
   }
   let shared = 0;
-  for (let index = 1; index < second.length; index++) {
-    const pair = second[index - 1] + second[index];
+  for (let i = 1; i < second.length; i++) {
+    const pair = second[i - 1] + second[i];
     const count = pairs.get(pair) ?? 0;
     if (count) {
       shared++;
@@ -94,11 +94,11 @@ function similarity(anchor: string, target: ObsidianTarget): number {
 
 /**
  * Finds Markdown heading character ranges outside Obsidian comments.
- * @param markdown The Markdown content.
+ * @param md The Markdown content.
  * @returns The heading start and end offsets.
  */
-function headingRanges(markdown: string): Array<readonly [number, number]> {
-  return markdownEvents(maskObsidianComments(markdown, true))
+function headingRanges(md: string): Array<readonly [number, number]> {
+  return mdEvents(maskObsidianComments(md, true))
     .filter(
       ([event, token]) =>
         event === "enter" &&
@@ -119,7 +119,7 @@ export async function repairExistingObsidianLinks(): Promise<
   const root = docRoot;
   const workspace = projectRoot;
   const templates = templateRoot;
-  const files = await markdownFiles(root, templates);
+  const files = await mdFiles(root, templates);
   const roots = new Map<string, Promise<string | undefined>>();
   const notes: Note[] = [];
   for (const file of files) {
@@ -151,8 +151,8 @@ export async function repairExistingObsidianLinks(): Promise<
       .replace(/\.md$/i, "")
       .split(path.sep)
       .filter(Boolean);
-    for (let index = 0; index < parts.length; index++)
-      addDestination(parts.slice(index).join("/"), note);
+    for (let i = 0; i < parts.length; i++)
+      addDestination(parts.slice(i).join("/"), note);
     for (const alias of note.aliases) addDestination(alias, note);
   }
   const byPath = new Map<string, Note>();

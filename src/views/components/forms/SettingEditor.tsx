@@ -3,8 +3,8 @@ import type { FocusEvent, KeyboardEvent, RefObject } from "react";
 import type { PanelSettingField } from "../../documentationPanel";
 import { StatusMessage } from "../display/StatusMessage";
 import { CheckboxField } from "../fields/CheckboxField";
-import { validateDocPropertyDefinition } from "../../../config/docProperties";
-import type { DocPropertyDefinition } from "../../../config/docProperties";
+import { validateDocPropDefinition } from "../../../config/docProperties";
+import type { DocPropDefinition } from "../../../config/docProperties";
 import { DocPropsEditor } from "./DocPropsEditor";
 import { EditIcon } from "../display/EditIcon";
 import { TextListEditor } from "./TextListEditor";
@@ -34,7 +34,7 @@ interface SettingEditorProps {
   busy: boolean;
   status?: SettingStatus;
   onSave(key: string, value: unknown): void;
-  onBrowse(key: string, index?: number, expectedRoot?: string): void;
+  onBrowse(key: string, i?: number, expectedRoot?: string): void;
   onDirty(key: string): void;
   onClean?(key: string): void;
 }
@@ -76,16 +76,16 @@ export function SettingEditor({
   const [newObject, setNewObject] = useState<
     { name: string; value: string } | undefined
   >();
-  const [editingProperty, setEditingProperty] = useState<string>();
+  const [editingProp, setEditingProp] = useState<string>();
   const [localError, setLocalError] = useState("");
   const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
   const pendingDocProps = useRef<
-    Record<string, DocPropertyDefinition> | undefined
+    Record<string, DocPropDefinition> | undefined
   >(undefined);
   const submittedDocProps = useRef<
-    Record<string, DocPropertyDefinition> | undefined
+    Record<string, DocPropDefinition> | undefined
   >(undefined);
   const pendingHeader = useRef<Record<string, unknown> | undefined>(undefined);
   const submittedHeader = useRef<Record<string, unknown> | undefined>(
@@ -104,7 +104,7 @@ export function SettingEditor({
     draftChanged.current = false;
     setObjectDraft({});
     setNewObject(undefined);
-    setEditingProperty(undefined);
+    setEditingProp(undefined);
     setLocalError("");
   }, [signature]);
 
@@ -281,8 +281,8 @@ export function SettingEditor({
       entries.push([name, nextValue]);
       return true;
     };
-    for (const [index, [name, itemValue]] of objectEntries.entries()) {
-      const draftKey = `${index}:${name}`;
+    for (const [i, [name, itemValue]] of objectEntries.entries()) {
+      const draftKey = `${i}:${name}`;
       const nextName = (objectDraft[`${draftKey}:name`] ?? name).trim();
       const rawValue =
         objectDraft[`${draftKey}:value`] ?? formatObjectValue(itemValue);
@@ -292,7 +292,7 @@ export function SettingEditor({
       return;
     setNewObject(undefined);
     setObjectDraft({});
-    setEditingProperty(undefined);
+    setEditingProp(undefined);
     const next = isPropsTableHeader
       ? {
           ...Object.fromEntries(entries),
@@ -312,7 +312,7 @@ export function SettingEditor({
       return;
     if (
       event.relatedTarget instanceof HTMLElement &&
-      event.relatedTarget.dataset.cancelProperty !== undefined
+      event.relatedTarget.dataset.cancelProp !== undefined
     )
       return;
     saveObject();
@@ -414,9 +414,9 @@ export function SettingEditor({
     const fields =
       isRecord(value) &&
       Object.entries(value).every(
-        ([name, field]) => !validateDocPropertyDefinition(name, field),
+        ([name, field]) => !validateDocPropDefinition(name, field),
       )
-        ? (value as Record<string, DocPropertyDefinition>)
+        ? (value as Record<string, DocPropDefinition>)
         : undefined;
     control = fields ? (
       <DocPropsEditor
@@ -456,9 +456,9 @@ export function SettingEditor({
   } else if (setting.type === "object") {
     control = (
       <div className="setting-list">
-        {objectEntries.map(([name, itemValue], index) => {
+        {objectEntries.map(([name, itemValue], i) => {
           const valueText = formatObjectValue(itemValue);
-          const draftKey = `${index}:${name}`;
+          const draftKey = `${i}:${name}`;
           const draftName = objectDraft[`${draftKey}:name`] ?? name;
           const draftValueText = objectDraft[`${draftKey}:value`] ?? valueText;
           return (
@@ -466,13 +466,13 @@ export function SettingEditor({
               className="setting-list-item object-list-item"
               key={draftKey}
               onBlur={
-                editingProperty === draftKey ? saveObjectOnBlur : undefined
+                editingProp === draftKey ? saveObjectOnBlur : undefined
               }
               onKeyDown={
-                editingProperty === draftKey ? saveObjectOnEnter : undefined
+                editingProp === draftKey ? saveObjectOnEnter : undefined
               }
             >
-              {editingProperty === draftKey ? (
+              {editingProp === draftKey ? (
                 <>
                   <input
                     aria-label="Property name"
@@ -523,11 +523,11 @@ export function SettingEditor({
                     className="setting-action-button"
                     type="button"
                     disabled={
-                      disabled || Boolean(editingProperty) || Boolean(newObject)
+                      disabled || Boolean(editingProp) || Boolean(newObject)
                     }
                     aria-label={`Edit ${name}`}
                     title="Edit property"
-                    onClick={() => setEditingProperty(draftKey)}
+                    onClick={() => setEditingProp(draftKey)}
                   >
                     <EditIcon />
                   </button>
@@ -538,7 +538,7 @@ export function SettingEditor({
                   className="setting-action-button setting-remove-button"
                   type="button"
                   disabled={
-                    disabled || Boolean(editingProperty) || Boolean(newObject)
+                    disabled || Boolean(editingProp) || Boolean(newObject)
                   }
                   aria-label={`Remove ${name}`}
                   title={`Remove ${name}`}
@@ -562,7 +562,7 @@ export function SettingEditor({
             type="button"
             className="setting-action-button"
             disabled={
-              disabled || Boolean(editingProperty) || Boolean(newObject)
+              disabled || Boolean(editingProp) || Boolean(newObject)
             }
             aria-label="Add property"
             title="Add property"
@@ -617,7 +617,7 @@ export function SettingEditor({
             />
             <button
               type="button"
-              data-cancel-property
+              data-cancel-prop
               disabled={disabled}
               onClick={() => {
                 setNewObject(undefined);

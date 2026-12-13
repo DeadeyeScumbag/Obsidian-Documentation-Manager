@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import { getSourceFile } from "../fileSync/tsParsing/files";
 import {
-  getFunctionAtOffset,
-  getFunctionJsDocDeclaration,
+  getFuncAtOffset,
+  getFuncJsDocDeclaration,
 } from "../fileSync/tsParsing/functionDeclarations";
 import { resolveJsDocFindingEdit } from "../fileSync/tsParsing/healthIssueJsDoc";
 import { resolveDocLinkRange } from "../fileSync/markdown/documentationHealth";
@@ -10,7 +10,7 @@ import type {
   DocumentationHealthFinding,
   DocumentationHealthReport,
 } from "../fileSync/markdown/documentationHealth";
-import { resolveMarkdownFindingRange } from "../fileSync/markdown/healthIssueRanges";
+import { resolveMDFindingRange } from "../fileSync/markdown/healthIssueRanges";
 import { getActiveDocPair } from "./documentActions";
 import { prepareHealthIssueEdit } from "./healthIssueEdits";
 import type { HealthIssueEditSession } from "./healthIssueEdits";
@@ -107,27 +107,27 @@ function getHealthFindingGuidance(
 /**
  * Rechecks a finding against current files and captures its trusted edit range.
  * @param finding The health finding to prepare for editing.
- * @param expectedMarkdownPath The expected path of the markdown file associated with the finding.
+ * @param expectedMDPath The expected path of the markdown file associated with the finding.
  * @param audit A function to re-audit the source and markdown content.
  * @returns The prepared health finding with its edit session and related metadata.
  * @environment Needs review. Observed imports: `./documentActions`, `node:fs/promises`, `../fileSync/tsParsing/files`, `../fileSync/tsParsing/healthIssueJsDoc`, `../fileSync/tsParsing/functionDeclarations`, `../fileSync/markdown/healthIssueRanges`, `../fileSync/markdown/documentationHealth`, `./healthIssueEdits`.
  */
 export async function prepareHealthFinding(
   finding: DocumentationHealthFinding,
-  expectedMarkdownPath: string,
+  expectedMDPath: string,
   audit: (
     source: string,
-    markdown: string,
+    md: string,
     content: string | undefined,
   ) => Promise<DocumentationHealthReport>,
 ): Promise<PreparedHealthFinding> {
   const pair = await getActiveDocPair();
-  if (!pair || pair.markdownPath !== expectedMarkdownPath)
+  if (!pair || pair.markdownPath !== expectedMDPath)
     throw new Error("The active document changed. Refresh the health report.");
   if (finding.target.kind === "document")
     throw new Error("The missing document cannot be edited.");
   const source = await fs.readFile(pair.sourcePath, "utf8");
-  const markdown =
+  const md =
     finding.filePath === pair.markdownPath
       ? await fs.readFile(pair.markdownPath, "utf8")
       : undefined;
@@ -136,7 +136,7 @@ export async function prepareHealthFinding(
     (finding.target.kind !== "jsdoc" && finding.filePath !== pair.markdownPath)
   )
     throw new Error("The health issue does not belong to the active document.");
-  const fresh = await audit(pair.sourcePath, pair.markdownPath, markdown);
+  const fresh = await audit(pair.sourcePath, pair.markdownPath, md);
   if (
     !fresh.findings.some(
       (item) =>
@@ -154,16 +154,16 @@ export async function prepareHealthFinding(
 
   const target = finding.target;
   const guidance = getHealthFindingGuidance(target);
-  let functionSource: string | undefined;
+  let funcSource: string | undefined;
   if (target.kind === "jsdoc" || target.kind === "markdown") {
-    const node = getFunctionAtOffset(
+    const node = getFuncAtOffset(
       sourceFile,
       target.functionName,
       target.sourceOffset,
     );
     if (!node)
       throw new Error("The function changed. Refresh the health report.");
-    functionSource = (getFunctionJsDocDeclaration(node) ?? node).getText();
+    funcSource = (getFuncJsDocDeclaration(node) ?? node).getText();
   }
   let start: number;
   let end: number;
@@ -174,10 +174,10 @@ export async function prepareHealthFinding(
     const resolved = resolveJsDocFindingEdit(sourceFile, source, target);
     ({ start, end, initialContent: initial, formatReplacement } = resolved);
   } else {
-    if (markdown === undefined)
+    if (md === undefined)
       throw new Error("The documentation changed. Refresh the health report.");
-    const formatMarkdown = (value: string) => {
-      const lineEnding = getLineEnding(markdown);
+    const formatMD = (value: string) => {
+      const lineEnding = getLineEnding(md);
       const formatted = value.replace(/\r\n|\r|\n/g, lineEnding);
       if (
         /(?:^|\n)[ \t]*<!-- \/?id:(?:functionDescription|example|functionNotes|function-(?:returnDetails|sideEffects|failureBehavior|environment)) -->[ \t]*(?=\r?(?:\n|$))/.test(
@@ -188,19 +188,19 @@ export async function prepareHealthFinding(
       return formatted;
     };
     if (target.kind === "markdown") {
-      const resolved = resolveMarkdownFindingRange(markdown, target);
+      const resolved = resolveMDFindingRange(md, target);
       ({ start, end } = resolved);
-      initial = markdown.slice(start, end);
+      initial = md.slice(start, end);
       formatReplacement = (value) => {
         return (
           (resolved.before ?? "") +
-          formatMarkdown(value) +
+          formatMD(value) +
           (resolved.after ?? "")
         );
       };
     } else {
       const resolved = resolveDocLinkRange(
-        markdown,
+        md,
         target,
         finding.destination,
       );
@@ -211,16 +211,16 @@ export async function prepareHealthFinding(
       else if (target.format === "wiki")
         unsupportedReason =
           "Wiki links cannot be safely edited here. Edit the link in the source file instead.";
-      initial = markdown.slice(start, end);
+      initial = md.slice(start, end);
       formatReplacement = (value) => {
         if (unsupportedReason) throw new Error(unsupportedReason);
-        return formatMarkdown(value);
+        return formatMD(value);
       };
     }
   }
   const session = await prepareHealthIssueEdit(
     finding.filePath,
-    target.kind === "jsdoc" ? source : markdown!,
+    target.kind === "jsdoc" ? source : md!,
     start,
     end,
     source,
@@ -230,8 +230,8 @@ export async function prepareHealthFinding(
     title: finding.message,
     ...guidance,
     content: initial,
-    functionSource,
-    functionLanguage: functionSource === undefined
+    functionSource: funcSource,
+    functionLanguage: funcSource === undefined
       ? undefined
       : /\.(?:[cm]?js|jsx)$/i.test(pair.sourcePath) ? "javascript" : "typescript",
     unsupportedReason,

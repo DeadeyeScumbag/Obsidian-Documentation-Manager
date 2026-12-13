@@ -95,7 +95,7 @@ export async function findVaultRoot(
  * @returns The sorted Markdown file paths.
  * @environment Needs review. Observed imports: `node:fs/promises`, `node:path`.
  */
-export async function markdownFiles(
+export async function mdFiles(
   root: string,
   templates: string,
 ): Promise<string[]> {
@@ -167,7 +167,7 @@ export async function prepareObsidianLinkUpdates(
 
   const aliases = obsidianAliases(original);
   const vaultRoot = await findVaultRoot(documentPath);
-  const files = await markdownFiles(root, templates);
+  const files = await mdFiles(root, templates);
   if (!files.includes(documentPath)) files.push(documentPath);
   if (parsedLinksRoot !== root) {
     parsedLinks.clear();
@@ -192,9 +192,9 @@ export async function prepareObsidianLinkUpdates(
       open?.isDirty && file !== documentPath
         ? [content, open.getText()]
         : [content];
-    for (const [index, input] of inputs.entries()) {
+    for (const [i, input] of inputs.entries()) {
       const cached =
-        index === 0 && file !== documentPath
+        i === 0 && file !== documentPath
           ? parsedLinks.get(file)
           : undefined;
       if (
@@ -205,7 +205,7 @@ export async function prepareObsidianLinkUpdates(
         continue;
       const inputLinks =
         cached?.content === input ? cached.links : obsidianLinks(input);
-      if (index === 0 && file !== documentPath && cached?.content !== input) {
+      if (i === 0 && file !== documentPath && cached?.content !== input) {
         parsedLinks.set(file, { content: input, links: inputLinks });
       }
       const generatedBugBlocks = [
@@ -305,7 +305,7 @@ export async function prepareObsidianLinkUpdates(
     }
   }
 
-  let markdown = updated;
+  let md = updated;
   const writes: PendingWrite[] = [];
   for (const [file, links] of replacements) {
     const content = originals.get(file);
@@ -313,7 +313,7 @@ export async function prepareObsidianLinkUpdates(
       throw new Error(`Missing linked Markdown snapshot: ${file}`);
     const replacement = replaceObsidianLinks(content, links);
     if (file === documentPath) {
-      markdown = replacement;
+      md = replacement;
     } else {
       writes.push({
         path: file,
@@ -336,7 +336,7 @@ export async function prepareObsidianLinkUpdates(
     for (const write of writes.slice(start)) await write.verify();
   };
   const verifyTarget = async () => {
-    if ((await fs.readFile(documentPath, "utf8")) !== markdown) {
+    if ((await fs.readFile(documentPath, "utf8")) !== md) {
       throw new DocChangedError(
         `The link target changed during sync: ${documentPath}`,
       );
@@ -355,7 +355,7 @@ export async function prepareObsidianLinkUpdates(
     }
   };
   return {
-    markdown,
+    markdown: md,
     verify: () => verifyFrom(0),
     writeLinks: async () => {
       const written: string[] = [];

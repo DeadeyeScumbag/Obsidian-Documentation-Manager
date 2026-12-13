@@ -56,30 +56,30 @@ export class DocHealthCache {
    * Audits the specified markdown document and returns a report on its documentation health.
    * Caches the result to avoid redundant audits for the same document and revision.
    * @param sourcePath The path to the source file being audited.
-   * @param markdownPath The path to the markdown file being audited.
-   * @param markdown The content of the markdown file. If undefined, the file will be read from disk.
+   * @param mdPath The path to the markdown file being audited.
+   * @param md The content of the markdown file. If undefined, the file will be read from disk.
    * @returns A report on the documentation health of the specified markdown document.
    * @environment Needs review. Observed imports: `node:fs/promises`, `../fileSync/markdown/obsidianLinkUpdates`, `../commands/documentationHealth`.
    */
   audit = async (
     sourcePath: string,
-    markdownPath: string,
-    markdown: string | undefined,
+    mdPath: string,
+    md: string | undefined,
   ): Promise<DocumentationHealthReport> => {
     const revision = this.revision;
     const docRoot = this.getDocRoot();
-    const markdownHash = markdown === undefined ? undefined : hashContent(markdown);
+    const mdHash = md === undefined ? undefined : hashContent(md);
     const sourceStat = await fs.stat(sourcePath);
-    const markdownStat =
-      markdown === undefined ? undefined : await fs.stat(markdownPath);
+    const mdStat =
+      md === undefined ? undefined : await fs.stat(mdPath);
     const key = JSON.stringify([
       sourcePath,
       sourceStat.mtimeMs,
       sourceStat.size,
-      markdownPath,
-      markdownStat?.mtimeMs,
-      markdownStat?.size,
-      markdownHash,
+      mdPath,
+      mdStat?.mtimeMs,
+      mdStat?.size,
+      mdHash,
       docRoot,
       revision,
     ]);
@@ -92,7 +92,7 @@ export class DocHealthCache {
       index.revision !== revision
     ) {
       const vaultRoot =
-        (await findVaultRoot(markdownPath)) ?? docRoot;
+        (await findVaultRoot(mdPath)) ?? docRoot;
       index = {
         root: docRoot,
         vaultRoot,
@@ -100,16 +100,16 @@ export class DocHealthCache {
       };
     }
 
-    const resolvedMarkdownPath = path.resolve(markdownPath);
+    const resolvedMDPath = path.resolve(mdPath);
     let linkAudit;
-    if (markdown !== undefined && markdownHash !== undefined) {
-      if (this.documentLinkCache.hasLinks(resolvedMarkdownPath, markdown, markdownHash)) {
+    if (md !== undefined && mdHash !== undefined) {
+      if (this.documentLinkCache.hasLinks(resolvedMDPath, md, mdHash)) {
         const vault = await this.vault.load(index.vaultRoot);
         linkAudit = await this.documentLinkIndex.inspect(
           vault,
-          resolvedMarkdownPath,
-          markdown,
-          markdownHash,
+          resolvedMDPath,
+          md,
+          mdHash,
           docRoot,
           index.vaultRoot,
           (filePath, hash) => this.vault.readContent(filePath, hash),
@@ -122,8 +122,8 @@ export class DocHealthCache {
     if (revision === this.revision) this.index = index;
     const report = auditCurrentDoc(
       sourcePath,
-      markdownPath,
-      markdown,
+      mdPath,
+      md,
       docRoot,
       [],
       [],

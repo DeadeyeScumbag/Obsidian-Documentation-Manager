@@ -1,5 +1,5 @@
 import { getFenceMarker, updateFence } from "./primitives/codeFence";
-import type { MarkdownFence } from "./primitives/codeFence";
+import type { MDFence } from "./primitives/codeFence";
 
 /**
  * Checks whether a usage example contains a nonempty fenced code block.
@@ -9,7 +9,7 @@ import type { MarkdownFence } from "./primitives/codeFence";
  */
 export function hasUsageExample(example: string | undefined): boolean {
   if (!example) return false;
-  let fence: MarkdownFence | undefined;
+  let fence: MDFence | undefined;
   let content = false;
   for (const line of example.split(/\r?\n/)) {
     const marker = getFenceMarker(line);

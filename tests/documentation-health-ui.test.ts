@@ -250,10 +250,10 @@ describe("document health summary", () => {
         report: {
           score: 100,
           pairedDocument: true,
-          checks: (["jsdoc", "description", "example", "link"] as const).map((key, index) => ({
+          checks: (["jsdoc", "description", "example", "link"] as const).map((key, i) => ({
             key,
-            passed: [50, 75, 99, 100][index],
-            label: `Check ${[50, 75, 99, 100][index]}`,
+            passed: [50, 75, 99, 100][i],
+            label: `Check ${[50, 75, 99, 100][i]}`,
             total: 100,
             weight: 10,
           })),
@@ -296,11 +296,11 @@ describe("document health summary", () => {
       onOpenFinding,
     }));
     fireEvent.click(screen.getByText("View audit"));
-    categories.forEach((category, index) => {
+    categories.forEach((category, i) => {
       const link = screen.getByRole("button", { name: new RegExp(`${category} issue`) });
-      expect(link.getAttribute("data-health-tone")).toBe(tones[index]);
+      expect(link.getAttribute("data-health-tone")).toBe(tones[i]);
       fireEvent.click(link);
-      expect(onOpenFinding).toHaveBeenLastCalledWith(index);
+      expect(onOpenFinding).toHaveBeenLastCalledWith(i);
     });
   });
 
@@ -406,9 +406,9 @@ describe("document health summary", () => {
           return this.dataset.index === "1" ? 96 : 48;
         });
       try {
-        const files = Array.from({ length: 5000 }, (_, index) => ({
-          filePath: `/workspace/src/file-${index}.ts`,
-          label: `src/file-${index}.ts`,
+        const files = Array.from({ length: 5000 }, (_, i) => ({
+          filePath: `/workspace/src/file-${i}.ts`,
+          label: `src/file-${i}.ts`,
           line: 0,
           issueCount: 1,
           findings: [],

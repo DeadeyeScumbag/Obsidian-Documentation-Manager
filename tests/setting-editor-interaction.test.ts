@@ -13,7 +13,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SettingEditor } from "../src/views/components/forms/SettingEditor";
 import { SettingsPanel } from "../src/views/components/SettingsPanel";
-import { DEFAULT_DOC_PROPERTY_DEFINITIONS } from "../src/config/docProperties";
+import { DEFAULT_DOC_PROP_DEFINITIONS } from "../src/config/docProperties";
 import type { PanelSettingField } from "../src/views/documentationPanel";
 
 afterEach(() => {
@@ -227,13 +227,13 @@ describe("checkbox settings", () => {
       name: "Include where used",
     });
     const author = screen.getByRole("checkbox", { name: "Include author" });
-    const property = screen.getByRole("group", { name: "owner" });
+    const prop = screen.getByRole("group", { name: "owner" });
     expect(
       whereUsed.compareDocumentPosition(author) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     expect(
-      author.compareDocumentPosition(property) &
+      author.compareDocumentPosition(prop) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     expect(keys.map((key) => group.properties[key].order)).toEqual([0, 1, 2]);
@@ -2718,10 +2718,10 @@ describe("inline setting editing", () => {
     expect(onSave).toHaveBeenLastCalledWith("docProps", {});
 
     fireEvent.click(screen.getByRole("button", { name: "Add property" }));
-    const newProperty = within(
+    const newProp = within(
       screen.getByRole("group", { name: "New property" }),
     );
-    const cancel = newProperty.getByRole("button", {
+    const cancel = newProp.getByRole("button", {
       name: "Cancel new property",
     });
     expect(cancel.closest("legend")?.className).toBe("doc-property-legend");
@@ -2729,7 +2729,7 @@ describe("inline setting editing", () => {
     expect(screen.queryByRole("group", { name: "New property" })).toBeNull();
   });
 
-  it.each(Object.keys(DEFAULT_DOC_PROPERTY_DEFINITIONS))(
+  it.each(Object.keys(DEFAULT_DOC_PROP_DEFINITIONS))(
     "hides name and type inputs for built-in property %s",
     (name) => {
       renderSetting({
@@ -2738,7 +2738,7 @@ describe("inline setting editing", () => {
         type: "object",
         valueType: "string",
         description: "",
-        value: DEFAULT_DOC_PROPERTY_DEFINITIONS,
+        value: DEFAULT_DOC_PROP_DEFINITIONS,
       });
       const group = within(screen.getByRole("group", { name }));
       expect(group.queryByRole("textbox", { name: "Name" })).toBeNull();

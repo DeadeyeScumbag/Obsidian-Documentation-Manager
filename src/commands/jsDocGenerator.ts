@@ -3,9 +3,9 @@ import type { Symbol } from "ts-morph";
 import type { ExtractedFunctionNode } from "../types";
 import { getLineEnding } from "../lineEnding";
 import {
-  getExportedFunctions,
-  getFunctionJsDocDeclaration,
-  getFunctionParamNames,
+  getExportedFuncs,
+  getFuncJsDocDeclaration,
+  getFuncParamNames,
   getJsDocParamName,
 } from "../fileSync/tsParsing/functionDeclarations";
 
@@ -132,7 +132,7 @@ export function getMissingJsDocInsertions(
       }
     }
 
-    const functions = getExportedFunctions(
+    const funcs = getExportedFuncs(
       sourceFile,
       includeNonExported,
     ).flatMap<ExtractedFunctionNode>(({ node }) =>
@@ -140,8 +140,8 @@ export function getMissingJsDocInsertions(
         ? [...node.getOverloads(), node]
         : [node],
     );
-    return functions.flatMap((node) => {
-      const declaration = getFunctionJsDocDeclaration(node);
+    return funcs.flatMap((node) => {
+      const declaration = getFuncJsDocDeclaration(node);
       if (!declaration) return [];
       const variable = node.getParentIfKind(SyntaxKind.VariableDeclaration);
       const statement = variable?.getVariableStatement();
@@ -165,7 +165,7 @@ export function getMissingJsDocInsertions(
           )
           .map(getJsDocParamName),
       );
-      const paramTags = getFunctionParamNames(node, docs)
+      const paramTags = getFuncParamNames(node, docs)
         .filter((name) => !documented.has(name))
         .map((name) => ` * @param ${name}`);
       if (

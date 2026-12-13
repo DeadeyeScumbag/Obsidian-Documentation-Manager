@@ -1,13 +1,13 @@
 import type { FunctionDetails } from "../../types";
 
-export const FUNCTION_DETAIL_KEYS = [
+export const FUNC_DETAIL_KEYS = [
   "returnDetails",
   "sideEffects",
   "failureBehavior",
   "environment",
 ] as const satisfies readonly (keyof FunctionDetails)[];
 
-export const FUNCTION_DETAIL_LABELS: Record<keyof FunctionDetails, string> = {
+export const FUNC_DETAIL_LABELS: Record<keyof FunctionDetails, string> = {
   returnDetails: "Return details",
   sideEffects: "Side effects",
   failureBehavior: "Failure behavior",
@@ -15,21 +15,21 @@ export const FUNCTION_DETAIL_LABELS: Record<keyof FunctionDetails, string> = {
 };
 
 /**
- *
- * @param key
- * @returns
- * @environment
+ * Gets the HTML element ID for a function detail key.
+ * @param key The function detail key.
+ * @returns The HTML element ID for the specified function detail key.
+ * @environment Needs review. Observed imports: none.
  */
-export function functionDetailId(key: keyof FunctionDetails): string {
+export function funcDetailId(key: keyof FunctionDetails): string {
   return `function-${key}`;
 }
 
 /**
- *
- * @param value
- * @returns
- * @environment
+ * Determines if a function detail value is considered complete.
+ * @param value The function detail value to check.
+ * @returns True if the value is non-empty and does not start with "needs review".
+ * @environment Needs review. Observed imports: none.
  */
-export function isFunctionDetailComplete(value: string | undefined): boolean {
+export function isFuncDetailComplete(value: string | undefined): boolean {
   return !!value?.trim() && !/^needs review\b/i.test(value.trim());
 }

@@ -22,6 +22,7 @@
 - [jsDocEdits](src/commands/jsDocEdits.md)
 - [jsDocGenerator](src/commands/jsDocGenerator.md)
 - [obsidianLinkRepair](src/commands/obsidianLinkRepair.md)
+- [projectHealthController](src/commands/projectHealthController.md)
 - [projectHealthReport](src/commands/projectHealthReport.md)
 - [projectHealthSnapshot](src/commands/projectHealthSnapshot.md)
 - [projectHealthStorage](src/commands/projectHealthStorage.md)
@@ -109,6 +110,7 @@
 - [githubBugIssues](src/fileSync/markdown/githubBugIssues.md)
 - [healthIssueRanges](src/fileSync/markdown/healthIssueRanges.md)
 - [jsDocBugs](src/fileSync/markdown/jsDocBugs.md)
+- [markdownMasking](src/fileSync/markdown/markdownMasking.md)
 - [normalizedHash](src/fileSync/markdown/normalizedHash.md)
 - [obsidianLinks](src/fileSync/markdown/obsidianLinks.md)
 - [obsidianLinkUpdates](src/fileSync/markdown/obsidianLinkUpdates.md)
@@ -176,6 +178,7 @@
 
 ## views
 
+- [bugAggregation](src/views/bugAggregation.md)
 - [bugDashboard](src/views/bugDashboard.md)
 - [createMissingHealthDocument](src/views/createMissingHealthDocument.md)
 - [dashboardDocumentMessages](src/views/dashboardDocumentMessages.md)
@@ -246,6 +249,7 @@
 - [cssDeclarations](src/views/components/forms/cssDeclarations.md)
 - [CssStyleEditor](src/views/components/forms/CssStyleEditor.md)
 - [DirectorySettingEditor](src/views/components/forms/DirectorySettingEditor.md)
+- [DocPropertyFieldGroup](src/views/components/forms/DocPropertyFieldGroup.md)
 - [DocPropsEditor](src/views/components/forms/DocPropsEditor.md)
 - [ListDefaultEditor](src/views/components/forms/ListDefaultEditor.md)
 - [NumberSettingEditor](src/views/components/forms/NumberSettingEditor.md)

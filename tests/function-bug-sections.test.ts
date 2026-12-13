@@ -4,8 +4,8 @@ vi.mock("../src/config", () => ({ mdCheckboxString: "- [ ]" }));
 vi.mock("../src/fileSync/markdown", () => ({}));
 
 import {
-  stripFunctionBugBlocks,
-  updateFunctionBugSections,
+  stripFuncBugBlocks,
+  updateFuncBugSections,
 } from "../src/fileSync/markdown/functionBugSections";
 
 describe("function bug sections", () => {
@@ -18,19 +18,19 @@ describe("function bug sections", () => {
       ["first", [{ description: "Local bug" }, { description: "Called bug", sourceLink: "[[#second]]" }]],
       ["second", [{ description: "Remote https://github.com/acme/app/issues/9" }]],
     ]);
-    const updated = updateFunctionBugSections(header, bugs);
+    const updated = updateFuncBugSections(header, bugs);
     expect(updated).toContain("- [ ] Local bug");
     expect(updated).toContain("- [ ] Called bug - [[#second]]");
     expect(updated).toContain("- [ ] Remote <https://github.com/acme/app/issues/9>");
     expect(updated).toContain("Manual note.");
-    expect(stripFunctionBugBlocks(updated)).toBe(header);
-    expect(updateFunctionBugSections(stripFunctionBugBlocks(updated), bugs)).toBe(updated);
+    expect(stripFuncBugBlocks(updated)).toBe(header);
+    expect(updateFuncBugSections(stripFuncBugBlocks(updated), bugs)).toBe(updated);
   });
 
   it("refuses to overwrite edited generated entries", () => {
     const header = "# first\n---\n### Bugs\n---\n## Bugs\n---";
-    const updated = updateFunctionBugSections(header, new Map([["first", [{ description: "Original" }]]]));
-    expect(() => stripFunctionBugBlocks(updated.replace("Original", "Edited")))
+    const updated = updateFuncBugSections(header, new Map([["first", [{ description: "Original" }]]]));
+    expect(() => stripFuncBugBlocks(updated.replace("Original", "Edited")))
       .toThrow("Generated function bugs were edited");
   });
 
@@ -43,9 +43,9 @@ describe("function bug sections", () => {
       "```",
     ].join(ending);
     const header = `${examples}${ending}# first${ending}---${ending}### Bugs${ending}---${ending}## Bugs${ending}---`;
-    const updated = updateFunctionBugSections(header, new Map([["first", [{ description: "Real bug" }]]]));
-    expect(stripFunctionBugBlocks(updated)).toBe(header);
-    expect(() => stripFunctionBugBlocks(updated.replace("Real bug", "Edited bug")))
+    const updated = updateFuncBugSections(header, new Map([["first", [{ description: "Real bug" }]]]));
+    expect(stripFuncBugBlocks(updated)).toBe(header);
+    expect(() => stripFuncBugBlocks(updated.replace("Real bug", "Edited bug")))
       .toThrow("Generated function bugs were edited");
   });
 
@@ -55,14 +55,14 @@ describe("function bug sections", () => {
       "# second", "---", "### Bugs", "Manual note.", "", "", "---", "<br>", "<br>",
       "## Bugs", "---",
     ].join(ending);
-    const empty = updateFunctionBugSections(header, new Map());
+    const empty = updateFuncBugSections(header, new Map());
     expect(empty.match(/### Bugs/g)).toHaveLength(1);
     expect(empty).toContain("Manual note.");
-    expect(stripFunctionBugBlocks(empty)).toBe(header);
-    const withBug = updateFunctionBugSections(stripFunctionBugBlocks(empty), new Map([
+    expect(stripFuncBugBlocks(empty)).toBe(header);
+    const withBug = updateFuncBugSections(stripFuncBugBlocks(empty), new Map([
       ["first", [{ description: "New bug" }]],
     ]));
     expect(withBug).toContain("New bug");
-    expect(updateFunctionBugSections(stripFunctionBugBlocks(withBug), new Map())).toBe(empty);
+    expect(updateFuncBugSections(stripFuncBugBlocks(withBug), new Map())).toBe(empty);
   });
 });

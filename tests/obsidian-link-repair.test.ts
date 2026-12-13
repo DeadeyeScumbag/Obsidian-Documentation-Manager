@@ -173,7 +173,7 @@ describe("existing Obsidian link repair", () => {
     const healthy = "[[docs/Target#Overview and Notes]]\n";
     mocks.files.set(first, broken);
     mocks.files.set(second, healthy);
-    const events = vi.spyOn(templateSections, "markdownEvents");
+    const events = vi.spyOn(templateSections, "mdEvents");
     try {
       expect(await repairExistingObsidianLinks()).toEqual({
         files: 1,

@@ -430,13 +430,13 @@ describe("template conflict prompt", () => {
     try {
       await waitFor(() => {
         const cards = page.getByRole("group").querySelectorAll(".card");
-        for (const [index, card] of [...cards].entries()) {
-          const content = card.querySelector(index === 0 ? ".editor-highlight" : ".preview")!;
-          expect(content.textContent).toBe(index === 0 ? original : generated);
+        for (const [i, card] of [...cards].entries()) {
+          const content = card.querySelector(i === 0 ? ".editor-highlight" : ".preview")!;
+          expect(content.textContent).toBe(i === 0 ? original : generated);
           expect(content.querySelectorAll(".diff-line")).toHaveLength(5);
           expect(content.querySelectorAll(".diff-line.changed")).toHaveLength(1);
-          expect(content.querySelector(".diff-line.changed")?.textContent).toBe(index === 0 ? "The old value.\n" : "The new value.\n");
-          expect(content.querySelector(".diff-line.changed mark")?.textContent).toBe(index === 0 ? "old" : "new");
+          expect(content.querySelector(".diff-line.changed")?.textContent).toBe(i === 0 ? "The old value.\n" : "The new value.\n");
+          expect(content.querySelector(".diff-line.changed mark")?.textContent).toBe(i === 0 ? "old" : "new");
         }
       }, { container: dom.window.document.body });
       fireEvent.click(page.getByRole("button", { name: "Accept" }));

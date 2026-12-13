@@ -37,28 +37,28 @@ export class SyncSnapshotStorage {
   }
 
   /**
-   *
-   * @returns
-   * @environment
+   * Invalidates the current sync snapshot in storage.
+   * @returns A promise that resolves when the invalidation is complete.
+   * @environment Needs review. Observed imports: `vscode`.
    */
   invalidate(): Promise<void> {
     return this.enqueue(() => this.invalidateIndex());
   }
 
   /**
-   *
-   * @returns
-   * @environment
+   * Takes the current sync snapshot from storage.
+   * @returns An object indicating whether a snapshot is present and the snapshot itself if available.
+   * @environment Needs review. Observed imports: `vscode`.
    */
   take(): Promise<{ present: boolean; snapshot?: SyncSnapshot }> {
     return this.enqueue(() => this.takeIndex());
   }
 
   /**
-   *
-   * @param snapshot
-   * @returns
-   * @environment
+   * Saves the given sync snapshot to storage.
+   * @param snapshot The sync snapshot to save.
+   * @returns A promise that resolves when the save operation is complete.
+   * @environment Needs review. Observed imports: `vscode`.
    */
   save(snapshot: SyncSnapshot): Promise<void> {
     return this.enqueue(() => this.saveIndex(snapshot));
@@ -164,15 +164,15 @@ export class SyncSnapshotStorage {
       }
       return bucket;
     };
-    snapshot.hashes.forEach(([file, hash], index) =>
-      bucketFor(file).hashes.push([index, file, hash]),
+    snapshot.hashes.forEach(([file, hash], i) =>
+      bucketFor(file).hashes.push([i, file, hash]),
     );
-    snapshot.dependencies.forEach(([file, dependencies], index) =>
-      bucketFor(file).dependencies.push([index, file, dependencies]),
+    snapshot.dependencies.forEach(([file, dependencies], i) =>
+      bucketFor(file).dependencies.push([i, file, dependencies]),
     );
     const bugs = snapshot.functionBugDependencies ?? [];
-    bugs.forEach(([file, dependencies], index) =>
-      bucketFor(file).functionBugDependencies.push([index, file, dependencies]),
+    bugs.forEach(([file, dependencies], i) =>
+      bucketFor(file).functionBugDependencies.push([i, file, dependencies]),
     );
 
     try {
@@ -343,8 +343,8 @@ function readEntries(
 
 function orderedEntries<T>(entries: Map<number, T>, count: number): T[] {
   if (entries.size !== count) throw new InvalidSnapshotError();
-  const ordered = Array.from({ length: count }, (_, index) => {
-    const entry = entries.get(index);
+  const ordered = Array.from({ length: count }, (_, i) => {
+    const entry = entries.get(i);
     if (entry === undefined) throw new InvalidSnapshotError();
     return entry;
   });

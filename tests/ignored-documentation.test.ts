@@ -119,10 +119,10 @@ describe("ignored documentation cleanup", () => {
   });
 
   it("reports unsaved documentation rather than deleting it", async () => {
-    const markdown = "/workspace/docs/src/types/index.md";
+    const md = "/workspace/docs/src/types/index.md";
     mocks.sources.add("/workspace/src/types/index.ts");
-    mocks.files.set(markdown, document("/workspace/src/types/index.ts"));
-    mocks.dirty = [{ uri: { scheme: "file", fsPath: markdown }, isDirty: true }];
+    mocks.files.set(md, document("/workspace/src/types/index.ts"));
+    mocks.dirty = [{ uri: { scheme: "file", fsPath: md }, isDirty: true }];
     await expect(removeIgnoredDoc()).rejects.toThrow("Save the documentation file");
     expect(mocks.removed).not.toHaveBeenCalled();
   });

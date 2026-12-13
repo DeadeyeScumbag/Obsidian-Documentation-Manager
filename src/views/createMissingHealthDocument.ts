@@ -17,21 +17,21 @@ import { matchesDocSnapshot } from "./documentSnapshot";
 /**
  * Creates a missing paired document without modifying its source file.
  * @param sourcePath The path to the source file for which documentation is being created.
- * @param markdownPath The path to the Markdown documentation file to be created.
+ * @param mdPath The path to the Markdown documentation file to be created.
  * @param verifyReport A callback function to verify the current health report before proceeding.
  * @returns A promise that resolves to `true` if the documentation was created, otherwise `false`.
  * @environment Needs review. Observed imports: `../fileSync/scheduling`, `./documentActions`, `node:path`, `../config`, `../fileSync/paths`, `node:fs/promises`, `../fileSync/errorHandling`, `vscode`, `../fileSync/tsParsing`, `../fileSync/markdown`.
  */
 export async function createMissingHealthDoc(
   sourcePath: string,
-  markdownPath: string,
+  mdPath: string,
   verifyReport: () => void,
 ): Promise<boolean> {
   let created = false;
   await queueFilesystemCheckpoint(async () => {
     const verifyPair = async () => {
       const pair = await getActiveDocPair();
-      if (!matchesDocPair(pair, sourcePath, markdownPath))
+      if (!matchesDocPair(pair, sourcePath, mdPath))
         throw new Error(
           "The active document changed. Refresh the health report.",
         );
@@ -39,7 +39,7 @@ export async function createMissingHealthDoc(
         docRoot,
         repExt(getDocRelativePath(sourcePath), ".md"),
       );
-      if (expectedPath !== path.resolve(markdownPath))
+      if (expectedPath !== path.resolve(mdPath))
         throw new Error(
           "The documentation path changed. Refresh the health report.",
         );
@@ -47,7 +47,7 @@ export async function createMissingHealthDoc(
     verifyReport();
     await verifyPair();
     try {
-      const existing = await fs.lstat(markdownPath);
+      const existing = await fs.lstat(mdPath);
       if (!existing.isFile() || existing.isSymbolicLink())
         throw new Error("The documentation path is not a regular file.");
       await verifyPair();
@@ -66,11 +66,11 @@ export async function createMissingHealthDoc(
     const snapshot = { document: doc, version, content };
     const verifySource = async () => {
       await verifyPair();
-      const openMarkdown = vscode.workspace.textDocuments.find(
+      const openMD = vscode.workspace.textDocuments.find(
         (item) =>
-          item.uri.scheme === "file" && item.uri.fsPath === markdownPath,
+          item.uri.scheme === "file" && item.uri.fsPath === mdPath,
       );
-      if (openMarkdown?.isDirty)
+      if (openMD?.isDirty)
         throw new Error(
           "Save or close the changed Markdown document before generating documentation.",
         );
@@ -91,7 +91,7 @@ export async function createMissingHealthDoc(
         vscode.workspace.textDocuments.some(
           (item) =>
             item.uri.scheme === "file" &&
-            item.uri.fsPath === markdownPath &&
+            item.uri.fsPath === mdPath &&
             item.isDirty,
         )
       )

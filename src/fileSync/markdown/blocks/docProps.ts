@@ -2,7 +2,7 @@ import YAML from "yaml";
 import {
   COMPONENT_KINDS,
   CUSTOM_DOC_PROPS,
-  DOC_PROPERTY_DEFINITIONS,
+  DOC_PROP_DEFINITIONS,
   DEFAULT_DOC_PROPS,
   FRONT_MATTER_REGEX,
   INCLUDE_AUTHOR,
@@ -14,11 +14,11 @@ import {
   templateRoot,
 } from "../../../config";
 import {
-  getDocPropertyOptions,
-  isDocPropertyValue,
+  getDocPropOptions,
+  isDocPropValue,
   resolveDefaultComponentType,
 } from "../../../config/docProperties";
-import type { DocPropertyValue } from "../../../config/docProperties";
+import type { DocPropValue } from "../../../config/docProperties";
 import { DocProps } from "../../../types";
 import { getAbsPath, isInsideRoot, joinPath } from "../../paths";
 import { getWhereUsed } from "../../fileParsing";
@@ -39,18 +39,18 @@ import {
 function getRootDefaults(targetPath: string): Record<string, DocProps[string]> {
   const absolutePath = getAbsPath(projectRoot, targetPath);
   const matchingRoot = srcRoots
-    .map((root, index) => ({ root, name: sourceRootNames[index] }))
+    .map((root, i) => ({ root, name: sourceRootNames[i] }))
     .filter(({ root }) => isInsideRoot(root, absolutePath))
     .sort((a, b) => b.root.length - a.root.length)[0];
   if (!matchingRoot) return {};
   return Object.fromEntries(
-    Object.entries(DOC_PROPERTY_DEFINITIONS)
+    Object.entries(DOC_PROP_DEFINITIONS)
       .map(
         ([name, field]) =>
           [name, field.rootDefaults?.[matchingRoot.name]] as const,
       )
       .filter(
-        (entry): entry is readonly [string, DocPropertyValue] =>
+        (entry): entry is readonly [string, DocPropValue] =>
           entry[1] !== undefined && entry[1] !== null,
       ),
   );
@@ -106,9 +106,9 @@ export async function buildSourceYamlProps(
       ? mdSrcLink(joinPath(projectRoot, targetPath))
       : fileName,
   };
-  const fileNameField = DOC_PROPERTY_DEFINITIONS.fileName;
+  const fileNameField = DOC_PROP_DEFINITIONS.fileName;
   if (
-    !isDocPropertyValue(
+    !isDocPropValue(
       fileNameField.type,
       props.fileName,
       fileNameField.validValues,
@@ -166,9 +166,9 @@ export async function buildInitialDocProps(
     ...(sourceProps.Author ? { Author: sourceProps.Author } : {}),
   };
   if (!rootDefaults.componentType && !DEFAULT_DOC_PROPS.componentType) {
-    const options = getDocPropertyOptions(
+    const options = getDocPropOptions(
       "componentType",
-      DOC_PROPERTY_DEFINITIONS,
+      DOC_PROP_DEFINITIONS,
       COMPONENT_KINDS,
     ).filter((option): option is string => typeof option === "string");
     props.componentType =
@@ -179,14 +179,14 @@ export async function buildInitialDocProps(
     props.whereUsed = sourceProps.whereUsed;
   }
 
-  for (const [name, field] of Object.entries(DOC_PROPERTY_DEFINITIONS)) {
-    const options = getDocPropertyOptions(
+  for (const [name, field] of Object.entries(DOC_PROP_DEFINITIONS)) {
+    const options = getDocPropOptions(
       name,
-      DOC_PROPERTY_DEFINITIONS,
+      DOC_PROP_DEFINITIONS,
       COMPONENT_KINDS,
     );
     if (
-      !isDocPropertyValue(field.type, props[name], options) ||
+      !isDocPropValue(field.type, props[name], options) ||
       (name === "componentType" && !options.includes(props[name] as string))
     ) {
       throw new Error(
@@ -219,17 +219,17 @@ export function mdYAMLHeader(
 
 /**
  * Extracts property values from Markdown frontmatter or a parsed YAML document.
- * @param markdown The Markdown content or parsed YAML document.
+ * @param md The Markdown content or parsed YAML document.
  * @returns The parsed property object, or an empty object.
  * @environment Needs review. Observed imports: `yaml`, `../../../config`.
  */
 export function extractDocProps(
-  markdown: string | ParsedYamlHeader,
+  md: string | ParsedYamlHeader,
 ): Record<string, unknown> {
   const doc =
-    typeof markdown === "string"
-      ? YAML.parseDocument(FRONT_MATTER_REGEX.exec(markdown)?.[1] ?? "")
-      : markdown;
+    typeof md === "string"
+      ? YAML.parseDocument(FRONT_MATTER_REGEX.exec(md)?.[1] ?? "")
+      : md;
   const parsed: unknown = doc.toJS();
   return parsed && typeof parsed === "object"
     ? (parsed as Record<string, unknown>)

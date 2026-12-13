@@ -47,7 +47,7 @@ export function DirectorySettingEditor({
   value: unknown;
   items: string[];
   disabled: boolean;
-  onBrowse(key: string, index?: number, expectedRoot?: string): void;
+  onBrowse(key: string, i?: number, expectedRoot?: string): void;
   onCommit(value: unknown): void;
 }) {
   if (setting.type === "string") {
@@ -72,8 +72,8 @@ export function DirectorySettingEditor({
 
   return (
     <div className="setting-list">
-      {items.map((item, index) => (
-        <div className="setting-list-item" key={`${index}-${item}`}>
+      {items.map((item, i) => (
+        <div className="setting-list-item" key={`${i}-${item}`}>
           <span className="directory-value" title={item}>
             {item}
           </span>
@@ -84,7 +84,7 @@ export function DirectorySettingEditor({
               disabled={disabled}
               aria-label="Change directory"
               title="Change directory"
-              onClick={() => onBrowse(setting.key, index, item)}
+              onClick={() => onBrowse(setting.key, i, item)}
             >
               <FolderIcon />
             </button>
@@ -95,7 +95,7 @@ export function DirectorySettingEditor({
               aria-label={`Remove ${setting.label} item`}
               title="Remove directory"
               onClick={() =>
-                onCommit(items.filter((_, itemIndex) => itemIndex !== index))
+                onCommit(items.filter((_, itemIndex) => itemIndex !== i))
               }
             >
               <span className="setting-action-symbol" aria-hidden="true">

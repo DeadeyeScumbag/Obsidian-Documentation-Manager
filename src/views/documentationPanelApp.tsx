@@ -18,7 +18,7 @@ import type { PanelTab } from "./components/layout/PanelTabs";
 import { loadingFooter } from "./dashboardLoading";
 import { applyPendingTask } from "./taskChanges";
 import type { PendingTask } from "./taskChanges";
-import type { DocPropertyValue } from "../config/docProperties";
+import type { DocPropValue } from "../config/docProperties";
 import "./documentationPanel.css";
 
 interface VsCodeApi {
@@ -69,8 +69,8 @@ function DocPanelApp() {
   const [state, setState] = useState<PanelState>();
   const [initializationError, setInitializationError] = useState("");
   const [activeTab, setActiveTab] = useState<PanelTab>("dashboard");
-  const [draftProperties, setDraftProperties] = useState<
-    Record<string, DocPropertyValue>
+  const [draftProps, setDraftProps] = useState<
+    Record<string, DocPropValue>
   >({});
   const [saveStatus, setSaveStatus] = useState("");
   const [saveError, setSaveError] = useState(false);
@@ -78,9 +78,9 @@ function DocPanelApp() {
   const [actionError, setActionError] = useState(false);
   const [healthActionStatus, setHealthActionStatus] = useState("");
   const [healthActionError, setHealthActionError] = useState(false);
-  const [addPropertyStatus, setAddPropertyStatus] = useState("");
-  const [addingProperty, setAddingProperty] = useState(false);
-  const [removingProperty, setRemovingProperty] = useState(false);
+  const [addPropStatus, setAddPropStatus] = useState("");
+  const [addingProp, setAddingProp] = useState(false);
+  const [removingProp, setRemovingProp] = useState(false);
   const [syncBusy, setSyncBusy] = useState(false);
   const [restoreBusy, setRestoreBusy] = useState(false);
   const [syncAllBusy, setSyncAllBusy] = useState(false);
@@ -102,35 +102,35 @@ function DocPanelApp() {
   );
   const [analyzingScheduler, setAnalyzingScheduler] = useState(false);
   const [schedulerAnalysisError, setSchedulerAnalysisError] = useState("");
-  const [propertiesDirty, setPropertiesDirty] = useState(false);
-  const propertiesForm = useRef<HTMLFormElement>(null);
-  const propertiesFile = useRef<string | undefined>(undefined);
+  const [propsDirty, setPropsDirty] = useState(false);
+  const propsForm = useRef<HTMLFormElement>(null);
+  const propsFile = useRef<string | undefined>(undefined);
   const previewReadOnly = useRef(false);
-  const propertiesSignature = useRef("");
+  const propsSignature = useRef("");
   const revision = useRef(0);
   const submittedRevision = useRef(0);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
-  const propertyTextFocused = useRef(false);
+  const propTextFocused = useRef(false);
   const pendingSettingsRef = useRef(new Set<string>());
   const taskPendingRef = useRef<PendingTask[]>([]);
-  const draftPropertiesRef = useRef(draftProperties);
+  const draftPropsRef = useRef(draftProps);
   const stateRef = useRef(state);
-  const repairedProperties = useRef(new Set<string>());
-  const pendingPropertySaves = useRef(new Set<number>());
+  const repairedProps = useRef(new Set<string>());
+  const pendingPropSaves = useRef(new Set<number>());
   const syncFile = useRef<string | undefined>(undefined);
   const restoreFile = useRef<string | undefined>(undefined);
-  const pendingAddProperty = useRef<{ filePath: string; requestId: number } | undefined>(undefined);
-  const addPropertyRequestId = useRef(0);
-  const pendingRemoveProperty = useRef<{ filePath: string; requestId: number; name: string } | undefined>(undefined);
-  const removePropertyRequestId = useRef(0);
+  const pendingAddProp = useRef<{ filePath: string; requestId: number } | undefined>(undefined);
+  const addPropRequestId = useRef(0);
+  const pendingRemoveProp = useRef<{ filePath: string; requestId: number; name: string } | undefined>(undefined);
+  const removePropRequestId = useRef(0);
   const syncAfterSave = useRef<{ filePath: string; revision: number } | undefined>(undefined);
   const syncAllAfterSave = useRef<{ filePath: string; revision: number } | undefined>(undefined);
   const syncAllQueued = useRef(false);
   const healthRequestId = useRef(0);
   const pendingHealthRequest = useRef<number | undefined>(undefined);
-  draftPropertiesRef.current = draftProperties;
+  draftPropsRef.current = draftProps;
   stateRef.current = state;
 
   useEffect(() => {
@@ -235,22 +235,22 @@ function DocPanelApp() {
         return;
       }
       if (message.type === "addPropertyResult") {
-        const pending = pendingAddProperty.current;
+        const pending = pendingAddProp.current;
         if (!pending || message.filePath !== pending.filePath || message.requestId !== pending.requestId) return;
-        pendingAddProperty.current = undefined;
-        setAddingProperty(false);
-        setAddPropertyStatus(message.success ? "" : String(message.error));
+        pendingAddProp.current = undefined;
+        setAddingProp(false);
+        setAddPropStatus(message.success ? "" : String(message.error));
         return;
       }
       if (message.type === "removePropertyResult") {
-        const pending = pendingRemoveProperty.current;
+        const pending = pendingRemoveProp.current;
         if (!pending || message.filePath !== pending.filePath || message.requestId !== pending.requestId) return;
-        pendingRemoveProperty.current = undefined;
-        setRemovingProperty(false);
+        pendingRemoveProp.current = undefined;
+        setRemovingProp(false);
         if (message.success) {
           setState((current) => current && current.propertiesFile === pending.filePath ? {
             ...current,
-            properties: current.properties?.filter((property) => property.key !== pending.name),
+            properties: current.properties?.filter((prop) => prop.key !== pending.name),
           } : current);
         }
         setActionStatus(message.success ? "" : String(message.error));
@@ -269,7 +269,7 @@ function DocPanelApp() {
         if (message.filePath !== restoreFile.current) return;
         restoreFile.current = undefined;
         setRestoreBusy(false);
-        if (message.filePath === propertiesFile.current) {
+        if (message.filePath === propsFile.current) {
           setActionStatus(message.success ? (message.cancelled ? "Restore cancelled." : "Document restored.") : String(message.error));
           setActionError(!message.success);
         }
@@ -288,7 +288,7 @@ function DocPanelApp() {
       }
       if (message.type === "componentSuggestionResult") {
         setSuggestionBusy(false);
-        if (message.filePath === propertiesFile.current) {
+        if (message.filePath === propsFile.current) {
           setActionStatus(message.cancelled ? "Component type change cancelled." : message.success ? "" : String(message.error));
           setActionError(!message.success);
         }
@@ -309,12 +309,12 @@ function DocPanelApp() {
       }
       const pendingSync = syncAfterSave.current;
       if (message.type === "saveResult" && typeof message.revision === "number") {
-        pendingPropertySaves.current.delete(message.revision);
+        pendingPropSaves.current.delete(message.revision);
       }
       const pendingAll = syncAllAfterSave.current;
       if (message.type === "saveResult" && pendingAll && pendingAll.revision === message.revision) {
         syncAllAfterSave.current = undefined;
-        if (message.success && !message.cancelled && revision.current === pendingAll.revision && propertiesFile.current === pendingAll.filePath) {
+        if (message.success && !message.cancelled && revision.current === pendingAll.revision && propsFile.current === pendingAll.filePath) {
           vscode.postMessage({ type: "syncAll" });
         } else {
           setSyncAllBusy(false);
@@ -325,7 +325,7 @@ function DocPanelApp() {
       if (message.type === "saveResult" && pendingSync && pendingSync.revision === message.revision) {
         const pending = pendingSync;
         syncAfterSave.current = undefined;
-        if (message.success && !message.cancelled && revision.current === pending.revision && propertiesFile.current === pending.filePath) {
+        if (message.success && !message.cancelled && revision.current === pending.revision && propsFile.current === pending.filePath) {
           vscode.postMessage({ type: "syncDocument", filePath: pending.filePath });
         } else {
           syncFile.current = undefined;
@@ -340,19 +340,19 @@ function DocPanelApp() {
         message.revision === revision.current
       ) {
         if (message.cancelled && typeof message.previousComponentType === "string") {
-          const next: Record<string, DocPropertyValue> = { ...draftPropertiesRef.current, componentType: message.previousComponentType };
-          draftPropertiesRef.current = next;
-          setDraftProperties(next);
-          const dirty = (stateRef.current?.properties ?? []).some((property) =>
-            JSON.stringify(next[property.key] ?? property.value) !== JSON.stringify(property.value));
-          setPropertiesDirty(dirty);
+          const next: Record<string, DocPropValue> = { ...draftPropsRef.current, componentType: message.previousComponentType };
+          draftPropsRef.current = next;
+          setDraftProps(next);
+          const dirty = (stateRef.current?.properties ?? []).some((prop) =>
+            JSON.stringify(next[prop.key] ?? prop.value) !== JSON.stringify(prop.value));
+          setPropsDirty(dirty);
           setSaveStatus(dirty ? "Component type change cancelled. Other changes remain unsaved." : "Component type change cancelled.");
           setSaveError(false);
           return;
         }
         setSaveStatus(message.success ? "Saved." : String(message.error));
         setSaveError(!message.success);
-        if (message.success) setPropertiesDirty(false);
+        if (message.success) setPropsDirty(false);
       }
     };
 
@@ -380,19 +380,19 @@ function DocPanelApp() {
       state.properties,
       state.currentUser,
     ]);
-    const fileChanged = state.propertiesFile !== propertiesFile.current;
+    const fileChanged = state.propertiesFile !== propsFile.current;
     const wasPreviewReadOnly = previewReadOnly.current;
     previewReadOnly.current = !!state.previewReadOnly;
-    propertiesFile.current = state.propertiesFile;
+    propsFile.current = state.propertiesFile;
     if (state.previewReadOnly) {
       if (saveTimer.current) clearTimeout(saveTimer.current);
       saveTimer.current = undefined;
-      propertyTextFocused.current = false;
-    } else if (wasPreviewReadOnly && propertiesDirty && !fileChanged) {
-      saveTimer.current = setTimeout(saveProperties, 400);
+      propTextFocused.current = false;
+    } else if (wasPreviewReadOnly && propsDirty && !fileChanged) {
+      saveTimer.current = setTimeout(saveProps, 400);
     }
     if (fileChanged) {
-      propertyTextFocused.current = false;
+      propTextFocused.current = false;
       if (saveTimer.current) clearTimeout(saveTimer.current);
       syncAfterSave.current = undefined;
       if (syncAllAfterSave.current) {
@@ -407,29 +407,29 @@ function DocPanelApp() {
       setActionError(false);
       setHealthActionStatus("");
       setHealthActionError(false);
-      pendingAddProperty.current = undefined;
-      setAddingProperty(false);
-      setAddPropertyStatus("");
-      pendingRemoveProperty.current = undefined;
-      setRemovingProperty(false);
+      pendingAddProp.current = undefined;
+      setAddingProp(false);
+      setAddPropStatus("");
+      pendingRemoveProp.current = undefined;
+      setRemovingProp(false);
     }
     if (
-      signature !== propertiesSignature.current &&
-      (!propertiesDirty || fileChanged)
+      signature !== propsSignature.current &&
+      (!propsDirty || fileChanged)
     ) {
-      repairedProperties.current.clear();
-      setDraftProperties(
+      repairedProps.current.clear();
+      setDraftProps(
         Object.fromEntries(
-          (state.properties || []).map((property) => [
-            property.key,
-            property.value,
+          (state.properties || []).map((prop) => [
+            prop.key,
+            prop.value,
           ]),
         ),
       );
-      propertiesSignature.current = signature;
-      setPropertiesDirty(false);
+      propsSignature.current = signature;
+      setPropsDirty(false);
     }
-  }, [state, propertiesDirty]);
+  }, [state, propsDirty]);
 
   useEffect(
     () => () => {
@@ -438,9 +438,9 @@ function DocPanelApp() {
     [],
   );
 
-  const saveProperties = (showValidation = false) => {
-    const form = propertiesForm.current;
-    const filePath = propertiesFile.current;
+  const saveProps = (showValidation = false) => {
+    const form = propsForm.current;
+    const filePath = propsFile.current;
     if (
       !form ||
       !filePath ||
@@ -449,12 +449,12 @@ function DocPanelApp() {
     ) return false;
 
     const values: Record<string, unknown> = {};
-    for (const property of state?.properties || []) {
-      if (property.key === "Author" || property.readOnly) continue;
-      if (property.invalidValue && !repairedProperties.current.has(property.key)) continue;
-      const value = draftPropertiesRef.current[property.key] ?? property.value;
-      values[property.key] =
-        property.key === "reviewedBy"
+    for (const prop of state?.properties || []) {
+      if (prop.key === "Author" || prop.readOnly) continue;
+      if (prop.invalidValue && !repairedProps.current.has(prop.key)) continue;
+      const value = draftPropsRef.current[prop.key] ?? prop.value;
+      values[prop.key] =
+        prop.key === "reviewedBy"
           ? value
             ? state?.currentUser || ""
             : ""
@@ -462,7 +462,7 @@ function DocPanelApp() {
     }
 
     submittedRevision.current = revision.current;
-    pendingPropertySaves.current.add(revision.current);
+    pendingPropSaves.current.add(revision.current);
     setSaveStatus("Saving…");
     setSaveError(false);
     vscode.postMessage({
@@ -474,32 +474,32 @@ function DocPanelApp() {
     return true;
   };
 
-  const updateProperty = (
+  const updateProp = (
     key: string,
-    value: DocPropertyValue,
+    value: DocPropValue,
   ) => {
-    if (state?.properties?.some((property) => property.key === key && property.invalidValue)) {
-      repairedProperties.current.add(key);
+    if (state?.properties?.some((prop) => prop.key === key && prop.invalidValue)) {
+      repairedProps.current.add(key);
     }
-    const next = { ...draftPropertiesRef.current, [key]: value };
-    draftPropertiesRef.current = next;
-    setDraftProperties(next);
+    const next = { ...draftPropsRef.current, [key]: value };
+    draftPropsRef.current = next;
+    setDraftProps(next);
     revision.current += 1;
-    setPropertiesDirty(true);
+    setPropsDirty(true);
     setSaveStatus("Unsaved changes");
     setSaveError(false);
     if (saveTimer.current) clearTimeout(saveTimer.current);
-    if (!propertyTextFocused.current) saveTimer.current = setTimeout(saveProperties, 400);
+    if (!propTextFocused.current) saveTimer.current = setTimeout(saveProps, 400);
   };
 
   const prepareSync = (
     filePath: string | undefined,
     pending: RefObject<{ filePath: string; revision: number } | undefined>,
   ) => {
-    if (!propertiesDirty) return true;
+    if (!propsDirty) return true;
     if (!filePath) return false;
     if (saveTimer.current) clearTimeout(saveTimer.current);
-    if (!pendingPropertySaves.current.has(revision.current) && !saveProperties(true)) return false;
+    if (!pendingPropSaves.current.has(revision.current) && !saveProps(true)) return false;
     pending.current = { filePath, revision: revision.current };
     return true;
   };
@@ -517,7 +517,7 @@ function DocPanelApp() {
 
   const browseDirectory = (
     key: string,
-    index?: number,
+    i?: number,
     expectedRoot?: string,
   ) => {
     setPendingBrowses((current) => new Set(current).add(key));
@@ -528,7 +528,7 @@ function DocPanelApp() {
     vscode.postMessage({
       type: "browseSettingDirectory",
       key,
-      ...(index === undefined ? {} : { index, expectedRoot }),
+      ...(i === undefined ? {} : { index: i, expectedRoot }),
     });
   };
 
@@ -557,19 +557,19 @@ function DocPanelApp() {
             state={displayState}
             hidden={activeTab !== "dashboard"}
             draftProperties={
-              displayState.propertiesFile === propertiesFile.current ? draftProperties : {}
+              displayState.propertiesFile === propsFile.current ? draftProps : {}
             }
-            propertiesForm={propertiesForm}
+            propertiesForm={propsForm}
             actionStatus={activeTab === "dashboard" ? actionStatus : ""}
             actionError={actionError}
-            addPropertyStatus={addPropertyStatus}
-            addingProperty={addingProperty}
-            removingProperty={removingProperty}
-            removePropertyDisabled={addingProperty || propertiesDirty || pendingPropertySaves.current.size > 0}
+            addPropStatus={addPropStatus}
+            addingProp={addingProp}
+            removingProp={removingProp}
+            removePropDisabled={addingProp || propsDirty || pendingPropSaves.current.size > 0}
             restoreBusy={restoreBusy}
-            suggestionBusy={suggestionBusy || propertiesDirty || pendingPropertySaves.current.size > 0}
+            suggestionBusy={suggestionBusy || propsDirty || pendingPropSaves.current.size > 0}
             onComponentSuggestion={(accept) => {
-              if (!displayState.propertiesFile || !displayState.componentSuggestion || suggestionBusy || propertiesDirty) return;
+              if (!displayState.propertiesFile || !displayState.componentSuggestion || suggestionBusy || propsDirty) return;
               setSuggestionBusy(true);
               vscode.postMessage({
                 type: "componentSuggestion",
@@ -578,35 +578,35 @@ function DocPanelApp() {
                 accept,
               });
             }}
-            onPropertyChange={updateProperty}
-            onAddProperty={(name, field) => {
+            onPropChange={updateProp}
+            onAddProp={(name, field) => {
               const filePath = displayState.propertiesFile;
-              if (!filePath || pendingAddProperty.current) return;
-              const requestId = ++addPropertyRequestId.current;
-              pendingAddProperty.current = { filePath, requestId };
-              setAddingProperty(true);
-              setAddPropertyStatus("");
+              if (!filePath || pendingAddProp.current) return;
+              const requestId = ++addPropRequestId.current;
+              pendingAddProp.current = { filePath, requestId };
+              setAddingProp(true);
+              setAddPropStatus("");
               vscode.postMessage({ type: "addProperty", filePath, requestId, name, field });
             }}
-            onRemoveProperty={(name) => {
+            onRemoveProp={(name) => {
               const filePath = displayState.propertiesFile;
-              if (!filePath || pendingRemoveProperty.current || addingProperty || propertiesDirty || pendingPropertySaves.current.size) return;
-              const requestId = ++removePropertyRequestId.current;
-              pendingRemoveProperty.current = { filePath, requestId, name };
-              setRemovingProperty(true);
+              if (!filePath || pendingRemoveProp.current || addingProp || propsDirty || pendingPropSaves.current.size) return;
+              const requestId = ++removePropRequestId.current;
+              pendingRemoveProp.current = { filePath, requestId, name };
+              setRemovingProp(true);
               setActionStatus("");
               setActionError(false);
               vscode.postMessage({ type: "removeProperty", filePath, requestId, name });
             }}
-            onPropertyTextFocus={() => {
-              propertyTextFocused.current = true;
+            onPropTextFocus={() => {
+              propTextFocused.current = true;
               if (saveTimer.current) clearTimeout(saveTimer.current);
             }}
-            onPropertyTextBlur={(nextTextInput) => {
-              propertyTextFocused.current = nextTextInput;
+            onPropTextBlur={(nextTextInput) => {
+              propTextFocused.current = nextTextInput;
               if (!nextTextInput && revision.current !== submittedRevision.current) {
                 if (saveTimer.current) clearTimeout(saveTimer.current);
-                saveTimer.current = setTimeout(saveProperties, 400);
+                saveTimer.current = setTimeout(saveProps, 400);
               }
             }}
             onRefreshBugs={() => {
@@ -614,13 +614,13 @@ function DocPanelApp() {
               setState((current) => current && { ...current, bugsLoading: true });
               vscode.postMessage({ type: "refreshBugs" });
             }}
-            onOpenBug={(index, location, target) => {
-              vscode.postMessage({ type: "openBug", index, location, target, revision: displayState.bugsRevision });
+            onOpenBug={(i, location, target) => {
+              vscode.postMessage({ type: "openBug", index: i, location, target, revision: displayState.bugsRevision });
             }}
             onSubmit={(event) => {
               event.preventDefault();
               if (saveTimer.current) clearTimeout(saveTimer.current);
-              saveProperties(true);
+              saveProps(true);
             }}
           />
           <DocHealthPanel
@@ -633,7 +633,7 @@ function DocPanelApp() {
             documentActionError={actionError}
             syncBusy={syncBusy}
             restoreBusy={restoreBusy}
-            restoreDisabled={propertiesDirty || pendingPropertySaves.current.size > 0 || taskPending.length > 0 || addingProperty || removingProperty || suggestionBusy || syncAllBusy}
+            restoreDisabled={propsDirty || pendingPropSaves.current.size > 0 || taskPending.length > 0 || addingProp || removingProp || suggestionBusy || syncAllBusy}
             syncAllBusy={syncAllBusy}
             syncAllStatus={syncAllStatus}
             syncAllError={syncAllError}
@@ -659,7 +659,7 @@ function DocPanelApp() {
             onSyncDocument={() => {
               const filePath = displayState.propertiesFile;
               if (!filePath || syncFile.current || !prepareSync(filePath, syncAfterSave)) return;
-              if (!propertiesDirty) {
+              if (!propsDirty) {
                 vscode.postMessage({ type: "syncDocument", filePath });
               }
               syncFile.current = filePath;
@@ -670,8 +670,8 @@ function DocPanelApp() {
             onRestoreDocument={() => {
               const filePath = displayState.propertiesFile;
               if (!filePath || restoreFile.current || !displayState.hasDocumentBackup ||
-                propertiesDirty || pendingPropertySaves.current.size || taskPendingRef.current.length ||
-                addingProperty || removingProperty || suggestionBusy || syncBusy || syncAllBusy) return;
+                propsDirty || pendingPropSaves.current.size || taskPendingRef.current.length ||
+                addingProp || removingProp || suggestionBusy || syncBusy || syncAllBusy) return;
               restoreFile.current = filePath;
               setRestoreBusy(true);
               setActionError(false);
@@ -685,23 +685,23 @@ function DocPanelApp() {
             }}
             onSyncAll={() => {
               if (syncAllBusy || !prepareSync(displayState.propertiesFile, syncAllAfterSave)) return;
-              if (!propertiesDirty) {
+              if (!propsDirty) {
                 vscode.postMessage({ type: "syncAll" });
               }
               setSyncAllBusy(true);
               setSyncAllError(false);
               setSyncAllStatus("Queuing documentation sync…");
             }}
-            onOpenFinding={(index) => {
+            onOpenFinding={(i) => {
               if (pendingHealthRequest.current) return;
               const requestId = ++healthRequestId.current;
               pendingHealthRequest.current = requestId;
-              setHealthActionStatus(displayState.documentHealth?.findings[index]?.target.kind === "document" ? "Generating documentation…" : "");
+              setHealthActionStatus(displayState.documentHealth?.findings[i]?.target.kind === "document" ? "Generating documentation…" : "");
               setHealthActionError(false);
-              vscode.postMessage({ type: "openHealthFinding", index, requestId, revision: displayState.documentHealthRevision });
+              vscode.postMessage({ type: "openHealthFinding", index: i, requestId, revision: displayState.documentHealthRevision });
             }}
-            onOpenFile={(index) => {
-              vscode.postMessage({ type: "openProjectHealthFile", index, revision: displayState.projectHealthRevision });
+            onOpenFile={(i) => {
+              vscode.postMessage({ type: "openProjectHealthFile", index: i, revision: displayState.projectHealthRevision });
             }}
           />
           <BugsPanel
@@ -712,8 +712,8 @@ function DocPanelApp() {
               setState((current) => current && { ...current, bugsLoading: true });
               vscode.postMessage({ type: "refreshBugs" });
             }}
-            onOpen={(index, location, target) => {
-              vscode.postMessage({ type: "openBug", index, location, target, revision: displayState.bugsRevision });
+            onOpen={(i, location, target) => {
+              vscode.postMessage({ type: "openBug", index: i, location, target, revision: displayState.bugsRevision });
             }}
           />
           <SettingsPanel

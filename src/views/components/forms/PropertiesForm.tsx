@@ -1,24 +1,24 @@
 import { Fragment } from "react";
 import type { FormEvent, RefObject } from "react";
-import type { PanelProperty } from "../../documentationPanel";
-import { PropertyEditor } from "../fields/PropertyEditor";
+import type { PanelProp } from "../../documentationPanel";
+import { PropEditor } from "../fields/PropertyEditor";
 import { StatusMessage } from "../display/StatusMessage";
-import type { DocPropertyValue } from "../../../config/docProperties";
+import type { DocPropValue } from "../../../config/docProperties";
 import { isTextInput } from "../fields/inputEvents";
 
 interface PropertiesFormProps {
-  properties: PanelProperty[];
+  properties: PanelProp[];
   documentKey?: string;
   currentUser?: string;
-  values: Record<string, DocPropertyValue>;
+  values: Record<string, DocPropValue>;
   formRef: RefObject<HTMLFormElement | null>;
   componentSuggestion?: string;
   suggestionBusy?: boolean;
   removeBusy?: boolean;
   removeDisabled?: boolean;
-  onRemoveProperty?(key: string): void;
+  onRemoveProp?(key: string): void;
   onComponentSuggestion?(accept: boolean): void;
-  onChange(key: string, value: DocPropertyValue): void;
+  onChange(key: string, value: DocPropValue): void;
   onTextFocus(): void;
   onTextBlur(nextTextInput: boolean): void;
   onSubmit(event: FormEvent<HTMLFormElement>): void;
@@ -36,7 +36,7 @@ interface PropertiesFormProps {
  * @param param1.suggestionBusy Whether a suggestion action is in progress.
  * @param param1.removeBusy Whether a property removal is in progress.
  * @param param1.removeDisabled Whether property removal is disabled.
- * @param param1.onRemoveProperty Removes a document-only property.
+ * @param param1.onRemoveProp Removes a document-only property.
  * @param param1.onComponentSuggestion Accepts or dismisses the component suggestion.
  * @param param1.onChange Receives property value changes.
  * @param param1.onTextFocus Reports focus entering a text input.
@@ -55,7 +55,7 @@ export function PropertiesForm({
   suggestionBusy,
   removeBusy,
   removeDisabled,
-  onRemoveProperty,
+  onRemoveProp,
   onComponentSuggestion,
   onChange,
   onTextFocus,
@@ -63,33 +63,33 @@ export function PropertiesForm({
   onSubmit,
 }: PropertiesFormProps) {
   const lastReviewed = properties.some(
-    (property) => property.key === "componentType",
+    (prop) => prop.key === "componentType",
   )
-    ? properties.find((property) => property.key === "lastReviewed")
+    ? properties.find((prop) => prop.key === "lastReviewed")
     : undefined;
-  const renderProperty = (property: PanelProperty) => {
-    const value = values[property.key] ?? property.value;
+  const renderProp = (prop: PanelProp) => {
+    const value = values[prop.key] ?? prop.value;
     const editor = (
-      <PropertyEditor
-        property={property}
+      <PropEditor
+        prop={prop}
         documentKey={documentKey}
         currentUser={currentUser}
         value={value}
-        onChange={(next) => onChange(property.key, next)}
+        onChange={(next) => onChange(prop.key, next)}
       />
     );
     return (
-      <Fragment key={property.key}>
-        {property.documentOnly && onRemoveProperty ? (
+      <Fragment key={prop.key}>
+        {prop.documentOnly && onRemoveProp ? (
           <div className="document-property-row">
             {editor}
             <button
               type="button"
               className="setting-action-button setting-remove-button"
-              aria-label={`Remove ${property.key}`}
-              title={`Remove ${property.key}`}
+              aria-label={`Remove ${prop.key}`}
+              title={`Remove ${prop.key}`}
               disabled={removeDisabled || removeBusy}
-              onClick={() => onRemoveProperty(property.key)}
+              onClick={() => onRemoveProp(prop.key)}
             >
               <span className="setting-action-symbol" aria-hidden="true">
                 ×
@@ -99,16 +99,16 @@ export function PropertiesForm({
         ) : (
           editor
         )}
-        {property.invalidValue && (
+        {prop.invalidValue && (
           <>
             <StatusMessage
               error
-              message={`Existing value for "${property.key}" is invalid. Edit the field to replace it.`}
+              message={`Existing value for "${prop.key}" is invalid. Edit the field to replace it.`}
             />
             <button
               type="button"
-              aria-label={`Use displayed value for ${property.key}`}
-              onClick={() => onChange(property.key, value)}
+              aria-label={`Use displayed value for ${prop.key}`}
+              onClick={() => onChange(prop.key, value)}
             >
               Use displayed value
             </button>
@@ -136,11 +136,11 @@ export function PropertiesForm({
       }}
     >
       <div className="property-grid">
-        {properties.map((property) => {
-          if (lastReviewed && property.key === "lastReviewed") return null;
-          if (property.key === "componentType") {
+        {properties.map((prop) => {
+          if (lastReviewed && prop.key === "lastReviewed") return null;
+          if (prop.key === "componentType") {
             return (
-              <Fragment key={property.key}>
+              <Fragment key={prop.key}>
                 {componentSuggestion && (
                   <div className="component-suggestion">
                     <span>
@@ -183,16 +183,16 @@ export function PropertiesForm({
                 )}
                 {lastReviewed ? (
                   <div className="property-row">
-                    {renderProperty(property)}
-                    {renderProperty(lastReviewed)}
+                    {renderProp(prop)}
+                    {renderProp(lastReviewed)}
                   </div>
                 ) : (
-                  renderProperty(property)
+                  renderProp(prop)
                 )}
               </Fragment>
             );
           }
-          return renderProperty(property);
+          return renderProp(prop);
         })}
       </div>
     </form>

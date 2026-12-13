@@ -1,25 +1,25 @@
-import type { PanelProperty } from "../../documentationPanel";
-import type { DocPropertyValue } from "../../../config/docProperties";
+import type { PanelProp } from "../../documentationPanel";
+import type { DocPropValue } from "../../../config/docProperties";
 import { AuthorChips } from "../display/AuthorChips";
 import { CheckboxField } from "./CheckboxField";
 import { ChoiceChips } from "./ChoiceChips";
 import { FormField } from "./FormField";
-import { PropertyOptionsField } from "./PropertyOptionsField";
+import { PropOptionsField } from "./PropertyOptionsField";
 import { ReviewDateField } from "./ReviewDateField";
 import { ListDefaultEditor } from "../forms/ListDefaultEditor";
 
-interface PropertyEditorProps {
-  property: PanelProperty;
+interface PropEditorProps {
+  prop: PanelProp;
   currentUser?: string;
-  value: DocPropertyValue;
+  value: DocPropValue;
   documentKey?: string;
-  onChange(value: DocPropertyValue): void;
+  onChange(value: DocPropValue): void;
 }
 
 /**
  * Chooses an editor for a document property and its configured type.
  * @param param1 The property editor properties.
- * @param param1.property The property metadata and options.
+ * @param param1.prop The property metadata and options.
  * @param param1.currentUser The current user used for document approval.
  * @param param1.value The current property value.
  * @param param1.documentKey The document identity used to reset list editors.
@@ -27,16 +27,16 @@ interface PropertyEditorProps {
  * @returns The appropriate property editor.
  * @environment Needs review. Observed imports: `./FormField`, `../display/AuthorChips`, `./CheckboxField`, `../forms/ListDefaultEditor`, `./ChoiceChips`, `./PropertyOptionsField`, `./ReviewDateField`.
  */
-export function PropertyEditor({
-  property,
+export function PropEditor({
+  prop,
   currentUser,
   value,
   documentKey,
   onChange,
-}: PropertyEditorProps) {
-  if (property.readOnly) {
+}: PropEditorProps) {
+  if (prop.readOnly) {
     return (
-      <FormField label={property.key}>
+      <FormField label={prop.key}>
         <textarea readOnly value={String(value)} />
         <span className="muted">
           This value cannot be edited in the dashboard.
@@ -45,9 +45,9 @@ export function PropertyEditor({
     );
   }
   const isNumber =
-    property.type === "number" ||
-    (!property.type && typeof property.value === "number");
-  if (property.key === "Author") {
+    prop.type === "number" ||
+    (!prop.type && typeof prop.value === "number");
+  if (prop.key === "Author") {
     const authors =
       typeof value === "string"
         ? value
@@ -57,7 +57,7 @@ export function PropertyEditor({
     return <AuthorChips authors={authors} />;
   }
 
-  if (property.key === "reviewedBy") {
+  if (prop.key === "reviewedBy") {
     return (
       <CheckboxField
         label="Approve document"
@@ -68,26 +68,26 @@ export function PropertyEditor({
   }
 
   if (
-    property.type === "list" ||
-    property.type === "tags" ||
-    (!property.type && Array.isArray(value))
+    prop.type === "list" ||
+    prop.type === "tags" ||
+    (!prop.type && Array.isArray(value))
   ) {
     if (!Array.isArray(value)) {
       return (
-        <span className="error">Invalid list value for "{property.key}".</span>
+        <span className="error">Invalid list value for "{prop.key}".</span>
       );
     }
     return (
       <ListDefaultEditor
-        key={`${documentKey ?? ""}:${property.type ?? "list"}`}
-        label={property.key}
+        key={`${documentKey ?? ""}:${prop.type ?? "list"}`}
+        label={prop.key}
         values={value}
-        options={property.options.filter(
+        options={prop.options.filter(
           (option): option is string | number =>
             typeof option === "string" || typeof option === "number",
         )}
-        constrained={property.options.length > 0}
-        tags={property.type === "tags"}
+        constrained={prop.options.length > 0}
+        tags={prop.type === "tags"}
         disabled={false}
         onChange={onChange}
       />
@@ -95,16 +95,16 @@ export function PropertyEditor({
   }
 
   if (
-    ["Status", "Platforms"].includes(property.key) &&
-    property.options.length &&
-    property.options.every((option) => typeof option === "string") &&
+    ["Status", "Platforms"].includes(prop.key) &&
+    prop.options.length &&
+    prop.options.every((option) => typeof option === "string") &&
     typeof value === "string"
   ) {
     return (
       <ChoiceChips
-        label={property.key}
-        name={property.key}
-        options={property.options.filter(
+        label={prop.key}
+        name={prop.key}
+        options={prop.options.filter(
           (option): option is string => typeof option === "string",
         )}
         value={value}
@@ -114,56 +114,56 @@ export function PropertyEditor({
   }
 
   if (
-    property.type === "checkbox" ||
-    (!property.type && typeof property.value === "boolean")
+    prop.type === "checkbox" ||
+    (!prop.type && typeof prop.value === "boolean")
   ) {
     return (
       <CheckboxField
-        label={property.key}
+        label={prop.key}
         checked={value === true}
         disabled={
-          property.options.length > 0 &&
-          !property.options.includes(value !== true)
+          prop.options.length > 0 &&
+          !prop.options.includes(value !== true)
         }
         onChange={onChange}
       />
     );
   }
 
-  if (property.options.length) {
+  if (prop.options.length) {
     return (
-      <PropertyOptionsField
-        property={property}
+      <PropOptionsField
+        prop={prop}
         value={value}
         onChange={onChange}
       />
     );
   }
 
-  if (property.key === "lastReviewed" && typeof value === "string") {
+  if (prop.key === "lastReviewed" && typeof value === "string") {
     return <ReviewDateField value={value} onChange={onChange} />;
   }
 
   return (
-    <FormField label={property.key}>
+    <FormField label={prop.key}>
       <input
         type={
           isNumber
             ? "number"
-            : property.type === "date"
+            : prop.type === "date"
               ? "date"
-              : property.type === "datetime"
+              : prop.type === "datetime"
                 ? "datetime-local"
                 : "text"
         }
-        step={isNumber ? "any" : property.type === "datetime" ? 1 : undefined}
+        step={isNumber ? "any" : prop.type === "datetime" ? 1 : undefined}
         required={
           isNumber ||
-          property.type === "date" ||
-          property.type === "datetime" ||
+          prop.type === "date" ||
+          prop.type === "datetime" ||
           undefined
         }
-        disabled={property.key === "componentType"}
+        disabled={prop.key === "componentType"}
         value={String(value)}
         onChange={(event) => {
           const next = event.currentTarget.value;

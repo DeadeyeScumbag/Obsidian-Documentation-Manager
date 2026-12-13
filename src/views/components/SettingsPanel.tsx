@@ -13,7 +13,7 @@ interface SettingsPanelProps {
   pendingBrowses: Set<string>;
   settingStatuses: Record<string, SettingStatus>;
   onSaveSetting(key: string, value: unknown): void;
-  onBrowseDirectory(key: string, index?: number, expectedRoot?: string): void;
+  onBrowseDirectory(key: string, i?: number, expectedRoot?: string): void;
   onSettingDirty(key: string): void;
   onSettingClean?(key: string): void;
   analyzingScheduler?: boolean;

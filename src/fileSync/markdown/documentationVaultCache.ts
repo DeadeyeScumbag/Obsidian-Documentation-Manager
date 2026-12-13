@@ -2,8 +2,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import * as vscode from "vscode";
 import {
-  DEFAULT_DASHBOARD_MARKDOWN_CACHE_MIB,
-  getDashboardMarkdownCacheBytes,
+  DEFAULT_DASHBOARD_MD_CACHE_MIB,
+  getDashboardMDCacheBytes,
 } from "../../config/dashboardCache";
 import { hashContent } from "../../hashContent";
 import { isMissingFileError } from "../errorHandling/checks";
@@ -41,14 +41,14 @@ class VaultEntries implements Iterable<VaultEntry> {
   static from(entries: VaultEntry[]): VaultEntries {
     const chunks: VaultEntry[][] = [];
     const positions = new Map<string, number | number[]>();
-    for (const [index, entry] of entries.entries()) {
-      if (index % VAULT_INDEX_CHUNK_SIZE === 0) chunks.push([]);
+    for (const [i, entry] of entries.entries()) {
+      if (i % VAULT_INDEX_CHUNK_SIZE === 0) chunks.push([]);
       chunks[chunks.length - 1].push(entry);
       const previous = positions.get(entry.path);
-      if (previous === undefined) positions.set(entry.path, index);
+      if (previous === undefined) positions.set(entry.path, i);
       else if (typeof previous === "number")
-        positions.set(entry.path, [previous, index]);
-      else previous.push(index);
+        positions.set(entry.path, [previous, i]);
+      else previous.push(i);
     }
     return new VaultEntries(chunks, positions);
   }
@@ -113,7 +113,7 @@ export class DocVaultCache {
 
   constructor(
     private readonly getCacheLimit = () =>
-      getDashboardMarkdownCacheBytes(DEFAULT_DASHBOARD_MARKDOWN_CACHE_MIB),
+      getDashboardMDCacheBytes(DEFAULT_DASHBOARD_MD_CACHE_MIB),
   ) {}
 
   get revision(): number {
@@ -188,10 +188,10 @@ export class DocVaultCache {
   }
 
   /**
-   *
-   * @param filePath
-   * @param expectedHash
-   * @returns
+   * Reads the content of a Markdown file and verifies its hash against the expected value.
+   * @param filePath The path to the Markdown file to read.
+   * @param expectedHash The expected hash of the file content.
+   * @returns A promise that resolves to the content of the Markdown file if the hash matches.
    * @environment Needs review. Observed imports: `node:path`, `node:fs/promises`, `../../hashContent`.
    */
   async readContent(filePath: string, expectedHash: string): Promise<string> {

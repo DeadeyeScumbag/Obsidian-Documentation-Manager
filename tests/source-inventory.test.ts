@@ -14,7 +14,7 @@ vi.mock("../src/fileSync/paths", () => ({
 import { SourceInventoryCache } from "../src/fileSync/fileWatchers/sourceInventory";
 import {
   getDashboardCacheRefreshMs,
-  getDashboardMarkdownCacheBytes,
+  getDashboardMDCacheBytes,
 } from "../src/config/dashboardCache";
 
 afterEach(() => {
@@ -134,9 +134,9 @@ it("validates the Markdown memory limit and its configured maximum", () => {
     .find(Boolean);
   if (!setting) throw new Error("Markdown cache setting is missing");
   expect(setting.default).toBe(256);
-  expect(getDashboardMarkdownCacheBytes(0)).toBe(0);
-  expect(getDashboardMarkdownCacheBytes(256)).toBe(256 * 1024 * 1024);
-  expect(getDashboardMarkdownCacheBytes(setting.maximum)).toBe(setting.maximum * 1024 * 1024);
+  expect(getDashboardMDCacheBytes(0)).toBe(0);
+  expect(getDashboardMDCacheBytes(256)).toBe(256 * 1024 * 1024);
+  expect(getDashboardMDCacheBytes(setting.maximum)).toBe(setting.maximum * 1024 * 1024);
   for (const value of [-1, 1.5, "256", Infinity, setting.maximum + 1])
-    expect(() => getDashboardMarkdownCacheBytes(value)).toThrow("non-negative whole number of MiB");
+    expect(() => getDashboardMDCacheBytes(value)).toThrow("non-negative whole number of MiB");
 });

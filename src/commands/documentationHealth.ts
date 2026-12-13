@@ -31,7 +31,7 @@ import type {
   FileVersion,
   ProjectHealthSnapshot,
 } from "./projectHealthSnapshot";
-import { getWatcherConfig, INCLUDE_NON_EXPORTED_FUNCTIONS } from "../config";
+import { getWatcherConfig, INCLUDE_NON_EXPORTED_FUNCS } from "../config";
 import {
   DocLinkCache,
   inspectDocLinksStreamed,
@@ -52,6 +52,7 @@ import {
   mapVaultFiles,
 } from "../fileSync/markdown/documentationVaultCache";
 export { auditCurrentDoc } from "./documentHealthAudit";
+export { ProjectHealthController } from "./projectHealthController";
 
 interface HealthQuickPickItem extends vscode.QuickPickItem {
   filePath: string;
@@ -66,7 +67,7 @@ interface HealthQuickPickItem extends vscode.QuickPickItem {
  * @param sourceRoots The configured source roots.
  * @returns The paired Markdown path.
  */
-function pairedMarkdownPath(
+function pairedMDPath(
   sourcePath: string,
   projectRoot: string,
   documentationRoot: string,
@@ -138,131 +139,6 @@ function sameVersion(first: FileVersion, second: FileVersion): boolean {
     first.ctimeMs === second.ctimeMs &&
     first.size === second.size
   );
-}
-
-export class ProjectHealthController {
-  loading = false;
-  pending = false;
-  private timer: ReturnType<typeof setTimeout> | undefined;
-  private abortController: AbortController | undefined;
-
-  constructor(private readonly cache: ProjectHealthCache) {}
-
-  get vaultRoot(): string | undefined {
-    return this.cache.vaultRoot;
-  }
-
-  /**
-   * Determines whether the project health needs to be reconciled based on the current time and interval.
-   * @param now The current timestamp in milliseconds.
-   * @param intervalMs The interval in milliseconds to determine if reconciliation is needed.
-   * @returns Whether the project health needs to be reconciled.
-   * @environment Needs review. Observed imports: `../fileSync/paths`.
-   */
-  needsReconciliation(now: number, intervalMs: number): boolean {
-    return this.cache.needsReconciliation(now, intervalMs);
-  }
-
-  /**
-   * Invalidates the cached source for the specified target.
-   * @param target The target to invalidate.
-   * @returns void
-   * @environment Needs review. Observed imports: `../fileSync/paths`.
-   */
-  invalidateSource(target: string): void {
-    this.cache.invalidateSource(target);
-  }
-
-  /**
-   * Invalidates the cached links for the specified target.
-   * @param target The target to invalidate.
-   * @environment Needs review. Observed imports: `../fileSync/paths`.
-   */
-  invalidateLinks(target: string): void {
-    this.cache.invalidateLinks(target);
-  }
-
-  /**
-   * Clears the entire project health cache.
-   * @environment Needs review. Observed imports: `../fileSync/paths`.
-   */
-  clear(): void {
-    this.cache.clear();
-  }
-
-  /**
-   * Schedules a project health audit.
-   * @param _revision The revision number for the audit.
-   * @param hasActiveFileEvents A function that returns whether there are active file events.
-   * @param onReport A callback invoked with the audit report.
-   * @param onError A callback invoked if an error occurs during the audit.
-   * @param _revision
-   * @param hasActiveFileEvents
-   * @param onReport
-   * @param onError
-   * @environment Needs review. Observed imports: `../fileSync/paths`.
-   */
-  schedule(
-    _revision: number,
-    hasActiveFileEvents: () => boolean,
-    onReport: (report: ProjectHealthReport) => void,
-    onError: (error: unknown) => void,
-  ): void {
-    this.loading = true;
-    this.pending = true;
-    this.abort();
-    this.cancelTimer();
-    if (hasActiveFileEvents()) return;
-    this.timer = setTimeout(() => {
-      this.timer = undefined;
-      if (hasActiveFileEvents()) return;
-      this.pending = false;
-      const controller = new AbortController();
-      this.abortController = controller;
-      void this.cache.audit(controller.signal).then(
-        (report) => {
-          if (this.abortController === controller)
-            this.abortController = undefined;
-          this.loading = false;
-          onReport(report);
-        },
-        (error: unknown) => {
-          if (this.abortController === controller)
-            this.abortController = undefined;
-          this.loading = false;
-          onError(error);
-        },
-      );
-    }, 150);
-  }
-
-  /**
-   * Cancels the scheduled project health audit timer, if any.
-   * @environment Needs review. Observed imports: `../fileSync/paths`.
-   */
-  cancelTimer(): void {
-    if (this.timer) clearTimeout(this.timer);
-    this.timer = undefined;
-  }
-
-  /**
-   * Aborts the ongoing project health audit, if any.
-   * @environment Needs review. Observed imports: `../fileSync/paths`.
-   */
-  abort(): void {
-    this.abortController?.abort();
-  }
-
-  /**
-   * Disposes the project health controller, cancelling any pending audits and timers.
-   * @environment Needs review. Observed imports: `../fileSync/paths`.
-   */
-  dispose(): void {
-    this.pending = false;
-    this.loading = false;
-    this.cancelTimer();
-    this.abort();
-  }
 }
 
 export class ProjectHealthCache {
@@ -466,7 +342,7 @@ export class ProjectHealthCache {
       config.projectRoot,
       documentationRoot,
       sourceRoots,
-      INCLUDE_NON_EXPORTED_FUNCTIONS,
+      INCLUDE_NON_EXPORTED_FUNCS,
     ]);
     const storageKey = `projectHealth:${config.projectRoot}`;
     if (this.key !== key) {
@@ -629,8 +505,8 @@ export class ProjectHealthCache {
       },
     );
     const versions = new Map<string, FileVersion>();
-    for (const [index, sourcePath] of filesToCheck.entries())
-      versions.set(sourcePath, checkedVersions[index]);
+    for (const [i, sourcePath] of filesToCheck.entries())
+      versions.set(sourcePath, checkedVersions[i]);
     for (const [sourceIndex, sourcePath] of sourceFiles.entries()) {
       signal?.throwIfAborted();
       if (previousSources.next().value !== sourcePath) {
@@ -652,20 +528,20 @@ export class ProjectHealthCache {
       const version = versions.get(sourcePath) ?? cached?.version;
       if (!version)
         throw new Error("Project health cache changed during the audit.");
-      const markdownPath = pairedMarkdownPath(
+      const mdPath = pairedMDPath(
         sourcePath,
         config.projectRoot,
         documentationRoot,
         sourceRoots,
       );
-      const markdownHash = index.hashesByPath.get(markdownPath);
-      let links = linksJsonByFile.get(markdownPath);
+      const mdHash = index.hashesByPath.get(mdPath);
+      let links = linksJsonByFile.get(mdPath);
       if (links === undefined) {
         links = JSON.stringify([
-          index.linkAudit.checkedByFile.get(markdownPath) ?? 0,
-          issuesByFile.get(markdownPath) ?? [],
+          index.linkAudit.checkedByFile.get(mdPath) ?? 0,
+          issuesByFile.get(mdPath) ?? [],
         ]);
-        linksJsonByFile.set(markdownPath, links);
+        linksJsonByFile.set(mdPath, links);
       }
       const hash =
         cached?.version && sameVersion(cached.version, version)
@@ -676,20 +552,20 @@ export class ProjectHealthCache {
       if (
         cached &&
         cached.hash === hash &&
-        cached.markdownPath === markdownPath &&
-        cached.markdownHash === markdownHash &&
+        cached.markdownPath === mdPath &&
+        cached.markdownHash === mdHash &&
         cached.links === links
       ) {
         report = cached.report;
       } else {
-        const markdown = markdownHash === undefined
+        const md = mdHash === undefined
           ? undefined
-          : await this.vault.readContent(markdownPath, markdownHash);
+          : await this.vault.readContent(mdPath, mdHash);
         signal?.throwIfAborted();
         report = auditCurrentDoc(
           sourcePath,
-          markdownPath,
-          markdown,
+          mdPath,
+          md,
           documentationRoot,
           [],
           [],
@@ -700,7 +576,7 @@ export class ProjectHealthCache {
       if (report !== cached?.report) {
         unchanged = false;
         sameReport = false;
-        if (cached && cached.markdownPath === markdownPath) {
+        if (cached && cached.markdownPath === mdPath) {
           changedSources.push({
             path: sourcePath,
             previous: cached.report,
@@ -714,8 +590,8 @@ export class ProjectHealthCache {
         this.fileStorage &&
         (!cached ||
           cached.hash !== hash ||
-          cached.markdownPath !== markdownPath ||
-          cached.markdownHash !== markdownHash ||
+          cached.markdownPath !== mdPath ||
+          cached.markdownHash !== mdHash ||
           cached.links !== links ||
           cached.report !== report)
       )
@@ -724,8 +600,8 @@ export class ProjectHealthCache {
       sources.set(sourcePath, {
         version,
         hash,
-        markdownPath,
-        markdownHash,
+        markdownPath: mdPath,
+        markdownHash: mdHash,
         links,
         report,
       });
@@ -772,9 +648,9 @@ export class ProjectHealthCache {
             key,
             sources: Array.from(
               sources,
-              ([filePath, { hash, markdownPath, markdownHash, links, report }]) => [
+              ([filePath, { hash, markdownPath: mdPath, markdownHash: mdHash, links, report }]) => [
                 filePath,
-                { hash, markdownPath, markdownHash, links, report },
+                { hash, markdownPath: mdPath, markdownHash: mdHash, links, report },
               ],
             ),
             index: snapshotIndex,
@@ -932,21 +808,21 @@ export async function auditDoc(): Promise<void> {
       const findings: HealthFinding[] = [];
 
       for (const sourcePath of sourceFiles) {
-        const markdownPath = pairedMarkdownPath(
+        const mdPath = pairedMDPath(
           sourcePath,
           config.projectRoot,
           documentationRoot,
           sourceRoots,
         );
-        const markdownHash = hashesByPath.get(markdownPath);
-        const markdown = markdownHash === undefined
+        const mdHash = hashesByPath.get(mdPath);
+        const md = mdHash === undefined
           ? undefined
-          : await vault.readContent(markdownPath, markdownHash);
+          : await vault.readContent(mdPath, mdHash);
         findings.push(
           ...getFindings(
             sourcePath,
-            markdownPath,
-            markdown,
+            mdPath,
+            md,
           ),
         );
       }

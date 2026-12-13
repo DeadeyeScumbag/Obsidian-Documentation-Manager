@@ -272,15 +272,19 @@ npm test
 
 To debug the extension, open this repository in VS Code and use an extension-host launch configuration pointing to a test workspace. Run `npm run compile:dev` before launching, or configure it as the launch task. Avoid using a workspace with unbacked-up files: the extension can modify source and documentation files.
 
-Documentation health orchestration and caching live in `src/commands/documentationHealth.ts`. Alongside it, per-document auditing lives in `documentHealthAudit.ts`, full and incremental project report aggregation in `projectHealthReport.ts`, persisted-cache types and validation in `projectHealthSnapshot.ts`, and bucket preparation and storage in `projectHealthStorage.ts`. Health commands are exported from `documentationHealth.ts`.
+Documentation health orchestration and caching live in `src/commands/documentationHealth.ts`. Alongside it, scheduling lives in `projectHealthController.ts`, per-document auditing in `documentHealthAudit.ts`, full and incremental project report aggregation in `projectHealthReport.ts`, persisted-cache types and validation in `projectHealthSnapshot.ts`, and bucket preparation and storage in `projectHealthStorage.ts`. Health commands are exported from `documentationHealth.ts`.
 
 Markdown health helpers live in `src/fileSync/markdown`: `functionSectionHealth.ts` inspects generated function sections, `documentationLinkParsing.ts` parses local links and resolves finding ranges, `documentationLinkResolution.ts` resolves link destinations, and `documentationLinkCache.ts` caches parsed link data. Selected helpers are re-exported from `documentationHealth.ts`.
+
+Markdown parsing and masking helpers live in `src/fileSync/markdown/markdownMasking.ts` and are re-exported from `templateSections.ts`.
 
 Shared-template preparation for document creation and sync lives in `src/fileSync/markdown/sharedTemplate.ts`.
 
 Shared path formatting lives in `src/fileSync/paths/formatting.ts` without configuration dependencies. Existing `toPosixPath` exports remain available through the path modules.
 
-GitHub remote parsing and repository issue retrieval for the Bugs dashboard live in `src/views/githubRepositoryBugs.ts`; the helpers are re-exported from `bugDashboard.ts`.
+GitHub remote parsing and repository issue retrieval for the Bugs dashboard live in `src/views/githubRepositoryBugs.ts`; the helpers are re-exported from `bugDashboard.ts`. Bug aggregation lives in `src/views/bugAggregation.ts`.
+
+The document property editor's shared field group lives in `src/views/components/forms/DocPropertyFieldGroup.tsx`.
 
 The project disables VS Code's experimental JavaScript Network view to avoid an extension-host startup crash in Node's network inspector. This affects JavaScript debugging in this workspace.
 

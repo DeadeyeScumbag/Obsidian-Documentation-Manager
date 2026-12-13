@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useState } from "react";
-import MarkdownIt from "markdown-it";
-import { Markdown } from "@tiptap/markdown";
+import MDIt from "markdown-it";
+import { Markdown as MD } from "@tiptap/markdown";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import hljs from "highlight.js/lib/core";
@@ -8,13 +8,13 @@ import javascript from "highlight.js/lib/languages/javascript";
 import typescript from "highlight.js/lib/languages/typescript";
 import xml from "highlight.js/lib/languages/xml";
 
-const markdown = new MarkdownIt({ html: true });
+const md = new MDIt({ html: true });
 hljs.registerLanguage("javascript", javascript);
 hljs.registerLanguage("typescript", typescript);
 hljs.registerLanguage("xml", xml);
 
-function markdownStructure(value: string): string {
-  const tokens = markdown.parse(value, {});
+function mdStructure(value: string): string {
+  const tokens = md.parse(value, {});
   return JSON.stringify(
     tokens.map(function serialize(token): unknown {
       return {
@@ -31,7 +31,7 @@ function markdownStructure(value: string): string {
 }
 
 function hasWikiLink(value: string): boolean {
-  return markdown
+  return md
     .parse(value, {})
     .some((token) =>
       token.children?.some(
@@ -77,8 +77,8 @@ export function HealthIssueEditor({
   exampleLabel = "Expected Markdown example",
   expectedExample,
   content,
-  functionSource,
-  functionLanguage = "typescript",
+  functionSource: funcSource,
+  functionLanguage: funcLanguage = "typescript",
   busy = false,
   error,
   unsupportedReason,
@@ -89,10 +89,10 @@ export function HealthIssueEditor({
   const [link, setLink] = useState("");
   const [linkError, setLinkError] = useState("");
   const highlightedSource = useMemo(
-    () => functionSource === undefined
+    () => funcSource === undefined
       ? undefined
-      : hljs.highlight(functionSource, { language: functionLanguage }).value,
-    [functionSource, functionLanguage],
+      : hljs.highlight(funcSource, { language: funcLanguage }).value,
+    [funcSource, funcLanguage],
   );
   const editor = useEditor(
     {
@@ -101,7 +101,7 @@ export function HealthIssueEditor({
           link: { openOnClick: false, autolink: false },
           gapcursor: false,
         }),
-        Markdown,
+        MD,
       ],
       content,
       contentType: "markdown",
@@ -124,8 +124,8 @@ export function HealthIssueEditor({
         unsupported:
           Boolean(unsupportedReason) ||
           hasWikiLink(content) ||
-          markdownStructure(content) !==
-            markdownStructure(editor.getMarkdown()),
+          mdStructure(content) !==
+            mdStructure(editor.getMarkdown()),
       },
     [editor, content, unsupportedReason],
   );
@@ -151,7 +151,7 @@ export function HealthIssueEditor({
           <pre className="native-scrollbar"><code>{expectedExample}</code></pre>
         </section>
       )}
-      {functionSource !== undefined && (
+      {funcSource !== undefined && (
         <>
           <pre className="health-editor-source native-scrollbar" role="region" aria-label="Function source" tabIndex={0}>
             <code dangerouslySetInnerHTML={{ __html: highlightedSource ?? "" }} />

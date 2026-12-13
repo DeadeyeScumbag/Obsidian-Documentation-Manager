@@ -2,8 +2,8 @@ import { Node } from "ts-morph";
 import type { CallExpression, SourceFile } from "ts-morph";
 import type { ExtractedFunctionNode } from "../../types";
 import {
-  getExportedFunctions,
-  getFunctionJsDocs,
+  getExportedFuncs,
+  getFuncJsDocs,
 } from "./functionDeclarations";
 import { getWrappedExpression } from "./wrappedExpression";
 
@@ -54,12 +54,12 @@ interface FunctionEntry {
  * @returns An array of bug descriptions found in the JSDoc comments.
  * @environment Needs review. Observed imports: `./functionDeclarations`.
  */
-export function getFunctionBugDescriptions(
+export function getFuncBugDescriptions(
   node: ExtractedFunctionNode,
 ): string[] {
   return [
     ...new Set(
-      getFunctionJsDocs(node)
+      getFuncJsDocs(node)
         .flatMap((doc) => doc.getTags())
         .filter((tag) => tag.getTagName().toLowerCase() === "bug")
         .map(
@@ -78,7 +78,7 @@ export function getFunctionBugDescriptions(
 }
 
 /**
- * Analyze sections selected by getExportedFunctions(sourceFile, true).
+ * Analyze sections selected by getExportedFuncs(sourceFile, true).
  * Uses the supplied project's TypeScript resolution without editing source files.
  * Only statically resolved calls to selected declarations are followed.
  * @param sourceFile The source file to analyze for function bugs.
@@ -86,7 +86,7 @@ export function getFunctionBugDescriptions(
  * @returns The graph of function bugs found in the source file.
  * @environment Needs review. Observed imports: `ts-morph`, `./functionDeclarations`.
  */
-export function analyzeFunctionBugs(
+export function analyzeFuncBugs(
   sourceFile: SourceFile,
   options: FunctionBugOptions = {},
 ): FunctionBugGraph {
@@ -102,10 +102,10 @@ export function analyzeFunctionBugs(
     const selected = (
       file === sourceFile ||
       options.shouldTraverseSource?.(file.getFilePath()) !== false
-        ? getExportedFunctions(file, true)
+        ? getExportedFuncs(file, true)
         : []
     ).map(({ name, node }) => {
-      const bugs = getFunctionBugDescriptions(node);
+      const bugs = getFuncBugDescriptions(node);
       const entry: FunctionEntry = {
         node,
         target: { sourcePath: file.getFilePath(), functionName: name },
@@ -165,11 +165,11 @@ export function analyzeFunctionBugs(
     if (Node.isElementAccessExpression(expression)) {
       const argument = expression.getArgumentExpression();
       if (argument && Node.isStringLiteral(argument)) {
-        const property = expression
+        const prop = expression
           .getExpression()
           .getType()
           .getProperty(argument.getLiteralValue());
-        for (const declaration of property?.getDeclarations() ?? []) {
+        for (const declaration of prop?.getDeclarations() ?? []) {
           const target = resolveNode(declaration, visited);
           if (target) return target;
         }
@@ -222,13 +222,13 @@ export function analyzeFunctionBugs(
   };
 
   const dependencies = new Set<string>();
-  const functions = indexFile(sourceFile).map((entry): FunctionBugAnalysis => {
+  const funcs = indexFile(sourceFile).map((entry): FunctionBugAnalysis => {
     const visited = new Set<FunctionEntry>([entry]);
     const pending = [...getCalls(entry)];
     const calledBugs: CalledFunctionBug[] = [];
     const paths = new Set<string>();
-    for (let index = 0; index < pending.length; index++) {
-      const target = pending[index];
+    for (let i = 0; i < pending.length; i++) {
+      const target = pending[i];
       if (visited.has(target)) continue;
       visited.add(target);
       if (target.target.sourcePath !== sourceFile.getFilePath()) {
@@ -248,5 +248,5 @@ export function analyzeFunctionBugs(
       dependencySourcePaths: [...paths].sort(),
     };
   });
-  return { functions, dependencySourcePaths: [...dependencies].sort() };
+  return { functions: funcs, dependencySourcePaths: [...dependencies].sort() };
 }

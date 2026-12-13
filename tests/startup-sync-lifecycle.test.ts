@@ -124,7 +124,7 @@ vi.mock("../src/config", () => ({
   initConstants: vi.fn(),
   initializeSourceRoots: async () => [],
   reloadConstants: vi.fn(),
-  reloadDocPropertyConstants: vi.fn(),
+  reloadDocPropConstants: vi.fn(),
   reloadSchedulerConstants: vi.fn(),
   reloadComponentKinds: vi.fn(),
   resetSourceProjects: vi.fn(),
@@ -187,7 +187,7 @@ import { activate, deactivate } from "../extension";
 import {
   initConstants,
   reloadConstants,
-  reloadDocPropertyConstants,
+  reloadDocPropConstants,
   reloadSchedulerConstants,
 } from "../src/config";
 import {
@@ -583,7 +583,7 @@ describe("startup sync lifecycle", () => {
       expect(mocks.deferProperties).toHaveBeenCalledOnce(),
     );
     const oldUri = mocks.editor.document.uri;
-    expect(reloadDocPropertyConstants).toHaveBeenCalledWith(oldUri);
+    expect(reloadDocPropConstants).toHaveBeenCalledWith(oldUri);
     mocks.activeFolder = { uri: { fsPath: "/other-workspace" } };
     mocks.editor = {
       document: { uri: { fsPath: "/other-workspace/src/b.ts" } },

@@ -18,7 +18,7 @@ interface CssStyleEditorProps {
  */
 function highlightCss(source: string): ReactNode[] {
   const tokens: ReactNode[] = [];
-  let property = true;
+  let prop = true;
   let depth = 0;
   tokenize(source, (type, start, end) => {
     let kind = "";
@@ -39,7 +39,7 @@ function highlightCss(source: string): ReactNode[] {
     else if (type === tokenTypes.Hash) kind = "color";
     else if (type === tokenTypes.Function) kind = "function";
     else if (type === tokenTypes.Ident)
-      kind = property && depth === 0 ? "property" : "value";
+      kind = prop && depth === 0 ? "property" : "value";
 
     const text = source.slice(start, end);
     tokens.push(
@@ -64,8 +64,8 @@ function highlightCss(source: string): ReactNode[] {
       type === tokenTypes.RightCurlyBracket
     )
       depth = Math.max(0, depth - 1);
-    else if (type === tokenTypes.Colon && depth === 0) property = false;
-    else if (type === tokenTypes.Semicolon && depth === 0) property = true;
+    else if (type === tokenTypes.Colon && depth === 0) prop = false;
+    else if (type === tokenTypes.Semicolon && depth === 0) prop = true;
   });
   return tokens;
 }

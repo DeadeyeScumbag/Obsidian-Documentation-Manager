@@ -5,19 +5,19 @@ import {
   COMPONENT_KINDS,
   CUSTOM_DOC_PROPS,
   CUSTOM_DOC_PROP_OPTIONS,
-  DOC_PROPERTY_DEFINITIONS,
+  DOC_PROP_DEFINITIONS,
   DOC_STATUSES,
   docRoot,
   FRONT_MATTER_REGEX,
   PLATFORMS,
 } from "../config";
 import {
-  getDocPropertyOptions,
-  HIDDEN_DOC_PROPERTIES,
-  isDocPropertyValue,
-  isUntypedDocPropertyValue,
+  getDocPropOptions,
+  HIDDEN_DOC_PROPS,
+  isDocPropValue,
+  isUntypedDocPropValue,
 } from "../config/docProperties";
-import type { DocPropertyValue } from "../config/docProperties";
+import type { DocPropValue } from "../config/docProperties";
 import { updateFile } from "../fileSync/fileSystem";
 import { getCustomDocDefaults } from "../fileSync/markdown/blocks/docProps";
 import { YAML_HEADER_OPTIONS } from "../fileSync/markdown/blocks/yamlHeader";
@@ -30,8 +30,8 @@ import { escapeHtml } from "../views/escapeHtml";
 import { isRecord } from "../isRecord";
 import { isTextInput } from "../views/components/fields/inputEvents";
 
-const HIDDEN_EDITOR_PROPERTIES = new Set([...HIDDEN_DOC_PROPERTIES, "Author"]);
-const PROPERTY_LABELS: Record<string, string> = {
+const HIDDEN_EDITOR_PROPS = new Set([...HIDDEN_DOC_PROPS, "Author"]);
+const PROP_LABELS: Record<string, string> = {
   componentType: "Component Type",
 };
 
@@ -55,9 +55,9 @@ export async function openPropsEditor(
     return;
   }
 
-  let markdown: string;
+  let md: string;
   try {
-    markdown = await fs.readFile(targetPath, "utf8");
+    md = await fs.readFile(targetPath, "utf8");
   } catch (error) {
     void vscode.window.showErrorMessage(
       `Could not read the paired Markdown document: ${String(error)}`,
@@ -65,7 +65,7 @@ export async function openPropsEditor(
     return;
   }
 
-  const frontMatterMatch = FRONT_MATTER_REGEX.exec(markdown);
+  const frontMatterMatch = FRONT_MATTER_REGEX.exec(md);
   if (!frontMatterMatch) {
     void vscode.window.showErrorMessage(
       "The Markdown document does not have a YAML frontmatter block.",
@@ -98,11 +98,11 @@ export async function openPropsEditor(
   const unresolvedDefaults = sourcePath
     ? []
     : Object.keys(CUSTOM_DOC_PROPS).filter((key) =>
-        Object.values(DOC_PROPERTY_DEFINITIONS[key]?.rootDefaults ?? {}).some(
+        Object.values(DOC_PROP_DEFINITIONS[key]?.rootDefaults ?? {}).some(
           (value) => value !== null,
         ),
       );
-  const properties = {
+  const props = {
     ...(sourcePath
       ? getCustomDocDefaults(sourcePath)
       : Object.fromEntries(
@@ -112,14 +112,14 @@ export async function openPropsEditor(
         )),
     ...(parsed as Record<string, unknown>),
   };
-  const fields = Object.entries(properties)
-    .filter(([key]) => !HIDDEN_EDITOR_PROPERTIES.has(key))
-    .filter(([, value]) => isUntypedDocPropertyValue(value))
+  const fields = Object.entries(props)
+    .filter(([key]) => !HIDDEN_EDITOR_PROPS.has(key))
+    .filter(([, value]) => isUntypedDocPropValue(value))
     .map(([key, value]) => {
-      const field = DOC_PROPERTY_DEFINITIONS[key];
-      const allowed = getDocPropertyOptions(
+      const field = DOC_PROP_DEFINITIONS[key];
+      const allowed = getDocPropOptions(
         key,
-        DOC_PROPERTY_DEFINITIONS,
+        DOC_PROP_DEFINITIONS,
         COMPONENT_KINDS,
       );
       const options = field ? allowed : (selectOptions[key] ?? []);
@@ -127,7 +127,7 @@ export async function openPropsEditor(
         ? field.type === "list" || field.type === "tags"
         : Array.isArray(value);
       if (options.length && !isArray) {
-        const label = PROPERTY_LABELS[key] ?? key;
+        const label = PROP_LABELS[key] ?? key;
         if (
           (key === "Status" || key === "Platforms") &&
           options.every((option) => typeof option === "string")
@@ -176,7 +176,7 @@ export async function openPropsEditor(
             ? "number"
             : "text");
       const invalid =
-        field && !isDocPropertyValue(field.type, value, allowed)
+        field && !isDocPropValue(field.type, value, allowed)
           ? ' data-invalid-value="true"'
           : "";
       const control = isArray
@@ -429,20 +429,20 @@ export async function openPropsEditor(
     saveQueue = saveQueue
       .then(async () => {
         if (editorReplaced) return;
-        const values: [string, DocPropertyValue][] = [];
+        const values: [string, DocPropValue][] = [];
         for (const [key, value] of Object.entries(submittedValues)) {
-          if (HIDDEN_EDITOR_PROPERTIES.has(key)) continue;
+          if (HIDDEN_EDITOR_PROPS.has(key)) continue;
 
-          const field = DOC_PROPERTY_DEFINITIONS[key];
+          const field = DOC_PROP_DEFINITIONS[key];
           if (
-            !isUntypedDocPropertyValue(value) ||
+            !isUntypedDocPropValue(value) ||
             (field &&
-              !isDocPropertyValue(
+              !isDocPropValue(
                 field.type,
                 value,
-                getDocPropertyOptions(
+                getDocPropOptions(
                   key,
-                  DOC_PROPERTY_DEFINITIONS,
+                  DOC_PROP_DEFINITIONS,
                   COMPONENT_KINDS,
                 ),
               ))
@@ -452,9 +452,9 @@ export async function openPropsEditor(
           if (
             key === "componentType" &&
             (typeof value !== "string" ||
-              !getDocPropertyOptions(
+              !getDocPropOptions(
                 key,
-                DOC_PROPERTY_DEFINITIONS,
+                DOC_PROP_DEFINITIONS,
                 COMPONENT_KINDS,
               ).includes(value))
           ) {
@@ -465,43 +465,43 @@ export async function openPropsEditor(
           values.push([key, value]);
         }
 
-        const currentMarkdown = await fs.readFile(targetPath, "utf8");
+        const currentMD = await fs.readFile(targetPath, "utf8");
         const currentFrontMatterMatch =
-          FRONT_MATTER_REGEX.exec(currentMarkdown);
+          FRONT_MATTER_REGEX.exec(currentMD);
         if (!currentFrontMatterMatch) {
           throw new Error(
             "The Markdown document no longer has a YAML frontmatter block.",
           );
         }
 
-        const currentProperties: unknown = YAML.parse(
+        const currentProps: unknown = YAML.parse(
           currentFrontMatterMatch[1],
         );
-        if (!isRecord(currentProperties)) {
+        if (!isRecord(currentProps)) {
           throw new Error(
             "The current Markdown YAML frontmatter must contain a properties object.",
           );
         }
 
-        const updatedProperties = {
-          ...currentProperties,
+        const updatedProps = {
+          ...currentProps,
           ...Object.fromEntries(values),
         };
-        const serializedProperties = YAML.stringify(
-          updatedProperties,
+        const serializedProps = YAML.stringify(
+          updatedProps,
           YAML_HEADER_OPTIONS,
         );
-        const updatedFrontMatter = `---\n${serializedProperties}---`;
-        const updatedMarkdown =
+        const updatedFrontMatter = `---\n${serializedProps}---`;
+        const updatedMD =
           updatedFrontMatter +
-          currentMarkdown.slice(currentFrontMatterMatch[0].length);
+          currentMD.slice(currentFrontMatterMatch[0].length);
 
-        const verifyDoc = guardDoc(targetPath, currentMarkdown);
-        const componentType = updatedProperties.componentType;
+        const verifyDoc = guardDoc(targetPath, currentMD);
+        const componentType = updatedProps.componentType;
         if (
           typeof componentType === "string" &&
           componentType !==
-            (currentProperties as Record<string, unknown>).componentType
+            (currentProps as Record<string, unknown>).componentType
         ) {
           if (!sourcePath)
             throw new Error(
@@ -517,14 +517,14 @@ export async function openPropsEditor(
               type: "cancelled",
               revision,
               previousComponentType:
-                (currentProperties as Record<string, unknown>).componentType ??
+                (currentProps as Record<string, unknown>).componentType ??
                 "",
             });
             return;
           }
           const links = await prepareObsidianLinkUpdates(
             targetPath,
-            currentMarkdown,
+            currentMD,
             regenerated.markdown,
             { promptForReplacements: false },
           );
@@ -549,7 +549,7 @@ export async function openPropsEditor(
         }
 
         markInternalWrite(targetPath);
-        await updateFile(docRoot, relativePath, ".md", updatedMarkdown);
+        await updateFile(docRoot, relativePath, ".md", updatedMD);
         await panel.webview.postMessage({ type: "saved", revision });
       })
       .catch((error: unknown) => {
@@ -617,10 +617,10 @@ function createChipField(
   );
   const hiddenValue = `<input type="hidden" name="${escapeHtml(key)}" value="${escapeHtml(currentValue)}" />`;
   const chips = options
-    .map((option, index) => {
-      const inputId = `${key}-${index}`;
+    .map((option, i) => {
+      const inputId = `${key}-${i}`;
       const checked = option === selectedValue ? " checked" : "";
-      const required = index === 0 ? " required" : "";
+      const required = i === 0 ? " required" : "";
       return `<label class="chip" for="${escapeHtml(inputId)}"><input id="${escapeHtml(inputId)}" type="radio" name="${escapeHtml(key)}" value="${escapeHtml(option)}"${checked}${required} /><span>${escapeHtml(option)}</span></label>`;
     })
     .join("");

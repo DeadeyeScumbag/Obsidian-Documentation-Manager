@@ -40,7 +40,7 @@ vi.mock("../src/config", () => ({
   COMPONENT_KINDS: new Set(["view", "text"]),
   CUSTOM_DOC_PROPS: { note: "global default" },
   CUSTOM_DOC_PROP_OPTIONS: {},
-  DOC_PROPERTY_DEFINITIONS: {
+  DOC_PROP_DEFINITIONS: {
     componentType: {
       type: "text",
       default: "view",
@@ -235,9 +235,9 @@ describe("standalone typed properties", () => {
         revision: 2,
       }),
     );
-    const markdown = mocks.updateFile.mock.calls[0][3] as string;
+    const md = mocks.updateFile.mock.calls[0][3] as string;
     expect(
-      YAML.parse(/^---\n([\s\S]*?)\n---/.exec(markdown)![1]),
+      YAML.parse(/^---\n([\s\S]*?)\n---/.exec(md)![1]),
     ).toMatchObject({
       componentType: "view",
       count: 2,
@@ -257,8 +257,8 @@ describe("standalone typed properties", () => {
       values: { componentType: "view", count: 2 },
     });
     await vi.waitFor(() => expect(mocks.updateFile).toHaveBeenCalledOnce());
-    const markdown = mocks.updateFile.mock.calls[0][3] as string;
-    expect(markdown).toContain(`  - "${link}"\n`);
+    const md = mocks.updateFile.mock.calls[0][3] as string;
+    expect(md).toContain(`  - "${link}"\n`);
   });
 
   it("renders configured controls for values of the wrong type", async () => {

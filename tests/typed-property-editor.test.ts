@@ -2,9 +2,9 @@
 import { createElement, createRef, useState } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { PropertyEditor } from "../src/views/components/fields/PropertyEditor";
+import { PropEditor } from "../src/views/components/fields/PropertyEditor";
 import { PropertiesForm } from "../src/views/components/forms/PropertiesForm";
-import type { DocPropertyValue } from "../src/config/docProperties";
+import type { DocPropValue } from "../src/config/docProperties";
 
 afterEach(cleanup);
 
@@ -18,8 +18,8 @@ describe("typed property editor", () => {
   ] as const)("uses a %s input for %s", (type, key, value, inputType) => {
     const onChange = vi.fn();
     render(
-      createElement(PropertyEditor, {
-        property: { key, type, value, options: [] },
+      createElement(PropEditor, {
+        prop: { key, type, value, options: [] },
         value,
         onChange,
       }),
@@ -35,14 +35,14 @@ describe("typed property editor", () => {
 
   it("uses a checkbox for constrained boolean values", () => {
     const onChange = vi.fn();
-    const property = {
+    const prop = {
       key: "enabled",
       type: "checkbox" as const,
       value: true,
       options: [true, false],
     };
     const { rerender } = render(
-      createElement(PropertyEditor, { property, value: true, onChange }),
+      createElement(PropEditor, { prop, value: true, onChange }),
     );
     const input = screen.getByRole("checkbox", {
       name: "enabled",
@@ -50,8 +50,8 @@ describe("typed property editor", () => {
     fireEvent.click(input);
     expect(onChange).toHaveBeenCalledWith(false);
     rerender(
-      createElement(PropertyEditor, {
-        property: { ...property, options: [true] },
+      createElement(PropEditor, {
+        prop: { ...prop, options: [true] },
         value: true,
         onChange,
       }),
@@ -92,8 +92,8 @@ describe("typed property editor", () => {
 
   it("uses the configured scalar editor for an existing value of the wrong type", () => {
     render(
-      createElement(PropertyEditor, {
-        property: { key: "note", type: "text", value: false, options: [] },
+      createElement(PropEditor, {
+        prop: { key: "note", type: "text", value: false, options: [] },
         value: false,
         onChange: vi.fn(),
       }),
@@ -105,16 +105,16 @@ describe("typed property editor", () => {
 
   it("keeps inferred numbers numeric while editing an unconfigured property", () => {
     const onChange = vi.fn();
-    const property = { key: "count", value: 2, options: [] };
+    const prop = { key: "count", value: 2, options: [] };
     const { rerender } = render(
-      createElement(PropertyEditor, { property, value: 2, onChange }),
+      createElement(PropEditor, { prop, value: 2, onChange }),
     );
     const input = screen.getByRole("spinbutton", {
       name: "count",
     }) as HTMLInputElement;
     fireEvent.change(input, { target: { value: "2.5" } });
     expect(onChange).toHaveBeenLastCalledWith(2.5);
-    rerender(createElement(PropertyEditor, { property, value: "", onChange }));
+    rerender(createElement(PropEditor, { prop, value: "", onChange }));
     expect(input.type).toBe("number");
     expect(input.checkValidity()).toBe(false);
   });
@@ -122,12 +122,12 @@ describe("typed property editor", () => {
   it("edits list chips with allowed typed suggestions and blocks invalid drafts", () => {
     const onChange = vi.fn();
     function Editor() {
-      const [value, setValue] = useState<DocPropertyValue>([2]);
+      const [value, setValue] = useState<DocPropValue>([2]);
       return createElement(
         "form",
         { "aria-label": "properties" },
-        createElement(PropertyEditor, {
-          property: {
+        createElement(PropEditor, {
+          prop: {
             key: "sizes",
             type: "list",
             value,
@@ -170,22 +170,22 @@ describe("typed property editor", () => {
 
   it("preserves numeric list values, text tags, and empty values", () => {
     const onChange = vi.fn();
-    const property = {
+    const prop = {
       key: "tags",
       type: "tags" as const,
       value: [],
       options: [],
     };
     const { rerender } = render(
-      createElement(PropertyEditor, { property, value: [], onChange }),
+      createElement(PropEditor, { prop, value: [], onChange }),
     );
     const input = screen.getByRole("textbox", { name: "tags" });
     fireEvent.change(input, { target: { value: "42" } });
     fireEvent.keyDown(input, { key: "Enter" });
     expect(onChange).toHaveBeenCalledWith(["42"]);
     rerender(
-      createElement(PropertyEditor, {
-        property: { key: "sizes", type: "list", value: [], options: [] },
+      createElement(PropEditor, {
+        prop: { key: "sizes", type: "list", value: [], options: [] },
         value: [],
         onChange,
       }),
@@ -199,20 +199,20 @@ describe("typed property editor", () => {
   });
 
   it("discards an unfinished list draft when the document changes", () => {
-    const property = {
+    const prop = {
       key: "sizes",
       type: "list" as const,
       value: [2],
       options: [],
     };
-    const props = { property, value: [2], onChange: vi.fn() };
+    const props = { prop, value: [2], onChange: vi.fn() };
     const { rerender } = render(
-      createElement(PropertyEditor, { ...props, documentKey: "a" }),
+      createElement(PropEditor, { ...props, documentKey: "a" }),
     );
     fireEvent.change(screen.getByRole("textbox", { name: "sizes" }), {
       target: { value: "unfinished" },
     });
-    rerender(createElement(PropertyEditor, { ...props, documentKey: "b" }));
+    rerender(createElement(PropEditor, { ...props, documentKey: "b" }));
     expect(
       (screen.getByRole("textbox", { name: "sizes" }) as HTMLInputElement)
         .value,

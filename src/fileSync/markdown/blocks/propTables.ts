@@ -1,4 +1,4 @@
-import { hashNormalizedMarkdown as detailHash } from "../normalizedHash";
+import { hashNormalizedMD as detailHash } from "../normalizedHash";
 import { decodeMetadata, encodeMetadata } from "../encodedMetadata";
 import { isStringPair } from "../../../isStringPair";
 import { PROPS_TABLE_HEADER } from "../../../config";
@@ -20,31 +20,31 @@ import {
 } from "..";
 import { extractIdBlock } from "./idBlocks";
 import {
-  FUNCTION_DETAIL_KEYS,
-  FUNCTION_DETAIL_LABELS,
-  functionDetailId,
+  FUNC_DETAIL_KEYS,
+  FUNC_DETAIL_LABELS,
+  funcDetailId,
 } from "../functionDetails";
 
-function renderFunctionDetail(
+function renderFuncDetail(
   key: keyof FunctionDetails,
   value: string,
   baseline: string,
   heading = true,
 ): string {
-  const id = functionDetailId(key);
-  return `${heading ? `\n### ${FUNCTION_DETAIL_LABELS[key]}\n` : ""}${mdIDMarker(id, value)}\n<!-- odm:function-detail-hash:${id}:${detailHash(baseline)} -->\n`;
+  const id = funcDetailId(key);
+  return `${heading ? `\n### ${FUNC_DETAIL_LABELS[key]}\n` : ""}${mdIDMarker(id, value)}\n<!-- odm:function-detail-hash:${id}:${detailHash(baseline)} -->\n`;
 }
 
 /**
  * Finds generated function sections while masking editable blocks.
- * @param markdown The Markdown content.
+ * @param md The Markdown content.
  * @returns Function names and section contents.
  * @environment
  */
-export function getFunctionSections(
-  markdown: string,
+export function getFuncSections(
+  md: string,
 ): Array<{ name: string; content: string; start: number; end: number }> {
-  const structure = markdown.replace(
+  const structure = md.replace(
     /<!-- id:(functionDescription|example|functionNotes|function-(?:returnDetails|sideEffects|failureBehavior|environment)) -->[\s\S]*?<!-- \/id:\1 -->/g,
     (block) => block.replace(/[^\r\n]/g, " "),
   );
@@ -57,18 +57,18 @@ export function getFunctionSections(
   const endHeading =
     /^## (?:Notes|Bugs)[ \t]*\r?\n(?:[ \t]*\r?\n)*---[ \t]*\r?$/gm;
   let nextEnd = endHeading.exec(structure);
-  return headings.map((heading, index) => {
+  return headings.map((heading, i) => {
     const start = heading.index;
     const endOfHeading = start + heading[0].length;
     while (nextEnd && nextEnd.index < endOfHeading)
       nextEnd = endHeading.exec(structure);
     const end = Math.min(
-      headings[index + 1]?.index ?? markdown.length,
-      nextEnd?.index ?? markdown.length,
+      headings[i + 1]?.index ?? md.length,
+      nextEnd?.index ?? md.length,
     );
     return {
       name: heading[1].replace(/[ \t]+$/, ""),
-      content: markdown.slice(start, end),
+      content: md.slice(start, end),
       start,
       end,
     };
@@ -77,18 +77,18 @@ export function getFunctionSections(
 
 /**
  * Indexes function sections, marking duplicate names as ambiguous.
- * @param markdown The Markdown content.
+ * @param md The Markdown content.
  * @returns Sections keyed by name, or undefined for duplicate names.
  * @environment
  */
-export function getUniqueFunctionSections(
-  markdown: string,
-): Map<string, ReturnType<typeof getFunctionSections>[number] | undefined> {
+export function getUniqueFuncSections(
+  md: string,
+): Map<string, ReturnType<typeof getFuncSections>[number] | undefined> {
   const sections = new Map<
     string,
-    ReturnType<typeof getFunctionSections>[number] | undefined
+    ReturnType<typeof getFuncSections>[number] | undefined
   >();
-  for (const section of getFunctionSections(markdown))
+  for (const section of getFuncSections(md))
     sections.set(
       section.name,
       sections.has(section.name) ? undefined : section,
@@ -98,13 +98,13 @@ export function getUniqueFunctionSections(
 
 /**
  * Preserves excluded function sections and restores sections that become active again.
- * @param markdown The existing document header.
+ * @param md The existing document header.
  * @param propTables The currently selected function tables.
  * @returns The cleaned header, sections available for merging, and hidden-section metadata.
  * @environment Needs review. Observed runtime references: `Buffer`.
  */
-export function prepareFunctionSections(
-  markdown: string,
+export function prepareFuncSections(
+  md: string,
   propTables: PropsTable[],
 ): {
   header: string;
@@ -112,7 +112,7 @@ export function prepareFunctionSections(
   hidden: string;
 } {
   const marker = /\n<!-- odm:excluded-functions:([^>]*) -->/g;
-  const matches = [...markdown.matchAll(marker)];
+  const matches = [...md.matchAll(marker)];
   if (matches.length > 1)
     throw new Error("Duplicate excluded-function metadata.");
   const retained = new Map<string, string>();
@@ -126,8 +126,8 @@ export function prepareFunctionSections(
     for (const [name, content] of parsed) retained.set(name, content);
   }
 
-  const header = markdown.replace(marker, "");
-  const sections = getFunctionSections(header);
+  const header = md.replace(marker, "");
+  const sections = getFuncSections(header);
   const active = new Set(propTables.map((table) => table.name));
   const present = new Set(sections.map((section) => section.name));
   const restored = [...retained].filter(
@@ -151,18 +151,18 @@ export function prepareFunctionSections(
  * Preserves existing examples and fills empty generated property descriptions.
  * @param propTables The generated function tables.
  * @param existingDescriptions Existing descriptions keyed by function and property.
- * @param existingMarkdown The existing Markdown containing function examples.
+ * @param existingMD The existing Markdown containing function examples.
  * @returns The merged function tables.
  * @environment Needs review. Observed imports: `./idBlocks`, `../functionDetails`.
  */
 export function mergePropDescriptions(
   propTables: PropsTable[],
   existingDescriptions: Map<string, Map<string, string>>,
-  existingMarkdown = "",
+  existingMD = "",
 ): PropsTable[] {
   const examples = new Map<string, string>();
   const sections = new Map<string, string>();
-  for (const section of getFunctionSections(existingMarkdown)) {
+  for (const section of getFuncSections(existingMD)) {
     const example = extractIdBlock(section.content, "example");
     if (example !== undefined) examples.set(section.name, example);
     sections.set(section.name, section.content);
@@ -191,8 +191,8 @@ export function mergePropDescriptions(
       previousExample !== undefined &&
       (!exampleHash || detailHash(previousExample) !== exampleHash);
     if (section && details) {
-      for (const key of FUNCTION_DETAIL_KEYS) {
-        const id = functionDetailId(key);
+      for (const key of FUNC_DETAIL_KEYS) {
+        const id = funcDetailId(key);
         const previous = extractIdBlock(section, id);
         const baseline = new RegExp(
           `<!-- odm:function-detail-hash:${id}:([a-f0-9]{64}) -->`,
@@ -238,18 +238,18 @@ export function mergePropDescriptions(
 
 /**
  * Extracts nonempty property descriptions from marked function tables.
- * @param markdown The existing Markdown content.
+ * @param md The existing Markdown content.
  * @returns Descriptions keyed by function and property name.
  * @environment
  */
 export function extractExistingPropDescriptions(
-  markdown: string,
+  md: string,
 ): Map<string, Map<string, string>> {
   const descriptions = new Map<string, Map<string, string>>();
   const pattern =
     /<!-- id:propsTable\.([^.\s]+)\.desciption -->\r?\n<td[^>]*>([\s\S]*?)<\/td>\r?\n<!-- \/id:propsTable\.\1\.desciption -->/g;
 
-  for (const section of getFunctionSections(markdown)) {
+  for (const section of getFuncSections(md)) {
     const tableStart = section.content.indexOf("<!-- id:propsTable -->");
     if (tableStart === -1) continue;
     const tableEnd = section.content.indexOf(
@@ -258,14 +258,14 @@ export function extractExistingPropDescriptions(
     );
     if (tableEnd === -1) continue;
 
-    const properties = new Map<string, string>();
+    const props = new Map<string, string>();
     for (const match of section.content
       .slice(tableStart, tableEnd)
       .matchAll(pattern)) {
       const [, propName, description] = match;
-      if (description.trim()) properties.set(propName, description);
+      if (description.trim()) props.set(propName, description);
     }
-    if (properties.size) descriptions.set(section.name, properties);
+    if (props.size) descriptions.set(section.name, props);
   }
 
   return descriptions;
@@ -312,7 +312,7 @@ export function metaToPropTable(meta: FunctionMetaData): PropsTable {
   );
   const singleArg = meta.arguments.length === 1 ? meta.arguments[0] : undefined;
   const generatedExample =
-    meta.exampleMarkdown ??
+    meta.exampleMD ??
     (meta.example === undefined
       ? undefined
       : `### Usage example\n\n\`\`\`ts\n${meta.example}\n\`\`\``);
@@ -385,7 +385,7 @@ export function mdPropsTable(
     mdIDMarker("returns", `### Returns: ${escapedReturnType}`) +
     (returnDetails === undefined
       ? ""
-      : renderFunctionDetail(
+      : renderFuncDetail(
           "returnDetails",
           returnDetails,
           returnDetailsBaseline ?? returnDetails,
@@ -438,9 +438,9 @@ export function renderPropsSection(props: PropsTable): string {
     : "";
   const details = props.details;
   const detailSections = details
-    ? FUNCTION_DETAIL_KEYS.filter((key) => key !== "returnDetails")
+    ? FUNC_DETAIL_KEYS.filter((key) => key !== "returnDetails")
         .map((key) =>
-          renderFunctionDetail(
+          renderFuncDetail(
             key,
             details[key],
             props.detailsBaseline?.[key] ?? details[key],

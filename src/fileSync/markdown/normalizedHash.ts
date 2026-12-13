@@ -1,11 +1,11 @@
 import { hashContent } from "../../hashContent";
 
 /**
- *
- * @param value
- * @returns
+ * Hashes the normalized markdown content by replacing CRLF with LF and then hashing.
+ * @param value The markdown content to normalize and hash.
+ * @returns The hash of the normalized markdown content.
  * @environment Needs review. Observed imports: `../../hashContent`.
  */
-export function hashNormalizedMarkdown(value: string): string {
+export function hashNormalizedMD(value: string): string {
   return hashContent(value.replace(/\r\n/g, "\n"));
 }

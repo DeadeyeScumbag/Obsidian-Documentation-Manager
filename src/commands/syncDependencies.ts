@@ -22,8 +22,8 @@ export function expandAffectedDependents(
     }
   }
   const pending = [...affected];
-  for (let index = 0; index < pending.length; index++) {
-    for (const dependent of dependents.get(pending[index]) ?? []) {
+  for (let i = 0; i < pending.length; i++) {
+    for (const dependent of dependents.get(pending[i]) ?? []) {
       if (affected.has(dependent)) continue;
       affected.add(dependent);
       pending.push(dependent);

@@ -57,7 +57,7 @@ interface IndexRegion {
   rootId: string;
 }
 
-interface MarkdownEntry {
+interface MDEntry {
   path: string;
   group: string;
 }
@@ -115,21 +115,21 @@ async function refreshDocRootIndexesNow(): Promise<void> {
   for (const index of indexes) {
     verifyIndexContext(root, workspace, sourceRoots, mode);
     const documentationRoot = await resInRoot(root, index.rootId);
-    const filesByPath = new Map<string, MarkdownEntry>();
+    const filesByPath = new Map<string, MDEntry>();
     for (const sourceRoot of index.sourceRoots) {
       const relativePath = getDocRelativePath(sourceRoot);
       if (isSourceEntryRoot(sourceRoot)) {
-        const markdownPath =
+        const mdPath =
           path.extname(relativePath) ? repExt(relativePath, ".md") : ".md";
-        const stats = await fsStat(await resInRoot(root, markdownPath));
-        if (stats?.isFile() && !excludedPaths.has(markdownPath)) {
-          filesByPath.set(markdownPath, {
-            path: markdownPath,
-            group: markdownPath,
+        const stats = await fsStat(await resInRoot(root, mdPath));
+        if (stats?.isFile() && !excludedPaths.has(mdPath)) {
+          filesByPath.set(mdPath, {
+            path: mdPath,
+            group: mdPath,
           });
         }
       } else {
-        const files = walkMarkdownFiles(
+        const files = walkMDFiles(
           await resInRoot(root, relativePath || "."),
           documentationRoot,
           root,
@@ -211,16 +211,16 @@ async function readManagedIndexes(
  * @param excludedPaths Paths that should not appear in the index.
  * @returns The Markdown entries.
  */
-async function* walkMarkdownFiles(
+async function* walkMDFiles(
   directory: string,
   documentationRoot: string,
   root: string,
   excludedPaths: Set<string>,
-): AsyncGenerator<MarkdownEntry> {
+): AsyncGenerator<MDEntry> {
   for (const entry of await readDir(directory)) {
     const filePath = joinPath(directory, entry.name);
     if (entry.isDirectory()) {
-      yield* walkMarkdownFiles(
+      yield* walkMDFiles(
         filePath,
         documentationRoot,
         root,
@@ -248,7 +248,7 @@ async function* walkMarkdownFiles(
  * @param files The documentation entries to list.
  * @returns The generated Markdown index region.
  */
-function renderRootIndex(index: RootIndex, files: MarkdownEntry[]): string {
+function renderRootIndex(index: RootIndex, files: MDEntry[]): string {
   const grouped = new Map<string, string[]>();
   for (const file of files) {
     const directory = toPosixPath(path.dirname(file.group));
@@ -261,17 +261,17 @@ function renderRootIndex(index: RootIndex, files: MarkdownEntry[]): string {
   const lines = [
     rootIndexStart(encodeRootId(index.rootId)),
     "",
-    `# ${escapeMarkdown(index.title)}`,
+    `# ${escapeMD(index.title)}`,
     "",
   ];
 
   for (const [directory, entries] of [...grouped].sort(([a], [b]) =>
     comparePaths(a, b),
   )) {
-    lines.push(`## ${directory ? escapeMarkdown(directory) : "Root"}`, "");
+    lines.push(`## ${directory ? escapeMD(directory) : "Root"}`, "");
     for (const file of entries) {
-      const target = relativeMarkdownTarget(index.indexPath, file);
-      const label = escapeMarkdown(path.basename(file, path.extname(file)));
+      const target = relativeMDTarget(index.indexPath, file);
+      const label = escapeMD(path.basename(file, path.extname(file)));
       lines.push(`- [${label}](${target})`);
     }
     lines.push("");
@@ -348,7 +348,7 @@ function verifyIndexContext(
     projectRoot !== workspace ||
     DOC_INDEX_MODE !== mode ||
     srcRoots.length !== sourceRoots.length ||
-    sourceRoots.some((sourceRoot, index) => sourceRoot !== srcRoots[index])
+    sourceRoots.some((sourceRoot, i) => sourceRoot !== srcRoots[i])
   ) {
     throw new Error(
       "The workspace, source roots, or index mode changed during documentation index refresh.",
@@ -421,7 +421,7 @@ function removeIndexRegion(content: string, region: IndexRegion): string {
  * @param targetPath The target document path.
  * @returns The encoded relative link target.
  */
-function relativeMarkdownTarget(indexPath: string, targetPath: string): string {
+function relativeMDTarget(indexPath: string, targetPath: string): string {
   const relativePath = toPosixPath(
     path.relative(path.dirname(indexPath), targetPath),
   );
@@ -463,7 +463,7 @@ function decodeRootId(rootId: string): string {
  * @param value The label to escape.
  * @returns The escaped label.
  */
-function escapeMarkdown(value: string): string {
+function escapeMD(value: string): string {
   return value.replace(/[\\`*_{}\[\]<>#+.!|]/g, "\\$&");
 }
 

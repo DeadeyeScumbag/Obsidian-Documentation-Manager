@@ -27,7 +27,7 @@ vi.mock("node:fs/promises", () => ({
   default: { readFile: mocks.readFile, stat: mocks.stat },
 }));
 vi.mock("../src/config", () => ({
-  INCLUDE_NON_EXPORTED_FUNCTIONS: false,
+  INCLUDE_NON_EXPORTED_FUNCS: false,
   getWatcherConfig: () => ({
     projectRoot: "/workspace",
     docRoot: "docs",
@@ -42,11 +42,11 @@ vi.mock("../src/fileSync/markdown/obsidianLinkUpdates", () => ({
   findVaultRoot: async () => undefined,
 }));
 vi.mock("../src/fileSync/tsParsing", async () => {
-  const functions = await import("../src/fileSync/tsParsing/functions");
+  const funcs = await import("../src/fileSync/tsParsing/functions");
   return {
     getSourceFile: mocks.getSourceFile,
-    getExportedFunctions: functions.getExportedFunctions,
-    getFunctionDescription: functions.getFunctionDescription,
+    getExportedFuncs: funcs.getExportedFuncs,
+    getFuncDescription: funcs.getFuncDescription,
   };
 });
 
@@ -56,14 +56,14 @@ import {
   ProjectHealthCache,
 } from "../src/commands/documentationHealth";
 
-function audit(source: string, markdown: string | null = "# Document") {
+function audit(source: string, md: string | null = "# Document") {
   const project = new Project({ useInMemoryFileSystem: true });
   mocks.sourceFile = project.createSourceFile("/workspace/src/file.ts", source);
   mocks.getSourceFile.mockReturnValue(mocks.sourceFile);
   return auditCurrentDoc(
     "/workspace/src/file.ts",
     "/workspace/docs/file.md",
-    markdown ?? undefined,
+    md ?? undefined,
     "/workspace/docs",
     [],
     [],
@@ -76,20 +76,20 @@ describe("JSDoc description health", () => {
     async (brokenLink) => {
       const sourceA = "/workspace/src/a.ts";
       const sourceB = "/workspace/src/b.ts";
-      const markdownA = "/workspace/docs/src/a.md";
-      const markdownB = "/workspace/docs/src/b.md";
+      const mdA = "/workspace/docs/src/a.md";
+      const mdB = "/workspace/docs/src/b.md";
       const contents = new Map([
         [sourceA, "export function a(): void {}"],
         [sourceB, "export function b(): void {}"],
-        [markdownA, brokenLink ? "# a\n[missing](./missing.md)" : "# a"],
-        [markdownB, "# b"],
+        [mdA, brokenLink ? "# a\n[missing](./missing.md)" : "# a"],
+        [mdB, "# b"],
       ]);
       const project = new Project({ useInMemoryFileSystem: true });
       project.createSourceFile(sourceA, contents.get(sourceA)!);
       project.createSourceFile(sourceB, contents.get(sourceB)!);
       mocks.getSourceFile.mockImplementation((file: string) => project.getSourceFile(file));
       mocks.findFiles.mockImplementation(async ({ base }: { base: { fsPath: string } }) =>
-        (base.fsPath === "/workspace/src" ? [sourceA, sourceB] : [markdownA, markdownB])
+        (base.fsPath === "/workspace/src" ? [sourceA, sourceB] : [mdA, mdB])
           .map((fsPath) => ({ fsPath })));
       mocks.readFile.mockImplementation(async (file: string) => contents.get(file));
       mocks.stat.mockImplementation(async (file: string) => ({
@@ -101,7 +101,7 @@ describe("JSDoc description health", () => {
 
       const cache = new ProjectHealthCache();
       const first = await cache.audit();
-      const unaffected = first.files.find((file) => file.filePath === markdownB);
+      const unaffected = first.files.find((file) => file.filePath === mdB);
       expect(unaffected).toBeDefined();
       const updatedSource = "/** Describes a. */\nexport function a(): void {}";
       contents.set(sourceA, updatedSource);
@@ -109,7 +109,7 @@ describe("JSDoc description health", () => {
       cache.invalidateSource(sourceA);
       const updated = await cache.audit();
       expect(updated).toEqual(await new ProjectHealthCache().audit());
-      const updatedUnaffected = updated.files.find((file) => file.filePath === markdownB);
+      const updatedUnaffected = updated.files.find((file) => file.filePath === mdB);
       if (brokenLink) expect(updatedUnaffected).not.toBe(unaffected);
       else expect(updatedUnaffected).toBe(unaffected);
       expect(updated.score).not.toBe(first.score);
@@ -148,13 +148,13 @@ describe("JSDoc description health", () => {
 
   it("recognizes tilde-fenced examples and reports empty or unclosed fences", () => {
     const source = "/** Runs. */\nexport function run(): void {}";
-    const markdown = (body: string) =>
+    const md = (body: string) =>
       `# run\n<!-- id:example -->\n### Usage example\n\n${body}\n<!-- /id:example -->`;
-    expect(audit(source, markdown("~~~ts\nrun();\n~~~~")).checks.find((check) => check.key === "example"))
+    expect(audit(source, md("~~~ts\nrun();\n~~~~")).checks.find((check) => check.key === "example"))
       .toMatchObject({ passed: 1, total: 1 });
-    expect(audit(source, markdown("~~~ts\n\n~~~")).checks.find((check) => check.key === "example"))
+    expect(audit(source, md("~~~ts\n\n~~~")).checks.find((check) => check.key === "example"))
       .toMatchObject({ passed: 0, total: 1 });
-    expect(audit(source, markdown("~~~ts\nrun();")).checks.find((check) => check.key === "example"))
+    expect(audit(source, md("~~~ts\nrun();")).checks.find((check) => check.key === "example"))
       .toMatchObject({ passed: 0, total: 1 });
   });
 
@@ -164,7 +164,7 @@ describe("JSDoc description health", () => {
  * @returns The result.
  */
 export function save(): number { return 1; }`;
-    const markdown = [
+    const md = [
       "# save",
       "<!-- id:functionDescription -->",
       "Saves a value.",
@@ -190,7 +190,7 @@ export function save(): number { return 1; }`;
       "Requires a workspace.",
       "<!-- /id:function-environment -->",
     ].join("\n");
-    const report = audit(source, markdown);
+    const report = audit(source, md);
     expect(report.checks.find((check) => check.key === "contract")).toMatchObject({
       passed: 2,
       total: 4,
@@ -216,7 +216,7 @@ export function save(): number { return 1; }`;
       },
     ]);
 
-    const fixed = markdown
+    const fixed = md
       .replace("Needs review. Observed calls: `save`.", "Updates the cache.")
       .replace("<!-- id:function-failureBehavior -->\n\n", "<!-- id:function-failureBehavior -->\nThrows if saving fails.\n");
     const complete = audit(source, fixed);
@@ -225,7 +225,7 @@ export function save(): number { return 1; }`;
     expect(complete.score).toBe(100);
     expect(audit(source, null).findings.filter((finding) => finding.category === "contract")).toEqual([]);
     expect(audit(source, "# Other").checks.find((check) => check.key === "contract")).toMatchObject({ passed: 0, total: 4 });
-    const exampleOnly = markdown.replace(
+    const exampleOnly = md.replace(
       "<!-- id:function-sideEffects -->\nNeeds review. Observed calls: `save`.\n<!-- /id:function-sideEffects -->\n",
       "",
     );
@@ -237,14 +237,14 @@ export function save(): number { return 1; }`;
 
   it("reports contract issues in the command and persists project audit results", async () => {
     const sourcePath = "/workspace/src/file.ts";
-    const markdownPath = "/workspace/docs/src/file.md";
+    const mdPath = "/workspace/docs/src/file.md";
     const source = "/** Description. */\nexport function run(): void {}";
-    const markdown = "# run\n<!-- id:functionDescription -->\nDescription.\n<!-- /id:functionDescription -->\n<!-- id:example -->\n```ts\nrun();\n```\n<!-- /id:example -->\n<!-- id:function-returnDetails -->\nNo return value.\n<!-- /id:function-returnDetails -->";
+    const md = "# run\n<!-- id:functionDescription -->\nDescription.\n<!-- /id:functionDescription -->\n<!-- id:example -->\n```ts\nrun();\n```\n<!-- /id:example -->\n<!-- id:function-returnDetails -->\nNo return value.\n<!-- /id:function-returnDetails -->";
     const project = new Project({ useInMemoryFileSystem: true });
     mocks.getSourceFile.mockReturnValue(project.createSourceFile(sourcePath, source));
     mocks.findFiles.mockImplementation(async ({ base }: { base: { fsPath: string } }) =>
-      (base.fsPath === "/workspace/src" ? [sourcePath] : [markdownPath]).map((fsPath) => ({ fsPath })));
-    mocks.readFile.mockImplementation(async (file: string) => file === sourcePath ? source : markdown);
+      (base.fsPath === "/workspace/src" ? [sourcePath] : [mdPath]).map((fsPath) => ({ fsPath })));
+    mocks.readFile.mockImplementation(async (file: string) => file === sourcePath ? source : md);
     mocks.stat.mockResolvedValue({ mtimeMs: 1, ctimeMs: 1, size: 1 });
     mocks.showQuickPick.mockClear().mockResolvedValue(undefined);
 
@@ -344,15 +344,15 @@ export const separator = () => 3;
 
   it("removes a source from project findings after its saved JSDoc is fixed", async () => {
     const sourcePath = "/workspace/src/file.ts";
-    const markdownPath = "/workspace/docs/src/file.md";
+    const mdPath = "/workspace/docs/src/file.md";
     let source = "/** Description.\n * @param value\n */\nexport function run(value: string): void {}";
-    const markdown = "# run\n<!-- id:functionDescription -->\nDescription.\n<!-- /id:functionDescription -->\n<!-- id:example -->\n```ts\nrun('test');\n```\n<!-- /id:example -->\n<!-- id:function-returnDetails -->\nNo return value.\n<!-- /id:function-returnDetails -->\n<!-- id:function-sideEffects -->\nNone.\n<!-- /id:function-sideEffects -->\n<!-- id:function-failureBehavior -->\nNone.\n<!-- /id:function-failureBehavior -->\n<!-- id:function-environment -->\nNo setup.\n<!-- /id:function-environment -->";
+    const md = "# run\n<!-- id:functionDescription -->\nDescription.\n<!-- /id:functionDescription -->\n<!-- id:example -->\n```ts\nrun('test');\n```\n<!-- /id:example -->\n<!-- id:function-returnDetails -->\nNo return value.\n<!-- /id:function-returnDetails -->\n<!-- id:function-sideEffects -->\nNone.\n<!-- /id:function-sideEffects -->\n<!-- id:function-failureBehavior -->\nNone.\n<!-- /id:function-failureBehavior -->\n<!-- id:function-environment -->\nNo setup.\n<!-- /id:function-environment -->";
     const project = new Project({ useInMemoryFileSystem: true });
     const sourceFile = project.createSourceFile(sourcePath, source);
     mocks.getSourceFile.mockReturnValue(sourceFile);
     mocks.findFiles.mockImplementation(async ({ base }: { base: { fsPath: string } }) =>
-      (base.fsPath === "/workspace/src" ? [sourcePath] : [markdownPath]).map((fsPath) => ({ fsPath })));
-    mocks.readFile.mockImplementation(async (file: string) => file === sourcePath ? source : markdown);
+      (base.fsPath === "/workspace/src" ? [sourcePath] : [mdPath]).map((fsPath) => ({ fsPath })));
+    mocks.readFile.mockImplementation(async (file: string) => file === sourcePath ? source : md);
     mocks.stat.mockResolvedValue({ mtimeMs: 1, ctimeMs: 1, size: 1, isFile: () => true });
     const cache = new ProjectHealthCache();
 

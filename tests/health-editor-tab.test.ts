@@ -4,13 +4,13 @@ import { act, fireEvent, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
 vi.mock("../src/views/components/HealthIssueEditor", () => ({
-  HealthIssueEditor: ({ content, functionSource, functionLanguage, busy, error, onSave, onCancel }: {
+  HealthIssueEditor: ({ content, functionSource: funcSource, functionLanguage: funcLanguage, busy, error, onSave, onCancel }: {
     content: string; functionSource?: string; functionLanguage?: string; busy: boolean; error?: string;
     onSave: (content: string) => void; onCancel: () => void;
   }) => createElement("main", null,
     createElement("span", null, content),
-    createElement("pre", null, functionSource),
-    createElement("span", null, functionLanguage),
+    createElement("pre", null, funcSource),
+    createElement("span", null, funcLanguage),
     error && createElement("span", { role: "alert" }, error),
     createElement("button", { disabled: busy, onClick: () => onSave("Edited.") }, "Save issue"),
     createElement("button", { disabled: busy, onClick: onCancel }, "Cancel issue")),
