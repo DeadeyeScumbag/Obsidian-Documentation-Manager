@@ -38,7 +38,7 @@ async function getWorkspaceTemplates(
  * @param source The source directory containing the default templates.
  * @param destination The destination directory in the workspace.
  * @returns A promise that resolves to an array of existing default template filenames.
- * @environment
+ * @environment vscode
  */
 export async function getExistingDefaultTemplates(
   source: string,

@@ -5,10 +5,10 @@ const docs = new Map<vscode.WebviewPanel, string>();
 const changes = new EventEmitter();
 
 /**
- *
- * @param panel
- * @param filePath
- * @environment
+ * Registers an editor document with its associated file path.
+ * @param panel The webview panel associated with the editor document.
+ * @param filePath The file path of the editor document.
+ * @environment vscode
  */
 export function registerEditorDoc(
   panel: vscode.WebviewPanel,
@@ -25,11 +25,11 @@ export function registerEditorDoc(
 }
 
 /**
- *
- * @param viewType
- * @returns
- * @environment
- * @param viewColumn
+ * Retrieves the file path of an editor document based on its view type and optional view column.
+ * @param viewType The view type of the webview panel.
+ * @param viewColumn The optional view column of the webview panel.
+ * @returns The file path of the editor document if found, otherwise undefined.
+ * @environment vscode
  */
 export function getEditorDoc(
   viewType: string,
@@ -48,10 +48,10 @@ export function getEditorDoc(
 }
 
 /**
- *
- * @param listener
- * @returns
- * @environment
+ * Registers a listener for changes to the editor document context.
+ * @param listener The callback function to invoke when the editor document context changes.
+ * @returns A function to unregister the listener.
+ * @environment vscode
  */
 export function onDidChangeEditorDoc(listener: () => void): () => void {
   changes.on("change", listener);

@@ -10,7 +10,7 @@ import type { PanelSettingField } from "../../documentationPanel";
  * @param param1.onSaveDraft Saves a draft after interaction.
  * @param param1.onCommit Saves a numeric value from an increment control.
  * @returns The numeric setting editor.
- * @environment
+ * @environment node
  */
 export function NumberSettingEditor({
   setting,

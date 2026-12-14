@@ -1,10 +1,10 @@
 import { Node } from "ts-morph";
 
 /**
- *
- * @param node
- * @returns
- * @environment Needs review. Observed imports: `ts-morph`.
+ * Retrieves the inner expression of a wrapped TypeScript expression node, if applicable.
+ * @param node The TypeScript expression node to inspect.
+ * @returns The inner expression node if the input node is a wrapped expression, otherwise undefined.
+ * @environment Node, ts-morph
  */
 export function getWrappedExpression(node: Node): Node | undefined {
   if (

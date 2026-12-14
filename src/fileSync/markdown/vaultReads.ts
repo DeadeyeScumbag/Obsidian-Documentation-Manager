@@ -5,7 +5,7 @@ export const VAULT_READ_BATCH_SIZE = 8;
  * @param files The files to process.
  * @param read The operation to run for each file.
  * @returns The results in file order.
- * @environment
+ * @environment node
  */
 export async function mapVaultFiles<T, U>(
   files: Iterable<T>,

@@ -313,6 +313,21 @@ export function isDocumentEditorActive(): boolean {
 }
 
 /**
+ * Determines if the active health issue editor is currently active.
+ * @returns `true` if the active health issue editor is currently active, otherwise `false`.
+ * @environment Needs review. Observed imports: `vscode`.
+ */
+export function isHealthIssueEditorActive(): boolean {
+  const identity = getActiveDocIdentity();
+  return (
+    identity instanceof vscode.TabInputWebview &&
+    (identity.viewType === "source-doc-watcher.healthIssueEditor" ||
+      identity.viewType === "mainThreadWebview-source-doc-watcher.healthIssueEditor") &&
+    isDocumentEditorActive()
+  );
+}
+
+/**
  * Resolves the document pair for the active dashboard webview, if available.
  * @returns The resolved document pair, if available.
  * @environment Needs review. Observed imports: `vscode`, `../fileSync/editorDocumentContext`.

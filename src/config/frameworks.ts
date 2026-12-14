@@ -56,7 +56,7 @@ export function getFrameworkDefinitions(
  * @param value The configured root overrides.
  * @param definitions The available framework definitions.
  * @returns The validated framework names keyed by source root.
- * @environment
+ * @environment vscode
  */
 export function getRootFrameworks(
   value: unknown,
@@ -392,7 +392,7 @@ export async function detectFileFrameworks(
  * @param overrides Framework overrides keyed by source root.
  * @param definitions The available framework definitions.
  * @returns The matching framework names.
- * @environment
+ * @environment vscode
  */
 export async function detectRootFrameworks(
   targetPath: string,

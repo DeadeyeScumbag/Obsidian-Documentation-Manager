@@ -593,7 +593,7 @@ export async function updateDoc(
   const promptForCollisions = collisionSetting();
   const generated = await mergeGeneratedSections(
     sections,
-    regeneratedHeader,
+    stripFuncBugBlocks(regeneratedHeader),
     generatedBaseline,
     promptForCollisions,
     async (conflicts) => {

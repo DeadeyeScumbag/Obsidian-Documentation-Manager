@@ -17,7 +17,7 @@ import { getFuncBugDependencySnapshot } from "../fileSync/fileParsing/functionBu
 import { SyncSnapshotStorage } from "./syncSnapshotStorage";
 
 // Bump when existing documents require a sync despite unchanged settings and templates.
-const SYNC_BEHAVIOR_REVISION = 6;
+const SYNC_BEHAVIOR_REVISION = 8;
 const FINGERPRINT_HASH_CONCURRENCY = 8;
 
 export interface SyncSnapshot {
@@ -114,7 +114,7 @@ export async function getSyncFingerprint(
  * @param root The root directory for which to take the sync snapshot.
  * @param storageUri The workspace storage directory, if available.
  * @returns A promise that resolves to the sync snapshot if it exists and is valid, or undefined otherwise.
- * @environment
+ * @environment vscode
  */
 export async function takeSyncSnapshot(
   /** The VS Code Memento storage to use for saving the sync snapshot. */
@@ -143,8 +143,8 @@ export async function takeSyncSnapshot(
  * @param storage The workspace state containing legacy snapshots.
  * @param root The workspace root.
  * @param storageUri The workspace storage directory, if available.
- * @returns
- * @environment
+ * @returns A promise that resolves when the sync snapshot has been invalidated.
+ * @environment vscode
  */
 export async function invalidateSyncSnapshot(
   storage: vscode.Memento,

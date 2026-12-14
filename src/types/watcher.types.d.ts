@@ -122,6 +122,7 @@ export type FunctionMetaData = {
   name: string;
   arguments: ExtractedArgs[];
   return: string;
+  hasReturnValue?: boolean;
   description?: string;
   example?: string;
   exampleMD?: string;
@@ -143,6 +144,7 @@ export type PropsTable = {
   argumentsHeading?: "Properties" | "Arguments";
   extends?: string | undefined;
   returns: string;
+  hasReturnValue?: boolean;
   description?: string;
   descriptionBaseline?: string;
   example?: string;

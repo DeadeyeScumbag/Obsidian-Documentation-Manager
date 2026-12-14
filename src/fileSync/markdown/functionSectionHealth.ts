@@ -189,11 +189,11 @@ function inspectSectionLines(
     }
     if (close !== -1) i += close + 1;
   }
-  const details = FUNC_DETAIL_KEYS.map((key) => ({
-    key,
-    ...foundDetails.get(key),
-    line: foundDetails.get(key)?.line ?? start,
-  }));
+  const details = FUNC_DETAIL_KEYS.flatMap((key) => {
+    const detail = foundDetails.get(key);
+    if (key === "returnDetails" && !detail) return [];
+    return [{ key, ...detail, line: detail?.line ?? start }];
+  });
 
   return {
     line: start,

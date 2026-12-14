@@ -249,6 +249,8 @@ export async function mergeGeneratedSections(
         keep = true;
       } else if (!prior && oldBlock?.legacyHash === current) {
         keep = false;
+      } else if (id === "function-sideEffects") {
+        keep = true;
       } else {
         conflict = true;
         keep = true;

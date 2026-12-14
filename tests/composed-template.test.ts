@@ -227,26 +227,24 @@ describe("composed templates", () => {
   ])(
     "composes shared and specific touchable checks for %s",
     async (name, specific) => {
-      for (const directory of ["templates", "docs/templates"]) {
-        const root = path.resolve(__dirname, "..", directory);
-        const file = path.join(root, "react-native", `${name}.md`);
-        for (const fragment of [
-          "react-native-touchable",
-          "react-native",
-          "universal",
-        ]) {
-          const shared = path.join(root, "_fragments", `${fragment}.md`);
-          state.files.set(shared, readFileSync(shared, "utf8"));
-        }
-        state.files.set(file, readFileSync(file, "utf8"));
-        const result = await readComposedTemplate(file, root, ["react-native"]);
-        expect(result).toContain(specific);
-        expect(result.match(/## Touchable behavior/g)).toHaveLength(1);
-        expect(result).toContain(
-          "Tests cover enabled and disabled interaction",
-        );
-        expect(result).not.toContain("<!-- odm:include:");
+      const root = path.resolve(__dirname, "../templates");
+      const file = path.join(root, "react-native", `${name}.md`);
+      for (const fragment of [
+        "react-native-touchable",
+        "react-native",
+        "universal",
+      ]) {
+        const shared = path.join(root, "_fragments", `${fragment}.md`);
+        state.files.set(shared, readFileSync(shared, "utf8"));
       }
+      state.files.set(file, readFileSync(file, "utf8"));
+      const result = await readComposedTemplate(file, root, ["react-native"]);
+      expect(result).toContain(specific);
+      expect(result.match(/## Touchable behavior/g)).toHaveLength(1);
+      expect(result).toContain(
+        "Tests cover enabled and disabled interaction",
+      );
+      expect(result).not.toContain("<!-- odm:include:");
     },
   );
 

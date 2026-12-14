@@ -124,7 +124,7 @@ function HealthSummaryShell({
  * @param param1.readOnly Whether finding navigation is disabled.
  * @param param1.onOpenFinding Opens a finding by its report index.
  * @returns The document health summary.
- * @environment
+ * @environment node
  */
 export function HealthSummary({
   report,

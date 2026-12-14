@@ -166,7 +166,7 @@ export function parseMarkedSections(md: string): MarkedSection[] {
  * @param md The Markdown content.
  * @param includeContainerHeadings Whether to include headings inside containers.
  * @returns The sections with heading paths, offsets, and ambiguity flags.
- * @environment
+ * @environment node
  */
 export function parseTemplateSections(
   md: string,

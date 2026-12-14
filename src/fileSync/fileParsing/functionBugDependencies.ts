@@ -41,7 +41,7 @@ function currentDependencies(): Map<string, Set<string>> {
  * Records source dependencies used to calculate a document's function bugs.
  * @param sourcePath The project-relative source path.
  * @param dependencies Project-relative dependency paths.
- * @environment
+ * @environment node
  */
 export function setFuncBugDependencies(
   sourcePath: string,
@@ -72,7 +72,7 @@ export function setFuncBugDependencies(
  * Retrieves the current function bug state for the specified source file.
  * @param sourcePath The project-relative source path.
  * @returns The current function bug state for the specified source file, or `undefined` if not set.
- * @environment Needs review. Observed imports: `../../config`.
+ * @environment node
  */
 export function getFuncBugState(sourcePath: string): string | undefined {
   currentDependencies();
@@ -83,7 +83,7 @@ export function getFuncBugState(sourcePath: string): string | undefined {
  * Retrieves the current function bug state for the specified source file.
  * @param sourcePath The project-relative source path.
  * @param state The function bug state to set for the source file.
- * @environment Needs review. Observed imports: `../../config`.
+ * @environment node
  */
 export function setFuncBugState(
   sourcePath: string,
@@ -98,7 +98,7 @@ export function setFuncBugState(
  * Finds all known documents affected by a source change.
  * @param sourcePaths Project-relative changed source paths.
  * @returns Project-relative caller paths.
- * @environment Needs review. Observed imports: `../../config`.
+ * @environment node
  */
 export function getFuncBugDependents(
   sourcePaths: Iterable<string>,
@@ -122,7 +122,7 @@ export function getFuncBugDependents(
 /**
  * Removes dependency information for source files no longer tracked.
  * @param sourcePaths Project-relative source paths.
- * @environment Needs review. Observed imports: `../../config`.
+ * @environment node
  */
 export function removeFuncBugDependencies(
   sourcePaths: Iterable<string>,
@@ -144,7 +144,7 @@ export function removeFuncBugDependencies(
 /**
  * Captures the dependency graph for a later incremental sync.
  * @returns Project-relative callers and their dependencies.
- * @environment Needs review. Observed imports: `../../config`.
+ * @environment node
  */
 export function getFuncBugDependencySnapshot(): [string, string[]][] {
   const snapshot: [string, string[]][] = [];
@@ -159,7 +159,7 @@ export function getFuncBugDependencySnapshot(): [string, string[]][] {
 /**
  * Restores the dependency graph for the active workspace.
  * @param entries Project-relative callers and their dependencies.
- * @environment Needs review. Observed imports: `../../config`.
+ * @environment node
  */
 export function restoreFuncBugDependencies(
   entries: ReadonlyArray<readonly [string, readonly string[]]>,

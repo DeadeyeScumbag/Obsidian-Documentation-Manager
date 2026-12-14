@@ -124,7 +124,7 @@ interface ProjectHealthIndex {
   fingerprint: string;
 }
 
-const PROJECT_HEALTH_CACHE_REVISION = 5;
+const PROJECT_HEALTH_CACHE_REVISION = 6;
 const PROJECT_HEALTH_YIELD_BATCH_SIZE = 128;
 
 /**
@@ -189,7 +189,7 @@ export class ProjectHealthCache {
 
   /**
    * Clears the project health cache, including all stored sources, markdown files, and the index.
-   * @environment
+   * @environment vscode
    */
   clear(): void {
     this.vault.invalidate();

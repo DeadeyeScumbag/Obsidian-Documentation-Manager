@@ -161,4 +161,31 @@ describe("health finding editor preparation", () => {
     await expect(prepareHealthFinding(item, pair.markdownPath, auditFor(item))).rejects.toThrow("active document changed");
     expect(mocks.prepare).not.toHaveBeenCalled();
   });
+
+  it("can refresh a uniquely moved finding using the issue editor's document pair", async () => {
+    const item = finding({ kind: "markdown", functionName: "run", sourceOffset: source.indexOf("export"), field: "description" });
+    const updatedSource = `// New header\n${source}`;
+    mocks.files.set(pair.sourcePath, updatedSource);
+    mocks.sourceFile = new Project({ useInMemoryFileSystem: true }).createSourceFile(pair.sourcePath, updatedSource);
+    const moved = {
+      ...item,
+      target: { ...item.target, sourceOffset: updatedSource.indexOf("export") },
+    } as DocumentationHealthFinding;
+    const resolvePair = vi.fn().mockResolvedValue(pair);
+    mocks.getPair.mockResolvedValue(undefined);
+    const prepared = await prepareHealthFinding(item, pair.markdownPath, auditFor(moved), resolvePair, true);
+    expect(prepared.functionSource).toBe("export function run(value: string): void {}");
+    expect(mocks.prepare.mock.calls[0][5]).toBe(resolvePair);
+    expect(resolvePair).toHaveBeenCalled();
+  });
+
+  it("rejects ambiguous moved findings", async () => {
+    const item = finding({ kind: "markdown", functionName: "run", sourceOffset: source.indexOf("export"), field: "description" });
+    const moved = { ...item, target: { ...item.target, sourceOffset: 100 } };
+    const audit = vi.fn(async () => ({
+      score: 0, pairedDocument: true, checks: [], findings: [item, moved],
+    })) as () => Promise<DocumentationHealthReport>;
+    await expect(prepareHealthFinding(item, pair.markdownPath, audit, mocks.getPair, true))
+      .rejects.toThrow("health issue changed");
+  });
 });

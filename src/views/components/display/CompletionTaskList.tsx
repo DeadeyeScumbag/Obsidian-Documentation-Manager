@@ -58,7 +58,7 @@ function buildTaskEntries(tasks: CompletionTask[]): TaskEntry[] {
  * @param param1.readOnly Whether task changes are disabled.
  * @param param1.onToggleTask Called when a task's checked state changes.
  * @returns The grouped task list.
- * @environment
+ * @environment node
  */
 export function CompletionTaskList({
   id,

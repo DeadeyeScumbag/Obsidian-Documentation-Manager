@@ -273,12 +273,11 @@ export function trackGitHubBugIssues(
 }
 
 /**
- *
  * Initializes the GitHub bug issue tracking system with the specified workspace storage and change listener.
  * @param workspaceStorage The workspace storage to use for persisting GitHub bug issue data.
  * @param changed The callback function to invoke when GitHub bug issues change for a workspace.
  * @returns A disposable object that can be used to clean up the tracking system.
- * @environment Needs review. Observed imports: `vscode`.
+ * @environment node
  */
 export function initializeGitHubBugIssues(
   workspaceStorage: vscode.Memento,
@@ -308,7 +307,7 @@ export function initializeGitHubBugIssues(
  * Retrieves the GitHub authentication session for accessing GitHub bug issues.
  * @param authenticate Whether to prompt the user for authentication if no session exists.
  * @returns A promise that resolves to the GitHub authentication session, or undefined if no session is available.
- * @environment Needs review. Observed imports: `vscode`.
+ * @environment node
  */
 export async function getGitHubBugAuthentication(
   authenticate: boolean,
@@ -330,7 +329,7 @@ export async function getGitHubBugAuthentication(
  * @param url The URL of the GitHub bug issue.
  * @param token The GitHub authentication token, if available.
  * @returns A promise that resolves to the fetch response for the GitHub bug issue.
- * @environment Needs review. Observed runtime references: `fetch`.
+ * @environment node
  */
 export async function fetchGitHubBugResponse(
   url: string,

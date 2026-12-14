@@ -128,7 +128,7 @@ export function getActiveWorkspaceFolder(
  * @param resource The resource URI for which to require an active workspace folder.
  * @returns The active workspace folder for the given resource.
  * @throws An error with the provided message if no active workspace folder is found.
- * @environment
+ * @environment vscode
  */
 export function requireActiveWorkspaceFolder(
   errorMessage: string,
@@ -603,7 +603,7 @@ export async function detectSourceRoots(
  * Initializes the source roots for the given resource.
  * @param resource The resource URI for which to initialize the source roots.
  * @returns A promise that resolves to the array of initialized source root directories.
- * @environment
+ * @environment vscode
  */
 export async function initializeSourceRoots(
   resource?: vscode.Uri,
@@ -622,7 +622,7 @@ export async function initializeSourceRoots(
  * Rescans and updates the source roots for the given resource.
  * @param resource The resource URI for which to rescan the source roots.
  * @returns A promise that resolves to the array of updated source root directories.
- * @environment
+ * @environment vscode
  */
 export async function rescanSourceRoots(
   resource?: vscode.Uri,

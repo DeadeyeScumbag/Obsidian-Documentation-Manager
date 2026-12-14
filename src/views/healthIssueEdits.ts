@@ -17,6 +17,12 @@ export interface HealthIssueEditSession {
   completed: boolean;
 }
 
+export class StaleHealthIssueError extends Error {
+  constructor() {
+    super("The health issue file changed. Refresh and try again.");
+  }
+}
+
 async function captureDoc(filePath: string): Promise<DocumentSnapshot> {
   const stat = await fs.lstat(filePath);
   if (!stat.isFile() || stat.isSymbolicLink())
@@ -33,14 +39,14 @@ async function captureDoc(filePath: string): Promise<DocumentSnapshot> {
     doc.isDirty ||
     doc.version !== version
   )
-    throw new Error("The health issue file changed. Refresh and try again.");
+    throw new StaleHealthIssueError();
   return { document: doc, version, content };
 }
 
 async function verifySnapshot(snapshot: DocumentSnapshot): Promise<void> {
   const { document, content } = snapshot;
   if (!matchesDocSnapshot(snapshot))
-    throw new Error("The health issue file changed. Refresh and try again.");
+    throw new StaleHealthIssueError();
   const stat = await fs.lstat(document.uri.fsPath);
   if (!stat.isFile() || stat.isSymbolicLink())
     throw new Error("The health issue file is no longer a regular file.");
@@ -48,7 +54,7 @@ async function verifySnapshot(snapshot: DocumentSnapshot): Promise<void> {
     (await fs.readFile(document.uri.fsPath, "utf8")) !== content ||
     !matchesDocSnapshot(snapshot)
   )
-    throw new Error("The health issue file changed. Refresh and try again.");
+    throw new StaleHealthIssueError();
 }
 
 async function verifyPair(
@@ -67,6 +73,7 @@ async function verifyPair(
  * @param start The starting position of the health issue range.
  * @param end The ending position of the health issue range.
  * @param expectedSource The expected content of the source file, if applicable.
+ * @param resolvePair Resolves the active document pair.
  * @returns A promise that resolves to a `HealthIssueEditSession` containing the captured range and document versions.
  * @environment Needs review. Observed imports: `./documentActions`.
  */
@@ -76,8 +83,9 @@ export async function prepareHealthIssueEdit(
   start: number,
   end: number,
   expectedSource?: string,
+  resolvePair: () => Promise<DocumentPair | undefined> = getActiveDocPair,
 ): Promise<HealthIssueEditSession> {
-  const pair = await getActiveDocPair();
+  const pair = await resolvePair();
   if (!pair || (filePath !== pair.sourcePath && filePath !== pair.markdownPath))
     throw new Error("The health issue does not belong to the active document.");
   const target = await captureDoc(filePath);
@@ -96,7 +104,7 @@ export async function prepareHealthIssueEdit(
       : await captureDoc(pair.sourcePath);
   if (expectedSource !== undefined && source.content !== expectedSource)
     throw new Error("The source changed. Refresh the health report.");
-  await verifyPair(pair);
+  await verifyPair(pair, resolvePair);
   await verifySnapshot(target);
   if (source !== target) await verifySnapshot(source);
   return { pair, target, source, start, end, saving: false, completed: false };
@@ -128,7 +136,7 @@ export async function saveHealthIssueEdit(
       !matchesDocSnapshot(session.target) ||
       !matchesDocSnapshot(session.source)
     )
-      throw new Error("The health issue file changed. Refresh and try again.");
+      throw new StaleHealthIssueError();
     const expected =
       content.slice(0, session.start) +
       replacement +

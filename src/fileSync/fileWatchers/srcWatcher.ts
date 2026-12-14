@@ -197,7 +197,7 @@ export async function setSourceWatcherPaused(value: boolean): Promise<void> {
 /**
  * Gets the current source watcher state.
  * @returns The status and optional error.
- * @environment
+ * @environment node
  */
 export function getSourceWatcherStatus(): {
   status: SourceWatcherStatus;
@@ -210,6 +210,7 @@ export function getSourceWatcherStatus(): {
  * Subscribes to source watcher status changes.
  * @param listener Receives the updated status.
  * @returns A function that removes the listener.
+ * @environment node
  */
 export function onDidChangeSourceWatcherStatus(
   listener: (status: ReturnType<typeof getSourceWatcherStatus>) => void,
@@ -218,7 +219,10 @@ export function onDidChangeSourceWatcherStatus(
   return () => statusEvents.off("change", listener);
 }
 
-function updateSourceWatcherStatus(status: SourceWatcherStatus, error?: string): void {
+function updateSourceWatcherStatus(
+  status: SourceWatcherStatus,
+  error?: string,
+): void {
   sourceWatcherStatus = status;
   sourceWatcherError = error;
   statusEvents.emit("change", getSourceWatcherStatus());
@@ -228,7 +232,7 @@ function updateSourceWatcherStatus(status: SourceWatcherStatus, error?: string):
  * Registers source watcher listeners and write-stability handling.
  * @param fsWatcher The filesystem watcher to attach to.
  * @returns A function that clears pending write timers.
- * @environment Needs review. Observed imports: `./writeStability`, `../../config`, `../paths`.
+ * @environment node
  */
 export function registerWatcherListeners(fsWatcher: FSWatcher): () => void {
   const reportError = (error: unknown) => {
@@ -269,7 +273,7 @@ export function registerWatcherListeners(fsWatcher: FSWatcher): () => void {
  * Starts watching source roots and framework manifests.
  * @param context The extension context used to register cleanup.
  * @returns A promise that resolves after the watcher is started.
- * @environment Needs review. Observed imports: `../scheduling`, `../../config/frameworks`, `../../config`, `chokidar`, `.`, `vscode`.
+ * @environment node
  */
 export async function startSourceWatcher(
   context: vscode.ExtensionContext,
@@ -322,7 +326,7 @@ export async function startSourceWatcher(
  * Detects and applies the current source language and extension configuration.
  * @param resource The optional workspace resource.
  * @returns A promise that resolves after detected extensions are persisted.
- * @environment Needs review. Observed imports: `../../config`.
+ * @environment node
  */
 export async function refreshSourceDetection(
   resource?: vscode.Uri,
@@ -342,7 +346,7 @@ export async function refreshSourceDetection(
 /**
  * Updates an active source watcher to use the current roots and manifests.
  * @returns A promise that resolves after watch paths are updated.
- * @environment Needs review. Observed imports: `../../config/frameworks`, `../../config`.
+ * @environment node
  */
 export async function reconfigureSourceWatcher(): Promise<void> {
   if (!sourceWatcher) return;

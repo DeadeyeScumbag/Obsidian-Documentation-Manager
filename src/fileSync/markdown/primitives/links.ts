@@ -8,7 +8,7 @@ import { MDSrcLink } from "../../../types";
  * @param content The link text.
  * @param targetPath The link destination.
  * @returns The Markdown link.
- * @environment
+ * @environment node
  */
 export function mdLink(content: string, targetPath: string): string {
   return `[${content}](${targetPath})`;
@@ -40,7 +40,7 @@ export function mdSrcLink(filePath: string): MDSrcLink {
  * @param content The anchor content.
  * @param href The link destination.
  * @returns The HTML anchor.
- * @environment
+ * @environment node
  */
 export function mdHtmlLink(content: string, href: string): string {
   return `<a href="${href}">${content}</a>`;

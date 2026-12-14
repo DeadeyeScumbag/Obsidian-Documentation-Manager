@@ -599,7 +599,7 @@ function* inspectResolvedLinks(
  * @param pairedDoc Whether the source has a paired document.
  * @param checks The weighted health checks.
  * @returns The rounded score from zero to one hundred.
- * @environment
+ * @environment node
  */
 export function calcDocHealthScore(
   pairedDoc: boolean,

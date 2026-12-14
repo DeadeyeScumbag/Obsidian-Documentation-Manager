@@ -17,12 +17,18 @@ import { isTemplateFile, refreshDocRootIndexes } from "../markdown";
 import { fsStat } from "../fileSystem";
 import { WriteStability } from "./writeStability";
 import { initialize } from "../scheduling";
-import { TEMPLATE_FRAGMENTS_DIRECTORY } from "../templateFiles";
+import {
+  scanTemplateFilesAsync,
+  TEMPLATE_FRAGMENTS_DIRECTORY,
+} from "../templateFiles";
+import { initializeDefaultTemplates } from "../../commands/defaultTemplates";
+import { isMissingFileError } from "../errorHandling/checks";
 
 let docWatcher: FSWatcher | undefined;
 let watchedDocPaths: string[] = [];
 let watchedProjectRoot = "";
 let clearPendingWrites: (() => void) | undefined;
+let clearTemplateRecovery: (() => void) | undefined;
 type DocumentationWatcherStatus =
   | "stopped"
   | "starting"
@@ -214,6 +220,7 @@ export function startDocWatcher(context: vscode.ExtensionContext): void {
   updateDocWatcherStatus("starting");
   let watcher: FSWatcher;
   let ready = false;
+  let templateRecoveryTimer: ReturnType<typeof setTimeout> | undefined;
   try {
     watcher = chokidar.watch(watchPaths, {
       ignoreInitial: false,
@@ -237,6 +244,55 @@ export function startDocWatcher(context: vscode.ExtensionContext): void {
       const isFragment =
         path.dirname(filePath) ===
         path.join(templateRoot, TEMPLATE_FRAGMENTS_DIRECTORY);
+      if (ready && removed && !isFragment) {
+        if (templateRecoveryTimer) clearTimeout(templateRecoveryTimer);
+        const root = templateRoot;
+        const workspace = projectRoot;
+        templateRecoveryTimer = setTimeout(() => {
+          templateRecoveryTimer = undefined;
+          if (paused) {
+            receiveMDEvent(filePath, false, false, true);
+            return;
+          }
+          void (async () => {
+            try {
+              let templates: Map<string, string>;
+              try {
+                templates = await scanTemplateFilesAsync(root);
+              } catch (error) {
+                if (!isMissingFileError(error)) throw error;
+                templates = new Map();
+              }
+              if (
+                templates.size ||
+                docWatcher !== watcher ||
+                projectRoot !== workspace ||
+                templateRoot !== root
+              )
+                return;
+              if (paused) {
+                receiveMDEvent(filePath, false, false, true);
+                return;
+              }
+              await initializeDefaultTemplates(
+                path.join(context.extensionUri.fsPath, "templates"),
+                root,
+              );
+              if (
+                docWatcher === watcher &&
+                projectRoot === workspace &&
+                templateRoot === root
+              )
+                reloadComponentKinds();
+            } catch (error) {
+              console.error("Failed to restore default templates:", error);
+              void vscode.window.showErrorMessage(
+                `Failed to restore default templates: ${getErrorMessage(error)}`,
+              );
+            }
+          })();
+        }, WRITE_STABILITY_MS);
+      }
       try {
         reloadComponentKinds();
       } catch (error) {
@@ -327,6 +383,10 @@ export function startDocWatcher(context: vscode.ExtensionContext): void {
     reportError,
   );
   clearPendingWrites = () => writes.clear();
+  clearTemplateRecovery = () => {
+    if (templateRecoveryTimer) clearTimeout(templateRecoveryTimer);
+    templateRecoveryTimer = undefined;
+  };
   const queueWrite = (type: "add" | "change", path: string) => {
     if (getExt(path).toLowerCase() !== ".md") return;
     if (!ready) receiveMDEvent(path, type === "change");
@@ -344,6 +404,7 @@ export function startDocWatcher(context: vscode.ExtensionContext): void {
       const cancelled = writes.cancel(filePath);
       if (
         !cancelled ||
+        isTemplateFile(filePath) ||
         path.dirname(filePath) ===
           path.join(templateRoot, TEMPLATE_FRAGMENTS_DIRECTORY)
       ) {
@@ -365,6 +426,8 @@ export function startDocWatcher(context: vscode.ExtensionContext): void {
         paused = false;
         pausedEvents.length = 0;
         clearPendingWrites = undefined;
+        clearTemplateRecovery?.();
+        clearTemplateRecovery = undefined;
         if (rootIndexRefreshTimer) clearTimeout(rootIndexRefreshTimer);
         rootIndexRefreshTimer = undefined;
       }
@@ -387,6 +450,7 @@ export async function reconfigureDocWatcher(): Promise<void> {
   const watchPaths = getDocWatchPaths();
   if (watchedDocPaths.length) {
     clearPendingWrites?.();
+    clearTemplateRecovery?.();
     await docWatcher.unwatch(watchedDocPaths);
   }
   watchedProjectRoot = projectRoot;

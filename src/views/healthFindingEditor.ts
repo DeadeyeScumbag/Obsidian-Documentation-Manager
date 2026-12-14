@@ -12,6 +12,7 @@ import type {
 } from "../fileSync/markdown/documentationHealth";
 import { resolveMDFindingRange } from "../fileSync/markdown/healthIssueRanges";
 import { getActiveDocPair } from "./documentActions";
+import type { DocumentPair } from "./documentActions";
 import { prepareHealthIssueEdit } from "./healthIssueEdits";
 import type { HealthIssueEditSession } from "./healthIssueEdits";
 import { getLineEnding } from "../lineEnding";
@@ -109,6 +110,8 @@ function getHealthFindingGuidance(
  * @param finding The health finding to prepare for editing.
  * @param expectedMDPath The expected path of the markdown file associated with the finding.
  * @param audit A function to re-audit the source and markdown content.
+ * @param resolvePair Resolves the active document pair.
+ * @param allowMoved Whether to find the same issue at a new source offset.
  * @returns The prepared health finding with its edit session and related metadata.
  * @environment Needs review. Observed imports: `./documentActions`, `node:fs/promises`, `../fileSync/tsParsing/files`, `../fileSync/tsParsing/healthIssueJsDoc`, `../fileSync/tsParsing/functionDeclarations`, `../fileSync/markdown/healthIssueRanges`, `../fileSync/markdown/documentationHealth`, `./healthIssueEdits`.
  */
@@ -120,8 +123,10 @@ export async function prepareHealthFinding(
     md: string,
     content: string | undefined,
   ) => Promise<DocumentationHealthReport>,
+  resolvePair: () => Promise<DocumentPair | undefined> = getActiveDocPair,
+  allowMoved = false,
 ): Promise<PreparedHealthFinding> {
-  const pair = await getActiveDocPair();
+  const pair = await resolvePair();
   if (!pair || pair.markdownPath !== expectedMDPath)
     throw new Error("The active document changed. Refresh the health report.");
   if (finding.target.kind === "document")
@@ -137,14 +142,24 @@ export async function prepareHealthFinding(
   )
     throw new Error("The health issue does not belong to the active document.");
   const fresh = await audit(pair.sourcePath, pair.markdownPath, md);
-  if (
-    !fresh.findings.some(
-      (item) =>
-        item.filePath === finding.filePath &&
-        item.destination === finding.destination &&
-        JSON.stringify(item.target) === JSON.stringify(finding.target),
+  const matches = fresh.findings.filter((item) => {
+    if (
+      item.filePath !== finding.filePath ||
+      item.destination !== finding.destination
     )
-  )
+      return false;
+    if (JSON.stringify(item.target) === JSON.stringify(finding.target))
+      return true;
+    if (
+      !allowMoved ||
+      (finding.target.kind !== "jsdoc" && finding.target.kind !== "markdown") ||
+      item.target.kind !== finding.target.kind
+    )
+      return false;
+    return JSON.stringify({ ...item.target, sourceOffset: 0 }) ===
+      JSON.stringify({ ...finding.target, sourceOffset: 0 });
+  });
+  if (matches.length !== 1)
     throw new Error("The health issue changed. Refresh the health report.");
   if ((await fs.readFile(pair.sourcePath, "utf8")) !== source)
     throw new Error("The source changed. Refresh the health report.");
@@ -152,7 +167,9 @@ export async function prepareHealthFinding(
   if (!sourceFile || sourceFile.getFullText() !== source)
     throw new Error("The source changed. Refresh the health report.");
 
-  const target = finding.target;
+  const target = matches[0].target;
+  if (target.kind === "document")
+    throw new Error("The missing document cannot be edited.");
   const guidance = getHealthFindingGuidance(target);
   let funcSource: string | undefined;
   if (target.kind === "jsdoc" || target.kind === "markdown") {
@@ -224,6 +241,7 @@ export async function prepareHealthFinding(
     start,
     end,
     source,
+    resolvePair,
   );
   return {
     session,

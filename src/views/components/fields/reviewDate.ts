@@ -4,7 +4,7 @@
  * @param month The zero-based month.
  * @param day The day of the month.
  * @returns The UTC date.
- * @environment
+ * @environment node
  */
 export function utcDate(year: number, month: number, day: number): Date {
   const date = new Date(0);
@@ -17,7 +17,7 @@ export function utcDate(year: number, month: number, day: number): Date {
  * Parses a valid review date in year-month-day format.
  * @param value The date string.
  * @returns The UTC date, or undefined if the value is invalid.
- * @environment
+ * @environment node
  */
 export function parseReviewDate(value: string): Date | undefined {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
@@ -41,7 +41,7 @@ export function parseReviewDate(value: string): Date | undefined {
  * @param inputType The input event type.
  * @param data The inserted text, if available.
  * @returns The updated value and selection positions.
- * @environment
+ * @environment node
  */
 export function advanceReviewDateInput(
   value: string,
@@ -89,7 +89,7 @@ export function advanceReviewDateInput(
  * Formats the UTC calendar date as year-month-day.
  * @param date The date to format.
  * @returns The formatted date string.
- * @environment
+ * @environment node
  */
 export function formatDate(date: Date): string {
   return [
@@ -103,7 +103,7 @@ export function formatDate(date: Date): string {
  * Formats a date's local calendar components as a review date.
  * @param date The local date to format.
  * @returns The formatted date string.
- * @environment
+ * @environment node
  */
 export function formatLocalReviewDate(date: Date): string {
   return formatDate(
@@ -115,7 +115,7 @@ export function formatLocalReviewDate(date: Date): string {
  * Gets the start of the date's UTC month.
  * @param date The date whose month to use.
  * @returns The first day of that month in UTC.
- * @environment
+ * @environment node
  */
 export function startOfMonth(date: Date): Date {
   return utcDate(date.getUTCFullYear(), date.getUTCMonth(), 1);

@@ -11,6 +11,7 @@ import { getDocRelativePath, repExt } from "../fileSync/paths";
 import { queueFilesystemCheckpoint } from "../fileSync/scheduling";
 import { parseFile } from "../fileSync/tsParsing";
 import { getActiveDocPair } from "./documentActions";
+import type { DocumentPair } from "./documentActions";
 import { matchesDocPair } from "./documentPair";
 import { matchesDocSnapshot } from "./documentSnapshot";
 
@@ -19,6 +20,7 @@ import { matchesDocSnapshot } from "./documentSnapshot";
  * @param sourcePath The path to the source file for which documentation is being created.
  * @param mdPath The path to the Markdown documentation file to be created.
  * @param verifyReport A callback function to verify the current health report before proceeding.
+ * @param resolvePair Resolves the active document pair.
  * @returns A promise that resolves to `true` if the documentation was created, otherwise `false`.
  * @environment Needs review. Observed imports: `../fileSync/scheduling`, `./documentActions`, `node:path`, `../config`, `../fileSync/paths`, `node:fs/promises`, `../fileSync/errorHandling`, `vscode`, `../fileSync/tsParsing`, `../fileSync/markdown`.
  */
@@ -26,11 +28,12 @@ export async function createMissingHealthDoc(
   sourcePath: string,
   mdPath: string,
   verifyReport: () => void,
+  resolvePair: () => Promise<DocumentPair | undefined> = getActiveDocPair,
 ): Promise<boolean> {
   let created = false;
   await queueFilesystemCheckpoint(async () => {
     const verifyPair = async () => {
-      const pair = await getActiveDocPair();
+      const pair = await resolvePair();
       if (!matchesDocPair(pair, sourcePath, mdPath))
         throw new Error(
           "The active document changed. Refresh the health report.",

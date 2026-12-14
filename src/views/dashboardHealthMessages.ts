@@ -1,11 +1,17 @@
 import * as vscode from "vscode";
 import { getErrorMessage } from "../errorMessage";
 import { createMissingHealthDoc } from "./createMissingHealthDocument";
-import { openProjectHealthFile, resolveDocPair } from "./documentActions";
+import {
+  getActiveDocPair,
+  getDashboardDocPair,
+  isHealthIssueEditorActive,
+  openProjectHealthFile,
+  resolveDocPair,
+} from "./documentActions";
 import type { WebviewMessageContext } from "./documentationPanel";
 import { prepareHealthFinding } from "./healthFindingEditor";
 import { openHealthIssueEditorPanel } from "./healthIssueEditorPanel";
-import { saveHealthIssueEdit } from "./healthIssueEdits";
+import { saveHealthIssueEdit, StaleHealthIssueError } from "./healthIssueEdits";
 
 /**
  * Handles messages sent from the dashboard related to health findings.
@@ -20,8 +26,7 @@ export function handleDashboardHealthMessage(
   const {
     view,
     extensionUri,
-    getHealthEditor,
-    setHealthEditor,
+    healthEditors,
     state,
     postErrorResult,
     update,
@@ -43,16 +48,6 @@ export function handleDashboardHealthMessage(
     )
       return;
     const requestId = message.requestId;
-    const existingEditor = getHealthEditor();
-    if (existingEditor) {
-      existingEditor.reveal();
-      void view.webview.postMessage({
-        type: "healthFindingOpenResult",
-        requestId,
-        success: true,
-      });
-      return;
-    }
     if (
       !("revision" in message) ||
       message.revision !== state.documentHealthRevision
@@ -69,6 +64,8 @@ export function handleDashboardHealthMessage(
     const report = state.cachedPropertiesState.documentHealth;
     const finding = report?.findings[message.index];
     const mdPath = state.cachedPropertiesState.propertiesFile;
+    const resolveActivePair = () =>
+      isHealthIssueEditorActive() ? getDashboardDocPair() : getActiveDocPair();
     state.saveQueue = state.saveQueue
       .then(async () => {
         try {
@@ -94,6 +91,7 @@ export function handleDashboardHealthMessage(
                     "The health report changed. Refresh and try again.",
                   );
               },
+              resolveActivePair,
             );
             refreshHealthFinding(finding.filePath, mdPath);
             refreshRoot(mdPath);
@@ -107,10 +105,11 @@ export function handleDashboardHealthMessage(
               });
             return;
           }
-          const prepared = await prepareHealthFinding(
+          let prepared = await prepareHealthFinding(
             finding,
             mdPath,
             auditHealthFinding,
+            resolveActivePair,
           );
           if (generation !== state.healthEditGeneration) return;
           if (
@@ -120,40 +119,61 @@ export function handleDashboardHealthMessage(
             throw new Error(
               "The health report changed. Refresh and try again.",
             );
-          const openEditor = getHealthEditor();
-          if (openEditor) {
-            openEditor.reveal();
-            await view.webview.postMessage({
-              type: "healthFindingOpenResult",
-              requestId,
-              success: true,
-            });
-            return;
-          }
           const panel = openHealthIssueEditorPanel(
             extensionUri,
             prepared,
             (content, editor) => {
               const save = state.saveQueue.then(async () => {
                 const resolvePair = async () => {
-                  if (getHealthEditor() !== editor || !editor.active)
+                  if (!healthEditors.has(editor) || !editor.active)
                     throw new Error(
                       "The issue editor is no longer active. Return to it and try again.",
                     );
                   const pair = await resolveDocPair(
                     prepared.session.target.document,
                   );
-                  if (getHealthEditor() !== editor || !editor.active)
+                  if (!healthEditors.has(editor) || !editor.active)
                     throw new Error(
                       "The issue editor is no longer active. Return to it and try again.",
                     );
                   return pair;
                 };
-                await saveHealthIssueEdit(
-                  prepared.session,
-                  prepared.formatReplacement(content),
-                  resolvePair,
-                );
+                try {
+                  await saveHealthIssueEdit(
+                    prepared.session,
+                    prepared.formatReplacement(content),
+                    resolvePair,
+                  );
+                } catch (error) {
+                  if (!(error instanceof StaleHealthIssueError)) throw error;
+                  refreshHealthFinding(
+                    prepared.session.pair.sourcePath,
+                    prepared.session.target.document.uri.fsPath,
+                  );
+                  const refreshed = await prepareHealthFinding(
+                    finding,
+                    mdPath,
+                    auditHealthFinding,
+                    resolvePair,
+                    true,
+                  );
+                  if (
+                    refreshed.content !== prepared.content ||
+                    refreshed.functionSource !== prepared.functionSource ||
+                    refreshed.unsupportedReason ||
+                    (finding.target.kind === "link" &&
+                      refreshed.session.target.content !== prepared.session.target.content)
+                  )
+                    throw new Error(
+                      "The health issue changed. Your edit was not saved; copy it and reopen the issue to review the latest content.",
+                    );
+                  prepared = refreshed;
+                  await saveHealthIssueEdit(
+                    prepared.session,
+                    prepared.formatReplacement(content),
+                    resolvePair,
+                  );
+                }
                 refreshHealthFinding(
                   prepared.session.pair.sourcePath,
                   prepared.session.target.document.uri.fsPath,
@@ -166,10 +186,10 @@ export function handleDashboardHealthMessage(
               return save;
             },
             () => {
-              if (getHealthEditor() === panel) setHealthEditor(undefined);
+              healthEditors.delete(panel);
             },
           );
-          setHealthEditor(panel);
+          healthEditors.add(panel);
           await view.webview.postMessage({
             type: "healthFindingOpenResult",
             requestId,
@@ -201,7 +221,6 @@ export function handleDashboardHealthMessage(
     let finding: { filePath: string; line: number } | undefined;
     if (
       "revision" in message &&
-      message.revision === state.projectHealthRevision &&
       message.revision === state.projectHealthReportRevision
     ) {
       const file = state.projectHealth?.files[message.index];

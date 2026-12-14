@@ -11,7 +11,7 @@ interface FormFieldProps {
  * @param param1.label The visible field label.
  * @param param1.children The field control and supporting content.
  * @returns The labeled field.
- * @environment
+ * @environment node
  */
 export function FormField({ label, children }: FormFieldProps) {
   return (

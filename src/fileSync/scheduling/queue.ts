@@ -193,7 +193,7 @@ export function queueFileEvent(
  * Marks an already queued source for a forced refresh.
  * @param targetPath The project-relative source path.
  * @returns Whether a pending event will refresh the source.
- * @environment
+ * @environment node
  */
 export function forcePendingFileEvent(targetPath: string): boolean {
   const pending = pendingFileEvents.get(targetPath);
@@ -205,7 +205,7 @@ export function forcePendingFileEvent(targetPath: string): boolean {
 /**
  * Lists queued and deferred source file events.
  * @returns The pending file paths.
- * @environment
+ * @environment node
  */
 export function getPendingFileEvents(): string[] {
   const pending: string[] = [];
@@ -224,7 +224,7 @@ export function getPendingFileEvents(): string[] {
 /**
  * Counts queued and deferred file events without building a path list.
  * @returns The number of pending file events.
- * @environment
+ * @environment node
  */
 export function getPendingFileEventCount(): number {
   return queuedFileCount + deferredFileEvents.size - deferredOverlap;
@@ -233,7 +233,7 @@ export function getPendingFileEventCount(): number {
 /**
  * Replaces the list of deferred file events.
  * @param files The file paths awaiting deferred synchronization.
- * @environment
+ * @environment node
  */
 export function setDeferredFileEvents(files: Iterable<string>): void {
   deferredFileEvents.clear();
@@ -248,7 +248,7 @@ export function setDeferredFileEvents(files: Iterable<string>): void {
 /**
  * Gets the file currently being processed by the scheduler.
  * @returns The current file path, or undefined if no file is active.
- * @environment
+ * @environment node
  */
 export function getCurrentFileEvent(): string | undefined {
   return currentFileEvent;
@@ -257,7 +257,7 @@ export function getCurrentFileEvent(): string | undefined {
 /**
  * Checks whether source events are queued or being processed.
  * @returns Whether source synchronization is active.
- * @environment
+ * @environment node
  */
 export function hasActiveFileEvents(): boolean {
   return queuedFileEvents.size > 0 || currentFileEvent !== undefined;
@@ -267,7 +267,7 @@ export function hasActiveFileEvents(): boolean {
  * Subscribes to changes in pending and current file events.
  * @param listener The callback invoked when event state changes.
  * @returns A function that removes the listener.
- * @environment
+ * @environment node
  */
 export function onDidChangeFileEvents(listener: () => void): () => void {
   fileEvents.on("change", listener);
@@ -277,7 +277,7 @@ export function onDidChangeFileEvents(listener: () => void): () => void {
 /**
  * Sets a callback to run before scheduled filesystem tasks.
  * @param callback The callback, or undefined to remove it.
- * @environment
+ * @environment node
  */
 export function setBeforeFilesystemTask(
   callback: (() => Promise<void>) | undefined,
@@ -289,7 +289,7 @@ export function setBeforeFilesystemTask(
  * Subscribes to filesystem task completion events.
  * @param listener The callback receiving whether each task succeeded.
  * @returns A function that removes the listener.
- * @environment
+ * @environment node
  */
 export function onDidFinishFilesystemTask(
   listener: (success: boolean) => void,
@@ -302,7 +302,7 @@ export function onDidFinishFilesystemTask(
  * Queues a filesystem task after previously scheduled work.
  * @param task The asynchronous task to run.
  * @returns The task's result.
- * @environment
+ * @environment node
  */
 export function serializeFilesystemTask<T>(task: () => Promise<T>): Promise<T> {
   if (!isAcceptingEvents) {
@@ -320,7 +320,7 @@ export function serializeFilesystemTask<T>(task: () => Promise<T>): Promise<T> {
  * Queues a filesystem checkpoint after previously scheduled work.
  * @param task The asynchronous checkpoint to run.
  * @returns A promise that settles with the checkpoint.
- * @environment
+ * @environment node
  */
 export function queueFilesystemCheckpoint(
   task: () => Promise<void>,
@@ -356,7 +356,7 @@ function enqueueFilesystemTask<T>(task: () => Promise<T>): Promise<T> {
 /**
  * Stops accepting events, clears deletion timers, and waits for queued work.
  * @returns A promise that resolves when the queue drains.
- * @environment Needs review. Observed imports: `../indexing`.
+ * @environment node
  */
 export async function shutdownScheduling(): Promise<void> {
   isAcceptingEvents = false;

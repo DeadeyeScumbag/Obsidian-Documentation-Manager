@@ -213,7 +213,7 @@ function escapeText(value: string): string {
  * Renders a JSDoc bug description as a Markdown string.
  * @param description The bug description to render.
  * @returns The rendered Markdown string for the bug.
- * @environment Needs review. Observed imports: `../../config`.
+ * @environment node
  */
 export function renderJsDocBug(description: string): string {
   const issueUrl = getGitHubBugIssueUrl(description);
@@ -231,7 +231,7 @@ export function renderJsDocBug(description: string): string {
  * @param header The Markdown header.
  * @param bugs The source bug descriptions.
  * @returns The updated header.
- * @environment
+ * @environment node
  */
 export function updateJsDocBugs(header: string, bugs: string[]): string {
   const { starts, ends } = bugMarkerPositions(header, "jsdoc");

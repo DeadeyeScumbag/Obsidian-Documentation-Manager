@@ -176,6 +176,61 @@ it("backs up the previous document only when sync changes it", async () => {
   expect(state.saveBackup).not.toHaveBeenCalled();
 });
 
+it.each([true, false])("removes formatted empty function bug headings on repeated syncs with prompting %s", async (prompt) => {
+  const tables = ["run", "other"].map((name) =>
+    metaToPropTable({ name, arguments: [], return: "void" }));
+  const first = renderPropsSection(tables[0]).replace(
+    "\n\n\n---\n<br>\n<br>",
+    "\n### Bugs\n  \n\t\n--- \n <br>\n<br />",
+  );
+  const second = renderPropsSection(tables[1]).replace(
+    "\n\n\n---\n<br>",
+    "\n### Bugs\n\n\n---\n<br>",
+  );
+  state.prompt = prompt;
+  state.source = "export function run() {}\nexport function other() {}";
+  state.markdown = addGeneratedBaseline(
+    `---\n---${first}\n${second}\n## Bugs\n---\n<!-- component-type:generic -->`,
+  ).replace("\n### Bugs\n\n\n---", "\n### Bugs\nManual bug note.\n\n\n---") +
+    "\n<!-- DOC-BODY -->\ntemplate";
+  try {
+    for (let i = 0; i < 2; i++) {
+      await updateDoc("src/example.ts", tables);
+      const sections = getFuncSections(state.markdown);
+      expect(sections.find((section) => section.name === "run")?.content)
+        .not.toMatch(/^### Bugs[ \t]*$/m);
+      expect(sections.find((section) => section.name === "other")?.content)
+        .toContain("Manual bug note.");
+    }
+  } finally {
+    state.source = "";
+    state.prompt = false;
+  }
+});
+
+it.each([true, false])("removes empty bugs from spaced function footers during repeated syncs with prompting %s", async (prompt) => {
+  const table = metaToPropTable({ name: "run", arguments: [], return: "void" });
+  const section = renderPropsSection(table).replace(
+    "\n\n\n---\n<br>\n<br>",
+    "\n### Bugs\n\n---\n\n<br>\n<br>",
+  );
+  state.prompt = prompt;
+  state.source = "export function run() {}";
+  state.markdown = addGeneratedBaseline(
+    `---\n---${section}\n## Bugs\n---\n<!-- component-type:generic -->`,
+  ) + "\n<!-- DOC-BODY -->\ntemplate";
+  try {
+    for (let i = 0; i < 2; i++) {
+      expect(await updateDoc("src/example.ts", [table])).toBe(true);
+      expect(getFuncSections(state.markdown).find(({ name }) => name === "run")?.content)
+        .not.toMatch(/^### Bugs[ \t]*$/m);
+    }
+  } finally {
+    state.source = "";
+    state.prompt = false;
+  }
+});
+
 it("synchronizes JSDoc bugs while retaining manual notes and removing obsolete entries", async () => {
   state.prompt = false;
   state.source = "/** @bug First bug https://github.com/acme/app/issues/5 */\nconst x = 1;";
@@ -207,7 +262,7 @@ it("shows transitive called bugs in function sections and updates them without d
   state.otherSources.set("/workspace/src/leaf.ts", "/** @bug Leaf issue */\nexport function leaf() {}");
   state.otherDocs.set("/docs/src/middle.md", "# middle\n---\n### Bugs\n");
   state.otherDocs.set("/docs/src/leaf.md", "# leaf\n---\n### Bugs\n");
-  state.markdown = "---\n---" + renderPropsSection(table).replace("### Bugs\n", "### Bugs\nManual function note.\n") +
+  state.markdown = "---\n---" + renderPropsSection(table).replace("\n\n\n---\n<br>", "\n### Bugs\nManual function note.\n\n\n---\n<br>") +
     "\n## Bugs\n---\nManual file note.\n<!-- component-type:generic -->\n<!-- DOC-BODY -->\ntemplate";
   state.prompt = false;
   try {
@@ -503,7 +558,7 @@ it("omits closed GitHub bugs at file, function, and called-function levels witho
   ].join("\n");
   state.markdown = "---\n---" + tables.map(renderPropsSection).join("\n") +
     "\n## Bugs\n---\nManual file note.\n<!-- component-type:generic -->\n<!-- DOC-BODY -->\ntemplate";
-  state.markdown = state.markdown.replace("### Bugs\n", "### Bugs\nManual function note.\n");
+  state.markdown = state.markdown.replace("\n\n\n---\n<br>", "\n### Bugs\nManual function note.\n\n\n---\n<br>");
   const initialize = (status: string) => initializeGitHubBugIssues({
     keys: () => [],
     get: vi.fn(() => ({

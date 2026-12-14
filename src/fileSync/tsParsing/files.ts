@@ -16,6 +16,7 @@ import {
   getFuncNotes,
   getUsageExample,
   getDetailedUsageExample,
+  getFuncReturnInfo,
   formatResolvedType,
 } from ".";
 
@@ -83,6 +84,7 @@ export function parseFile(targetPath: string): FunctionMetaData[] | undefined {
             name,
             arguments: args,
             return: formatResolvedType(node.getReturnType(), node),
+            hasReturnValue: getFuncReturnInfo(node).hasValue,
             description: getFuncDescription(node),
             details: getFuncDetails(node),
             example: getUsageExample(name, node),

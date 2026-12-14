@@ -12,7 +12,7 @@ export interface PendingTask {
  * @param state The current panel state.
  * @param pending The task update to apply.
  * @returns The updated state, or the original state if no matching task exists.
- * @environment
+ * @environment node
  */
 export function applyPendingTask<
   T extends Pick<

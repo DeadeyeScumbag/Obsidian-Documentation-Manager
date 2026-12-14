@@ -493,7 +493,7 @@ describe("source sync snapshots", () => {
       .update(
         JSON.stringify({
           version: "1.0.0",
-          syncBehaviorRevision: 6,
+          syncBehaviorRevision: 8,
           config: mocks.config,
           hashes: [
             ["/workspace/package.json", "manifest-v1"],

@@ -52,6 +52,7 @@ function getContractFindings(
 ): DocumentationHealthFinding[] {
   return FUNC_DETAIL_KEYS.flatMap((key) => {
     const detail = section?.details.find((item) => item.key === key);
+    if (key === "returnDetails" && !detail) return [];
     if (isFuncDetailComplete(detail?.value)) return [];
     return [
       {
@@ -65,7 +66,7 @@ function getContractFindings(
           sourceOffset,
           field: key,
         },
-        message: `Missing or unreviewed ${FUNC_DETAIL_LABELS[key].toLowerCase()} for ${name}`,
+        message: `${key === "returnDetails" ? "Unreviewed" : "Missing or unreviewed"} ${FUNC_DETAIL_LABELS[key].toLowerCase()} for ${name}`,
       },
     ];
   });
@@ -231,6 +232,7 @@ export function auditCurrentDoc(
   let jsDocTotal = funcs.length;
   let exampleCount = 0;
   let contractPassed = 0;
+  let contractTotal = 0;
 
   for (const { name, node } of funcs) {
     const sourceDescription = getFuncDescription(node).trim();
@@ -304,7 +306,13 @@ export function auditCurrentDoc(
       mdPath,
       section,
     );
-    contractPassed += FUNC_DETAIL_KEYS.length - contractFindings.length;
+    const detailCount =
+      FUNC_DETAIL_KEYS.length -
+      (section?.details.some((detail) => detail.key === "returnDetails")
+        ? 0
+        : 1);
+    contractTotal += detailCount;
+    contractPassed += detailCount - contractFindings.length;
     findings.push(...contractFindings);
     if (hasUsageExample(section?.example)) {
       exampleCount++;
@@ -401,10 +409,7 @@ export function auditCurrentDoc(
       key: "contract",
       label: "Function contract details",
       passed: contractPassed,
-      total:
-        md === undefined
-          ? 0
-          : funcs.length * FUNC_DETAIL_KEYS.length,
+      total: contractTotal,
       weight: md !== undefined && funcs.length ? 10 : 0,
     },
   ];

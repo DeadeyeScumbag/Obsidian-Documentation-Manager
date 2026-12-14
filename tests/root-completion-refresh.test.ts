@@ -728,7 +728,7 @@ describe("root completion refresh", () => {
         ([message]) => message.state?.documentHealth?.pairedDocument === true &&
           message.state.documentHealth.findings.length === 0,
       )).toBe(true));
-      expect(mocks.createMissingHealthDocument).toHaveBeenCalledWith(sourcePath, mdPath, expect.any(Function));
+      expect(mocks.createMissingHealthDocument).toHaveBeenCalledWith(sourcePath, mdPath, expect.any(Function), expect.any(Function));
       expect(mocks.showTextDocument).not.toHaveBeenCalled();
       expect(mocks.prepareHealthFinding).not.toHaveBeenCalled();
     } finally {
@@ -988,6 +988,7 @@ describe("root completion refresh", () => {
       };
     };
     const issue = makePanel("source-doc-watcher.healthIssueEditor");
+    const secondIssue = makePanel("source-doc-watcher.healthIssueEditor");
     const collision = makePanel("templateConflict");
     new DocPanelProvider([], {} as vscode.Uri).attachWebviewView(
       view as unknown as vscode.WebviewView,
@@ -1006,11 +1007,36 @@ describe("root completion refresh", () => {
       mocks.onTabChange?.();
       await vi.waitFor(() => expect(postMessage.mock.calls.some(
         ([message]) => message.state?.previewReadOnly === true &&
+          message.state.healthIssueEditorActive === true &&
           message.state.propertiesFile === "/workspace/docs/admin/file.md" &&
           message.state.properties?.some((prop) => prop.key === "title" && prop.value === "Admin") &&
           message.state.readOnlyNotice?.includes("issue or collision editor"),
       )).toBe(true));
       expect(await getActiveDocPair()).toBeUndefined();
+
+      postMessage.mockClear();
+      issue.active = false;
+      issue.visible = false;
+      registerEditorDocument(secondIssue as unknown as vscode.WebviewPanel, "/workspace/mobile/src/file.ts");
+      secondIssue.active = true;
+      secondIssue.visible = true;
+      secondIssue.change();
+      await vi.waitFor(() => expect(postMessage.mock.calls.some(
+        ([message]) => message.state?.healthIssueEditorActive === true &&
+          message.state.propertiesFile === "/workspace/docs/mobile/file.md",
+      )).toBe(true));
+      expect(await getDashboardDocPair()).toEqual({
+        sourcePath: "/workspace/mobile/src/file.ts",
+        markdownPath: "/workspace/docs/mobile/file.md",
+      });
+      secondIssue.active = false;
+      secondIssue.visible = false;
+      secondIssue.close();
+      issue.active = true;
+      issue.visible = true;
+      issue.change();
+      await vi.waitFor(() => expect(postMessage.mock.calls.at(-1)?.[0].state?.propertiesFile)
+        .toBe("/workspace/docs/admin/file.md"));
 
       postMessage.mockClear();
       issue.active = false;
@@ -1029,6 +1055,7 @@ describe("root completion refresh", () => {
       mocks.onTabChange?.();
       await vi.waitFor(() => expect(postMessage.mock.calls.some(
         ([message]) => message.state?.previewReadOnly === true &&
+          message.state.healthIssueEditorActive === false &&
           message.state.propertiesFile === "/workspace/docs/mobile/file.md" &&
           message.state.properties?.some((prop) => prop.key === "title" && prop.value === "Mobile"),
       )).toBe(true));
@@ -2077,14 +2104,22 @@ describe("root completion refresh", () => {
       });
       mocks.openTextDocument.mockClear();
       mocks.onMessage?.({ type: "openProjectHealthFile", index: 0, revision });
-      expect(mocks.openTextDocument).not.toHaveBeenCalled();
-      expect(mocks.showWarningMessage).toHaveBeenCalledTimes(2);
+      await vi.waitFor(() =>
+        expect(mocks.openTextDocument).toHaveBeenCalledWith(
+          expect.objectContaining({ fsPath: "/workspace/admin/src/other.ts" }),
+        ),
+      );
+      expect(mocks.showWarningMessage).toHaveBeenCalledOnce();
       await vi.waitFor(() => expect(finishRefresh).toBeDefined());
       finishRefresh(resolved);
       await vi.waitFor(() =>
         expect(postMessage.mock.calls.at(-1)?.[0].state?.projectHealth).toBe(resolved),
       );
       expect(postMessage.mock.calls.at(-1)?.[0].state?.projectHealthRevision).not.toBe(revision);
+      mocks.openTextDocument.mockClear();
+      mocks.onMessage?.({ type: "openProjectHealthFile", index: 0, revision });
+      expect(mocks.openTextDocument).not.toHaveBeenCalled();
+      expect(mocks.showWarningMessage).toHaveBeenCalledTimes(2);
     } finally {
       mocks.onDispose?.();
       mocks.sourceRoots = [];

@@ -28,7 +28,7 @@ interface DocPropsEditorProps {
  * @param param1.onCancel Cancels creation.
  * @param param1.submitLabel The optional submit button label.
  * @returns The property creation form.
- * @environment
+ * @environment node
  */
 export function DocPropCreationForm({
   componentKinds,
@@ -84,7 +84,7 @@ export function DocPropCreationForm({
  * @param param1.onDirty Reports unsaved changes.
  * @param param1.onClean Reports that pending edits were cancelled.
  * @returns The document property definitions editor.
- * @environment Needs review. Observed imports: `react`, `../../../config/docProperties`.
+ * @environment node
  */
 export function DocPropsEditor({
   fields,

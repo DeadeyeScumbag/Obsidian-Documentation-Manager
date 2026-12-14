@@ -10,6 +10,7 @@ export {
   getArguments,
   getFuncDescription,
   getFuncDetails,
+  getFuncReturnInfo,
   getFuncNotes,
   getUsageExample,
   getDetailedUsageExample,

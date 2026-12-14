@@ -23,6 +23,7 @@ import { DocVaultCache } from "../fileSync/markdown/documentationVaultCache";
 import {
   getActiveDocIdentity,
   isDocumentEditorActive,
+  isHealthIssueEditorActive,
   isMDWebviewPreviewActive,
   openBugLink,
 } from "./documentActions";
@@ -109,6 +110,7 @@ export interface PanelState {
   propertiesError?: string;
   propertiesLoading?: boolean;
   previewReadOnly?: boolean;
+  healthIssueEditorActive?: boolean;
   readOnlyNotice?: string;
   completionStats?: { checked: number; total: number; percent: number };
   completionTasks?: CompletionTask[];
@@ -171,8 +173,7 @@ interface PanelSessionState {
 export interface WebviewMessageContext {
   view: vscode.WebviewView;
   extensionUri: vscode.Uri;
-  getHealthEditor: () => vscode.WebviewPanel | undefined;
-  setHealthEditor: (panel: vscode.WebviewPanel | undefined) => void;
+  healthEditors: Set<vscode.WebviewPanel>;
   state: PanelSessionState;
   tabQueue: Promise<void>;
   configurationGroups: ConfigurationGroup[];
@@ -219,7 +220,7 @@ export interface PanelSettingGroup {
 export class DocPanelProvider implements vscode.WebviewViewProvider {
   private readonly configurationGroups: ConfigurationGroup[];
   private readonly saveCoordinator = new DashboardSaveCoordinator();
-  private healthEditor?: vscode.WebviewPanel;
+  private readonly healthEditors = new Set<vscode.WebviewPanel>();
 
   constructor(
     contributedConfig: unknown,
@@ -237,7 +238,7 @@ export class DocPanelProvider implements vscode.WebviewViewProvider {
   /**
    * Waits for pending dashboard save queues to flush.
    * @returns A promise that resolves after pending saves complete.
-   * @environment
+   * @environment node
    */
   async waitForPendingSaves(): Promise<void> {
     await this.saveCoordinator.waitForPendingSaves();
@@ -247,7 +248,7 @@ export class DocPanelProvider implements vscode.WebviewViewProvider {
    * Initializes and attaches a dashboard webview.
    * @param view The webview view to resolve.
    * @param _context The VS Code webview resolution context.
-   * @environment Needs review. Observed imports: `./dashboardProvider`.
+   * @environment node
    */
   resolveWebviewView(
     view: vscode.WebviewView,
@@ -261,7 +262,7 @@ export class DocPanelProvider implements vscode.WebviewViewProvider {
    * Connects dashboard state and event handlers to a webview.
    * @param view The webview view to attach.
    * @param initiallyReady Whether the webview has already reported readiness.
-   * @environment Needs review. Observed imports: `vscode`, `../errorMessage`, `../editorFeatures`, `../fileSync/markdown/documentationHealth`, `../commands/documentationHealth`, `../config`, `node:fs/promises`, `../fileSync/markdown/obsidianLinkUpdates`, `../fileSync/fileWatchers`, `../fileSync/paths`, `../fileSync/markdown`, `../config/frameworks`, `../fileSync/errorHandling`, `../fileSync/scheduling`, `./dashboardSettings`, `../config/sourceEntries`, `node:path`.
+   * @environment node
    */
   attachWebviewView(view: vscode.WebviewView, initiallyReady: boolean): void {
     let isUpdating = false;
@@ -378,6 +379,7 @@ export class DocPanelProvider implements vscode.WebviewViewProvider {
           : undefined,
         propertiesLoading,
         previewReadOnly: isMDWebviewPreviewActive() || isDocumentEditorActive(),
+        healthIssueEditorActive: isHealthIssueEditorActive(),
         readOnlyNotice: isDocumentEditorActive()
           ? "Document actions are disabled while the issue or collision editor is active."
           : undefined,
@@ -886,8 +888,7 @@ export class DocPanelProvider implements vscode.WebviewViewProvider {
         handleWebviewMessage(message, {
           view,
           extensionUri: this.extensionUri,
-          getHealthEditor: () => this.healthEditor,
-          setHealthEditor: (panel) => { this.healthEditor = panel; },
+          healthEditors: this.healthEditors,
           state: sessionState,
           tabQueue: saveSession.tabQueue,
           configurationGroups: this.configurationGroups,

@@ -39,7 +39,7 @@ function renderFuncDetail(
  * Finds generated function sections while masking editable blocks.
  * @param md The Markdown content.
  * @returns Function names and section contents.
- * @environment
+ * @environment node
  */
 export function getFuncSections(
   md: string,
@@ -79,7 +79,7 @@ export function getFuncSections(
  * Indexes function sections, marking duplicate names as ambiguous.
  * @param md The Markdown content.
  * @returns Sections keyed by name, or undefined for duplicate names.
- * @environment
+ * @environment node
  */
 export function getUniqueFuncSections(
   md: string,
@@ -101,7 +101,7 @@ export function getUniqueFuncSections(
  * @param md The existing document header.
  * @param propTables The currently selected function tables.
  * @returns The cleaned header, sections available for merging, and hidden-section metadata.
- * @environment Needs review. Observed runtime references: `Buffer`.
+ * @environment node
  */
 export function prepareFuncSections(
   md: string,
@@ -153,7 +153,7 @@ export function prepareFuncSections(
  * @param existingDescriptions Existing descriptions keyed by function and property.
  * @param existingMD The existing Markdown containing function examples.
  * @returns The merged function tables.
- * @environment Needs review. Observed imports: `./idBlocks`, `../functionDetails`.
+ * @environment node
  */
 export function mergePropDescriptions(
   propTables: PropsTable[],
@@ -240,7 +240,7 @@ export function mergePropDescriptions(
  * Extracts nonempty property descriptions from marked function tables.
  * @param md The existing Markdown content.
  * @returns Descriptions keyed by function and property name.
- * @environment
+ * @environment node
  */
 export function extractExistingPropDescriptions(
   md: string,
@@ -275,7 +275,7 @@ export function extractExistingPropDescriptions(
  * Converts a property definition into a documentation table row.
  * @param prop The property definition.
  * @returns The formatted table row.
- * @environment Needs review. Observed imports: `..`.
+ * @environment node
  */
 export function propToTableRow(prop: PropDefinition): TableRow {
   return {
@@ -294,7 +294,7 @@ export function propToTableRow(prop: PropDefinition): TableRow {
  * Converts function metadata into a property table and section content.
  * @param meta The function metadata.
  * @returns The documentation table definition.
- * @environment Needs review. Observed imports: `../../../types`.
+ * @environment node
  */
 export function metaToPropTable(meta: FunctionMetaData): PropsTable {
   const rows = meta.arguments.flatMap((arg): TableRow[] =>
@@ -330,6 +330,7 @@ export function metaToPropTable(meta: FunctionMetaData): PropsTable {
     extends:
       singleArg && "extends" in singleArg ? singleArg.extends : undefined,
     returns: meta.return,
+    hasReturnValue: meta.hasReturnValue,
     description: meta.description,
     descriptionBaseline: meta.description ?? "",
     example: generatedExample,
@@ -351,7 +352,7 @@ export function metaToPropTable(meta: FunctionMetaData): PropsTable {
  * @param argumentsHeading The heading to use for the arguments section, either "Properties" or "Arguments".
  * @param returnDetails The optional return description.
  * @param returnDetailsBaseline The generated return description used to identify edits.
- * @environment Needs review. Observed imports: `..`.
+ * @environment node
  */
 export function mdPropsTable(
   tableDef: Table,
@@ -429,7 +430,7 @@ export function renderPropsSection(props: PropsTable): string {
     props.exampleBaseline,
     props.hasArguments,
     props.argumentsHeading,
-    props.details?.returnDetails,
+    props.hasReturnValue === false ? undefined : props.details?.returnDetails,
     props.detailsBaseline?.returnDetails,
   );
   const notes = props.notes?.map((note) => `- ${note}`).join("\n") ?? "";
@@ -454,7 +455,6 @@ export function renderPropsSection(props: PropsTable): string {
     propsSection +
     detailSections +
     notesSection +
-    "\n### Bugs\n" +
-    "\n\n---\n<br>\n<br>\n"
+    "\n\n\n---\n<br>\n<br>\n"
   );
 }

@@ -122,7 +122,7 @@ function defaultsForHardware(
  * @param storage The storage containing measured defaults.
  * @param root The workspace root to benchmark when necessary.
  * @returns A promise that resolves once defaults are initialized.
- * @environment
+ * @environment vscode
  */
 export async function initializeSchedulerDefaults(
   storage: vscode.Memento,
@@ -187,7 +187,7 @@ function hasExplicitValue(
  * @param target The configuration scope to update.
  * @param defaults The analyzed values to apply.
  * @returns A promise that resolves after the overrides are updated.
- * @environment
+ * @environment vscode
  */
 export async function applyAnalyzedSchedulerOverrides(
   settings: vscode.WorkspaceConfiguration,
@@ -207,7 +207,7 @@ export async function applyAnalyzedSchedulerOverrides(
  * @param key The scheduler setting name.
  * @param fallback The value to use if no setting is available.
  * @returns The effective scheduler setting.
- * @environment
+ * @environment vscode
  */
 export function getSchedulerSetting(
   settings: vscode.WorkspaceConfiguration,

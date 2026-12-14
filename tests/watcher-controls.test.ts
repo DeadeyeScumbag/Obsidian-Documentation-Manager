@@ -25,6 +25,8 @@ const mocks = vi.hoisted(() => ({
   executeCommand: vi.fn(),
   showErrorMessage: vi.fn(),
   cancelWrite: vi.fn(),
+  scanTemplates: vi.fn(),
+  initializeTemplates: vi.fn(),
   stats: { isFile: () => true, isDirectory: () => true },
 }));
 
@@ -125,6 +127,13 @@ vi.mock("../src/fileSync/markdown", () => ({
   isTemplateFile: (file: string) => file.startsWith(`${mocks.root}/templates/`),
   refreshDocRootIndexes: vi.fn(async () => undefined),
 }));
+vi.mock("../src/fileSync/templateFiles", async (importOriginal) => ({
+  ...await importOriginal<typeof import("../src/fileSync/templateFiles")>(),
+  scanTemplateFilesAsync: mocks.scanTemplates,
+}));
+vi.mock("../src/commands/defaultTemplates", () => ({
+  initializeDefaultTemplates: mocks.initializeTemplates,
+}));
 
 import {
   getSourceWatcherStatus,
@@ -145,7 +154,10 @@ import * as frameworks from "../src/config/frameworks";
 
 describe("watcher controls", () => {
   const subscriptions: vscode.Disposable[] = [];
-  const context = { subscriptions } as vscode.ExtensionContext;
+  const context = {
+    subscriptions,
+    extensionUri: { fsPath: "/extension" },
+  } as vscode.ExtensionContext;
   const stats = mocks.stats;
 
   beforeEach(() => {
@@ -159,6 +171,8 @@ describe("watcher controls", () => {
     mocks.stat.mockResolvedValue(stats);
     mocks.executeCommand.mockResolvedValue(0);
     mocks.cancelWrite.mockReturnValue(false);
+    mocks.scanTemplates.mockResolvedValue(new Map([["component", "component.md"]]));
+    mocks.initializeTemplates.mockResolvedValue(undefined);
     mocks.detect.mockResolvedValue({
       detectedSourceFileExtensions: [],
       languages: [],
@@ -170,6 +184,7 @@ describe("watcher controls", () => {
 
   afterEach(() => {
     for (const subscription of subscriptions.splice(0)) subscription.dispose();
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
@@ -459,6 +474,99 @@ describe("watcher controls", () => {
     expect(mocks.executeCommand).toHaveBeenCalledWith(
       "source-doc-watcher.syncComponentDocumentation",
       "component",
+    );
+  });
+
+  it("restores defaults after the last template or template directory is removed", async () => {
+    vi.useFakeTimers();
+    mocks.scanTemplates.mockRejectedValueOnce(
+      Object.assign(new Error("Missing directory"), { code: "ENOENT" }),
+    );
+    startDocWatcher(context);
+    const watcher = mocks.watchers[0];
+    watcher.emit("ready");
+    watcher.emit("unlink", "/workspace/templates/component.md");
+    await vi.advanceTimersByTimeAsync(mocks.stability);
+
+    expect(mocks.scanTemplates).toHaveBeenCalledWith("/workspace/templates");
+    expect(mocks.initializeTemplates).toHaveBeenCalledWith(
+      "/extension/templates",
+      "/workspace/templates",
+    );
+    expect(mocks.reloadKinds).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not restore defaults if another template exists or a replacement appears", async () => {
+    vi.useFakeTimers();
+    startDocWatcher(context);
+    const watcher = mocks.watchers[0];
+    watcher.emit("ready");
+    watcher.emit("unlink", "/workspace/templates/component.md");
+    watcher.emit("add", "/workspace/templates/component.md");
+    await vi.advanceTimersByTimeAsync(mocks.stability);
+    expect(mocks.initializeTemplates).not.toHaveBeenCalled();
+  });
+
+  it("waits until the watcher resumes before restoring templates", async () => {
+    vi.useFakeTimers();
+    mocks.scanTemplates.mockResolvedValue(new Map());
+    startDocWatcher(context);
+    const watcher = mocks.watchers[0];
+    watcher.emit("ready");
+    watcher.emit("unlink", "/workspace/templates/component.md");
+    await setDocWatcherPaused(true);
+    await vi.advanceTimersByTimeAsync(mocks.stability);
+    expect(mocks.scanTemplates).not.toHaveBeenCalled();
+    await setDocWatcherPaused(false);
+    await vi.advanceTimersByTimeAsync(mocks.stability);
+    expect(mocks.initializeTemplates).toHaveBeenCalledOnce();
+  });
+
+  it("waits if the watcher pauses during the template scan", async () => {
+    vi.useFakeTimers();
+    let finish!: (templates: Map<string, string>) => void;
+    mocks.scanTemplates.mockImplementationOnce(
+      () => new Promise((resolve) => { finish = resolve; }),
+    );
+    mocks.scanTemplates.mockResolvedValue(new Map());
+    startDocWatcher(context);
+    const watcher = mocks.watchers[0];
+    watcher.emit("ready");
+    watcher.emit("unlink", "/workspace/templates/component.md");
+    await vi.advanceTimersByTimeAsync(mocks.stability);
+    await setDocWatcherPaused(true);
+    finish(new Map());
+    await Promise.resolve();
+    expect(mocks.initializeTemplates).not.toHaveBeenCalled();
+    await setDocWatcherPaused(false);
+    await vi.advanceTimersByTimeAsync(mocks.stability);
+    expect(mocks.initializeTemplates).toHaveBeenCalledOnce();
+  });
+
+  it("checks for missing templates even when a pending write is canceled", async () => {
+    vi.useFakeTimers();
+    mocks.cancelWrite.mockReturnValue(true);
+    mocks.scanTemplates.mockResolvedValue(new Map());
+    startDocWatcher(context);
+    const watcher = mocks.watchers[0];
+    watcher.emit("ready");
+    watcher.emit("unlink", "/workspace/templates/component.md");
+    await vi.advanceTimersByTimeAsync(mocks.stability);
+    expect(mocks.initializeTemplates).toHaveBeenCalledOnce();
+  });
+
+  it("reports errors when automatic template recovery fails", async () => {
+    vi.useFakeTimers();
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    mocks.scanTemplates.mockResolvedValue(new Map());
+    mocks.initializeTemplates.mockRejectedValue(new Error("Copy failed"));
+    startDocWatcher(context);
+    const watcher = mocks.watchers[0];
+    watcher.emit("ready");
+    watcher.emit("unlink", "/workspace/templates/component.md");
+    await vi.advanceTimersByTimeAsync(mocks.stability);
+    expect(mocks.showErrorMessage).toHaveBeenCalledWith(
+      "Failed to restore default templates: Copy failed",
     );
   });
 

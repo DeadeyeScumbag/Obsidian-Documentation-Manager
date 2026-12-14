@@ -5,7 +5,7 @@ import type { MDFence } from "./primitives/codeFence";
  * Checks whether a usage example contains a nonempty fenced code block.
  * @param example The Markdown example.
  * @returns Whether the example contains code.
- * @environment
+ * @environment node
  */
 export function hasUsageExample(example: string | undefined): boolean {
   if (!example) return false;

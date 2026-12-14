@@ -55,6 +55,7 @@ import {
   auditDoc,
   ProjectHealthCache,
 } from "../src/commands/documentationHealth";
+import { getFindings } from "../src/commands/documentHealthAudit";
 
 function audit(source: string, md: string | null = "# Document") {
   const project = new Project({ useInMemoryFileSystem: true });
@@ -224,7 +225,7 @@ export function save(): number { return 1; }`;
     expect(complete.findings.filter((finding) => finding.category === "contract")).toEqual([]);
     expect(complete.score).toBe(100);
     expect(audit(source, null).findings.filter((finding) => finding.category === "contract")).toEqual([]);
-    expect(audit(source, "# Other").checks.find((check) => check.key === "contract")).toMatchObject({ passed: 0, total: 4 });
+    expect(audit(source, "# Other").checks.find((check) => check.key === "contract")).toMatchObject({ passed: 0, total: 3 });
     const exampleOnly = md.replace(
       "<!-- id:function-sideEffects -->\nNeeds review. Observed calls: `save`.\n<!-- /id:function-sideEffects -->\n",
       "",
@@ -233,6 +234,45 @@ export function save(): number { return 1; }`;
       .toContain("Missing or unreviewed side effects for save");
     const withHeading = fixed.replace("The result.\n<!-- /id:function-returnDetails -->", "The result.\n# Detail heading\nMore context.\n<!-- /id:function-returnDetails -->");
     expect(audit(source, withHeading).checks.find((check) => check.key === "contract")).toMatchObject({ passed: 4, total: 4 });
+  });
+
+  it("only checks return details when their block exists", () => {
+    const source = "/** Runs. */\nexport function run(): void {}";
+    const otherDetails = [
+      "<!-- id:function-sideEffects -->\nNone.\n<!-- /id:function-sideEffects -->",
+      "<!-- id:function-failureBehavior -->\nNone.\n<!-- /id:function-failureBehavior -->",
+      "<!-- id:function-environment -->\nNone.\n<!-- /id:function-environment -->",
+    ].join("\n");
+    const md = `# run\n${otherDetails}`;
+    const missing = audit(source, md);
+    expect(missing.checks.find((check) => check.key === "contract"))
+      .toMatchObject({ passed: 3, total: 3 });
+    expect(missing.findings.filter((finding) => finding.category === "contract"))
+      .toEqual([]);
+    expect(getFindings("/workspace/src/file.ts", "/workspace/docs/file.md", md))
+      .not.toContainEqual(expect.objectContaining({ message: expect.stringMatching(/return details/i) }));
+    expect(audit("/** Runs. */\nexport function run(): number { return 1; }", md)
+      .findings.filter((finding) => finding.category === "contract"))
+      .toEqual([]);
+
+    for (const value of ["Needs review.", "", undefined]) {
+      const block = value === undefined
+        ? "<!-- id:function-returnDetails -->"
+        : `<!-- id:function-returnDetails -->\n${value}\n<!-- /id:function-returnDetails -->`;
+      const report = audit(source, `${md}\n${block}`);
+      expect(report.checks.find((check) => check.key === "contract"))
+        .toMatchObject({ passed: 3, total: 4 });
+      expect(report.findings.filter((finding) => finding.category === "contract"))
+        .toEqual([expect.objectContaining({ message: "Unreviewed return details for run" })]);
+      expect(getFindings("/workspace/src/file.ts", "/workspace/docs/file.md", `${md}\n${block}`))
+        .toContainEqual(expect.objectContaining({ message: "Unreviewed return details for run" }));
+    }
+
+    const reviewed = audit(source, `${md}\n<!-- id:function-returnDetails -->\nNo value.\n<!-- /id:function-returnDetails -->`);
+    expect(reviewed.checks.find((check) => check.key === "contract"))
+      .toMatchObject({ passed: 4, total: 4 });
+    expect(reviewed.findings.filter((finding) => finding.category === "contract"))
+      .toEqual([]);
   });
 
   it("reports contract issues in the command and persists project audit results", async () => {

@@ -3,7 +3,7 @@
  * @param param1 The author display properties.
  * @param param1.authors One or more author names.
  * @returns The author list or an empty-state message.
- * @environment
+ * @environment node
  */
 export function AuthorChips({ authors }: { authors: string | string[] }) {
   const users = [

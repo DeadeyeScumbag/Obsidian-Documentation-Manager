@@ -45,6 +45,49 @@ Node.
 }
 
 describe("generated Markdown collision remediation", () => {
+  it.each([true, false])("automatically preserves manual side effects with prompting %s", async (prompt) => {
+    const withSideEffects = (value: string) => header("Original", "Table").replace(
+      "### Environment",
+      `### Side effects\n\n<!-- id:function-sideEffects -->\n${value}\n<!-- /id:function-sideEffects -->\n\n### Environment`,
+    );
+    const stored = readGeneratedBaseline(addGeneratedBaseline(withSideEffects("Generated calls.")));
+    const existing = stored.header.replace("Generated calls.", "Manually reviewed effects.");
+    const choose = vi.fn();
+    const result = await mergeGeneratedSections(
+      existing, withSideEffects("Updated calls."), stored.baseline, prompt, choose,
+    );
+    expect(result?.header).toContain("Manually reviewed effects.");
+    expect(result?.header).not.toContain("Updated calls.");
+    expect(choose).not.toHaveBeenCalled();
+    const repeated = await mergeGeneratedSections(
+      result!.header, withSideEffects("New calls."), result!.baseline, true, choose,
+    );
+    expect(repeated?.header).toContain("Manually reviewed effects.");
+    expect(choose).not.toHaveBeenCalled();
+
+    const untouched = await mergeGeneratedSections(
+      stored.header, withSideEffects("Updated calls."), stored.baseline, true, choose,
+    );
+    expect(untouched?.header).toContain("Updated calls.");
+    expect(choose).not.toHaveBeenCalled();
+  });
+
+  it("preserves manual side effects while prompting for other collisions", async () => {
+    const original = header("Original", "Table").replace(
+      "### Environment",
+      "### Side effects\n\n<!-- id:function-sideEffects -->\nGenerated effects.\n<!-- /id:function-sideEffects -->\n\n### Environment",
+    );
+    const existing = original.replace("Generated effects.", "Manual effects.").replace("Original", "Manual description.");
+    const choose = vi.fn(async (conflicts: TemplateConflict[]) => {
+      expect(conflicts.map((item) => item.path.at(-1)?.title)).toEqual(["Description"]);
+      return new Set<string>();
+    });
+    const result = await mergeGeneratedSections(existing, original, {}, true, choose);
+    expect(result?.header).toContain("Manual effects.");
+    expect(result?.header).toContain("Original");
+    expect(choose).toHaveBeenCalledOnce();
+  });
+
   it.each(["\n", "\r\n"])("recognizes formatted function and argument headings with %j line endings", async (ending) => {
     const original = header("Original", "Table").replace(/\n/g, ending);
     const stored = readGeneratedBaseline(addGeneratedBaseline(original));

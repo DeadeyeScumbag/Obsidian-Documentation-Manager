@@ -292,6 +292,32 @@ describe("function usage examples", () => {
     expect(detailed[5]).not.toContain("const result");
   });
 
+  it("omits return details for functions that do not return a value", () => {
+    const project = new Project({ useInMemoryFileSystem: true });
+    const sourceFile = project.createSourceFile(
+      "/project/src/return-values.ts",
+      `
+      export function noResult(): void {}
+      export async function noAsyncResult(): Promise<void> {}
+      export function withResult(): string { return "value"; }
+    `,
+    );
+    sourceFile.saveSync();
+    mocks.project = project;
+
+    const tables = parseFile("/project/src/return-values.ts")!.map(
+      metaToPropTable,
+    );
+    const noResult = renderPropsSection(tables[0]);
+    const noAsyncResult = renderPropsSection(tables[1]);
+    const withResult = renderPropsSection(tables[2]);
+
+    expect(noResult).not.toContain("<!-- id:function-returnDetails -->");
+    expect(noResult).not.toContain("### Bugs");
+    expect(noAsyncResult).not.toContain("<!-- id:function-returnDetails -->");
+    expect(withResult).toContain("<!-- id:function-returnDetails -->");
+  });
+
   it("generates JSX component usage and a schematic of returned components", () => {
     const project = new Project({ useInMemoryFileSystem: true });
     const sourceFile = project.createSourceFile(

@@ -22,7 +22,7 @@ export function mdEvents(md: string) {
  * @param ranges The character ranges to mask.
  * @param preserveColumns Whether masked characters should be replaced with spaces to preserve column alignment.
  * @returns The Markdown with the specified ranges masked.
- * @environment Needs review. Observed imports: `micromark`.
+ * @environment node
  */
 export function maskMDRanges(
   md: string,
@@ -77,7 +77,7 @@ export function maskMDRanges(
  * @param md The Markdown content.
  * @param preserveColumns Whether masked characters should be replaced with spaces.
  * @returns The Markdown with comments masked.
- * @environment
+ * @environment node
  */
 export function maskObsidianComments(
   md: string,
@@ -149,7 +149,7 @@ export function maskObsidianComments(
  * Masks comments and example-like Markdown constructs while preserving offsets.
  * @param md The Markdown content.
  * @returns The masked Markdown.
- * @environment
+ * @environment node
  */
 export function maskMDExamples(md: string): string {
   const masked = maskObsidianComments(md, true);

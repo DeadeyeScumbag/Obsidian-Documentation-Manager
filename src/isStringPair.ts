@@ -1,8 +1,8 @@
 /**
- *
- * @param value
- * @returns
- * @environment
+ * Checks if a value is a tuple of two strings.
+ * @param value The value to check.
+ * @returns True if the value is a [string, string] tuple, false otherwise.
+ * @environment vscode
  */
 export function isStringPair(value: unknown): value is [string, string] {
   return (

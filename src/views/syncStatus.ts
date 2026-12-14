@@ -1,5 +1,11 @@
 import * as vscode from "vscode";
 
+/**
+ * Creates a status bar item to display the current synchronization status of file events.
+ * @param scheduling An object that provides information about pending file events and allows subscribing to changes.
+ * @returns A disposable that can be used to clean up the status bar item and event listener.
+ * @environment node, vscode
+ */
 export function createSyncStatus(scheduling: {
   getPendingFileEventCount(): number;
   getCurrentFileEvent(): string | undefined;

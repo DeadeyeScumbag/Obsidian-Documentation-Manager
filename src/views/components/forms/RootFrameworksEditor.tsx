@@ -8,7 +8,7 @@
  * @param param1.disabled Whether editing is disabled.
  * @param param1.onChange Receives the updated overrides.
  * @returns The framework override editor.
- * @environment
+ * @environment node
  */
 export function RootFrameworksEditor({
   sourceRoots,

@@ -25,8 +25,7 @@ type CompletionSummaryProps = {
 };
 
 /**
- * Creates the completion percentage and supporting caption.
- *
+ * Retrieves the label and caption text for the completion summary based on the current loading state and completion statistics.
  * @param completion Completion statistics used to calculate the displayed text.
  * @param loading Whether to display the loading state.
  * @returns The percentage label and supporting caption.
@@ -47,7 +46,6 @@ function getCompletionText(
 
 /**
  * Displays document completion and, when available, an expandable task list.
- *
  * @param completion The completion summary properties.
  * @param completion.completion Completion statistics for the document.
  * @param completion.label Label shown beside the completion percentage.
@@ -58,7 +56,7 @@ function getCompletionText(
  * @param completion.error Error message to display.
  * @param completion.onToggleTask Called when a task's checked state changes.
  * @returns The completion summary and optional task list.
- * @environment Needs review. Observed imports: `react`, `./CompletionTaskList`.
+ * @environment node, react
  */
 export function CompletionSummary({
   completion,

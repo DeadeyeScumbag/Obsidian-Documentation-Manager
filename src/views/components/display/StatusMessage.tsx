@@ -13,7 +13,7 @@ interface StatusMessageProps {
  * @param param1.className CSS class for the message
  * @param param1.id HTML id attribute for the message
  * @returns JSX element representing the status message
- * @environment
+ * @environment node
  */
 export function StatusMessage({
   message,

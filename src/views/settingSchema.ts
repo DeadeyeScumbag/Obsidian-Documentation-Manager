@@ -31,7 +31,7 @@ export interface ConfigurationGroup {
  * Extracts dashboard setting groups from contributed configuration metadata.
  * @param value The configuration contribution or list of contributions.
  * @returns The recognized setting groups.
- * @environment
+ * @environment node
  */
 export function parseConfigGroups(value: unknown): ConfigurationGroup[] {
   const groups = Array.isArray(value) ? value : [value];
@@ -70,7 +70,7 @@ export function parseConfigGroups(value: unknown): ConfigurationGroup[] {
  * Checks whether a value has a supported nested setting schema shape.
  * @param value The schema candidate.
  * @returns Whether the value is a setting schema.
- * @environment
+ * @environment node
  */
 export function isSettingSchema(value: unknown): value is SettingSchema {
   if (!isRecord(value) || typeof value.type !== "string") return false;
@@ -99,7 +99,7 @@ export function isSettingSchema(value: unknown): value is SettingSchema {
  * @param schema The setting schema.
  * @param value The value to validate.
  * @returns Whether the value satisfies the schema.
- * @environment
+ * @environment node
  */
 export function isValidSettingValue(
   schema: SettingSchema,

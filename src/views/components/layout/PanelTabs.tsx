@@ -23,7 +23,7 @@ interface PanelTabsProps {
  * @param param1.saveError Whether the save status represents an error.
  * @param param1.onChange Receives the newly selected tab.
  * @returns The tab navigation.
- * @environment
+ * @environment node
  */
 export function PanelTabs({
   activeTab,

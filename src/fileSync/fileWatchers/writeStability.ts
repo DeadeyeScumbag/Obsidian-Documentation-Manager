@@ -31,7 +31,7 @@ export class WriteStability {
    * @param path The file path to monitor.
    * @param threshold The required stable duration in milliseconds.
    * @param interval The polling interval in milliseconds.
-   * @environment
+   * @environment node
    */
   queue(
     event: WriteEvent,
@@ -61,7 +61,7 @@ export class WriteStability {
    * Cancels a pending file event.
    * @param path The file path to cancel.
    * @returns Whether the cancelled event was an add event.
-   * @environment
+   * @environment node
    */
   cancel(path: string): boolean {
     const pending = this.pending.get(path);
@@ -73,7 +73,7 @@ export class WriteStability {
 
   /**
    * Cancels all pending file events.
-   * @environment
+   * @environment node
    */
   clear(): void {
     for (const path of this.pending.keys()) this.cancel(path);

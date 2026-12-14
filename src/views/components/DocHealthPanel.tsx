@@ -177,7 +177,7 @@ export function DocHealthPanel({
               report={state.documentHealth}
               error={state.documentHealthError}
               compact={!expanded}
-              readOnly={readOnly}
+              readOnly={readOnly && (!state.healthIssueEditorActive || !!restoreBusy)}
               onOpenFinding={onOpenFinding}
             />
             {state.previewReadOnly && expanded && (

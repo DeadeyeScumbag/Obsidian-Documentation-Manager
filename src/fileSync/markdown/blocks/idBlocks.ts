@@ -5,7 +5,7 @@ import { escapeRegExp } from "../../../escapeRegExp";
  * @param md The Markdown to search.
  * @param id The marker identifier.
  * @returns The enclosed content, or undefined if the block is absent.
- * @environment
+ * @environment node
  */
 export function extractIdBlock(
   md: string,

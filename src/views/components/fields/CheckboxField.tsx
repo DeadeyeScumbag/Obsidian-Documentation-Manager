@@ -19,7 +19,7 @@ interface CheckboxFieldProps {
  * @param param1.disabled Whether the checkbox is disabled.
  * @param param1.onChange Receives the updated checked state.
  * @returns The checkbox or labeled checkbox.
- * @environment
+ * @environment node
  */
 export function CheckboxField({
   checked,

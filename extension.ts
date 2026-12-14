@@ -1093,7 +1093,7 @@ async function initializeRuntime(
 /**
  * Deactivates the extension and performs necessary cleanup.
  * @returns A promise that resolves when the extension has been fully deactivated.
- * @environment
+ * @environment vscode
  */
 export async function deactivate(): Promise<void> {
   if (!saveSyncState) return;

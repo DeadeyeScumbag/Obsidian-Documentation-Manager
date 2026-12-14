@@ -10,6 +10,10 @@ export interface FunctionBugEntry {
 
 const opening = "<!-- odm:function-bugs:";
 const closing = "<!-- /odm:function-bugs -->";
+const footerPattern =
+  /\r?\n(?=(?:[ \t]*\r?\n)+[ \t]*---[ \t]*\r?\n(?:[ \t]*\r?\n)*[ \t]*<br[ \t]*\/?>[ \t]*\r?\n(?:[ \t]*\r?\n)*[ \t]*<br[ \t]*\/?>)/i;
+const emptyFooterPattern =
+  /^(?:[ \t]*\r?\n)*[ \t]*---[ \t]*\r?\n(?:[ \t]*\r?\n)*[ \t]*<br[ \t]*\/?>[ \t]*\r?\n(?:[ \t]*\r?\n)*[ \t]*<br[ \t]*\/?>/i;
 
 /**
  * Removes verified generated bug blocks before resolving function collisions.
@@ -38,9 +42,7 @@ export function stripFuncBugBlocks(header: string): string {
   }
   for (const section of getFuncSections(header).reverse()) {
     if (/^### Bugs[ \t]*\r?$/m.test(section.content)) continue;
-    const footer = /\r?\n(?=(?:\r?\n){2}---[ \t]*\r?\n<br>\r?\n<br>)/.exec(
-      section.content,
-    );
+    const footer = footerPattern.exec(section.content);
     if (!footer) continue;
     const position = section.start + footer.index + footer[0].length;
     const lineEnding = footer[0];
@@ -70,7 +72,7 @@ export function updateFuncBugSections(
         const remainder = section.content.slice(
           heading.index + heading[0].length,
         );
-        if (/^(?:\r?\n)*---[ \t]*\r?\n<br>\r?\n<br>/.test(remainder)) {
+        if (emptyFooterPattern.test(remainder)) {
           const end = section.start + heading.index + heading[0].length;
           header =
             header.slice(0, section.start + heading.index) +
@@ -79,7 +81,18 @@ export function updateFuncBugSections(
       }
       continue;
     }
-    if (headings.length !== 1)
+    let headingEnd = headings.length === 1
+      ? headings[0].index + headings[0][0].length
+      : undefined;
+    if (!headings.length) {
+      const footer = footerPattern.exec(section.content);
+      if (footer) {
+        const position = section.start + footer.index + footer[0].length;
+        header = `${header.slice(0, position)}### Bugs${footer[0]}${header.slice(position)}`;
+        headingEnd = footer.index + footer[0].length + "### Bugs".length;
+      }
+    }
+    if (headingEnd === undefined)
       throw new Error(
         `Cannot update bugs for ${section.name}: expected one Bugs heading.`,
       );
@@ -95,7 +108,7 @@ export function updateFuncBugSections(
         /\n/g,
         lineEnding,
       );
-    const position = section.start + headings[0].index + headings[0][0].length;
+    const position = section.start + headingEnd;
     header = `${header.slice(0, position)}${lineEnding}${block}${header.slice(position)}`;
   }
   return header;

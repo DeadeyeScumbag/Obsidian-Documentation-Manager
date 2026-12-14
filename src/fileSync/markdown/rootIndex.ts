@@ -65,7 +65,7 @@ interface MDEntry {
 /**
  * Refreshes documentation indexes for the configured scope and removes obsolete entries.
  * @returns A promise that resolves after the index is updated.
- * @environment
+ * @environment node
  */
 export async function refreshDocRootIndexes(): Promise<void> {
   const refresh = pendingIndexRefresh.then(refreshDocRootIndexesNow);

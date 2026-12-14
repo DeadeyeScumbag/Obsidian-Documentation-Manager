@@ -97,7 +97,7 @@ export function obsidianTargets(md: string): ObsidianTarget[] {
  * @param anchor The heading path or block anchor.
  * @param targets The targets to search.
  * @returns The matching targets.
- * @environment
+ * @environment node
  */
 export function matchingTargets(
   anchor: string,
@@ -128,7 +128,7 @@ export function matchingTargets(
  * Finds Markdown and wiki links containing anchors.
  * @param md The Markdown document content.
  * @returns The links and their anchor offsets, ordered by position.
- * @environment Needs review. Observed imports: `./templateSections`.
+ * @environment node
  */
 export function obsidianLinks(md: string): ObsidianLink[] {
   if (!md.includes("#") || !md.includes("[")) return [];
@@ -211,7 +211,7 @@ export function obsidianLinks(md: string): ObsidianLink[] {
  * @param vaultRoot The optional vault root for wiki paths.
  * @param aliases The destination document's aliases.
  * @returns Whether the target matches, does not match, or is ambiguous.
- * @environment Needs review. Observed imports: `node:path`.
+ * @environment node
  */
 export function linkTargetsDoc(
   link: ObsidianLink,
@@ -267,7 +267,7 @@ export function linkTargetsDoc(
  * @param md The Markdown document content.
  * @param replacements The links and replacement targets.
  * @returns The Markdown with updated anchors.
- * @environment
+ * @environment node
  */
 export function replaceObsidianLinks(
   md: string,

@@ -158,6 +158,16 @@ it("keeps health navigation and read-only protection in the Health panel", () =>
   }));
   expect(screen.getByRole("button", { name: /Broken link/ })).toHaveProperty("disabled", true);
   expect(screen.getByText("Document actions disabled.")).toBeTruthy();
+  rerender(createElement(DocHealthPanel, {
+    ...props, state: { ...state, previewReadOnly: true, healthIssueEditorActive: true }, readOnly: true,
+  }));
+  expect(screen.getByRole("button", { name: /Broken link/ })).toHaveProperty("disabled", false);
+  fireEvent.click(screen.getByRole("button", { name: /Broken link/ }));
+  expect(onOpenFinding).toHaveBeenCalledTimes(2);
+  rerender(createElement(DocHealthPanel, {
+    ...props, state: { ...state, previewReadOnly: true, healthIssueEditorActive: true }, readOnly: true, restoreBusy: true,
+  }));
+  expect(screen.getByRole("button", { name: /Broken link/ })).toHaveProperty("disabled", true);
 });
 
 it("clears project health popups when the Health tab is hidden", () => {

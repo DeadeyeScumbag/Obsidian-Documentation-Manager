@@ -9,6 +9,44 @@ import {
 } from "../src/fileSync/markdown/functionBugSections";
 
 describe("function bug sections", () => {
+  it.each(["\n", "\r\n"])("removes empty headings with a spaced generated footer using %j endings", (ending) => {
+    const header = [
+      "# first", "---", "<!-- id:function-environment -->", "Node.",
+      "<!-- /id:function-environment -->", "<!-- odm:function-detail-hash:function-environment:abc -->",
+      "", "### Bugs", "", "---", "", "<br>", "<br>", "",
+      "# second", "---", "### Bugs", "Manual note.", "", "---", "", "<br>", "<br>",
+    ].join(ending);
+    const result = updateFuncBugSections(header, new Map());
+    expect(result).not.toContain(`### Bugs${ending}${ending}---`);
+    expect(result).toContain(`### Bugs${ending}Manual note.`);
+    const withBug = updateFuncBugSections(result, new Map([
+      ["first", [{ description: "New bug" }]],
+    ]));
+    expect(withBug).toContain("New bug");
+    expect(updateFuncBugSections(stripFuncBugBlocks(withBug), new Map()))
+      .not.toContain(`### Bugs${ending}${ending}---`);
+  });
+  it.each(["\n", "\r\n"])("removes empty headings with formatted footer whitespace using %j endings", (ending) => {
+    const header = [
+      "# first", "---", "### Bugs", "  ", "\t", "--- ", " <br>", "<br />",
+      "# second", "---", "### Bugs", "Manual note.", "", "---", "<br>", "<br>",
+      "## Bugs", "---",
+    ].join(ending);
+    const result = updateFuncBugSections(header, new Map());
+    expect(result).not.toContain(`### Bugs${ending}  `);
+    expect(result).toContain(`### Bugs${ending}Manual note.`);
+  });
+  it.each(["\n", "\r\n"])("adds bug headings only when entries exist with %j endings", (ending) => {
+    const header = ["# first", "---", "", "", "", "---", "<br>", "<br>"].join(ending);
+    expect(updateFuncBugSections(header, new Map())).not.toContain("### Bugs");
+    const updated = updateFuncBugSections(header, new Map([
+      ["first", [{ description: "New bug" }]],
+    ]));
+    expect(updated).toContain(`### Bugs${ending}<!-- odm:function-bugs:`);
+    expect(updated).toContain("New bug");
+    expect(updateFuncBugSections(stripFuncBugBlocks(updated), new Map()))
+      .not.toContain("### Bugs");
+  });
   it.each(["\n", "\r\n"])("places bugs under their own function headings with %j endings", (ending) => {
     const header = [
       "# first", "---", "### Bugs", "Manual note.", "---",

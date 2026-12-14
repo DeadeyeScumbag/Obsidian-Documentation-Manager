@@ -198,7 +198,7 @@ export function reloadConstants(resource?: vscode.Uri): void {
 /**
  * Updates the source file extensions and the pattern used to match watched files.
  * @param extensions The source file extensions to match.
- * @environment
+ * @environment vscode
  */
 export function setSourceFileExtensions(extensions: string[]): void {
   SOURCE_FILE_EXTENSIONS = new Set(extensions);
@@ -213,7 +213,7 @@ export function setSourceFileExtensions(extensions: string[]): void {
  * @param languages The detected source languages.
  * @param sourceFileExtensions The detected source file extensions.
  * @param ignoreFileExtensions The detected ignore file extensions.
- * @environment
+ * @environment vscode
  */
 export function setDetectedSourceConfig(
   languages: SourceLanguage[],
@@ -229,7 +229,7 @@ export function setDetectedSourceConfig(
 /**
  * Initializes the constants for the given resource if they have not been initialized yet.
  * @param resource The resource URI for which to initialize the constants.
- * @environment
+ * @environment vscode
  */
 export function initConstants(resource?: vscode.Uri): void {
   if (initialized) return;
@@ -273,7 +273,7 @@ export function getSourceProjects(): Project[] {
 
 /**
  * Resets the cached source projects, forcing a re-evaluation on the next call to getSourceProjects.
- * @environment
+ * @environment vscode
  */
 export function resetSourceProjects(): void {
   cachedSourceProjects = undefined;

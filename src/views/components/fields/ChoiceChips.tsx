@@ -15,7 +15,7 @@ interface ChoiceChipsProps {
  * @param param1.value The current value.
  * @param param1.onChange Receives the selected option.
  * @returns The choice fieldset.
- * @environment
+ * @environment node
  */
 export function ChoiceChips({
   label,

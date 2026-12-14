@@ -15,7 +15,7 @@ export const HIDDEN_DOC_PROPS = new Set(["fileName", "whereUsed"]);
  * Checks whether a document property name is reserved.
  * @param name The property name to check.
  * @returns Whether the trimmed name matches a reserved name, ignoring case.
- * @environment
+ * @environment vscode
  */
 export function isReservedDocPropName(name: string): boolean {
   const normalized = name.trim().toLowerCase();
@@ -28,7 +28,7 @@ export function isReservedDocPropName(name: string): boolean {
  * Selects the generic or general component kind when available.
  * @param componentKinds The available component kinds.
  * @returns The selected kind, or generic if neither is available.
- * @environment
+ * @environment vscode
  */
 export function resolveDefaultComponentType(
   componentKinds: Iterable<string>,
@@ -49,7 +49,7 @@ export function resolveDefaultComponentType(
  * @param definitions The configured property definitions.
  * @param componentKinds The available component kinds.
  * @returns The allowed values, filtered to available kinds for componentType.
- * @environment
+ * @environment vscode
  */
 export function getDocPropOptions(
   name: string,
@@ -80,7 +80,7 @@ export type DocPropValue = DocPropScalar | (string | number)[];
  * Checks whether a value has a supported document property shape.
  * @param value The value to check.
  * @returns Whether the value is a supported scalar or list.
- * @environment
+ * @environment vscode
  */
 export function isUntypedDocPropValue(
   value: unknown,
@@ -111,7 +111,7 @@ export interface DocPropDefinition {
  * @param oldRoots The original source roots.
  * @param newRoots The corresponding renamed source roots.
  * @returns Updated definitions, or undefined if no defaults changed.
- * @environment
+ * @environment vscode
  */
 export function copyRenamedRootDefaults(
   fields: Record<string, DocPropDefinition>,
@@ -216,7 +216,7 @@ function isDate(value: string): boolean {
  * @param value The value to validate.
  * @param validValues The allowed scalar values, or an empty list for unrestricted values.
  * @returns Whether the value is valid for the property.
- * @environment
+ * @environment vscode
  */
 export function isDocPropValue(
   type: DocPropType,
@@ -272,7 +272,7 @@ export function isDocPropValue(
  * @param name The property name.
  * @param value The definition to validate.
  * @returns A validation error message, or undefined when valid.
- * @environment
+ * @environment vscode
  */
 export function validateDocPropDefinition(
   name: string,
@@ -341,7 +341,7 @@ export function validateDocPropDefinition(
  * @param fields The property definitions to validate.
  * @param context The context used to select validation messages.
  * @returns A validation error message, or undefined when valid.
- * @environment
+ * @environment vscode
  */
 export function validateDocProperties(
   fields: Record<string, unknown>,

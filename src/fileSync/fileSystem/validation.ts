@@ -10,7 +10,7 @@ import { isAbsolute } from "node:path";
  * Reads file information without following symbolic links.
  * @param targetPath The path to inspect.
  * @returns The file statistics, or undefined if the path is missing.
- * @environment Needs review. Observed imports: `fs/promises`, `../errorHandling`.
+ * @environment node
  */
 export async function safeLstat(
   targetPath: string,
@@ -27,7 +27,7 @@ export async function safeLstat(
  * Checks whether a path is a symbolic link.
  * @param path The path to inspect.
  * @returns Whether the path is a symbolic link.
- * @environment Needs review. Observed imports: `fs/promises`.
+ * @environment node
  */
 export async function isSymLink(path: string) {
   return (await fs.lstat(path)).isSymbolicLink();
@@ -37,7 +37,7 @@ export async function isSymLink(path: string) {
  * Searches a directory tree for a file with a supported source extension.
  * @param dirPath The directory to search.
  * @returns Whether a matching file was found.
- * @environment Needs review. Observed imports: `node:fs`, `fs/promises`, `../errorHandling`, `../paths`.
+ * @environment node
  */
 export async function containsMatchingFile(dirPath: string): Promise<boolean> {
   let entries: Dirent<string>[];
@@ -69,7 +69,7 @@ export async function containsMatchingFile(dirPath: string): Promise<boolean> {
  * Determines whether a path refers to a file or directory.
  * @param targetPath The path to inspect.
  * @returns The target type, or undefined if it is missing or neither type.
- * @environment
+ * @environment node
  */
 export async function targType(
   targetPath: string,
@@ -84,7 +84,7 @@ export async function targType(
  * Checks whether a path lies within a recently renamed directory.
  * @param filePath The path to check.
  * @returns Whether the path is inside a recently renamed directory.
- * @environment Needs review. Observed imports: `../../config`, `../paths`, `node:path`.
+ * @environment node
  */
 export function isUnderRecentlyRenamedDir(filePath: string): boolean {
   return [...recentlyRenamedDirs].some((dirPath) => {

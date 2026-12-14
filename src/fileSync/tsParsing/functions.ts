@@ -65,10 +65,37 @@ function inlineCode(value: string): string {
 }
 
 /**
+ * Retrieves information about the function's return type, including whether it is asynchronous and whether it has a meaningful value.
+ * @param fn The function to inspect.
+ * @returns An object containing information about the function's return type, including whether it is asynchronous (`asyncResult`), whether it has a meaningful value (`hasValue`), and the resolved type of the return value (`valueType`).
+ * @environment node
+ */
+export function getFuncReturnInfo(fn: ExtractedFunctionNode): {
+  asyncResult: boolean;
+  hasValue: boolean;
+  valueType: Type;
+} {
+  const returnType = fn.getReturnType();
+  const awaitedType = returnType.getAwaitedType();
+  const then = returnType.getProperty("then");
+  const asyncResult =
+    fn.isAsync() || !!then?.getTypeAtLocation(fn).getCallSignatures().length;
+  const valueType = asyncResult && awaitedType ? awaitedType : returnType;
+  const types = valueType.isUnion() ? valueType.getUnionTypes() : [valueType];
+  return {
+    asyncResult,
+    hasValue: !types.every(
+      (type) => type.isVoid() || type.isUndefined() || type.isNever(),
+    ),
+    valueType,
+  };
+}
+
+/**
  * Collects documented contract details and observations requiring review.
  * @param fn The function to inspect.
  * @returns The function's return, side effect, failure, and environment details.
- * @environment Needs review. Observed imports: `./functionDeclarations`, `ts-morph`.
+ * @environment node
  */
 export function getFuncDetails(fn: ExtractedFunctionNode): FunctionDetails {
   const tags = getFuncJsDocs(fn).flatMap((doc) => doc.getTags());
@@ -125,7 +152,7 @@ export function getFuncDetails(fn: ExtractedFunctionNode): FunctionDetails {
  * Collects descriptions from JSDoc blocks inside a function body.
  * @param fn The function to inspect.
  * @returns The normalized, nonempty notes.
- * @environment Needs review. Observed imports: `ts-morph`.
+ * @environment node
  */
 export function getFuncNotes(fn: ExtractedFunctionNode): string[] {
   return (
@@ -142,7 +169,7 @@ export function getFuncNotes(fn: ExtractedFunctionNode): string[] {
  * @param name The function name to use for non-method calls.
  * @param fn The function to inspect.
  * @returns A call expression with placeholder argument names.
- * @environment Needs review. Observed imports: `ts-morph`.
+ * @environment node
  */
 export function getUsageExample(
   name: string,
@@ -259,9 +286,13 @@ function getComponentStructure(expressions: Node[]): {
 function getComponentProps(parameter: ParameterDeclaration): string {
   const type = parameter.getType();
   const parts = type.isUnion() ? type.getUnionTypes() : [type];
-  const objectProps = parts.every((part) =>
-    part.isObject() || part.isIntersection() || part.isTypeParameter() ||
-    part.isUndefined() || part.isNull(),
+  const objectProps = parts.every(
+    (part) =>
+      part.isObject() ||
+      part.isIntersection() ||
+      part.isTypeParameter() ||
+      part.isUndefined() ||
+      part.isNull(),
   );
   const names = (objectProps ? type.getProperties() : [])
     .map((prop) => prop.getName())
@@ -269,7 +300,8 @@ function getComponentProps(parameter: ParameterDeclaration): string {
   const binding = parameter.getNameNode();
   if (!names.length && Node.isObjectBindingPattern(binding)) {
     for (const element of binding.getElements()) {
-      if (!Node.isBindingElement(element) || element.getDotDotDotToken()) continue;
+      if (!Node.isBindingElement(element) || element.getDotDotDotToken())
+        continue;
       let prop: Node = element.getPropertyNameNode() ?? element.getNameNode();
       if (Node.isComputedPropertyName(prop)) prop = prop.getExpression();
       if (Node.isIdentifier(prop)) names.push(prop.getText());
@@ -280,19 +312,36 @@ function getComponentProps(parameter: ParameterDeclaration): string {
   const placeholder = Node.isIdentifier(binding) ? binding.getText() : "arg1";
   const attributes = [...new Set(names)].map((name) => {
     const key = JSON.stringify(name);
-    const token = ts.createScanner(ts.ScriptTarget.Latest, false, ts.LanguageVariant.Standard, name).scan();
-    const value = /^[$_\p{ID_Start}][$\u200c\u200d_\p{ID_Continue}]*$/u.test(name) &&
+    const token = ts
+      .createScanner(
+        ts.ScriptTarget.Latest,
+        false,
+        ts.LanguageVariant.Standard,
+        name,
+      )
+      .scan();
+    const value =
+      /^[$_\p{ID_Start}][$\u200c\u200d_\p{ID_Continue}]*$/u.test(name) &&
       (token === ts.SyntaxKind.Identifier ||
-        (token > ts.SyntaxKind.LastFutureReservedWord && token !== ts.SyntaxKind.AwaitKeyword))
-      ? name
-      : `${placeholder}[${key}]`;
+        (token > ts.SyntaxKind.LastFutureReservedWord &&
+          token !== ts.SyntaxKind.AwaitKeyword))
+        ? name
+        : `${placeholder}[${key}]`;
     return /^[$_\p{ID_Start}][-$\u200c\u200d_\p{ID_Continue}]*$/u.test(name)
       ? `${name}={${value}}`
       : `{...{ ${key}: ${value} }}`;
   });
-  const unknownProps = type.getStringIndexType() || type.getNumberIndexType() ||
-    (Node.isObjectBindingPattern(binding) && (type.isAny() || type.isUnknown()) &&
-      binding.getElements().some((element) => Node.isBindingElement(element) && element.getDotDotDotToken()));
+  const unknownProps =
+    type.getStringIndexType() ||
+    type.getNumberIndexType() ||
+    (Node.isObjectBindingPattern(binding) &&
+      (type.isAny() || type.isUnknown()) &&
+      binding
+        .getElements()
+        .some(
+          (element) =>
+            Node.isBindingElement(element) && element.getDotDotDotToken(),
+        ));
   if (!attributes.length || unknownProps)
     attributes.unshift(`{...${placeholder}}`);
   return attributes.join(" ");
@@ -337,9 +386,16 @@ export function getDetailedUsageExample(
     ? fn
     : fn.getParentIfKind(SyntaxKind.PropertyDeclaration);
   const componentName =
-    name === "anonymous" && Node.isFunctionDeclaration(fn) && fn.isDefaultExport()
-      ? path.basename(fn.getSourceFile().getFilePath()).replace(/\.[^.]+$/, "")
-        .replace(/(^|[^a-zA-Z0-9_$]+)([a-zA-Z0-9_$])/g, (_match, _separator, character: string) => character.toUpperCase())
+    name === "anonymous" &&
+    Node.isFunctionDeclaration(fn) &&
+    fn.isDefaultExport()
+      ? path
+          .basename(fn.getSourceFile().getFilePath())
+          .replace(/\.[^.]+$/, "")
+          .replace(
+            /(^|[^a-zA-Z0-9_$]+)([a-zA-Z0-9_$])/g,
+            (_match, _separator, character: string) => character.toUpperCase(),
+          )
       : name;
   const structure =
     !member &&
@@ -351,16 +407,7 @@ export function getDetailedUsageExample(
       : undefined;
   const component = structure?.hasJsx === true;
   const lines: string[] = [];
-  const returnType = fn.getReturnType();
-  const awaitedType = returnType.getAwaitedType();
-  const then = returnType.getProperty("then");
-  const asyncResult =
-    fn.isAsync() || !!then?.getTypeAtLocation(fn).getCallSignatures().length;
-  const valueType = asyncResult && awaitedType ? awaitedType : returnType;
-  const types = valueType.isUnion() ? valueType.getUnionTypes() : [valueType];
-  const hasResult = !types.every(
-    (type) => type.isVoid() || type.isUndefined() || type.isNever(),
-  );
+  const { asyncResult, hasValue: hasResult, valueType } = getFuncReturnInfo(fn);
   if (asyncResult && !component) lines.push("// Run inside an async function.");
   if (params.length)
     lines.push(
@@ -412,9 +459,7 @@ export function extractDestructuredParam(
     argumentType:
       param.getTypeNode()?.getText() ?? formatResolvedType(type, param),
     extends: extractExternalIntersection(type, param, currentFilePath),
-    properties: localProps.map((prop) =>
-      extractPropDefinition(prop, param),
-    ),
+    properties: localProps.map((prop) => extractPropDefinition(prop, param)),
   };
 }
 

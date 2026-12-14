@@ -50,7 +50,7 @@ export function normalizePath(root: string, target: string): string {
  * Normalizes an extension to lowercase with a leading period.
  * @param value The extension to normalize.
  * @returns The normalized extension, or an empty string for blank input.
- * @environment
+ * @environment node
  */
 export function normalizeExtension(value: string): string {
   const trimmed = value.trim().toLowerCase();
@@ -62,7 +62,7 @@ export function normalizeExtension(value: string): string {
  * Normalizes extensions and removes blank entries.
  * @param values The extensions to normalize.
  * @returns The nonempty normalized extensions.
- * @environment
+ * @environment node
  */
 export const normalizeExtensions = (values: string[]): string[] =>
   values.map(normalizeExtension).filter(Boolean);
@@ -72,7 +72,7 @@ export const normalizeExtensions = (values: string[]): string[] =>
  * @param filePath The path whose extension should be replaced.
  * @param newExt The replacement extension, with or without a leading period.
  * @returns The updated path, or the original path if it has no extension.
- * @environment Needs review. Observed imports: `node:path`.
+ * @environment node
  */
 export function repExt(filePath: string, newExt: string): string {
   const currentExt = path.extname(filePath);
@@ -87,7 +87,7 @@ export function repExt(filePath: string, newExt: string): string {
  * @param filePath The path to inspect.
  * @param suffix An optional suffix to remove from the basename.
  * @returns The basename.
- * @environment Needs review. Observed imports: `node:path`.
+ * @environment node
  */
 export function getBaseName(filePath: string, suffix?: string): string {
   return path.basename(filePath, suffix);
@@ -98,7 +98,7 @@ export function getBaseName(filePath: string, suffix?: string): string {
  * @param root The starting directory.
  * @param filePath The target path.
  * @returns The relative path.
- * @environment Needs review. Observed imports: `node:path`.
+ * @environment node
  */
 export function getRelPath(root: string, filePath: string): string {
   return path.relative(root, filePath);
@@ -108,7 +108,7 @@ export function getRelPath(root: string, filePath: string): string {
  * Gets the directory portion of a path.
  * @param target The path to inspect.
  * @returns The directory path.
- * @environment Needs review. Observed imports: `node:path`.
+ * @environment node
  */
 export function getDirName(target: string): string {
   return path.dirname(target);
@@ -118,7 +118,7 @@ export function getDirName(target: string): string {
  * Gets the final extension of a filename.
  * @param fileName The filename or path to inspect.
  * @returns The extension including its leading period, or an empty string.
- * @environment Needs review. Observed imports: `node:path`.
+ * @environment node
  */
 export function getExt(fileName: string): string {
   return path.extname(fileName);
@@ -128,7 +128,7 @@ export function getExt(fileName: string): string {
  * Resolves path segments to an absolute path.
  * @param targets The path segments to resolve.
  * @returns The resolved absolute path.
- * @environment Needs review. Observed imports: `node:path`.
+ * @environment node
  */
 export function getAbsPath(...targets: string[]): string {
   return path.resolve(...targets);
@@ -138,7 +138,7 @@ export function getAbsPath(...targets: string[]): string {
  * Joins and normalizes path segments.
  * @param targets The path segments to join.
  * @returns The joined path.
- * @environment Needs review. Observed imports: `node:path`.
+ * @environment node
  */
 export function joinPath(...targets: string[]): string {
   return path.join(...targets);
