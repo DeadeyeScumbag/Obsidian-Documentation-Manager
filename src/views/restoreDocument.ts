@@ -19,7 +19,7 @@ import { matchesDocPair } from "./documentPair";
  * @param filePath The path to the document to restore.
  * @param storage The VS Code Memento storage used for retrieving the backup.
  * @returns The document pair corresponding to the restored document, or undefined if the restoration was canceled.
- * @environment Needs review. Observed imports: `./documentActions`, `../config`, `../fileSync/paths`, `../fileSync/markdown/documentBackups`, `node:fs/promises`, `../fileSync/markdown/documentGuard`, `vscode`, `../fileSync/scheduling`, `../fileSync/fileSystem`, `node:path`.
+ * @environment
  */
 export async function restoreDoc(
   filePath: string,

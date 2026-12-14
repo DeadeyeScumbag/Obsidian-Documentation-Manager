@@ -2,7 +2,11 @@ import MDIt from "markdown-it";
 import { parseFragment, type DefaultTreeAdapterTypes } from "parse5";
 import { hashContent } from "../../hashContent";
 import { decodeMetadata, encodeMetadata } from "./encodedMetadata";
-import { mdEvents, maskMDRanges, maskObsidianComments } from "./markdownMasking";
+import {
+  mdEvents,
+  maskMDRanges,
+  maskObsidianComments,
+} from "./markdownMasking";
 
 export {
   mdEvents,
@@ -72,7 +76,7 @@ export interface MarkedSection {
  * Finds Markdown HTML comments outside code and other protected constructs.
  * @param md The Markdown content.
  * @returns Comment offsets in the original content.
- * @environment Needs review. Observed imports: `parse5`.
+ * @environment
  */
 export function mdHtmlComments(
   md: string,
@@ -121,7 +125,7 @@ export function mdHtmlComments(
  * Parses and validates named template section markers.
  * @param md The Markdown content.
  * @returns The marked sections and their content offsets.
- * @environment Needs review. Observed imports: `parse5`.
+ * @environment
  */
 export function parseMarkedSections(md: string): MarkedSection[] {
   if (!md.includes("section:")) return [];
@@ -240,11 +244,7 @@ export function parseTemplateSections(
     section.ambiguous = section.path.some(
       (part, i) =>
         (counts.get(
-          JSON.stringify([
-            section.path.slice(0, i),
-            part.level,
-            part.title,
-          ]),
+          JSON.stringify([section.path.slice(0, i), part.level, part.title]),
         ) ?? 0) > 1,
     );
   }
@@ -257,7 +257,7 @@ export function parseTemplateSections(
  * @param template The template Markdown.
  * @param parsedSections The pre-parsed template sections, if available.
  * @returns The template baseline.
- * @environment Needs review. Observed imports: `node:crypto`.
+ * @environment
  */
 export function createTemplateBaseline(
   componentType: string,

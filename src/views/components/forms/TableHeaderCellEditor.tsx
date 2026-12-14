@@ -18,7 +18,7 @@ import { EditIcon } from "../display/EditIcon";
  * @param param1.onBlur Saves changes after content or style editing.
  * @param param1.onRemove Removes the cell.
  * @returns The cell editor.
- * @environment Needs review. Observed imports: `react`, `./cssDeclarations`, `../display/EditIcon`, `./CssStyleEditor`, `../display/StatusMessage`.
+ * @environment
  */
 export function TableHeaderCellEditor({
   cell,

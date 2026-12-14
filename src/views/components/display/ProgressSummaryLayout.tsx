@@ -14,7 +14,7 @@ import type { ReactNode } from "react";
  * @param param1.children The content to display within the layout.
  * @param param1.footer The footer content for the layout.
  * @returns The rendered progress summary layout component.
- * @environment Needs review. Observed imports: `react`.
+ * @environment
  */
 export function ProgressSummaryLayout({
   label,

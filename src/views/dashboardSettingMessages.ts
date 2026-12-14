@@ -1,14 +1,11 @@
-import {
-  browseSettingDirectory,
-  saveConfigSetting,
-} from "./dashboardSettings";
+import { browseSettingDirectory, saveConfigSetting } from "./dashboardSettings";
 import type { WebviewMessageContext } from "./documentationPanel";
 
 /**
  * Handles messages sent from the dashboard related to configuration settings.
  * @param message The message sent from the dashboard.
  * @param context The context of the webview message, including state and utility functions.
- * @environment Needs review. Observed imports: `./dashboardSettings`.
+ * @environment
  */
 export function handleDashboardSettingMessage(
   message: { type: string },

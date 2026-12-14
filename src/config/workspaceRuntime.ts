@@ -13,7 +13,7 @@ export class WorkspaceRuntime {
   /**
    * Updates the workspace configuration with the given watcher config.
    * @param config The watcher configuration to apply.
-   * @environment Needs review. Observed imports: `../fileSync/paths/mutations`.
+   * @environment
    */
   update(config: WatcherConfig): void {
     this.config = config;
@@ -22,7 +22,7 @@ export class WorkspaceRuntime {
   /**
    * Sets the available component kinds in the workspace runtime.
    * @param componentKinds An array of component kind strings to set.
-   * @environment Needs review. Observed imports: none.
+   * @environment
    */
   setComponentKinds(componentKinds: string[]): void {
     this.availableComponentKinds = new Set(componentKinds);
@@ -81,9 +81,7 @@ export class WorkspaceRuntime {
   get customDocProps(): Record<string, DocPropValue> {
     return Object.fromEntries(
       Object.entries(this.configuration.docProps)
-        .filter(
-          ([key]) => !BUILT_IN_DOC_PROPS.some((name) => name === key),
-        )
+        .filter(([key]) => !BUILT_IN_DOC_PROPS.some((name) => name === key))
         .map(([key, field]) => [key, field.default]),
     );
   }

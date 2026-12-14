@@ -6,7 +6,7 @@ import type * as vscode from "vscode";
  * @param version The version number of the applied edit.
  * @param content The content of the applied edit.
  * @returns `true` if the document matches the applied edit, `false` otherwise.
- * @environment Needs review. Observed imports: `vscode`.
+ * @environment VS Code extension environment
  */
 export function matchesAppliedDocumentEdit(
   doc: vscode.TextDocument,

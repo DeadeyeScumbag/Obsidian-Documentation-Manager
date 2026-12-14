@@ -23,7 +23,7 @@ import {
 /**
  * Refreshes a source path in every cached TypeScript project that contains it.
  * @param targetPath The absolute or project-relative source path.
- * @environment Needs review. Observed imports: `../paths`, `../../config`.
+ * @environment
  */
 export function refreshSourceAcrossProjects(targetPath: string): void {
   const absolutePath = getAbsPath(projectRoot, targetPath);
@@ -35,7 +35,7 @@ export function refreshSourceAcrossProjects(targetPath: string): void {
  * Loads and refreshes a source file from its configured source project.
  * @param targetPath The absolute or project-relative source path.
  * @returns The source file, or undefined if it is unavailable.
- * @environment Needs review. Observed imports: `../paths`, `../../config`, `node:path`.
+ * @environment
  */
 export function getSourceFile(targetPath: string): SourceFile | undefined {
   const absolutePath = getAbsPath(projectRoot, targetPath);
@@ -71,7 +71,7 @@ export function getSourceFile(targetPath: string): SourceFile | undefined {
  * Extracts function metadata from a source file.
  * @param targetPath The source file path.
  * @returns The function metadata, or undefined if the file is unavailable.
- * @environment Needs review. Observed imports: `.`, `../../config`.
+ * @environment
  */
 export function parseFile(targetPath: string): FunctionMetaData[] | undefined {
   const sourceFile = getSourceFile(targetPath);

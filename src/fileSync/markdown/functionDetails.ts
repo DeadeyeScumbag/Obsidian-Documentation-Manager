@@ -18,7 +18,7 @@ export const FUNC_DETAIL_LABELS: Record<keyof FunctionDetails, string> = {
  * Gets the HTML element ID for a function detail key.
  * @param key The function detail key.
  * @returns The HTML element ID for the specified function detail key.
- * @environment Needs review. Observed imports: none.
+ * @environment
  */
 export function funcDetailId(key: keyof FunctionDetails): string {
   return `function-${key}`;
@@ -28,7 +28,7 @@ export function funcDetailId(key: keyof FunctionDetails): string {
  * Determines if a function detail value is considered complete.
  * @param value The function detail value to check.
  * @returns True if the value is non-empty and does not start with "needs review".
- * @environment Needs review. Observed imports: none.
+ * @environment
  */
 export function isFuncDetailComplete(value: string | undefined): boolean {
   return !!value?.trim() && !/^needs review\b/i.test(value.trim());

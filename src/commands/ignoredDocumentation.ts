@@ -2,17 +2,14 @@ import path from "node:path";
 import * as vscode from "vscode";
 import YAML from "yaml";
 import { docRoot, projectRoot, srcRoots } from "../config";
-import {
-  shouldIgnorePath,
-  walkWatchedFiles,
-} from "../fileSync/fileWatchers";
+import { shouldIgnorePath, walkWatchedFiles } from "../fileSync/fileWatchers";
 import { fsStat, readFile, remove } from "../fileSync/fileSystem";
 import { getDocRelativePath, isInsideRoot, repExt } from "../fileSync/paths";
 
 /**
  * Remove generated documents whose linked source is now ignored.
  * @returns A promise that resolves when cleanup is complete.
- * @environment Needs review. Observed imports: `../config`, `../fileSync/fileWatchers`, `node:path`, `../fileSync/paths`, `vscode`, `../fileSync/fileSystem`, `yaml`.
+ * @environment
  */
 export async function removeIgnoredDoc(): Promise<void> {
   const root = docRoot;
@@ -33,8 +30,7 @@ export async function removeIgnoredDoc(): Promise<void> {
   );
   for (const file of files) {
     const mdPath = path.resolve(file.fsPath);
-    if (!isInsideRoot(root, mdPath) || activeDocs.has(mdPath))
-      continue;
+    if (!isInsideRoot(root, mdPath) || activeDocs.has(mdPath)) continue;
     const content = await readFile(mdPath, "utf8");
     const frontMatter = /^---\s*\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(
       content,

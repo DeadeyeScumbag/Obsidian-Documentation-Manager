@@ -21,7 +21,7 @@ export class SourceInventoryCache {
    * Invalidates the source inventory cache for the specified target file or directory.
    * If no target is provided, the entire cache is invalidated.
    * @param target The target file or directory to invalidate in the cache. If omitted, the entire cache is invalidated.
-   * @environment Needs review. Observed imports: `../paths`, `node:path`.
+   * @environment
    */
   invalidate(target?: string): void {
     const current = this.current;
@@ -50,7 +50,7 @@ export class SourceInventoryCache {
    * @param force Whether to force a refresh of the source inventory, ignoring the interval.
    * @param signal An optional AbortSignal to cancel the operation.
    * @returns A promise that resolves to the list of files in the source inventory.
-   * @environment Needs review. Observed imports: `node:fs/promises`, `../errorHandling/checks`, `node:path`.
+   * @environment
    */
   async load(
     roots: string[],
@@ -70,17 +70,14 @@ export class SourceInventoryCache {
       now >= current.checkedAt &&
       now - current.checkedAt < intervalMs
     ) {
-      const statuses = await mapVaultFiles(
-        current.changed,
-        async (file) => {
-          try {
-            return (await fs.stat(file)).isFile();
-          } catch (error) {
-            if (!isMissingFileError(error)) throw error;
-            return false;
-          }
-        },
-      );
+      const statuses = await mapVaultFiles(current.changed, async (file) => {
+        try {
+          return (await fs.stat(file)).isFile();
+        } catch (error) {
+          if (!isMissingFileError(error)) throw error;
+          return false;
+        }
+      });
       let rescan = false;
       for (const status of statuses) {
         if (!status) rescan = true;

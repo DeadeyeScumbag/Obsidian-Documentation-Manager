@@ -14,11 +14,9 @@ const completeDocs = new WeakMap<
  * Generates the necessary text edits to insert missing JSDoc comments into a source file.
  * @param doc The source file document to analyze.
  * @returns An array of text edits required to insert the missing JSDoc comments.
- * @environment Needs review. Observed imports: `./jsDocGenerator`, `vscode`.
+ * @environment
  */
-export function getJsDocTextEdits(
-  doc: vscode.TextDocument,
-): vscode.TextEdit[] {
+export function getJsDocTextEdits(doc: vscode.TextDocument): vscode.TextEdit[] {
   if (
     doc.uri.scheme !== "file" ||
     ![
@@ -29,15 +27,12 @@ export function getJsDocTextEdits(
     ].includes(doc.languageId)
   )
     return [];
-  return getMissingJsDocInsertions(
-    doc.getText(),
-    doc.fileName,
-    false,
-  ).map((insertion) =>
-    vscode.TextEdit.insert(
-      doc.positionAt(insertion.position),
-      insertion.text,
-    ),
+  return getMissingJsDocInsertions(doc.getText(), doc.fileName, false).map(
+    (insertion) =>
+      vscode.TextEdit.insert(
+        doc.positionAt(insertion.position),
+        insertion.text,
+      ),
   );
 }
 
@@ -45,7 +40,7 @@ export function getJsDocTextEdits(
  * Completes the JSDoc comments for a source file by applying the necessary text edits.
  * @param document The source file document to analyze and update.
  * @returns A promise that resolves when the JSDoc comments have been applied and the document has been saved.
- * @environment Needs review. Observed imports: `vscode`.
+ * @environment
  */
 export async function completeSourceJsDoc(
   document: vscode.TextDocument,
@@ -101,7 +96,7 @@ export async function completeSourceJsDoc(
  * Generates the automatic JSDoc text edits for a source file based on the current watcher configuration.
  * @param document The source file document to analyze.
  * @returns An array of text edits required to insert the missing JSDoc comments automatically.
- * @environment Needs review. Observed imports: `../config/config`, `../fileSync/paths`, `node:path`.
+ * @environment
  */
 export function getAutomaticJsDocTextEdits(
   document: vscode.TextDocument,

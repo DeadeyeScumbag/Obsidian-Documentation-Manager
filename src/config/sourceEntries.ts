@@ -5,7 +5,7 @@ import path from "node:path";
  * Checks whether a configured source root refers to a file.
  * @param root The source root path.
  * @returns Whether the path is a file.
- * @environment Needs review. Observed imports: `node:fs`.
+ * @environment
  */
 export function isSourceEntryRoot(root: string): boolean {
   try {
@@ -26,7 +26,7 @@ export function isSourceEntryRoot(root: string): boolean {
  * @param projectRoot The directory containing the package manifest.
  * @param extensions The supported source extensions.
  * @returns The project-relative paths of existing source entry files.
- * @environment Needs review. Observed imports: `node:fs`, `node:path`.
+ * @environment
  */
 export function getPackageSourceEntries(
   projectRoot: string,

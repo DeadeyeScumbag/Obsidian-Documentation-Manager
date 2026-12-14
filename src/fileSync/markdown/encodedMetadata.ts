@@ -3,7 +3,7 @@
  * @param encoded The base64url-encoded JSON metadata string to decode.
  * @param invalidMessage The error message to throw if the encoded string is invalid.
  * @returns The decoded metadata as a JavaScript object.
- * @environment Needs review. Observed runtime references: `Buffer`.
+ * @environment node
  */
 export function decodeMetadata(
   encoded: string,
@@ -33,7 +33,7 @@ export function decodeMetadata(
  * Encodes a JavaScript object as a base64url-encoded JSON metadata string.
  * @param value The metadata value to encode as a base64url string.
  * @returns The encoded base64url string representing the metadata.
- * @environment Needs review. Observed runtime references: `Buffer`.
+ * @environment node
  */
 export function encodeMetadata(value: unknown): string {
   const json = JSON.stringify(value);

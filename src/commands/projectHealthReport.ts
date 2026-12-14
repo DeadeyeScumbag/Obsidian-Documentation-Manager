@@ -23,7 +23,7 @@ export interface ChangedSourceHealth {
  * @param sources The map of source file paths to their cached health information.
  * @param projectRoot The root directory of the project.
  * @returns The updated project health report and the new score sum, or `undefined` if the update could not be performed.
- * @environment Needs review. Observed imports: `node:path`, `../fileSync/paths/formatting`.
+ * @environment
  */
 export function updateProjectHealthReport(
   previous: ProjectHealthReport,
@@ -99,8 +99,7 @@ export function updateProjectHealthReport(
     for (const [sourcePath, source] of sources) {
       const mdPath = path.resolve(source.markdownPath);
       if (!affected.has(mdPath)) continue;
-      if (sourcesByMD.has(mdPath))
-        sourcesByMD.set(mdPath, undefined);
+      if (sourcesByMD.has(mdPath)) sourcesByMD.set(mdPath, undefined);
       else sourcesByMD.set(mdPath, sourcePath);
     }
   }
@@ -145,7 +144,7 @@ export function updateProjectHealthReport(
  * @param sources The map of source file paths to their cached health information.
  * @param projectRoot The root directory of the project.
  * @returns The aggregated project health report and the total score sum.
- * @environment Needs review. Observed imports: `../fileSync/markdown/documentationHealth`, `node:path`.
+ * @environment
  */
 export function createProjectHealthReport(
   reports: DocumentationHealthReport[],
@@ -172,8 +171,7 @@ export function createProjectHealthReport(
   const sourcesByMD = new Map<string, string | undefined>();
   for (const [sourcePath, source] of sources) {
     const mdPath = path.resolve(source.markdownPath);
-    if (sourcesByMD.has(mdPath))
-      sourcesByMD.set(mdPath, undefined);
+    if (sourcesByMD.has(mdPath)) sourcesByMD.set(mdPath, undefined);
     else sourcesByMD.set(mdPath, sourcePath);
   }
   for (const file of report.files) {

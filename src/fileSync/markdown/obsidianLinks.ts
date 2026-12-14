@@ -40,18 +40,13 @@ export interface ObsidianLink {
  * Reads string aliases from Markdown frontmatter.
  * @param md The Markdown document content.
  * @returns The aliases declared in frontmatter.
- * @environment Needs review. Observed imports: `yaml`.
+ * @environment
  */
 export function obsidianAliases(md: string): string[] {
   const match = frontmatter(md);
   if (!match) return [];
   const props: unknown = YAML.parse(match[1]);
-  if (
-    !props ||
-    typeof props !== "object" ||
-    !("aliases" in props)
-  )
-    return [];
+  if (!props || typeof props !== "object" || !("aliases" in props)) return [];
   const aliases = Array.isArray(props.aliases)
     ? props.aliases
     : [props.aliases];
@@ -71,7 +66,7 @@ function normalizedHeading(value: string): string {
  * Finds heading and block targets outside Markdown examples and frontmatter.
  * @param md The Markdown document content.
  * @returns The available Obsidian targets.
- * @environment Needs review. Observed imports: `./templateSections`.
+ * @environment
  */
 export function obsidianTargets(md: string): ObsidianTarget[] {
   const header = frontmatter(md)?.[0] ?? "";
@@ -147,10 +142,7 @@ export function obsidianLinks(md: string): ObsidianLink[] {
 
   const links: ObsidianLink[] = [];
   for (const match of visibleLinks.matchAll(/\[\[([^\]\r\n]+)\]\]/g)) {
-    const text = md.slice(
-      match.index + 2,
-      match.index + match[0].length - 2,
-    );
+    const text = md.slice(match.index + 2, match.index + match[0].length - 2);
     const pipe = text.indexOf("|");
     const targetEnd =
       pipe === -1

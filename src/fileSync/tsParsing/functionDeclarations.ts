@@ -11,7 +11,7 @@ import type { ExtractedFunctionNode } from "../../types";
  * Gets the declaration node that contains the JSDoc for a function.
  * @param node The function node to inspect.
  * @returns The declaration node that contains the JSDoc for the function.
- * @environment Needs review. Observed imports: `ts-morph`.
+ * @environment
  */
 export function getFuncJsDocDeclaration(node: ExtractedFunctionNode) {
   const variable = node.getParentIfKind(SyntaxKind.VariableDeclaration);
@@ -26,7 +26,7 @@ export function getFuncJsDocDeclaration(node: ExtractedFunctionNode) {
  * Get the JSDoc blocks attached to a function.
  * @param node The function to inspect.
  * @returns The attached JSDoc blocks.
- * @environment Needs review. Observed imports: `ts-morph`.
+ * @environment
  */
 export function getFuncJsDocs(node: ExtractedFunctionNode) {
   if (Node.isFunctionDeclaration(node) || Node.isMethodDeclaration(node)) {
@@ -48,7 +48,7 @@ export function getFuncJsDocs(node: ExtractedFunctionNode) {
  * Get a parameter tag's full name, including bracketed property paths.
  * @param tag The JSDoc parameter tag.
  * @returns The parameter name.
- * @environment Needs review. Observed imports: `ts-morph`.
+ * @environment
  */
 export function getJsDocParamName(tag: JSDocParameterTag): string {
   // TypeScript's JSDoc parser truncates bracketed property paths.
@@ -68,7 +68,7 @@ export function getJsDocParamName(tag: JSDocParameterTag): string {
  * @param node The function to inspect.
  * @param docs Existing JSDoc blocks used to resolve destructured names.
  * @returns The expected parameter names.
- * @environment Needs review. Observed imports: `ts-morph`.
+ * @environment
  */
 export function getFuncParamNames(
   node: ExtractedFunctionNode,
@@ -139,7 +139,7 @@ export function getFuncParamNames(
  * @param sourceFile The source file to inspect.
  * @param includeNonExported Whether to include non-exported functions and members.
  * @returns The names and nodes of the selected functions.
- * @environment Needs review. Observed imports: `ts-morph`.
+ * @environment
  */
 export function getExportedFuncs(
   sourceFile: SourceFile,
@@ -161,7 +161,10 @@ export function getExportedFuncs(
   for (const classNode of sourceFile.getClasses()) {
     if (!includeNonExported && !classNode.isExported()) continue;
     const className = classNode.getName() ?? "anonymous";
-    for (const member of [...classNode.getMethods(), ...classNode.getProperties()]) {
+    for (const member of [
+      ...classNode.getMethods(),
+      ...classNode.getProperties(),
+    ]) {
       if (
         !includeNonExported &&
         (member.getScope() !== "public" || member.getName().startsWith("#"))
@@ -183,7 +186,7 @@ export function getExportedFuncs(
  * @param funcName The name of the function to locate.
  * @param sourceOffset The offset within the source file to locate the function at.
  * @returns The function node at the specified offset, or undefined if not found.
- * @environment Needs review. Observed imports: `ts-morph`.
+ * @environment
  */
 export function getFuncAtOffset(
   sourceFile: SourceFile,
@@ -191,8 +194,7 @@ export function getFuncAtOffset(
   sourceOffset: number,
 ): ExtractedFunctionNode | undefined {
   const matches = getExportedFuncs(sourceFile, true).filter(
-    ({ name, node }) =>
-      name === funcName && node.getStart() === sourceOffset,
+    ({ name, node }) => name === funcName && node.getStart() === sourceOffset,
   );
   return matches.length === 1 ? matches[0].node : undefined;
 }

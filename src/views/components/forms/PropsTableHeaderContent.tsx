@@ -110,9 +110,7 @@ function ContentEditor({
               }
             }
             update(
-              cells.map((item, itemIndex) =>
-                itemIndex === i ? next : item,
-              ),
+              cells.map((item, itemIndex) => (itemIndex === i ? next : item)),
             );
           }}
           onFinishId={() => {
@@ -168,7 +166,7 @@ function ContentEditor({
  * @param param1 The header editor properties.
  * @param param1.value The configured header cells.
  * @returns The header editor or an invalid-value message.
- * @environment Needs review. Observed imports: `../display/StatusMessage`.
+ * @environment
  */
 export function PropsTableHeaderContent({
   value,

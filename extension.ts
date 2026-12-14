@@ -65,7 +65,7 @@ function createDocLinks(document: vscode.TextDocument): vscode.DocumentLink[] {
  * Activates the extension and initializes necessary components.
  * @param context The extension context provided by VS Code.
  * @returns A promise that resolves when the extension has been fully activated.
- * @environment Needs review. Observed imports: `vscode`, `node:path`, `./src/commands/defaultTemplates`, `./src/errorMessage`, `./src/config/schedulerDefaults`, `./src/views/dashboardProvider`, `./src/commands/documentationHealth`, `./src/commands/jsDocGenerator`, `./src/commands/jsDocEdits`.
+ * @environment VS Code extension environment
  */
 export async function activate(
   context: vscode.ExtensionContext,

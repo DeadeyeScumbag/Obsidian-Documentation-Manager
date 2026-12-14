@@ -40,7 +40,7 @@ const PROP_LABELS: Record<string, string> = {
  * @param targetPath The path to the target Markdown document.
  * @param sourcePath Optional path to the source Markdown document for resolving defaults.
  * @returns A promise that resolves when the properties editor has been opened and any changes have been applied.
- * @environment Needs review. Observed imports: `../config`, `../fileSync/paths`, `vscode`, `node:fs/promises`, `yaml`, `../fileSync/markdown/blocks/docProps`, `../config/docProperties`, `../fileSync/markdown/blocks/yamlHeader`, `../fileSync/markdown/documentGuard`, `../fileSync/markdown/crud`, `../fileSync/markdown/obsidianLinkUpdates`, `../fileSync/scheduling`, `../fileSync/fileSystem`.
+ * @environment
  */
 export async function openPropsEditor(
   targetPath: string,
@@ -440,11 +440,7 @@ export async function openPropsEditor(
               !isDocPropValue(
                 field.type,
                 value,
-                getDocPropOptions(
-                  key,
-                  DOC_PROP_DEFINITIONS,
-                  COMPONENT_KINDS,
-                ),
+                getDocPropOptions(key, DOC_PROP_DEFINITIONS, COMPONENT_KINDS),
               ))
           ) {
             throw new Error(`Invalid value for document property "${key}".`);
@@ -466,17 +462,14 @@ export async function openPropsEditor(
         }
 
         const currentMD = await fs.readFile(targetPath, "utf8");
-        const currentFrontMatterMatch =
-          FRONT_MATTER_REGEX.exec(currentMD);
+        const currentFrontMatterMatch = FRONT_MATTER_REGEX.exec(currentMD);
         if (!currentFrontMatterMatch) {
           throw new Error(
             "The Markdown document no longer has a YAML frontmatter block.",
           );
         }
 
-        const currentProps: unknown = YAML.parse(
-          currentFrontMatterMatch[1],
-        );
+        const currentProps: unknown = YAML.parse(currentFrontMatterMatch[1]);
         if (!isRecord(currentProps)) {
           throw new Error(
             "The current Markdown YAML frontmatter must contain a properties object.",
@@ -517,8 +510,7 @@ export async function openPropsEditor(
               type: "cancelled",
               revision,
               previousComponentType:
-                (currentProps as Record<string, unknown>).componentType ??
-                "",
+                (currentProps as Record<string, unknown>).componentType ?? "",
             });
             return;
           }

@@ -39,7 +39,7 @@ interface SettingsPanelProps {
  * @param param1.schedulerAnalysisError An error from scheduler analysis.
  * @param param1.onAnalyzeScheduler Starts scheduler analysis.
  * @returns The settings panel.
- * @environment Needs review. Observed imports: `../../config/frameworkRegistry`, `./forms/SettingEditor`.
+ * @environment
  * @Bug The scheduler analysis button may not reflect the correct state if `analyzingScheduler` changes rapidly.
  */
 export function SettingsPanel({
@@ -71,9 +71,7 @@ export function SettingsPanel({
   const frameworks = [
     ...new Set([
       ...Object.keys(BUILT_IN_FRAMEWORKS),
-      ...(isRecord(definitions)
-        ? Object.keys(definitions)
-        : []),
+      ...(isRecord(definitions) ? Object.keys(definitions) : []),
     ]),
   ];
   return (
@@ -86,8 +84,26 @@ export function SettingsPanel({
       <header className="settings-intro">
         <span className="eyebrow">PREFERENCES</span>
         <div className="settings-title">
-          <button id="settings-back" type="button" className="quiet-button" aria-label="Back to dashboard" title="Back to dashboard" onClick={onBack}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+          <button
+            id="settings-back"
+            type="button"
+            className="quiet-button"
+            aria-label="Back to dashboard"
+            title="Back to dashboard"
+            onClick={onBack}
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
               <path d="M15 18l-6-6 6-6" />
             </svg>
           </button>

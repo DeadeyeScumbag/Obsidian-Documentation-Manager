@@ -17,7 +17,7 @@ import { saveHealthIssueEdit, StaleHealthIssueError } from "./healthIssueEdits";
  * Handles messages sent from the dashboard related to health findings.
  * @param message The message sent from the dashboard.
  * @param context The context of the webview message, including state and utility functions.
- * @environment Needs review. Observed imports: `./createMissingHealthDocument`, `./healthFindingEditor`, `./healthIssueEditorPanel`, `./documentActions`, `./healthIssueEdits`, `vscode`, `../errorMessage`.
+ * @environment
  */
 export function handleDashboardHealthMessage(
   message: { type: string },
@@ -162,7 +162,8 @@ export function handleDashboardHealthMessage(
                     refreshed.functionSource !== prepared.functionSource ||
                     refreshed.unsupportedReason ||
                     (finding.target.kind === "link" &&
-                      refreshed.session.target.content !== prepared.session.target.content)
+                      refreshed.session.target.content !==
+                        prepared.session.target.content)
                   )
                     throw new Error(
                       "The health issue changed. Your edit was not saved; copy it and reopen the issue to review the latest content.",

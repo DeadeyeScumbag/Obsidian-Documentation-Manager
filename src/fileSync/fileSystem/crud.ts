@@ -66,7 +66,7 @@ import { SourceChangedError } from "./errors";
  * @param root The managed root directory.
  * @param relDir The relative directory to create.
  * @returns The absolute directory path.
- * @environment Needs review. Observed imports: `../paths`, `fs/promises`.
+ * @environment
  */
 export async function createDir(
   root: string,
@@ -86,7 +86,7 @@ export async function createDir(
  * @param target The directory to read.
  * @param options The directory reading options.
  * @returns The directory entries.
- * @environment Needs review. Observed imports: `fs/promises`, `../errorHandling`.
+ * @environment
  */
 export async function readDir(
   target: string,
@@ -114,7 +114,7 @@ export async function readDir(
  * @param contents The new file contents.
  * @param beforeReplace An optional check to run before replacing the file.
  * @returns The absolute destination path.
- * @environment Needs review. Observed imports: `../paths`, `fs/promises`, `.`, `../errorHandling`.
+ * @environment
  */
 export async function updateFile(
   root: string,
@@ -162,7 +162,7 @@ export async function updateFile(
  * @param contents The initial file contents.
  * @param beforeCreate An optional check immediately before creating the file.
  * @returns The absolute path of the new file, or undefined if it already exists.
- * @environment Needs review. Observed imports: `../paths`, `fs/promises`, `../errorHandling`.
+ * @environment
  */
 export async function createMDFile(
   root: string,
@@ -192,7 +192,7 @@ export async function createMDFile(
  * @param relPath The relative target path.
  * @param kind The expected target type.
  * @returns Whether a matching target was removed.
- * @environment Needs review. Observed imports: `../paths`, `.`, `fs/promises`.
+ * @environment
  */
 export async function remove(
   root: string,
@@ -213,7 +213,7 @@ export async function remove(
  * @param toRelativePath The destination path relative to the root.
  * @param kind The target type.
  * @returns The destination path, or false if the source does not exist.
- * @environment Needs review. Observed imports: `../paths`, `.`, `fs/promises`.
+ * @environment
  */
 export async function rename(
   root: string,
@@ -253,7 +253,7 @@ export async function rename(
  * Hashes a file after verifying that its metadata did not change during the read.
  * @param filePath The file to hash.
  * @returns The hash of the stable file snapshot.
- * @environment Needs review. Observed imports: `../../config`, `fs/promises`, `../fileWatchers`, `node:timers/promises`, `.`.
+ * @environment
  */
 export async function readStableHash(filePath: string): Promise<string> {
   for (let attempt = 0; attempt < MAX_READ_ATTEMPTS; attempt++) {
@@ -273,7 +273,7 @@ export async function readStableHash(filePath: string): Promise<string> {
  * @param filePath The path to read.
  * @param options The encoding or file reading options.
  * @returns The file contents.
- * @environment Needs review. Observed imports: `fs/promises`.
+ * @environment
  */
 export async function readFile(
   filePath: string,
@@ -293,7 +293,7 @@ export async function readFile(
  * Reads file statistics, treating a missing path as unavailable.
  * @param target The path to inspect.
  * @returns The file statistics, or undefined if the path is missing.
- * @environment Needs review. Observed imports: `fs/promises`, `../errorHandling`.
+ * @environment
  */
 export async function fsStat(target: string): Promise<Stats | undefined> {
   try {
@@ -310,7 +310,7 @@ export async function fsStat(target: string): Promise<Stats | undefined> {
  * @param stats The new path's file statistics.
  * @param inodeId The identifier used to find the previous path.
  * @returns Whether an existing documentation entry was renamed.
- * @environment Needs review. Observed imports: `.`, `../scheduling`, `../../config`, `../paths`, `../indexing`, `../fileParsing`.
+ * @environment
  */
 export async function tryHandleRename(
   targetPath: string,
@@ -390,7 +390,7 @@ export async function tryHandleRename(
  * @param force Whether to force handling the file even if its content hash matches the known hash.
  * @param refreshCallers Whether to refresh the callers of the file after handling it.
  * @returns A promise that resolves after processing the file.
- * @environment Needs review. Observed imports: `../paths`, `../../config`, `../indexing`, `.`, `../tsParsing`, `../fileParsing`, `../markdown`.
+ * @environment
  */
 export async function handleFile(
   targetPath: string,
@@ -450,7 +450,7 @@ export async function handleFile(
  * Resynchronizes callers after a dependency changes without recursively scheduling callers.
  * @param callers The project-relative caller paths.
  * @returns A promise that resolves when the callers are synchronized.
- * @environment Needs review. Observed imports: `../scheduling`, `../paths`, `../../config`.
+ * @environment
  */
 export async function refreshFuncBugCallers(
   callers: Iterable<string>,

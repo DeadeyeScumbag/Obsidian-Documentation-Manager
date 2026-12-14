@@ -24,7 +24,7 @@ const LANGUAGES = [
 /**
  * Register live warnings for JSDoc descriptions in watched source files.
  * @returns A disposable that removes the warnings and listeners.
- * @environment Needs review. Observed imports: `vscode`, `ts-morph`, `../config/config`, `node:path`, `../fileSync/paths`, `node:fs`, `../fileSync/tsParsing/functionDeclarations`, `../fileSync/tsParsing/functions`, `../fileSync/tsParsing/jsDocHealth`.
+ * @environment
  */
 export function registerJsDocDiagnostics(): vscode.Disposable {
   const collection = vscode.languages.createDiagnosticCollection("ODM JSDoc");

@@ -408,7 +408,7 @@ export function mdPropsTable(
  * Renders a complete function documentation section.
  * @param props The function's table, description, example, and notes.
  * @returns The marked Markdown function section.
- * @environment Needs review. Observed imports: `..`, `../../../config`, `../functionDetails`.
+ * @environment
  */
 export function renderPropsSection(props: PropsTable): string {
   const descriptionSection =

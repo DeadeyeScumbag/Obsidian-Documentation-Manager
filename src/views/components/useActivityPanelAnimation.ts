@@ -28,7 +28,7 @@ function getElementValue(element: HTMLElement): string {
  * @param propertiesFile The current document path, if any.
  * @param hidden Whether the activity panel is hidden.
  * @returns A reference to attach to the activity panel.
- * @environment Needs review. Observed imports: `react`. Observed runtime references: `window`.
+ * @environment
  */
 export function useActivityPanelAnimation(
   propertiesFile: string | undefined,

@@ -13,7 +13,7 @@ export const YAML_HEADER_OPTIONS = { lineWidth: 0 };
  * Parses a YAML header and rejects invalid input.
  * @param existingYaml The YAML header content.
  * @returns The parsed YAML document.
- * @environment Needs review. Observed imports: `yaml`.
+ * @environment
  */
 export function parseYamlHeader(existingYaml: string): ParsedYamlHeader {
   const doc = YAML.parseDocument(existingYaml);
@@ -27,7 +27,7 @@ export function parseYamlHeader(existingYaml: string): ParsedYamlHeader {
  * @param document The YAML document to update.
  * @param lineEnding The line ending to use in the result.
  * @returns The serialized YAML header content.
- * @environment Needs review. Observed imports: `node:util`.
+ * @environment
  */
 export function updateYamlHeader(
   props: YamlHeaderUpdates,

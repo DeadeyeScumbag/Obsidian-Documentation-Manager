@@ -6,7 +6,7 @@ import { getObsidianUri } from "./obsidianUri";
 /**
  * Creates a CodeLens provider for paired documentation actions and task progress.
  * @returns The documentation header CodeLens provider.
- * @environment Needs review. Observed imports: `../config`, `.`, `vscode`, `./obsidianUri`.
+ * @environment
  */
 export function createHeaderCodeLensProvider(): vscode.CodeLensProvider {
   return {

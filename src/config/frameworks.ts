@@ -10,7 +10,7 @@ import { isRecord } from "../isRecord";
  * Validates custom framework definitions and combines them with built-in definitions.
  * @param value The configured framework definitions.
  * @returns The combined definitions keyed by framework name.
- * @environment Needs review. Observed imports: `./frameworkRegistry`.
+ * @environment
  */
 export function getFrameworkDefinitions(
   value: unknown,
@@ -101,7 +101,7 @@ function isInside(root: string, target: string): boolean {
  * @param projectRoot The project root directory.
  * @param sourceRoots The configured source root paths.
  * @returns The unique package manifest paths to monitor.
- * @environment Needs review. Observed imports: `node:path`, `./sourceEntries`.
+ * @environment
  */
 export function getFrameworkManifestPaths(
   projectRoot: string,
@@ -193,7 +193,7 @@ let manifestRevision = 0;
 /**
  * Invalidates a cached package manifest after it changes.
  * @param filePath The manifest path.
- * @environment Needs review. Observed imports: `node:path`.
+ * @environment
  */
 export function invalidateFrameworkManifest(filePath: string): void {
   manifestRevision++;
@@ -337,7 +337,7 @@ function getFrameworkOverride(
  * @param definitions The available framework definitions.
  * @param templateFramework An optional framework required by the active template.
  * @returns The detected framework names.
- * @environment Needs review. Observed imports: `node:fs/promises`.
+ * @environment
  */
 export async function detectFileFrameworks(
   targetPath: string,

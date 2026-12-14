@@ -15,7 +15,7 @@ export interface LinkResolutionIndex {
  * @param vaultRoot The root directory of the vault.
  * @param overlay Optional overlay information for the current file, including its path, name, aliases, and availability.
  * @returns An object containing functions to resolve wiki-style and markdown-style link targets.
- * @environment Needs review. Observed imports: `node:path`.
+ * @environment
  */
 export function createDocLinkResolver(
   index: LinkResolutionIndex,

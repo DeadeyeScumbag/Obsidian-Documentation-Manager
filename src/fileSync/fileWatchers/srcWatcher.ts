@@ -128,7 +128,7 @@ function receiveSourceEvent(event: SourceEvent): void {
  * Pauses source event processing or replays queued events when resumed.
  * @param value Whether the watcher should be paused.
  * @returns A promise that resolves after the state change and any replay.
- * @environment Needs review. Observed imports: `../../config`, `../fileSystem`.
+ * @environment
  */
 export async function setSourceWatcherPaused(value: boolean): Promise<void> {
   if (

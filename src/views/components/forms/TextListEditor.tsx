@@ -27,7 +27,7 @@ interface TextListEditorProps {
  * @param param1.onCancel Cancels an edit.
  * @param param1.onEditingChange Reports whether an item is being edited.
  * @returns The editable list.
- * @environment Needs review. Observed imports: `react`, `../display/EditIcon`.
+ * @environment
  */
 export function TextListEditor({
   label,
@@ -52,11 +52,7 @@ export function TextListEditor({
     setError("");
     onEditingChange?.(false);
   };
-  const startEditing = (
-    i: number,
-    item: DocPropScalar,
-    isNew: boolean,
-  ) => {
+  const startEditing = (i: number, item: DocPropScalar, isNew: boolean) => {
     setEditing({
       index: i,
       draft: String(item),
@@ -100,9 +96,7 @@ export function TextListEditor({
     stopEditing();
   };
   const removeItem = (i: number) => {
-    const saveError = onChange(
-      items.filter((_, itemIndex) => itemIndex !== i),
-    );
+    const saveError = onChange(items.filter((_, itemIndex) => itemIndex !== i));
     setError(saveError ?? "");
   };
 

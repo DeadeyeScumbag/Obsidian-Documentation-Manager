@@ -32,7 +32,7 @@ function addTemplate(
  * Scans a template directory for component template files.
  * @param root The template root directory.
  * @returns Template paths keyed by component name.
- * @environment Needs review. Observed imports: `node:fs`, `node:path`.
+ * @environment
  */
 export function scanTemplateFiles(root: string): Map<string, string> {
   const files = new Map<string, string>();
@@ -57,7 +57,7 @@ export function scanTemplateFiles(root: string): Map<string, string> {
  * @param root The template root directory.
  * @param includeFragments Whether to include shared fragment templates.
  * @returns Template paths keyed by name.
- * @environment Needs review. Observed imports: `node:fs/promises`, `node:path`.
+ * @environment
  */
 export async function scanTemplateFilesAsync(
   root: string,

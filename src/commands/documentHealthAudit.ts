@@ -78,7 +78,7 @@ function getContractFindings(
  * @param mdPath The paired Markdown path.
  * @param md The Markdown content, if the document exists.
  * @returns The findings for the source and paired document.
- * @environment Needs review. Observed imports: `../fileSync/tsParsing`, `../config`, `../fileSync/markdown/documentationHealth`, `node:path`, `../fileSync/tsParsing/jsDocHealth`, `../fileSync/markdown/usageExample`.
+ * @environment
  */
 export function getFindings(
   sourcePath: string,
@@ -88,10 +88,7 @@ export function getFindings(
   const sourceFile = getSourceFile(sourcePath);
   if (!sourceFile) return [];
 
-  const funcs = getExportedFuncs(
-    sourceFile,
-    INCLUDE_NON_EXPORTED_FUNCS,
-  );
+  const funcs = getExportedFuncs(sourceFile, INCLUDE_NON_EXPORTED_FUNCS);
   const sections =
     md === undefined
       ? undefined
@@ -171,7 +168,7 @@ export function getFindings(
  * @param projectLinkAudit Optional project link audit information.
  * @param linkCache Optional cache for documentation links.
  * @returns The health report for the current documentation of the source file.
- * @environment Needs review. Observed imports: `../fileSync/tsParsing`, `../config`, `../fileSync/markdown/documentationHealth`, `../fileSync/tsParsing/jsDocHealth`, `../fileSync/markdown/functionDetails`, `../fileSync/markdown/usageExample`, `node:path`.
+ * @environment
  */
 export function auditCurrentDoc(
   sourcePath: string,
@@ -190,10 +187,7 @@ export function auditCurrentDoc(
       `Could not load source file for health audit: ${sourcePath}`,
     );
   }
-  const funcs = getExportedFuncs(
-    sourceFile,
-    INCLUDE_NON_EXPORTED_FUNCS,
-  );
+  const funcs = getExportedFuncs(sourceFile, INCLUDE_NON_EXPORTED_FUNCS);
   const sections =
     md === undefined
       ? undefined
@@ -366,8 +360,7 @@ export function auditCurrentDoc(
   const brokenLinks = linkAudit.issues.filter(
     (issue) => path.resolve(issue.filePath) === path.resolve(mdPath),
   );
-  const linkCount =
-    linkAudit.checkedByFile.get(path.resolve(mdPath)) ?? 0;
+  const linkCount = linkAudit.checkedByFile.get(path.resolve(mdPath)) ?? 0;
   for (const issue of brokenLinks) {
     findings.push({
       ...issue,

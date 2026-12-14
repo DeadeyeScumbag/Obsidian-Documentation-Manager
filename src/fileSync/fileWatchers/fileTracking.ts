@@ -13,7 +13,7 @@ import { isWatchedFile, shouldIgnorePath } from "./validation";
  * Collects watched source files under a directory or at a single file path.
  * @param dirPath The source directory or file to inspect.
  * @returns The paths of matching, non-ignored files.
- * @environment Needs review. Observed imports: `node:fs/promises`, `./validation`, `../fileSystem`, `../paths`, `../../config`.
+ * @environment
  */
 export async function collectWatchedFiles(dirPath: string): Promise<string[]> {
   const files: string[] = [];
@@ -25,7 +25,7 @@ export async function collectWatchedFiles(dirPath: string): Promise<string[]> {
  * Visits matching source files as their directories are read.
  * @param dirPath The source directory or file to inspect.
  * @returns The matching, non-ignored paths.
- * @environment Needs review. Observed imports: `node:fs/promises`, `./validation`, `../fileSystem`, `../paths`, `../../config`.
+ * @environment
  */
 export async function* walkWatchedFiles(
   dirPath: string,

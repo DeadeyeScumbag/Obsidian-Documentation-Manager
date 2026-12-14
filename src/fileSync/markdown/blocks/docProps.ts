@@ -60,7 +60,7 @@ function getRootDefaults(targetPath: string): Record<string, DocProps[string]> {
  * Resolves the default component kind for a source path.
  * @param targetPath The source path used to select root defaults.
  * @returns The configured or resolved default component kind.
- * @environment Needs review. Observed imports: `../../../config`, `../../../config/docProperties`.
+ * @environment
  */
 export function getDefaultComponentType(targetPath: string): string {
   const componentType =
@@ -75,7 +75,7 @@ export function getDefaultComponentType(targetPath: string): string {
  * Resolves custom property defaults for a source path.
  * @param targetPath The source path used to select root defaults.
  * @returns The custom defaults with applicable root overrides.
- * @environment Needs review. Observed imports: `../../../config`.
+ * @environment
  */
 export function getCustomDocDefaults(
   targetPath: string,
@@ -92,7 +92,7 @@ export function getCustomDocDefaults(
  * Builds source-derived YAML properties for a document.
  * @param targetPath The source file path.
  * @returns The source link and enabled author and where-used properties.
- * @environment Needs review. Observed imports: `../../../config`, `..`, `../../paths`, `../../../config/docProperties`, `../../fileParsing`.
+ * @environment
  */
 export async function buildSourceYamlProps(
   targetPath: string,
@@ -134,7 +134,7 @@ export async function buildSourceYamlProps(
  * Builds and validates initial document properties for a source file.
  * @param targetPath The source file path.
  * @returns The initial document properties.
- * @environment Needs review. Observed imports: `../../../config`, `../../../types`, `../../../config/docProperties`, `../../tsParsing/componentInference`.
+ * @environment
  */
 export async function buildInitialDocProps(
   targetPath: string,
@@ -203,7 +203,7 @@ export async function buildInitialDocProps(
  * @param existingYaml The existing YAML document to update, if any.
  * @param lineEnding The line ending to use when updating existing YAML.
  * @returns The fenced YAML frontmatter.
- * @environment Needs review. Observed imports: `yaml`, `./yamlHeader`.
+ * @environment
  */
 export function mdYAMLHeader(
   props: DocProps | SourceYamlProps,
@@ -221,7 +221,7 @@ export function mdYAMLHeader(
  * Extracts property values from Markdown frontmatter or a parsed YAML document.
  * @param md The Markdown content or parsed YAML document.
  * @returns The parsed property object, or an empty object.
- * @environment Needs review. Observed imports: `yaml`, `../../../config`.
+ * @environment
  */
 export function extractDocProps(
   md: string | ParsedYamlHeader,
@@ -240,7 +240,7 @@ export function extractDocProps(
  * Matches a value against available component kinds without regard to case.
  * @param value The value to match.
  * @returns The configured component kind, or undefined if unmatched.
- * @environment Needs review. Observed imports: `../../../config`.
+ * @environment
  */
 export function resolveComponentKind(
   value: unknown,

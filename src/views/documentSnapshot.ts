@@ -13,7 +13,7 @@ export interface DocumentSnapshot {
  * @param param1.version The version of the document at the time of the snapshot.
  * @param param1.content The content of the document at the time of the snapshot.
  * @returns `true` if the snapshot matches the current state of the document, otherwise `false`.
- * @environment Needs review. Observed imports: `vscode`.
+ * @environment
  */
 export function matchesDocSnapshot({
   document,

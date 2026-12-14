@@ -13,7 +13,7 @@ import { DocPropCreationForm } from "./DocPropsEditor";
  * @param param1.componentKinds The available component kinds.
  * @param param1.onAdd Receives the new property name and definition.
  * @returns The add-property control and form.
- * @environment Needs review. Observed imports: `react`, `../../../config/docProperties`, `./DocPropsEditor`, `../display/StatusMessage`.
+ * @environment
  */
 export function AddPropForm({
   busy,
@@ -47,10 +47,7 @@ export function AddPropForm({
   }, [busy, error]);
   const validateName = (name: string) => {
     if (!name) return "Enter a property name.";
-    if (
-      isReservedDocPropName(name) ||
-      Object.hasOwn(Object.prototype, name)
-    ) {
+    if (isReservedDocPropName(name) || Object.hasOwn(Object.prototype, name)) {
       return `"${name}" is a reserved property name.`;
     }
     if (

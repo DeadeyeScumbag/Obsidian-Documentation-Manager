@@ -106,7 +106,7 @@ function findOtherEntry(
  * Records a file's identifier in the forward and reverse indexes.
  * @param filePath The indexed file path.
  * @param id The file identifier.
- * @environment Needs review. Observed imports: `.`.
+ * @environment
  */
 export const setKnownFile = (filePath: string, id: string) =>
   setEntry(fileIdIndex, filePath, id);
@@ -114,7 +114,7 @@ export const setKnownFile = (filePath: string, id: string) =>
 /**
  * Removes a file's identifier from the indexes.
  * @param filePath The indexed file path.
- * @environment Needs review. Observed imports: `.`.
+ * @environment
  */
 export const deleteKnownFile = (filePath: string) =>
   deleteEntry(fileIdIndex, filePath);
@@ -123,7 +123,7 @@ export const deleteKnownFile = (filePath: string) =>
  * Finds all indexed paths associated with a file identifier.
  * @param id The file identifier to look up.
  * @returns The matching paths.
- * @environment Needs review. Observed imports: `.`.
+ * @environment
  */
 export const findPathsById = (id: string) => [
   ...(fileIdIndex.reverse.get(id) ?? []),
@@ -133,7 +133,7 @@ export const findPathsById = (id: string) => [
  * Records a file's hash in the forward and reverse indexes.
  * @param filePath The indexed file path.
  * @param hash The file content hash.
- * @environment Needs review. Observed imports: `.`.
+ * @environment
  */
 export const setKnownHash = (filePath: string, hash: string) =>
   setEntry(fileHashIndex, filePath, hash);
@@ -141,14 +141,14 @@ export const setKnownHash = (filePath: string, hash: string) =>
 /**
  * Removes a file's hash from the indexes.
  * @param filePath The indexed file path.
- * @environment Needs review. Observed imports: `.`.
+ * @environment
  */
 export const deleteKnownHash = (filePath: string) =>
   deleteEntry(fileHashIndex, filePath);
 
 /**
  * Clears all recorded file hashes and their reverse index.
- * @environment Needs review. Observed imports: `.`.
+ * @environment
  */
 export function clearKnownHashes(): void {
   knownHashes.clear();
@@ -160,7 +160,7 @@ export function clearKnownHashes(): void {
  * @param hash The hash to look up.
  * @param currentPath The path to exclude from the result.
  * @returns Another matching path, or undefined if none exists.
- * @environment Needs review. Observed imports: `.`.
+ * @environment
  */
 export const findOtherPathByHash = (hash: string, currentPath: string) =>
   findOtherEntry(fileHashIndex, hash, currentPath);
@@ -169,7 +169,7 @@ export const findOtherPathByHash = (hash: string, currentPath: string) =>
  * Remaps indexed files and hashes after a directory rename.
  * @param oldDir The previous directory path.
  * @param newDir The new directory path.
- * @environment Needs review. Observed imports: `../scheduling`, `.`.
+ * @environment
  */
 export function remapKnownSubtree(oldDir: string, newDir: string): void {
   clearPendingTimersForSubtree(oldDir);
@@ -193,7 +193,7 @@ export function remapKnownSubtree(oldDir: string, newDir: string): void {
 /**
  * Removes indexed files and hashes beneath a directory.
  * @param dir The subtree root to clear.
- * @environment Needs review. Observed imports: `../scheduling`, `.`.
+ * @environment
  */
 export function clearKnownSubtree(dir: string): void {
   clearPendingTimersForSubtree(dir);

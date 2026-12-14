@@ -4,7 +4,7 @@ import { generate, lexer, parse, tokenize, tokenTypes } from "css-tree";
  * Validates CSS declarations and reports the first syntax or value error.
  * @param source The CSS declaration text.
  * @returns An error message, or an empty string when valid.
- * @environment Needs review. Observed imports: `css-tree`.
+ * @environment
  */
 export function lintCssDeclarations(source: string): string {
   let error = "";
@@ -22,11 +22,7 @@ export function lintCssDeclarations(source: string): string {
       report("Unclosed CSS comment");
     } else if (type === tokenTypes.String) {
       let backslashes = 0;
-      for (
-        let i = token.length - 2;
-        i >= 0 && token[i] === "\\";
-        i--
-      )
+      for (let i = token.length - 2; i >= 0 && token[i] === "\\"; i--)
         backslashes++;
       if (
         token.length < 2 ||

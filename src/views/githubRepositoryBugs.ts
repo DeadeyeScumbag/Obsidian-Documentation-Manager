@@ -16,7 +16,7 @@ export interface RepositoryBug {
  * Parses the GitHub remote repository information from the given remotes string.
  * @param remotes The string containing Git remote configurations.
  * @returns The GitHub repository in the format `owner/repository`.
- * @environment Needs review. Observed imports: none.
+ * @environment
  */
 export function parseGitHubRemoteRepo(remotes: string): string {
   const candidates = new Map<string, string>();
@@ -58,7 +58,7 @@ export function parseGitHubRemoteRepo(remotes: string): string {
  * Checks if the given value conforms to the `RepositoryBug` interface.
  * @param value The value to check.
  * @returns `true` if the value is a valid repository bug, otherwise `false`.
- * @environment Needs review. Observed imports: `../fileSync/markdown/githubBugIssues`.
+ * @environment
  */
 export function isRepoBug(value: unknown): value is RepositoryBug {
   return (
@@ -82,7 +82,7 @@ export function isRepoBug(value: unknown): value is RepositoryBug {
  * @param label The label to filter open issues by.
  * @param authenticate Whether to authenticate the request using GitHub credentials.
  * @returns A promise that resolves to an array of repository bugs.
- * @environment Needs review. Observed imports: `../fileSync/markdown/githubBugIssues`.
+ * @environment
  */
 export async function fetchOpenRepoBugs(
   repository: string,

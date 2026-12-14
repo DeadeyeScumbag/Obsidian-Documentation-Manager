@@ -10,7 +10,7 @@ export type BugLinkTarget = "source" | "documentation" | "github";
  * @param param1.compact Whether to render the summary in a compact mode.
  * @param param1.onOpen Callback to open a specific bug location.
  * @returns The rendered bug summary component.
- * @environment Needs review. Observed imports: `../../bugDashboard`.
+ * @environment
  */
 export function BugSummary({
   report,

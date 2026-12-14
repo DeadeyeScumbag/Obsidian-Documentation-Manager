@@ -1,10 +1,7 @@
 import { Node } from "ts-morph";
 import type { CallExpression, SourceFile } from "ts-morph";
 import type { ExtractedFunctionNode } from "../../types";
-import {
-  getExportedFuncs,
-  getFuncJsDocs,
-} from "./functionDeclarations";
+import { getExportedFuncs, getFuncJsDocs } from "./functionDeclarations";
 import { getWrappedExpression } from "./wrappedExpression";
 
 export interface FunctionBugTarget {
@@ -52,11 +49,9 @@ interface FunctionEntry {
  * Retrieves the bug descriptions from the JSDoc comments of the given function node.
  * @param node The function node to extract bug descriptions from.
  * @returns An array of bug descriptions found in the JSDoc comments.
- * @environment Needs review. Observed imports: `./functionDeclarations`.
+ * @environment
  */
-export function getFuncBugDescriptions(
-  node: ExtractedFunctionNode,
-): string[] {
+export function getFuncBugDescriptions(node: ExtractedFunctionNode): string[] {
   return [
     ...new Set(
       getFuncJsDocs(node)
@@ -84,7 +79,7 @@ export function getFuncBugDescriptions(
  * @param sourceFile The source file to analyze for function bugs.
  * @param options The options to configure the function bug analysis.
  * @returns The graph of function bugs found in the source file.
- * @environment Needs review. Observed imports: `ts-morph`, `./functionDeclarations`.
+ * @environment
  */
 export function analyzeFuncBugs(
   sourceFile: SourceFile,

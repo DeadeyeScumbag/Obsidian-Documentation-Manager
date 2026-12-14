@@ -8,7 +8,7 @@ export class DashboardSaveCoordinator {
    * Creates a new save session for the dashboard, coordinating pending saves and tab updates.
    * @param getPendingSaves A function that returns a promise resolving when all pending saves are completed.
    * @returns An object containing methods to manage the dashboard tab and dispose of the save session.
-   * @environment Needs review. Observed imports: `vscode`, `../errorMessage`.
+   * @environment
    */
   createSession(getPendingSaves: () => Promise<void>) {
     let tabQueue: Promise<void> = Promise.resolve();
@@ -69,7 +69,7 @@ export class DashboardSaveCoordinator {
   /**
    * Waits for all pending saves to complete.
    * @returns A promise that resolves when all pending saves are finished.
-   * @environment Needs review. Observed imports: `vscode`.
+   * @environment
    */
   async waitForPendingSaves(): Promise<void> {
     await Promise.all([...this.pendingSaveQueues].map((flush) => flush()));

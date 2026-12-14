@@ -6,7 +6,7 @@ import { math } from "micromark-extension-math";
  * Parses Markdown into micromark events with table and math extensions.
  * @param md The Markdown content to parse.
  * @returns The parsed events.
- * @environment Needs review. Observed imports: `micromark`, `micromark-extension-gfm-table`, `micromark-extension-math`.
+ * @environment
  */
 export function mdEvents(md: string) {
   return postprocess(
@@ -51,9 +51,7 @@ export function maskMDRanges(
       const next = Math.max(start, position);
       parts.push(
         md.slice(position, next),
-        md
-          .slice(next, end)
-          .replace(/[^\r\n]/g, preserveColumns ? " " : ""),
+        md.slice(next, end).replace(/[^\r\n]/g, preserveColumns ? " " : ""),
       );
       position = end;
     }

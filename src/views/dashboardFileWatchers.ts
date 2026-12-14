@@ -15,7 +15,7 @@ export class DashboardFileWatchers {
    * @param healthRoot The root directory for health files.
    * @param invalidateRoot A callback function to invalidate the root when changes are detected.
    * @returns A boolean indicating whether the watchers were updated.
-   * @environment Needs review. Observed imports: `vscode`.
+   * @environment
    */
   updateDoc(
     docRoot: string,
@@ -26,10 +26,7 @@ export class DashboardFileWatchers {
       linksChanged?: boolean,
     ) => void,
   ): boolean {
-    if (
-      docRoot === this.documentationRoot &&
-      healthRoot === this.healthRoot
-    )
+    if (docRoot === this.documentationRoot && healthRoot === this.healthRoot)
       return false;
     this.rootWatcher?.dispose();
     this.documentationRoot = docRoot;
@@ -49,7 +46,7 @@ export class DashboardFileWatchers {
    * Updates the source watchers based on the provided roots.
    * @param getRoots A function that returns the current source roots.
    * @param invalidateSource A callback function to invalidate a source when changes are detected.
-   * @environment Needs review. Observed imports: `vscode`, `../config/sourceEntries`, `node:path`.
+   * @environment
    */
   updateSources(
     getRoots: () => string[],
@@ -74,7 +71,7 @@ export class DashboardFileWatchers {
    * Updates the manifest watchers for the specified paths.
    * @param paths The paths to the manifest files to watch.
    * @param invalidate A callback function to invalidate the manifest when changes are detected.
-   * @environment Needs review. Observed imports: `vscode`, `node:path`.
+   * @environment
    */
   updateManifests(paths: string[], invalidate: () => void): void {
     for (const watcher of this.manifestWatchers) watcher.dispose();
@@ -91,7 +88,7 @@ export class DashboardFileWatchers {
 
   /**
    * Disposes of the documentation root watcher.
-   * @environment Needs review. Observed imports: `vscode`.
+   * @environment
    */
   disposeDoc(): void {
     this.rootWatcher?.dispose();
@@ -99,7 +96,7 @@ export class DashboardFileWatchers {
 
   /**
    * Disposes of the source and manifest watchers.
-   * @environment Needs review. Observed imports: `vscode`.
+   * @environment
    */
   disposeSources(): void {
     for (const watcher of this.sourceWatchers) watcher.dispose();

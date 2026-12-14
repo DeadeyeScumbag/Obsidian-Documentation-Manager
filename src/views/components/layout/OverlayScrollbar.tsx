@@ -12,7 +12,7 @@ export { getScrollbarMetrics } from "../../overlayScrollbar";
  * @returns The interactive scrollbar.
  * @param param1 The props object containing the fullPage flag.
  * @param param1.fullPage Whether the scrollbar should cover the full page.
- * @environment Needs review. Observed imports: `react`, `../../overlayScrollbar`. Observed runtime references: `document`, `window`.
+ * @environment react
  */
 export function OverlayScrollbar({ fullPage = false }: { fullPage?: boolean }) {
   const scrollbar = useRef<HTMLDivElement>(null);

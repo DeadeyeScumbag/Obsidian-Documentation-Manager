@@ -5,7 +5,7 @@ import { pathSep } from "../paths";
  * @param targetPath The path to check.
  * @param rootDir The subtree root.
  * @returns Whether the target is in the subtree.
- * @environment Needs review. Observed imports: `../paths`.
+ * @environment
  */
 export const isPathInSubtree = (targetPath: string, rootDir: string) =>
   targetPath === rootDir || targetPath.startsWith(rootDir + pathSep);

@@ -52,7 +52,7 @@ function parseMDLinks(
  * Parses local Markdown and wiki links from the given content.
  * @param content The Markdown content to parse.
  * @returns An array of parsed local documentation links.
- * @environment Needs review. Observed imports: `./templateSections`.
+ * @environment
  */
 export function parseDocLinks(content: string): ParsedDocumentationLink[] {
   const links = parseMDLinks(content);
@@ -89,7 +89,7 @@ export function parseDocLinks(content: string): ParsedDocumentationLink[] {
  * @param target The specific link finding target to resolve.
  * @param destination The expected destination of the link.
  * @returns The resolved source range of the link in the Markdown content.
- * @environment Needs review. Observed imports: `./templateSections`.
+ * @environment
  */
 export function resolveDocLinkRange(
   content: string,

@@ -15,7 +15,7 @@ export interface CachedLinkFile {
  * Populates the selected links and aliases for a cached link file based on its content.
  * @param file The cached link file to populate.
  * @param content The content of the file used to extract links and aliases.
- * @environment Needs review. Observed imports: `./obsidianLinks`, `./documentationLinkParsing`.
+ * @environment
  */
 export function populateSelectedLinks(
   file: CachedLinkFile,
@@ -41,7 +41,7 @@ export function populateSelectedLinks(
  * @param file The cached link file to check.
  * @param selected Whether the file is selected for detailed link parsing.
  * @returns `true` if the link content needs to be populated, `false` otherwise.
- * @environment Needs review. Observed imports: `./obsidianLinks`, `./documentationLinkParsing`.
+ * @environment
  */
 export function needsLinkContent(
   file: CachedLinkFile,
@@ -59,7 +59,7 @@ export function needsLinkContent(
  * @param file The cached link file to populate.
  * @param content The content of the file used to extract links and aliases.
  * @param selected Whether the file is selected for detailed link parsing.
- * @environment Needs review. Observed imports: `./obsidianLinks`.
+ * @environment
  */
 export function populateLinkContent(
   file: CachedLinkFile,
@@ -78,7 +78,7 @@ export class DocLinkCache {
 
   /**
    * Clears all cached link information.
-   * @environment Needs review. Observed imports: none.
+   * @environment
    */
   clear(): void {
     this.files.clear();
@@ -87,7 +87,7 @@ export class DocLinkCache {
   /**
    * Removes cached entries not present in the supplied paths.
    * @param paths The file paths to retain.
-   * @environment Needs review. Observed imports: none.
+   * @environment
    */
   retain(paths: Iterable<string>): void {
     const current = new Set(paths);
@@ -101,7 +101,7 @@ export class DocLinkCache {
    * @param filePath The file path used as the cache key.
    * @param content The current Markdown content.
    * @returns The cached or newly created entry.
-   * @environment Needs review. Observed imports: `../../hashContent`.
+   * @environment
    * @param contentHash The optional hash of the content.
    */
   get(filePath: string, content: string, contentHash?: string): CachedLinkFile {
@@ -116,7 +116,7 @@ export class DocLinkCache {
    * @param contentHash The optional hash of the content.
    * @param content The current Markdown content.
    * @returns Whether the document has local links.
-   * @environment Needs review. Observed imports: `../../hashContent`.
+   * @environment
    */
   hasLinks(filePath: string, content: string, contentHash?: string): boolean {
     const hash = contentHash ?? hashContent(content);
@@ -134,7 +134,7 @@ export class DocLinkCache {
    * @param filePath The file path used as the cache key.
    * @param hash The hash of the content.
    * @returns The cached or newly created entry.
-   * @environment Needs review. Observed imports: `../../hashContent`.
+   * @environment
    */
   getByHash(filePath: string, hash: string): CachedLinkFile {
     const cached = this.files.get(filePath);
@@ -148,7 +148,7 @@ export class DocLinkCache {
    * Forgets a cached entry if it matches the provided file.
    * @param filePath The file path used as the cache key.
    * @param file The cached file to forget.
-   * @environment Needs review. Observed imports: `../../hashContent`.
+   * @environment
    */
   forget(filePath: string, file: CachedLinkFile): void {
     if (this.files.get(filePath) === file) this.files.delete(filePath);

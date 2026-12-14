@@ -9,7 +9,7 @@ import { getLineEnding } from "../../lineEnding";
  * @param root The template root containing shared fragments.
  * @param frameworks The framework fragment names to include.
  * @returns The composed template Markdown.
- * @environment Needs review. Observed imports: `../fileSystem`, `node:path`, `../templateFiles`.
+ * @environment
  */
 export async function readComposedTemplate(
   templatePath: string,

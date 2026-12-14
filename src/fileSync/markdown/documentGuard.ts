@@ -9,12 +9,9 @@ export class DocChangedError extends Error {}
  * @param path The document path.
  * @param original The content expected to remain unchanged.
  * @returns An asynchronous verification function to call before writing.
- * @environment Needs review. Observed imports: `vscode`, `node:fs/promises`, `../errorHandling/checks`.
+ * @environment
  */
-export function guardDoc(
-  path: string,
-  original: string,
-): () => Promise<void> {
+export function guardDoc(path: string, original: string): () => Promise<void> {
   const findDoc = () =>
     vscode.workspace.textDocuments.find(
       (document) =>

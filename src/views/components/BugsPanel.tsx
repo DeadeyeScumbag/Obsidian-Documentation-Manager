@@ -12,7 +12,7 @@ import { PanelTabPanel } from "./layout/PanelTabPanel";
  * @param param1.onRefresh Callback to refresh the bugs.
  * @param param1.onOpen Callback to open a specific bug.
  * @returns The rendered bugs panel component.
- * @environment Needs review. Observed imports: `./layout/PanelTabPanel`, `./layout/PanelCard`, `./display/BugSummary`.
+ * @environment
  */
 export function BugsPanel({
   state,

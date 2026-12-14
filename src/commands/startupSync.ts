@@ -53,7 +53,7 @@ function getSnapshotStore(
 /** Returns a unique fingerprint for the current sync state based on the provided version, watcher config, and relevant files.
  * @param version The version string to include in the fingerprint.
  * @returns A promise that resolves to a unique fingerprint string representing the current sync state.
- * @environment Needs review. Observed imports: `../config`, `vscode`, `../fileSync/templateFiles`, `../fileSync/fileSystem`, `../config/frameworks`, `node:crypto`.
+ * @environment
  */
 export async function getSyncFingerprint(
   /** The version string to include in the fingerprint. */
@@ -69,15 +69,8 @@ export async function getSyncFingerprint(
   const manifests = new Set(getFrameworkManifestPaths(projectRoot, srcRoots));
   const files = [...new Set([...templates, ...tsconfigs, ...manifests])].sort();
   const hashes: [string, string][] = [];
-  for (
-    let i = 0;
-    i < files.length;
-    i += FINGERPRINT_HASH_CONCURRENCY
-  ) {
-    const batchSize = Math.min(
-      FINGERPRINT_HASH_CONCURRENCY,
-      files.length - i,
-    );
+  for (let i = 0; i < files.length; i += FINGERPRINT_HASH_CONCURRENCY) {
+    const batchSize = Math.min(FINGERPRINT_HASH_CONCURRENCY, files.length - i);
     const batch: Array<Promise<[string, string]>> = [];
     for (let offset = 0; offset < batchSize; offset++) {
       const file = files[i + offset];
@@ -164,7 +157,7 @@ export async function invalidateSyncSnapshot(
  * @param fingerprint The fingerprint representing the current sync state.
  * @param storageUri The workspace storage directory, if available.
  * @returns A promise that resolves when the sync snapshot has been saved.
- * @environment Needs review. Observed imports: `../fileSync/indexing`, `../config`.
+ * @environment
  */
 export async function saveSyncSnapshot(
   storage: vscode.Memento,

@@ -39,7 +39,7 @@ export class SyncSnapshotStorage {
   /**
    * Invalidates the current sync snapshot in storage.
    * @returns A promise that resolves when the invalidation is complete.
-   * @environment Needs review. Observed imports: `vscode`.
+   * @environment
    */
   invalidate(): Promise<void> {
     return this.enqueue(() => this.invalidateIndex());
@@ -48,7 +48,7 @@ export class SyncSnapshotStorage {
   /**
    * Takes the current sync snapshot from storage.
    * @returns An object indicating whether a snapshot is present and the snapshot itself if available.
-   * @environment Needs review. Observed imports: `vscode`.
+   * @environment
    */
   take(): Promise<{ present: boolean; snapshot?: SyncSnapshot }> {
     return this.enqueue(() => this.takeIndex());
@@ -58,7 +58,7 @@ export class SyncSnapshotStorage {
    * Saves the given sync snapshot to storage.
    * @param snapshot The sync snapshot to save.
    * @returns A promise that resolves when the save operation is complete.
-   * @environment Needs review. Observed imports: `vscode`.
+   * @environment
    */
   save(snapshot: SyncSnapshot): Promise<void> {
     return this.enqueue(() => this.saveIndex(snapshot));

@@ -22,7 +22,7 @@ import { escapeHtml } from "../../views/escapeHtml";
  * @param conflicts The conflicting sections to choose between.
  * @param additions The new sections to preview.
  * @returns The selected versions and edits, or undefined if the update is skipped.
- * @environment Needs review. Observed imports: `./templateConflictSession`, `node:crypto`, `vscode`.
+ * @environment
  * @param generatedSections Whether to allow merging of generated sections with existing ones.
  */
 export async function chooseTemplateSections(

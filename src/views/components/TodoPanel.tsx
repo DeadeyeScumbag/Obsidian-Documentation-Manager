@@ -16,7 +16,7 @@ import { PanelTabPanel } from "./layout/PanelTabPanel";
  * @param param1.taskError An optional error message related to tasks.
  * @param param1.onToggleTask Callback function invoked when a task is toggled.
  * @returns The rendered To Do panel component.
- * @environment Needs review. Observed imports: `./layout/PanelTabPanel`, `./display/ExpandableCompletionCard`, `./display/StatusMessage`, `./display/CompletionSummary`, `./layout/PanelCard`, `./display/CompletionTaskList`.
+ * @environment
  */
 export function TodoPanel({
   state,

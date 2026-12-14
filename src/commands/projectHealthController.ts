@@ -18,7 +18,7 @@ export class ProjectHealthController {
    * @param now The current timestamp in milliseconds.
    * @param intervalMs The interval in milliseconds to determine if reconciliation is needed.
    * @returns Whether the project health needs to be reconciled.
-   * @environment Needs review. Observed imports: `../fileSync/paths`.
+   * @environment
    */
   needsReconciliation(now: number, intervalMs: number): boolean {
     return this.cache.needsReconciliation(now, intervalMs);
@@ -28,7 +28,7 @@ export class ProjectHealthController {
    * Invalidates the cached source for the specified target.
    * @param target The target to invalidate.
    * @returns void
-   * @environment Needs review. Observed imports: `../fileSync/paths`.
+   * @environment
    */
   invalidateSource(target: string): void {
     this.cache.invalidateSource(target);
@@ -37,7 +37,7 @@ export class ProjectHealthController {
   /**
    * Invalidates the cached links for the specified target.
    * @param target The target to invalidate.
-   * @environment Needs review. Observed imports: `../fileSync/paths`.
+   * @environment
    */
   invalidateLinks(target: string): void {
     this.cache.invalidateLinks(target);
@@ -45,7 +45,7 @@ export class ProjectHealthController {
 
   /**
    * Clears the entire project health cache.
-   * @environment Needs review. Observed imports: `../fileSync/paths`.
+   * @environment
    */
   clear(): void {
     this.cache.clear();
@@ -61,7 +61,7 @@ export class ProjectHealthController {
    * @param hasActiveFileEvents
    * @param onReport
    * @param onError
-   * @environment Needs review. Observed imports: `../fileSync/paths`.
+   * @environment
    */
   schedule(
     _revision: number,
@@ -99,7 +99,7 @@ export class ProjectHealthController {
 
   /**
    * Cancels the scheduled project health audit timer, if any.
-   * @environment Needs review. Observed imports: `../fileSync/paths`.
+   * @environment
    */
   cancelTimer(): void {
     if (this.timer) clearTimeout(this.timer);
@@ -108,7 +108,7 @@ export class ProjectHealthController {
 
   /**
    * Aborts the ongoing project health audit, if any.
-   * @environment Needs review. Observed imports: `../fileSync/paths`.
+   * @environment
    */
   abort(): void {
     this.abortController?.abort();
@@ -116,7 +116,7 @@ export class ProjectHealthController {
 
   /**
    * Disposes the project health controller, cancelling any pending audits and timers.
-   * @environment Needs review. Observed imports: `../fileSync/paths`.
+   * @environment
    */
   dispose(): void {
     this.pending = false;

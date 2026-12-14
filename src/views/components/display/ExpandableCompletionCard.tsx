@@ -21,7 +21,7 @@ interface ExpandableCompletionCardProps {
  * @param param1.summary Renders the summary for the current expansion state.
  * @param param1.children The expandable detail content.
  * @returns The expandable completion card.
- * @environment Needs review. Observed imports: `react`, `../layout/PanelCard`.
+ * @environment
  */
 export function ExpandableCompletionCard({
   title,
@@ -42,9 +42,7 @@ export function ExpandableCompletionCard({
         {subtitle && ":"}
       </span>
       {subtitle && (
-        <span className="muted completion-card-subtitle">
-          {subtitle}
-        </span>
+        <span className="muted completion-card-subtitle">{subtitle}</span>
       )}
     </span>
   );
@@ -52,17 +50,21 @@ export function ExpandableCompletionCard({
   return (
     <PanelCard
       className="status-card"
-      onClick={collapsible ? (event) => {
-        const target = event.target;
-        if (
-          target instanceof Element &&
-          target.closest(
-            "button, a, input, select, textarea, label, summary, [contenteditable], [role='button'], [role='link']",
-          )
-        )
-          return;
-        setExpanded((current) => !current);
-      } : undefined}
+      onClick={
+        collapsible
+          ? (event) => {
+              const target = event.target;
+              if (
+                target instanceof Element &&
+                target.closest(
+                  "button, a, input, select, textarea, label, summary, [contenteditable], [role='button'], [role='link']",
+                )
+              )
+                return;
+              setExpanded((current) => !current);
+            }
+          : undefined
+      }
     >
       <div className="section-heading completion-card-heading">
         <h2 aria-label={collapsible ? undefined : cardTitle}>
@@ -90,7 +92,9 @@ export function ExpandableCompletionCard({
               </svg>
               {titleContent}
             </button>
-          ) : titleContent}
+          ) : (
+            titleContent
+          )}
         </h2>
         {actions && <div className="completion-card-actions">{actions}</div>}
       </div>

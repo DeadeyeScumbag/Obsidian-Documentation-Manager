@@ -39,16 +39,13 @@ let whereUsedIndex: WhereUsedIndex | undefined;
  * Refreshes the where-used property of an existing source document when enabled.
  * @param targetPath The source file path.
  * @returns A promise that resolves after any necessary update.
- * @environment Needs review. Observed imports: `../../config`, `../paths`, `../fileSystem`, `yaml`, `../markdown/blocks/yamlHeader`, `../scheduling`.
+ * @environment
  */
 export async function refreshWhereUsedField(targetPath: string): Promise<void> {
   if (!INCLUDE_WHERE_USED) return;
 
   const docPath = getDocRelativePath(targetPath);
-  const mdPath = await resInRoot(
-    docRoot,
-    repExt(docPath, ".md"),
-  );
+  const mdPath = await resInRoot(docRoot, repExt(docPath, ".md"));
 
   let existingContent: string;
   try {
@@ -84,7 +81,7 @@ export async function refreshWhereUsedField(targetPath: string): Promise<void> {
  * Updates dependency tracking and refreshes where-used entries for changed dependencies.
  * @param targetPath The source file path.
  * @returns A promise that resolves after dependent documents are refreshed.
- * @environment Needs review. Observed imports: `../../config`, `.`.
+ * @environment
  */
 export async function syncDependentWhereUsed(
   targetPath: string,
@@ -111,7 +108,7 @@ export async function syncDependentWhereUsed(
  * @param oldPath The previous source path.
  * @param newPath The new source path.
  * @returns The dependency paths whose where-used entries may have changed.
- * @environment Needs review. Observed imports: `../indexing`, `../../config`.
+ * @environment
  */
 export function remapDirectImportsSubtree(
   oldPath: string,
@@ -179,7 +176,7 @@ function collectAffectedDependencies(
  * Finds documentation links for consumers of a source file and its re-export chain.
  * @param targetPath The source file path.
  * @returns Links to included consumer documents, excluding test files.
- * @environment Needs review. Observed imports: `../paths`, `../../config`, `../markdown`, `.`.
+ * @environment
  */
 export function getWhereUsed(targetPath: string): string[] {
   const targetAbsolutePath = getAbsPath(projectRoot, targetPath);
@@ -236,10 +233,7 @@ export function getWhereUsed(targetPath: string): string[] {
     );
     const mdPath = getAbsPath(docRoot, relativeMDPath);
 
-    linksByPath.set(
-      relativeMDPath,
-      mdLink(getDocName(mdPath), relativeMDPath),
-    );
+    linksByPath.set(relativeMDPath, mdLink(getDocName(mdPath), relativeMDPath));
   }
 
   return [...linksByPath.values()];
@@ -269,7 +263,8 @@ function buildWhereUsedIndex(
             ["test", "tests", "__tests__"].includes(segment.toLowerCase()),
           ) ||
         /\.(?:test|spec)\.[cm]?[jt]sx?$/i.test(path.basename(sourcePath))
-      ) continue;
+      )
+        continue;
       if (!sourceOrder.has(sourcePath))
         sourceOrder.set(sourcePath, sourceOrder.size);
       for (const [declarations, reverse] of [

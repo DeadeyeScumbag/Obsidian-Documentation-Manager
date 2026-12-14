@@ -44,7 +44,7 @@ function moveMarkedContent(content: string, from: string, to: string): string {
  * @param template The new template body.
  * @param editedRanges Ranges explicitly edited in the conflict resolver.
  * @returns The template with matching marked content preserved.
- * @environment Needs review. Observed imports: `./templateSections`.
+ * @environment
  */
 export function mergeTemplateSections(
   existingBody: string,
@@ -67,20 +67,23 @@ export function mergeTemplateSections(
   let previousEnd = 0;
   for (const section of parseMarkedSections(template)) {
     if (section.start < previousEnd) continue;
-    if (editedRanges.some(({ start, end }) =>
-      start === end
-        ? start >= section.start && start <= section.end
-        : start < section.end && end > section.start,
-    )) continue;
+    if (
+      editedRanges.some(({ start, end }) =>
+        start === end
+          ? start >= section.start && start <= section.end
+          : start < section.end && end > section.start,
+      )
+    )
+      continue;
     const preserved = preservedSections.get(section.id);
     if (preserved === undefined) continue;
     result.push(
       template.slice(previousEnd, section.contentStart) +
-      moveMarkedContent(
-        preserved.content,
-        preserved.prefix,
-        quotePrefix(template, section.start),
-      ),
+        moveMarkedContent(
+          preserved.content,
+          preserved.prefix,
+          quotePrefix(template, section.start),
+        ),
     );
     previousEnd = section.contentEnd;
   }

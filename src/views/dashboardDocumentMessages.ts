@@ -4,17 +4,10 @@ import {
   isUntypedDocPropValue,
   validateDocPropDefinition,
 } from "../config/docProperties";
-import type {
-  DocPropDefinition,
-  DocPropValue,
-} from "../config/docProperties";
+import type { DocPropDefinition, DocPropValue } from "../config/docProperties";
 import { isInsideRoot } from "../fileSync/paths";
 import { isRecord } from "../isRecord";
-import {
-  getActiveDocPair,
-  openInObsidian,
-  saveTask,
-} from "./documentActions";
+import { getActiveDocPair, openInObsidian, saveTask } from "./documentActions";
 import { matchesDocPair } from "./documentPair";
 import { getActivePropertiesState, saveProperties } from "./documentProperties";
 import type { WebviewMessageContext } from "./documentationPanel";
@@ -25,7 +18,7 @@ import { applyPendingTask } from "./taskChanges";
  * Handles messages sent from the dashboard related to document actions.
  * @param message The message sent from the dashboard.
  * @param context The context of the webview message, including state and utility functions.
- * @environment Needs review. Observed imports: `./documentActions`, `vscode`, `./documentPair`, `../commands/docSync`, `./restoreDocument`, `./documentProperties`, `./taskChanges`, `../fileSync/paths`.
+ * @environment
  */
 export function handleDashboardDocMessage(
   message: { type: string; filePath: string },
@@ -307,12 +300,8 @@ export function handleDashboardDocMessage(
  * @param value The value to inspect.
  * @returns Whether all entries have supported value shapes.
  */
-function isPropValues(
-  value: unknown,
-): value is Record<string, DocPropValue> {
-  return (
-    isRecord(value) && Object.values(value).every(isUntypedDocPropValue)
-  );
+function isPropValues(value: unknown): value is Record<string, DocPropValue> {
+  return isRecord(value) && Object.values(value).every(isUntypedDocPropValue);
 }
 
 /**

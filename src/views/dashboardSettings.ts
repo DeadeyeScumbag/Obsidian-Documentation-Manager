@@ -29,7 +29,7 @@ const mdPreviewEditor = "vscode.markdown.preview.editor";
 /**
  * Detects the frameworks used in the root directories of the active workspace.
  * @returns A record mapping each root directory to its detected frameworks or an error message if detection failed.
- * @environment Needs review. Observed imports: `../config`, `vscode`, `../config/frameworks`, `../errorMessage`.
+ * @environment
  */
 export async function getDetectedRootFrameworks(): Promise<
   Record<string, { frameworks?: string[]; error?: string }>
@@ -72,7 +72,7 @@ export async function getDetectedRootFrameworks(): Promise<
  * Builds dashboard setting state from schemas and the active workspace configuration.
  * @param configGroups The parsed configuration groups.
  * @returns The setting groups and available component kinds.
- * @environment Needs review. Observed imports: `../config`, `vscode`, `./settingSchema`, `../config/schedulerDefaults`.
+ * @environment
  */
 export function getSettingsState(
   configGroups: ConfigurationGroup[],
@@ -193,7 +193,7 @@ function validateDocumentProperties(value: Record<string, unknown>): void {
  * @param key The setting key.
  * @param value The value to save.
  * @returns A promise that resolves after the configuration update.
- * @environment Needs review. Observed imports: `./settingSchema`, `../config`, `vscode`, `../config/frameworks`.
+ * @environment
  */
 export async function saveConfigSetting(
   groups: ConfigurationGroup[],
@@ -272,7 +272,7 @@ export async function saveConfigSetting(
  * @param i The source root index to replace, if editing an existing entry.
  * @param expectedRoot The expected existing value at the selected index.
  * @returns Whether selection was cancelled or the directory was already present.
- * @environment Needs review. Observed imports: `../config`, `vscode`, `../fileSync/paths`.
+ * @environment
  */
 export async function browseSettingDirectory(
   groups: ConfigurationGroup[],

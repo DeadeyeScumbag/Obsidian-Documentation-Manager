@@ -74,7 +74,7 @@ let initialized = false;
 
 /**
  * Refreshes the set of available component kinds.
- * @environment Needs review. Observed imports: `../fileSync/fileSystem`.
+ * @environment
  */
 export function reloadComponentKinds(): void {
   COMPONENT_KINDS = refreshComponentKinds();
@@ -102,7 +102,7 @@ function setSchedulerConstants(
 /**
  * Reloads the scheduler constants by fetching the latest watcher configuration for the given resource.
  * @param resource The resource URI for which to reload the scheduler constants.
- * @environment Needs review. Observed imports: `.`.
+ * @environment
  */
 export function reloadSchedulerConstants(resource?: vscode.Uri): void {
   setSchedulerConstants(getWatcherConfig(resource));
@@ -149,7 +149,7 @@ function setDocPropConstants(
 /**
  * Reloads the document property constants by fetching the latest watcher configuration for the given resource.
  * @param resource The resource URI for which to reload the document property constants.
- * @environment Needs review. Observed imports: `.`.
+ * @environment
  */
 export function reloadDocPropConstants(resource?: vscode.Uri): void {
   setDocPropConstants(getWatcherConfig(resource));
@@ -158,7 +158,7 @@ export function reloadDocPropConstants(resource?: vscode.Uri): void {
 /**
  * Reloads all relevant constants by fetching the latest watcher configuration for the given resource.
  * @param resource The resource URI for which to reload the constants.
- * @environment Needs review. Observed imports: `.`, `../fileSync/paths`.
+ * @environment
  */
 export function reloadConstants(resource?: vscode.Uri): void {
   const config = getWatcherConfig(resource);
@@ -244,7 +244,7 @@ let cachedSourceProjects: Project[] | undefined;
 /**
  * Retrieves cached source projects or creates them for the current source roots.
  * @returns The project instances corresponding to the source roots, shared when roots use the same TypeScript configuration.
- * @environment Needs review. Observed imports: `ts-morph`, `../fileSync/fileSystem`.
+ * @environment
  */
 export function getSourceProjects(): Project[] {
   if (cachedSourceProjects) return cachedSourceProjects;

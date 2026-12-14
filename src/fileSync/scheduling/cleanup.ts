@@ -26,7 +26,7 @@ import {
  * Schedules debounced documentation cleanup for a deleted source.
  * @param targetPath The deleted source path.
  * @param kind The deleted target type.
- * @environment Needs review. Observed imports: `.`, `../indexing`, `../../config`.
+ * @environment
  */
 export function scheduleCleanup(targetPath: string, kind: TargetType): void {
   if (!isAcceptingEvents) return;
@@ -49,7 +49,7 @@ export function scheduleCleanup(targetPath: string, kind: TargetType): void {
  * @param kind The deleted target type.
  * @param timer The timer identifying the pending cleanup.
  * @returns A promise that resolves after cleanup completes or is skipped.
- * @environment Needs review. Observed imports: `../indexing`, `../fileSystem`, `../../config`, `../paths`.
+ * @environment
  */
 export async function executeCleanup(
   targetPath: string,
@@ -63,9 +63,12 @@ export async function executeCleanup(
     // The source may have been recreated during the debounce interval.
     if (await targType(targetPath)) return;
 
-    const removedPaths = kind === "file"
-      ? [targetPath]
-      : [...knownFiles.keys()].filter((filePath) => isPathInSubtree(filePath, targetPath));
+    const removedPaths =
+      kind === "file"
+        ? [targetPath]
+        : [...knownFiles.keys()].filter((filePath) =>
+            isPathInSubtree(filePath, targetPath),
+          );
     const callers = getFuncBugDependents(removedPaths);
     if (await remove(docRoot, getDocRelativePath(targetPath), kind)) {
       await clearKnownTarget(targetPath, kind);
@@ -90,7 +93,7 @@ export async function executeCleanup(
  * @param targetPath The removed source path.
  * @param kind The removed target type.
  * @returns A promise that resolves after dependent entries are refreshed.
- * @environment Needs review. Observed imports: `../indexing`, `../../config`, `../fileParsing`.
+ * @environment
  */
 export async function clearKnownTarget(
   targetPath: string,
@@ -118,7 +121,7 @@ export async function clearKnownTarget(
 /**
  * Cancels a pending deletion for a path.
  * @param filePath The path whose deletion should be cancelled.
- * @environment Needs review. Observed imports: `../indexing`.
+ * @environment
  */
 export function clearPendingDelete(filePath: string): void {
   const timer = deleteTimers.get(filePath);
@@ -133,7 +136,7 @@ export { clearPendingDelete as clearDeleteTimer };
 /**
  * Clears deletion timers for paths within a directory subtree.
  * @param dir The subtree root.
- * @environment Needs review. Observed imports: `../indexing`.
+ * @environment
  */
 export function clearPendingTimersForSubtree(dir: string): void {
   for (const filePath of [...deleteTimers.keys()]) {

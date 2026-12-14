@@ -20,7 +20,7 @@ function hasDescription(comment: string | undefined): boolean {
  * Check descriptions for a function's parameters.
  * @param node The function to inspect.
  * @returns Parameter names, status, and any corresponding tag.
- * @environment Needs review. Observed imports: `./functionDeclarations`, `ts-morph`.
+ * @environment
  */
 export function getParamDescriptionChecks(node: ExtractedFunctionNode) {
   const docs = getFuncJsDocs(node);
@@ -65,7 +65,7 @@ export function getParamDescriptionChecks(node: ExtractedFunctionNode) {
  * Check whether a value-returning function has a return description.
  * @param node The function to inspect.
  * @returns Whether a description exists, or undefined if no value is returned.
- * @environment Needs review. Observed imports: `./functionDeclarations`.
+ * @environment
  */
 export function hasReturnDescription(
   node: ExtractedFunctionNode,

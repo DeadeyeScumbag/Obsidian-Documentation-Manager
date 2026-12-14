@@ -102,7 +102,7 @@ function isSafeModuleName(module: string): boolean {
  * @param filePath The file path of the TypeScript source file.
  * @param includeNonExported Whether to include non-exported functions. t
  * @returns An array of JSDoc insertions needed for the source file.
- * @environment Needs review. Observed imports: `../fileSync/tsParsing/functionDeclarations`, `ts-morph`.
+ * @environment
  */
 export function getMissingJsDocInsertions(
   sourceText: string,
@@ -187,9 +187,7 @@ export function getMissingJsDocInsertions(
             .some((tag) => tag.getTagName().toLowerCase() === "environment"),
         )
       ) {
-        paramTags.push(
-          ` * @environment${getEnvironmentHint(node, imports)}`,
-        );
+        paramTags.push(` * @environment${getEnvironmentHint(node, imports)}`);
       }
 
       const existing = docs.at(-1);

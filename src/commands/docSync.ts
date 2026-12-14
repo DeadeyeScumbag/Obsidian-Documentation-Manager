@@ -59,11 +59,9 @@ const MAX_CONCURRENT_FILE_READS = 8;
  * Completes missing JSDoc and queues the saved source file for synchronization.
  * @param document The text document representing the source file to synchronize.
  * @returns The relative path of the synchronized source file.
- * @environment Needs review. Observed imports: `../config`, `../fileSync/paths`, `../fileSync/fileWatchers`, `./jsDocEdits`, `../fileSync/scheduling`, `../fileSync/fileSystem`, `../fileSync/indexing`.
+ * @environment 
  */
-export async function syncFileDoc(
-  document: TextDocument,
-): Promise<string> {
+export async function syncFileDoc(document: TextDocument): Promise<string> {
   const filePath = document.uri.fsPath;
   const isInSourceRoot = srcRoots.some((root) => isInsideRoot(root, filePath));
 
@@ -102,11 +100,9 @@ export async function syncFileDoc(
  * Optionally generates JSDoc comments before queueing synchronization and updates the documentation indexes.
  * @param generateJsDoc Whether to generate JSDoc comments for the source files before synchronization.
  * @returns The number of source files that were synchronized.
- * @environment Needs review. Observed imports: `../fileSync/scheduling`, `./ignoredDocumentation`, `../fileSync/indexing`, `vscode`, `./jsDocEdits`, `../fileSync/fileSystem`, `../fileSync/markdown`.
+ * @environment
  */
-export async function syncAllDoc(
-  generateJsDoc = false,
-): Promise<number> {
+export async function syncAllDoc(generateJsDoc = false): Promise<number> {
   await initialize();
   await queueFilesystemCheckpoint(removeIgnoredDoc);
   clearKnownHashes();
@@ -198,7 +194,7 @@ export async function syncAllDoc(
 /**
  * Defers documentation synchronization for all watched source files.
  * @returns The number of source files deferred for synchronization.
- * @environment Needs review. Observed imports: `../fileSync/scheduling`.
+ * @environment
  */
 export async function deferDocPropertiesSync(): Promise<number> {
   const files = new Set<string>();
@@ -213,7 +209,7 @@ export async function deferDocPropertiesSync(): Promise<number> {
  * Queues synchronization for source files affected by changes since the last snapshot and refreshes the documentation indexes.
  * @param snapshot The snapshot containing the previous state of the source files.
  * @returns The number of source files that were synchronized.
- * @environment Needs review. Observed imports: `../fileSync/scheduling`, `./ignoredDocumentation`, `../config`, `../fileSync/tsParsing`, `../fileSync/paths`, `../fileSync/fileSystem`, `../fileSync/errorHandling`, `../fileSync/fileParsing`, `./syncDependencies`, `../fileSync/indexing`, `../fileSync/markdown`.
+ * @environment
  */
 export async function syncChangedDoc(
   snapshot: SyncSnapshot | undefined,
@@ -223,7 +219,9 @@ export async function syncChangedDoc(
   await initialize();
   await queueFilesystemCheckpoint(removeIgnoredDoc);
   const previousHashes = new Map(snapshot.hashes);
-  const previousBugDependencies = new Map(snapshot.functionBugDependencies ?? []);
+  const previousBugDependencies = new Map(
+    snapshot.functionBugDependencies ?? [],
+  );
   restoreFuncBugDependencies(snapshot.functionBugDependencies ?? []);
   const previousDependencies = new Map<string, Set<string>>();
   for (const [file, dependencies] of snapshot.dependencies)
@@ -284,7 +282,11 @@ export async function syncChangedDoc(
         hash: unchanged ? previousHashes.get(relativePath) : undefined,
         sourceLoaded,
       });
-      if (!unchanged || !previousDependencies.has(relativePath) || !previousBugDependencies.has(relativePath)) {
+      if (
+        !unchanged ||
+        !previousDependencies.has(relativePath) ||
+        !previousBugDependencies.has(relativePath)
+      ) {
         affected.add(relativePath);
       }
     }
@@ -319,7 +321,9 @@ export async function syncChangedDoc(
       affected.add(file);
     }
   }
-  const removedBugFiles = [...previousBugDependencies.keys()].filter((file) => !files.has(file));
+  const removedBugFiles = [...previousBugDependencies.keys()].filter(
+    (file) => !files.has(file),
+  );
   for (const file of removedBugFiles) affected.add(file);
 
   expandAffectedDependents(
@@ -352,7 +356,7 @@ export async function syncChangedDoc(
  * Queues files whose paired documentation uses the specified component type.
  * @param componentType The type of component whose documentation should be synchronized.
  * @returns The number of source files that were synchronized for the specified component type.
- * @environment Needs review. Observed imports: `../fileSync/scheduling`, `../fileSync/paths`, `../config`, `../fileSync/fileSystem`, `../fileSync/markdown`, `../fileSync/indexing`.
+ * @environment
  */
 export async function syncDocForComponentType(
   componentType: string,

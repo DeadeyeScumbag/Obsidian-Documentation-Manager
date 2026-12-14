@@ -54,7 +54,7 @@ interface SettingEditorProps {
  * @param param1.onClean Reports cancelled edits.
  * @param param1.detectedRootFrameworks The detected root frameworks for the setting.
  * @returns The setting editor.
- * @environment Needs review. Observed imports: `react`, `./cssDeclarations`, `../fields/inputEvents`, `../fields/CheckboxField`, `./NumberSettingEditor`, `./TextListEditor`, `./DirectorySettingEditor`, `../../../config/docProperties`, `./DocPropsEditor`, `../display/StatusMessage`, `./RootFrameworksEditor`, `../display/EditIcon`, `./PropsTableHeaderContent`, `./CssStyleEditor`. Observed runtime references: `document`.
+ * @environment
  */
 export function SettingEditor({
   setting,
@@ -81,9 +81,9 @@ export function SettingEditor({
   const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
-  const pendingDocProps = useRef<
-    Record<string, DocPropDefinition> | undefined
-  >(undefined);
+  const pendingDocProps = useRef<Record<string, DocPropDefinition> | undefined>(
+    undefined,
+  );
   const submittedDocProps = useRef<
     Record<string, DocPropDefinition> | undefined
   >(undefined);
@@ -346,7 +346,9 @@ export function SettingEditor({
         checked={value === true}
         label={setting.label}
         className="setting-checkbox"
-        role={setting.key === "markdownCollisionRemediation" ? "switch" : undefined}
+        role={
+          setting.key === "markdownCollisionRemediation" ? "switch" : undefined
+        }
         disabled={disabled}
         onChange={(checked) => {
           if (setting.key === "markdownCollisionRemediation") setValue(checked);
@@ -465,9 +467,7 @@ export function SettingEditor({
             <div
               className="setting-list-item object-list-item"
               key={draftKey}
-              onBlur={
-                editingProp === draftKey ? saveObjectOnBlur : undefined
-              }
+              onBlur={editingProp === draftKey ? saveObjectOnBlur : undefined}
               onKeyDown={
                 editingProp === draftKey ? saveObjectOnEnter : undefined
               }
@@ -561,9 +561,7 @@ export function SettingEditor({
           <button
             type="button"
             className="setting-action-button"
-            disabled={
-              disabled || Boolean(editingProp) || Boolean(newObject)
-            }
+            disabled={disabled || Boolean(editingProp) || Boolean(newObject)}
             aria-label="Add property"
             title="Add property"
             onClick={() => {

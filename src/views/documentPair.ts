@@ -6,7 +6,7 @@ import type { DocumentPair } from "./documentActions";
  * @param sourcePath The path to the source document.
  * @param mdPath The path to the corresponding markdown document.
  * @returns `true` if the document pair matches the specified paths, otherwise `false`.
- * @environment Needs review. Observed imports: none.
+ * @environment
  */
 export function matchesDocPair(
   pair: DocumentPair | undefined,
@@ -14,8 +14,6 @@ export function matchesDocPair(
   mdPath: string,
 ): boolean {
   return (
-    !!pair &&
-    pair.sourcePath === sourcePath &&
-    pair.markdownPath === mdPath
+    !!pair && pair.sourcePath === sourcePath && pair.markdownPath === mdPath
   );
 }

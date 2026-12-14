@@ -11,7 +11,7 @@ import { createWebviewHtml } from "./webviewHtml";
  * @param onSave Callback invoked when the user saves the edited content.
  * @param onClose Callback invoked when the editor panel is closed.
  * @returns The created webview panel for the health issue editor.
- * @environment Needs review. Observed imports: `vscode`, `../errorMessage`.
+ * @environment
  */
 export function openHealthIssueEditorPanel(
   extensionUri: vscode.Uri,

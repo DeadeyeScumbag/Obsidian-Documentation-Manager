@@ -11,7 +11,7 @@ import type {
  * Computes the bucket for a given file path based on its hash.
  * @param filePath The file path to compute the bucket for.
  * @returns The computed bucket string.
- * @environment Needs review. Observed imports: `../hashContent`.
+ * @environment
  */
 export function projectHealthBucket(filePath: string): string {
   return hashContent(filePath).slice(0, 2);
@@ -25,7 +25,7 @@ export function projectHealthBucket(filePath: string): string {
  * @param storedBuckets The set of stored bucket names.
  * @param fullWrite Whether to perform a full write of all buckets.
  * @returns A map of bucket names to their corresponding project health sources.
- * @environment Needs review. Observed imports: `../hashContent`.
+ * @environment
  */
 export function prepareProjectHealthBuckets(
   sources: ReadonlyMap<string, CachedSourceHealth>,
@@ -58,7 +58,10 @@ export function prepareProjectHealthBuckets(
     ] of sources)
       buckets
         .get(projectHealthBucket(filePath))!
-        .push([filePath, { hash, markdownPath: mdPath, markdownHash: mdHash, links, report }]);
+        .push([
+          filePath,
+          { hash, markdownPath: mdPath, markdownHash: mdHash, links, report },
+        ]);
   } else {
     for (const bucket of dirtyBuckets) {
       const paths = new Set(bucketMembers.get(bucket));
@@ -67,7 +70,13 @@ export function prepareProjectHealthBuckets(
       for (const filePath of paths) {
         const source = sources.get(filePath);
         if (!source) continue;
-        const { hash, markdownPath: mdPath, markdownHash: mdHash, links, report } = source;
+        const {
+          hash,
+          markdownPath: mdPath,
+          markdownHash: mdHash,
+          links,
+          report,
+        } = source;
         buckets
           .get(bucket)!
           .push([
@@ -96,7 +105,7 @@ export class ProjectHealthStorage {
   /**
    * Loads the project health index and buckets from storage.
    * @returns An object containing the loaded index and buckets.
-   * @environment Needs review. Observed imports: `vscode`, `../fileSync/markdown/documentationVaultCache`.
+   * @environment
    */
   async load(): Promise<{ index: unknown; buckets: [string, unknown][] }> {
     let files: [string, vscode.FileType][];
@@ -132,7 +141,7 @@ export class ProjectHealthStorage {
    * @param name The name of the storage file (without extension).
    * @param value The value to write to the storage file.
    * @returns A promise that resolves when the write operation is complete.
-   * @environment Needs review. Observed imports: `vscode`, `node:crypto`. Observed runtime references: `Buffer`.
+   * @environment
    */
   async write(name: string, value: unknown): Promise<void> {
     const ready = (this.directoryReady ??= Promise.resolve(

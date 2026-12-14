@@ -7,7 +7,7 @@ import { SOURCE_DIRECTORY_NAMES } from "./constants";
  * @param projectRoot The project root used to resolve relative paths.
  * @param sourceRoots The absolute source roots to consider.
  * @returns The path relative to the documentation root, without changing its extension.
- * @environment Needs review. Observed imports: `node:path`, `./constants`.
+ * @environment
  */
 export function mapSourcePathToDocPath(
   sourcePath: string,
@@ -43,7 +43,7 @@ export function mapSourcePathToDocPath(
  * @param oldDirectory The directory's previous path.
  * @param newDirectory The directory's new path.
  * @returns The source roots with affected paths remapped.
- * @environment Needs review. Observed imports: `node:path`.
+ * @environment
  */
 export function remapSourceRootsForDirectoryRename(
   sourceRoots: string[],

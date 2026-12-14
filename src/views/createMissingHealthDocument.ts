@@ -3,10 +3,7 @@ import path from "node:path";
 import * as vscode from "vscode";
 import { docRoot } from "../config";
 import { isMissingFileError } from "../fileSync/errorHandling";
-import {
-  metaToPropTable,
-  scaffoldNewDoc,
-} from "../fileSync/markdown";
+import { metaToPropTable, scaffoldNewDoc } from "../fileSync/markdown";
 import { getDocRelativePath, repExt } from "../fileSync/paths";
 import { queueFilesystemCheckpoint } from "../fileSync/scheduling";
 import { parseFile } from "../fileSync/tsParsing";
@@ -22,7 +19,7 @@ import { matchesDocSnapshot } from "./documentSnapshot";
  * @param verifyReport A callback function to verify the current health report before proceeding.
  * @param resolvePair Resolves the active document pair.
  * @returns A promise that resolves to `true` if the documentation was created, otherwise `false`.
- * @environment Needs review. Observed imports: `../fileSync/scheduling`, `./documentActions`, `node:path`, `../config`, `../fileSync/paths`, `node:fs/promises`, `../fileSync/errorHandling`, `vscode`, `../fileSync/tsParsing`, `../fileSync/markdown`.
+ * @environment
  */
 export async function createMissingHealthDoc(
   sourcePath: string,
@@ -70,8 +67,7 @@ export async function createMissingHealthDoc(
     const verifySource = async () => {
       await verifyPair();
       const openMD = vscode.workspace.textDocuments.find(
-        (item) =>
-          item.uri.scheme === "file" && item.uri.fsPath === mdPath,
+        (item) => item.uri.scheme === "file" && item.uri.fsPath === mdPath,
       );
       if (openMD?.isDirty)
         throw new Error(

@@ -119,7 +119,7 @@ export interface ProjectHealthReport {
  * @param findings The findings to group.
  * @param projectRoot The root used for relative file labels.
  * @returns The project health summary.
- * @environment Needs review. Observed imports: `node:path`.
+ * @environment
  */
 export function summarizeProjectHealth(
   reports: DocumentationHealthReport[],
@@ -193,7 +193,7 @@ function docName(filePath: string): string {
  * @param vaultRoot The vault root used to resolve vault-relative links.
  * @param cache The cache for parsed links, aliases, and targets.
  * @returns The broken links and per-file check counts.
- * @environment Needs review. Observed imports: `node:path`, `./obsidianLinks`.
+ * @environment
  */
 export function inspectDocLinks(
   files: MDFileContent[],
@@ -235,7 +235,7 @@ export function inspectDocLinks(
  * @param readContent A function to read the content of a file given its path and hash.
  * @param cache The cache for parsed links, aliases, and targets.
  * @returns The broken links and per-file check counts.
- * @environment Needs review. Observed imports: `node:path`, `./vaultReads`.
+ * @environment
  */
 export async function inspectDocLinksStreamed(
   files: Iterable<{ path: string; hash: string }>,
@@ -310,7 +310,7 @@ export class DocLinkIndexCache {
 
   /**
    * Clears the current cached index and vault.
-   * @environment Needs review. Observed imports: `node:path`, `./obsidianLinks`.
+   * @environment
    */
   clear(): void {
     this.current = undefined;
@@ -327,7 +327,7 @@ export class DocLinkIndexCache {
    * @param readContent A function to read the content of a file given its path and hash.
    * @param cache The cache for parsed links, aliases, and targets.
    * @returns The audit result for the inspected document.
-   * @environment Needs review. Observed imports: `node:path`, `./obsidianLinks`.
+   * @environment
    */
   async inspect(
     vault: DocLinkVault,

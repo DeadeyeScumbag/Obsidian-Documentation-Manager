@@ -99,7 +99,7 @@ type GetDocumentHealth = (
  * @param storage The VS Code memento storage for persisting state.
  * @param getHealthRevision A function that returns the current health revision.
  * @returns A promise that resolves to a string representing the fingerprint, or undefined if the properties file is not available.
- * @environment Needs review. Observed imports: `./documentActions`, `../fileSync/paths`, `../fileSync/markdown`, `../config/frameworks`, `node:fs/promises`, `../fileSync/errorHandling`.
+ * @environment
  */
 export async function getPropertiesFingerprint(
   state: Pick<PanelState, "propertiesFile" | "properties">,
@@ -154,7 +154,7 @@ export async function getPropertiesFingerprint(
  * @param storage Optional workspace storage for document state.
  * @param getDocHealth Optional callback for auditing document health.
  * @returns The active document's dashboard state.
- * @environment Needs review. Observed imports: `./documentActions`, `../errorMessage`, `../fileSync/paths`, `../editorFeatures`, `node:fs/promises`, `../fileSync/errorHandling`, `../fileSync/markdown/documentBackups`, `../config`, `yaml`, `../isRecord`, `./documentPropertyMetadata`, `../fileSync/markdown`, `../fileSync/tsParsing/componentInference`, `../config/docProperties`.
+ * @environment
  */
 export async function getActivePropertiesState(
   getAccountName: () => Promise<string>,
@@ -217,23 +217,14 @@ export async function getActivePropertiesState(
     state.documentationRootName = getBaseName(documentationRoot);
   }
   try {
-    const mdPromise = fs
-      .readFile(mdPath, "utf8")
-      .catch((error: unknown) => {
-        if (isMissingFileError(error)) return undefined;
-        throw error;
-      });
-    const [currentUser, md] = await Promise.all([
-      getAccountName(),
-      mdPromise,
-    ]);
+    const mdPromise = fs.readFile(mdPath, "utf8").catch((error: unknown) => {
+      if (isMissingFileError(error)) return undefined;
+      throw error;
+    });
+    const [currentUser, md] = await Promise.all([getAccountName(), mdPromise]);
     state.currentUser = currentUser;
     try {
-      state.documentHealth = await getDocHealth?.(
-        sourcePath,
-        mdPath,
-        md,
-      );
+      state.documentHealth = await getDocHealth?.(sourcePath, mdPath, md);
     } catch (error) {
       console.error("Failed to audit documentation health:", error);
       state.documentHealthError = getErrorMessage(error);
@@ -260,9 +251,7 @@ export async function getActivePropertiesState(
       return state;
     }
 
-    const docDefinitions = readDocPropDefinitions(
-      md.slice(match[0].length),
-    );
+    const docDefinitions = readDocPropDefinitions(md.slice(match[0].length));
     for (const key of Object.keys(docDefinitions)) {
       if (
         hasCaseInsensitiveName(
@@ -351,9 +340,7 @@ export async function getActivePropertiesState(
           value,
           options: getPropOptions(key, docDefinitions),
           type: field?.type,
-          ...(Object.hasOwn(docDefinitions, key)
-            ? { documentOnly: true }
-            : {}),
+          ...(Object.hasOwn(docDefinitions, key) ? { documentOnly: true } : {}),
         });
       } else if (isConfiguredCustom) {
         state.properties.push({
@@ -362,9 +349,7 @@ export async function getActivePropertiesState(
           options: getPropOptions(key, docDefinitions),
           type: field?.type,
           invalidValue: true,
-          ...(Object.hasOwn(docDefinitions, key)
-            ? { documentOnly: true }
-            : {}),
+          ...(Object.hasOwn(docDefinitions, key) ? { documentOnly: true } : {}),
         });
       } else {
         state.properties.push({
@@ -425,7 +410,7 @@ function hasCaseInsensitiveName(
  * @param newProp.field The new property definition.
  * @param removedProp An optional custom property name to remove.
  * @returns The previous component type if a component change is cancelled, otherwise undefined.
- * @environment Needs review. Observed imports: `./documentActions`, `../fileSync/paths`, `node:fs/promises`, `../fileSync/markdown/documentGuard`, `../config`, `yaml`, `../isRecord`, `./documentPropertyMetadata`, `../config/docProperties`, `../fileSync/markdown/blocks/yamlHeader`, `../fileSync/markdown`, `../fileSync/markdown/obsidianLinkUpdates`, `./documentPair`, `../fileSync/scheduling`, `../fileSync/fileSystem`.
+ * @environment
  */
 export async function saveProperties(
   targetPath: string,
@@ -457,16 +442,10 @@ export async function saveProperties(
   }
 
   const currentProps = current;
-  const documentDefinitions = readDocPropDefinitions(
-    md.slice(match[0].length),
-  );
+  const documentDefinitions = readDocPropDefinitions(md.slice(match[0].length));
   for (const key of Object.keys(documentDefinitions)) {
     if (
-      hasCaseInsensitiveName(
-        key,
-        getDocPropDefinitions(),
-        getCustomDocProps(),
-      )
+      hasCaseInsensitiveName(key, getDocPropDefinitions(), getCustomDocProps())
     ) {
       throw new Error(
         `The custom-property definition for "${key}" conflicts with DocProps settings.`,
@@ -488,11 +467,7 @@ export async function saveProperties(
           documentDefinitions,
         ) ||
         validateDocPropDefinition(key, newProp.field) ||
-        !isDocPropValue(
-          newProp.field.type,
-          value,
-          newProp.field.validValues,
-        )
+        !isDocPropValue(newProp.field.type, value, newProp.field.validValues)
       ) {
         throw new Error(
           `Cannot add documentation property "${key}": the name is invalid or already in use.`,
@@ -584,11 +559,7 @@ export async function saveProperties(
     const updatedBody = updatedMD.slice(frontMatterEnd);
     updatedMD =
       updatedMD.slice(0, frontMatterEnd) +
-      writeDocPropDefinition(
-        updatedBody,
-        newProp.name,
-        newProp.field,
-      );
+      writeDocPropDefinition(updatedBody, newProp.name, newProp.field);
   }
   if (removedProp !== undefined) {
     const updatedMatch = FRONT_MATTER_REGEX.exec(updatedMD);
@@ -597,10 +568,7 @@ export async function saveProperties(
     const frontMatterEnd = updatedMatch.index + updatedMatch[0].length;
     updatedMD =
       updatedMD.slice(0, frontMatterEnd) +
-      removeDocPropDefinition(
-        updatedMD.slice(frontMatterEnd),
-        removedProp,
-      );
+      removeDocPropDefinition(updatedMD.slice(frontMatterEnd), removedProp);
   }
 
   const verifyBeforeWrite = async () => {
@@ -615,22 +583,13 @@ export async function saveProperties(
     await verifyTemplate?.();
     await verifyDoc();
     await linkUpdates?.verify();
-    if (
-      root !== getDocRoot() ||
-      getActiveDocIdentity() !== activeDoc
-    ) {
+    if (root !== getDocRoot() || getActiveDocIdentity() !== activeDoc) {
       throw new Error("The active file changed. Reload the properties.");
     }
   };
   await verifyBeforeWrite();
   markInternalWrite(targetPath);
-  await updateFile(
-    root,
-    relativePath,
-    ".md",
-    updatedMD,
-    verifyBeforeWrite,
-  );
+  await updateFile(root, relativePath, ".md", updatedMD, verifyBeforeWrite);
   await linkUpdates?.writeLinks();
   recordDependencies?.(updatedMD);
 }

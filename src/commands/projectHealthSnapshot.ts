@@ -150,7 +150,7 @@ function isHealthReport(value: unknown): value is DocumentationHealthReport {
  * Validates a persisted project health snapshot and its findings.
  * @param value The stored value to inspect.
  * @returns Whether the value is a valid project health snapshot.
- * @environment Needs review. Observed imports: `../isRecord`.
+ * @environment
  */
 export function isProjectHealthSnapshot(
   value: unknown,
@@ -169,7 +169,7 @@ export function isProjectHealthSnapshot(
  * Validates a persisted project health index.
  * @param value The value to validate as a project health index.
  * @returns Whether the value is a valid project health index.
- * @environment Needs review. Observed imports: `../isRecord`.
+ * @environment
  */
 export function isProjectHealthIndex(
   value: unknown,
@@ -195,7 +195,7 @@ export function isProjectHealthIndex(
  * Validates a persisted project health sources array.
  * @param value The value to validate as project health sources.
  * @returns Whether the value is a valid project health sources array.
- * @environment Needs review. Observed imports: `../isRecord`.
+ * @environment
  */
 export function isProjectHealthSources(
   value: unknown,

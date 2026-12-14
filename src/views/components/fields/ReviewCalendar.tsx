@@ -20,7 +20,7 @@ function hasWeekInfo(
  * @param param1.onMonthChange Receives a newly selected month.
  * @param param1.onSelect Receives the selected date string.
  * @returns The review date calendar.
- * @environment Needs review. Observed imports: `./reviewDate`.
+ * @environment
  */
 export function ReviewCalendar({
   id,
@@ -86,9 +86,7 @@ export function ReviewCalendar({
       <div className="date-calendar-grid">
         {Array.from({ length: 7 }, (_, i) => (
           <span key={`weekday-${i}`} aria-hidden="true">
-            {weekdayFormat.format(
-              utcDate(year, monthIndex, 1 - firstDay + i),
-            )}
+            {weekdayFormat.format(utcDate(year, monthIndex, 1 - firstDay + i))}
           </span>
         ))}
         {Array.from({ length: firstDay }, (_, i) => (

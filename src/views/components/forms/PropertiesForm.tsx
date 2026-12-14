@@ -43,7 +43,7 @@ interface PropertiesFormProps {
  * @param param1.onTextBlur Reports focus leaving a text input.
  * @param param1.onSubmit Handles form submission.
  * @returns The document properties form.
- * @environment Needs review. Observed imports: `../fields/PropertyEditor`, `react`, `../display/StatusMessage`, `../fields/inputEvents`.
+ * @environment
  */
 export function PropertiesForm({
   properties,
@@ -62,9 +62,7 @@ export function PropertiesForm({
   onTextBlur,
   onSubmit,
 }: PropertiesFormProps) {
-  const lastReviewed = properties.some(
-    (prop) => prop.key === "componentType",
-  )
+  const lastReviewed = properties.some((prop) => prop.key === "componentType")
     ? properties.find((prop) => prop.key === "lastReviewed")
     : undefined;
   const renderProp = (prop: PanelProp) => {

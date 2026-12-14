@@ -77,7 +77,7 @@ function SyncButton({
  * @param param1.onOpenFinding Callback to open a specific finding.
  * @param param1.onOpenFile Callback to open a specific file.
  * @returns The rendered documentation health panel component.
- * @environment Needs review. Observed imports: `./layout/PanelTabPanel`, `./display/ExpandableCompletionCard`, `./display/HealthSummary`, `./display/StatusMessage`.
+ * @environment
  */
 export function DocHealthPanel({
   state,
@@ -177,7 +177,9 @@ export function DocHealthPanel({
               report={state.documentHealth}
               error={state.documentHealthError}
               compact={!expanded}
-              readOnly={readOnly && (!state.healthIssueEditorActive || !!restoreBusy)}
+              readOnly={
+                readOnly && (!state.healthIssueEditorActive || !!restoreBusy)
+              }
               onOpenFinding={onOpenFinding}
             />
             {state.previewReadOnly && expanded && (

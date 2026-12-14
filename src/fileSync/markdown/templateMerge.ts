@@ -28,7 +28,7 @@ export type ConflictResolution = ReadonlySet<string> | ConflictSelection;
  * Normalizes a conflict resolution into a consistent structure.
  * @param selection The conflict resolution to normalize.
  * @returns The normalized conflict selection.
- * @environment Needs review. Observed imports: none.
+ * @environment
  */
 export function normalizeConflictResolution(
   selection: ConflictResolution,
@@ -66,7 +66,7 @@ function sectionKey(path: TemplateSection["path"]): string {
 }
 
 function nodeKey(node: SectionNode): string {
-  return node.key ??= sectionKey(node.section.path);
+  return (node.key ??= sectionKey(node.section.path));
 }
 
 function isTodoSection(path: TemplateSection["path"]): boolean {
@@ -127,12 +127,23 @@ function removePreviouslyRecordedTodoTasks(
  * @param body The Markdown body.
  * @returns The root section node.
  */
-function sectionTree(body: string, parsedSections?: TemplateSection[]): SectionNode {
+function sectionTree(
+  body: string,
+  parsedSections?: TemplateSection[],
+): SectionNode {
   const sections = parsedSections ?? parseTemplateSections(body);
-  const root: SectionNode = { section: sections[0], children: [], key: sectionKey([]) };
+  const root: SectionNode = {
+    section: sections[0],
+    children: [],
+    key: sectionKey([]),
+  };
   const nodes = new Map<string, SectionNode>([[root.key, root]]);
   for (const section of sections.slice(1)) {
-    const node: SectionNode = { section, children: [], key: sectionKey(section.path) };
+    const node: SectionNode = {
+      section,
+      children: [],
+      key: sectionKey(section.path),
+    };
     const parentKey = sectionKey(section.path.slice(0, -1));
     const parent = nodes.get(parentKey);
     if (!parent) throw new Error("Invalid template section hierarchy.");
@@ -150,7 +161,7 @@ function sectionTree(body: string, parsedSections?: TemplateSection[]): SectionN
  * @param baseline The previously applied template baseline, if available.
  * @param chooseSectionsToKeep Resolves conflicting and newly added sections.
  * @returns The merged body and new baseline, or undefined if the update is cancelled.
- * @environment Needs review. Observed imports: `./templateSections`, `./templateBody`.
+ * @environment
  */
 export async function mergeTemplateBody(
   existingBody: string,
@@ -185,7 +196,11 @@ export async function mergeTemplateBody(
   const plan = (existing?: SectionNode, next?: SectionNode): MergeNode => {
     const section = existing?.section ?? next?.section;
     if (!section) throw new Error("Missing template section.");
-    const key = existing ? nodeKey(existing) : next ? nodeKey(next) : sectionKey(section.path);
+    const key = existing
+      ? nodeKey(existing)
+      : next
+        ? nodeKey(next)
+        : sectionKey(section.path);
     const old = previous.get(key);
     const existingContent = existing?.section.content;
     const unsanitizedTemplateContent = next?.section.content;
@@ -304,7 +319,10 @@ export async function mergeTemplateBody(
   };
 
   const templateSections = parseTemplateSections(template);
-  const root = plan(sectionTree(existingBody), sectionTree(template, templateSections));
+  const root = plan(
+    sectionTree(existingBody),
+    sectionTree(template, templateSections),
+  );
   const resolution = conflicts.length
     ? await chooseSectionsToKeep(conflicts, additions)
     : new Set<string>();
@@ -320,8 +338,11 @@ export async function mergeTemplateBody(
   const append = (node: MergeNode): void => {
     const section = node.existing?.section ?? node.template?.section;
     if (!section) throw new Error("Missing template section.");
-    const key = node.existing ? nodeKey(node.existing) :
-      node.template ? nodeKey(node.template) : sectionKey(section.path);
+    const key = node.existing
+      ? nodeKey(node.existing)
+      : node.template
+        ? nodeKey(node.template)
+        : sectionKey(section.path);
     const keepExisting = conflictKeys.has(key)
       ? choices.keepExisting.has(key)
       : node.keepExisting;
@@ -342,8 +363,12 @@ export async function mergeTemplateBody(
   let lastCharacter: string | undefined;
   const editedRanges: Array<{ start: number; end: number }> = [];
   for (const part of parts) {
-    if (bodyLength > 0 && part.content &&
-      lastCharacter !== "\n" && lastCharacter !== "\r") {
+    if (
+      bodyLength > 0 &&
+      part.content &&
+      lastCharacter !== "\n" &&
+      lastCharacter !== "\r"
+    ) {
       bodyParts.push(lineEnding);
       bodyLength += lineEnding.length;
       lastCharacter = lineEnding.at(-1);

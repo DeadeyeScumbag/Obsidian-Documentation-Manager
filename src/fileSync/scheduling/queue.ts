@@ -46,7 +46,7 @@ function updateQueuedFileCount(targetPath: string, change: 1 | -1): void {
 /**
  * Ensures the current documentation root exists before processing events.
  * @returns A promise that resolves after initialization.
- * @environment Needs review. Observed imports: `../../config`, `../fileSystem`.
+ * @environment
  */
 export function initialize(): Promise<void> {
   if (initializedRoot === docRoot) return Promise.resolve();
@@ -71,7 +71,7 @@ export function initialize(): Promise<void> {
  * @param stats The source file or directory statistics.
  * @param detectCopies Whether to check for copied files.
  * @returns A promise that resolves when the event is processed.
- * @environment Needs review. Observed imports: `.`, `../fileSystem`, `../indexing`, `../../config`, `../paths`.
+ * @environment
  */
 export async function eventRouter(
   targetPath: string,
@@ -98,7 +98,7 @@ export async function eventRouter(
  * @param filePath The watched file path.
  * @param stats The file statistics, if available.
  * @param isInitialScanEvent Whether the event came from the initial scan.
- * @environment Needs review. Observed imports: `../fileWatchers`, `.`, `../paths`.
+ * @environment
  */
 export function queueWatchedFile(
   filePath: string,
@@ -123,7 +123,7 @@ export function queueWatchedFile(
  * @param attempt The current retry attempt.
  * @param force Whether to clear the known hash before processing.
  * @returns A promise that resolves after the event has been processed or handled.
- * @environment Needs review. Observed imports: `../indexing`, `../errorHandling`.
+ * @environment
  */
 export function queueFileEvent(
   targetPath: string,

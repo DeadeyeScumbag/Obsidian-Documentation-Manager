@@ -1,4 +1,12 @@
-import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { defaultRangeExtractor, useVirtualizer } from "@tanstack/react-virtual";
@@ -44,11 +52,12 @@ function fileSeverity(findings: DocumentationHealthFinding[]) {
  * Summarizes the health issues of a documentation file, providing the count and severity of findings.
  * @param doc The documentation health report for the file.
  * @returns An object containing the count of findings and the highest severity among them.
- * @environment Needs review. Observed imports: `../../../fileSync/markdown/documentationHealth`.
+ * @environment
  */
-export function summarizeDocHealthIssues(
-  doc?: DocumentationHealthReport,
-): { count: number; severity?: HealthSeverity } {
+export function summarizeDocHealthIssues(doc?: DocumentationHealthReport): {
+  count: number;
+  severity?: HealthSeverity;
+} {
   const findings = doc?.findings ?? [];
   return { count: findings.length, severity: fileSeverity(findings) };
 }
@@ -233,15 +242,21 @@ function HealthAffectedFiles({
   const [focusedIndex, setFocusedIndex] = useState<number>();
   const [pendingFocus, setPendingFocus] = useState<number>();
   const virtualized = files.length > VIRTUALIZED_HEALTH_FILE_COUNT;
-  const pinnedIndex = focusedIndex === undefined ||
+  const pinnedIndex =
+    focusedIndex === undefined ||
     files[focusedIndex]?.filePath === focusedPath.current
-    ? focusedIndex
-    : files.findIndex((file) => file.filePath === focusedPath.current);
+      ? focusedIndex
+      : files.findIndex((file) => file.filePath === focusedPath.current);
   const rangeExtractor = useCallback(
     (range: Parameters<typeof defaultRangeExtractor>[0]) => {
       const indices = defaultRangeExtractor(range);
       for (const i of [pinnedIndex, pendingFocus]) {
-        if (i !== undefined && i >= 0 && i < range.count && !indices.includes(i))
+        if (
+          i !== undefined &&
+          i >= 0 &&
+          i < range.count &&
+          !indices.includes(i)
+        )
           indices.push(i);
       }
       return indices.sort((a, b) => a - b);
@@ -261,7 +276,10 @@ function HealthAffectedFiles({
     : files.map((_, i) => ({ index: i, start: 0 }));
 
   useEffect(() => {
-    if (focusedIndex === undefined || files[focusedIndex]?.filePath === focusedPath.current)
+    if (
+      focusedIndex === undefined ||
+      files[focusedIndex]?.filePath === focusedPath.current
+    )
       return;
     const i = files.findIndex((file) => file.filePath === focusedPath.current);
     setFocusedIndex(i < 0 ? undefined : i);
@@ -286,7 +304,11 @@ function HealthAffectedFiles({
     >
       <ul
         className={`health-findings${virtualized ? " health-findings-virtualized" : ""}`}
-        style={virtualized ? { height: `${virtualizer.getTotalSize()}px` } : undefined}
+        style={
+          virtualized
+            ? { height: `${virtualizer.getTotalSize()}px` }
+            : undefined
+        }
       >
         {virtualItems.map(({ index: i, start }) => {
           const file = files[i];
@@ -297,7 +319,11 @@ function HealthAffectedFiles({
               aria-posinset={virtualized ? i + 1 : undefined}
               aria-setsize={virtualized ? files.length : undefined}
               ref={virtualized ? virtualizer.measureElement : undefined}
-              style={virtualized ? { transform: `translateY(${start}px)` } : undefined}
+              style={
+                virtualized
+                  ? { transform: `translateY(${start}px)` }
+                  : undefined
+              }
             >
               <button
                 type="button"
@@ -309,7 +335,9 @@ function HealthAffectedFiles({
                     ? tooltipId
                     : undefined
                 }
-                onMouseEnter={(event) => onSchedulePopup(i, event.currentTarget)}
+                onMouseEnter={(event) =>
+                  onSchedulePopup(i, event.currentTarget)
+                }
                 onFocus={(event) => {
                   focusedPath.current = file.filePath;
                   setFocusedIndex(i);
@@ -323,11 +351,21 @@ function HealthAffectedFiles({
                 onMouseLeave={onCancelPopup}
                 onKeyDown={(event) => {
                   if (event.key === "Escape") onCancelPopup();
-                  if (!virtualized || event.key !== "Tab" ||
-                      event.altKey || event.ctrlKey || event.metaKey) return;
+                  if (
+                    !virtualized ||
+                    event.key !== "Tab" ||
+                    event.altKey ||
+                    event.ctrlKey ||
+                    event.metaKey
+                  )
+                    return;
                   const next = i + (event.shiftKey ? -1 : 1);
-                  if (next < 0 || next >= files.length ||
-                      virtualItems.some((item) => item.index === next)) return;
+                  if (
+                    next < 0 ||
+                    next >= files.length ||
+                    virtualItems.some((item) => item.index === next)
+                  )
+                    return;
                   event.preventDefault();
                   setPendingFocus(next);
                   virtualizer.scrollToIndex(next, { align: "auto" });
@@ -368,7 +406,7 @@ function HealthAffectedFiles({
  * @param param1.compact Whether to hide the details.
  * @param param1.onOpenFile Opens an affected file by its report index.
  * @returns The project health summary.
- * @environment Needs review. Observed imports: `react`, `react-dom`. Observed runtime references: `document`, `window`.
+ * @environment
  */
 export function ProjectHealthSummary({
   report,
@@ -388,7 +426,9 @@ export function ProjectHealthSummary({
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
-  const popupFile = useRef<{ index: number; signature: string } | undefined>(undefined);
+  const popupFile = useRef<{ index: number; signature: string } | undefined>(
+    undefined,
+  );
   const cancelPopup = () => {
     clearTimeout(hoverTimer.current);
     hoverTimer.current = undefined;
@@ -398,15 +438,22 @@ export function ProjectHealthSummary({
   const schedulePopup = (i: number, element: HTMLElement) => {
     clearTimeout(hoverTimer.current);
     setHovered(undefined);
-    popupFile.current = { index: i, signature: JSON.stringify(report?.files[i]) };
+    popupFile.current = {
+      index: i,
+      signature: JSON.stringify(report?.files[i]),
+    };
     hoverTimer.current = setTimeout(() => {
       hoverTimer.current = undefined;
       setHovered({ index: i, top: element.getBoundingClientRect().bottom });
     }, 1000);
   };
   useEffect(() => {
-    if (compact || (popupFile.current &&
-        JSON.stringify(report?.files[popupFile.current.index]) !== popupFile.current.signature))
+    if (
+      compact ||
+      (popupFile.current &&
+        JSON.stringify(report?.files[popupFile.current.index]) !==
+          popupFile.current.signature)
+    )
       cancelPopup();
   }, [compact, report?.files]);
   useEffect(() => () => clearTimeout(hoverTimer.current), []);

@@ -43,7 +43,7 @@ export type BugLinkTarget = "source" | "documentation" | "github";
  * @param target The target to open.
  * @param projectRoot The workspace project root.
  * @param documentationRoot The documentation root.
- * @environment Needs review. Observed imports: `vscode`, `./bugDashboard`, `../fileSync/paths`.
+ * @environment
  * @returns
  */
 export async function openBugLink(
@@ -66,9 +66,7 @@ export async function openBugLink(
   const root = target === "source" ? projectRoot : documentationRoot;
   if (!file || !isInsideRoot(root, file))
     throw new Error("The bug location is no longer available.");
-  const doc = await vscode.workspace.openTextDocument(
-    vscode.Uri.file(file),
-  );
+  const doc = await vscode.workspace.openTextDocument(vscode.Uri.file(file));
   if (target === "documentation") {
     let opened = false;
     try {
@@ -102,7 +100,7 @@ export async function openBugLink(
  * Opens a project health file at the reported line.
  * @param filePath The project file to open.
  * @param line The source line.
- * @environment Needs review. Observed imports: `vscode`.
+ * @environment
  * @returns
  */
 export async function openProjectHealthFile(
@@ -124,7 +122,7 @@ export async function openProjectHealthFile(
 /**
  * Identifies the active document or non-text editor.
  * @returns The active document or tab input.
- * @environment Needs review. Observed imports: `vscode`.
+ * @environment
  */
 export function getActiveDocIdentity():
   | vscode.TextDocument
@@ -152,7 +150,7 @@ export function getActiveDocIdentity():
 /**
  * Checks whether a Markdown webview preview has focus.
  * @returns Whether its file cannot be identified through the tab API.
- * @environment Needs review. Observed imports: `vscode`.
+ * @environment
  */
 export function isMDWebviewPreviewActive(): boolean {
   const input = getActiveDocIdentity();
@@ -167,7 +165,7 @@ export function isMDWebviewPreviewActive(): boolean {
  * Resolves the active source or paired Markdown document to its watched file pair.
  * @param document The active document.
  * @returns The pair, or undefined for an unsupported document.
- * @environment Needs review. Observed imports: `../fileSync/fileWatchers`, `../editorFeatures`, `../fileSync/paths`, `../config`, `node:path`, `../config/sourceEntries`, `node:fs/promises`, `../fileSync/errorHandling`.
+ * @environment
  */
 export async function resolveDocPair(
   document: vscode.TextDocument | undefined,
@@ -231,10 +229,7 @@ export async function resolveDocPair(
           break;
         }
       }
-      if (
-        path.basename(entry, extension) === name &&
-        supported
-      )
+      if (path.basename(entry, extension) === name && supported)
         candidates.add(path.join(directory, entry));
     }
   }
@@ -270,11 +265,9 @@ export async function resolveDocPair(
 /**
  * Resolves the active pair and rejects changes while it is being resolved.
  * @returns The active pair, if available.
- * @environment Needs review. Observed imports: `vscode`.
+ * @environment
  */
-export async function getActiveDocPair(): Promise<
-  DocumentPair | undefined
-> {
+export async function getActiveDocPair(): Promise<DocumentPair | undefined> {
   const identity = getActiveDocIdentity();
   if (isMDWebviewPreviewActive())
     throw new Error(
@@ -299,7 +292,7 @@ export async function getActiveDocPair(): Promise<
 /**
  * Determines if the active document editor is currently active.
  * @returns `true` if the active document editor is currently active, otherwise `false`.
- * @environment Needs review. Observed imports: `vscode`, `../fileSync/editorDocumentContext`.
+ * @environment
  */
 export function isDocumentEditorActive(): boolean {
   const identity = getActiveDocIdentity();
@@ -315,14 +308,15 @@ export function isDocumentEditorActive(): boolean {
 /**
  * Determines if the active health issue editor is currently active.
  * @returns `true` if the active health issue editor is currently active, otherwise `false`.
- * @environment Needs review. Observed imports: `vscode`.
+ * @environment
  */
 export function isHealthIssueEditorActive(): boolean {
   const identity = getActiveDocIdentity();
   return (
     identity instanceof vscode.TabInputWebview &&
     (identity.viewType === "source-doc-watcher.healthIssueEditor" ||
-      identity.viewType === "mainThreadWebview-source-doc-watcher.healthIssueEditor") &&
+      identity.viewType ===
+        "mainThreadWebview-source-doc-watcher.healthIssueEditor") &&
     isDocumentEditorActive()
   );
 }
@@ -330,14 +324,11 @@ export function isHealthIssueEditorActive(): boolean {
 /**
  * Resolves the document pair for the active dashboard webview, if available.
  * @returns The resolved document pair, if available.
- * @environment Needs review. Observed imports: `vscode`, `../fileSync/editorDocumentContext`.
+ * @environment
  */
-export async function getDashboardDocPair(): Promise<
-  DocumentPair | undefined
-> {
+export async function getDashboardDocPair(): Promise<DocumentPair | undefined> {
   const identity = getActiveDocIdentity();
-  if (!(identity instanceof vscode.TabInputWebview))
-    return getActiveDocPair();
+  if (!(identity instanceof vscode.TabInputWebview)) return getActiveDocPair();
   const viewColumn = vscode.window.tabGroups.activeTabGroup.viewColumn;
   const filePath = getEditorDoc(identity.viewType, viewColumn);
   if (!filePath) return getActiveDocPair();
@@ -416,7 +407,7 @@ async function applyTaskEdit(
  * @param source The expected original task line.
  * @param checked The desired checked state.
  * @returns A promise that resolves when the task is saved.
- * @environment Needs review. Observed imports: `vscode`, `../editorFeatures`, `../fileSync/paths`, `../config`, `node:fs/promises`.
+ * @environment
  */
 export async function saveTask(
   targetPath: string,
@@ -483,7 +474,7 @@ export async function saveTask(
  * Opens the active document pair's Markdown file in Obsidian.
  * @param targetPath The expected paired Markdown path.
  * @returns A promise that resolves when the external URI is opened.
- * @environment Needs review. Observed imports: `vscode`, `../editorFeatures`, `../editorFeatures/obsidianUri`.
+ * @environment
  */
 export async function openInObsidian(targetPath: string): Promise<void> {
   const pair = await getActiveDocPair();

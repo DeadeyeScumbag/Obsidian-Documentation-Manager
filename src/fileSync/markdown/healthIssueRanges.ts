@@ -19,7 +19,7 @@ interface Marker {
  * @param content The markdown content to inspect.
  * @param target The markdown finding target to resolve.
  * @returns The start and end positions of the resolved range, with optional before and after context.
- * @environment Needs review. Observed imports: `./templateSections`, `./functionDetails`.
+ * @environment
  */
 export function resolveMDFindingRange(
   content: string,

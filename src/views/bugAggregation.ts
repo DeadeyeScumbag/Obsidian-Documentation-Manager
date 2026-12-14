@@ -16,7 +16,7 @@ export interface LocalBug {
  * @param local An array of local bugs.
  * @param issues An array of GitHub repository issues.
  * @returns An array of merged dashboard bugs.
- * @environment Needs review. Observed imports: `../fileSync/markdown/githubBugIssues`.
+ * @environment
  */
 export function mergeBugs(
   root: string,

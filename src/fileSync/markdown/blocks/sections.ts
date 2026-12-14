@@ -5,7 +5,7 @@ import { mdBug, mdHeading, mdIDMarker } from "..";
  * Renders a bugs section with entries or an empty ID block.
  * @param bugList The optional list of bugs.
  * @returns The Markdown bugs section.
- * @environment Needs review. Observed imports: `..`.
+ * @environment
  */
 export function mdBugs(bugList?: Bug[]): string {
   const heading = mdHeading("Bugs", 2);

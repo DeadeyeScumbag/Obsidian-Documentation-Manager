@@ -5,10 +5,7 @@ import { docRoot, projectRoot, templateRoot } from "../config";
 import { getErrorMessage } from "../errorMessage";
 import { updateFile } from "../fileSync/fileSystem";
 import { markInternalWrite } from "../fileSync/scheduling";
-import {
-  DocChangedError,
-  guardDoc,
-} from "../fileSync/markdown/documentGuard";
+import { DocChangedError, guardDoc } from "../fileSync/markdown/documentGuard";
 import {
   findVaultRoot,
   mdFiles,
@@ -111,7 +108,7 @@ function headingRanges(md: string): Array<readonly [number, number]> {
  * Repairs existing Obsidian links in the project's markdown files.
  * This will attempt to resolve broken links by checking against known notes and their aliases.
  * @returns A promise that resolves with the result of the link repair operation, including the number of files processed, links repaired, and unresolved links.
- * @environment Needs review. Observed imports: `../config`, `../fileSync/markdown/obsidianLinkUpdates`, `node:fs/promises`, `node:path`, `../fileSync/markdown/obsidianLinks`, `vscode`, `../fileSync/markdown/documentGuard`, `../fileSync/scheduling`, `../fileSync/fileSystem`, `../errorMessage`.
+ * @environment
  */
 export async function repairExistingObsidianLinks(): Promise<
   LinkRepairResult | undefined
@@ -223,10 +220,8 @@ export async function repairExistingObsidianLinks(): Promise<
         if (
           targetDoc?.isDirty &&
           existing.length &&
-          matchingTargets(
-            link.anchor,
-            obsidianTargets(targetDoc.getText()),
-          ).length
+          matchingTargets(link.anchor, obsidianTargets(targetDoc.getText()))
+            .length
         )
           continue;
         if (targetDoc?.isDirty) {

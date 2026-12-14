@@ -22,7 +22,7 @@ const heading = /(?:^|\r?\n)## Bugs\r?\n(?:[ \t]*\r?\n)*---(?=\r?\n|$)/;
  * @param header The Markdown header to search for bug markers.
  * @param type The type of bug marker to look for ("jsdoc" or "function").
  * @returns An object containing the start and end positions of the bug markers.
- * @environment Needs review. Observed imports: `./templateSections`.
+ * @environment
  */
 export function bugMarkerPositions(
   header: string,
@@ -49,7 +49,7 @@ export function bugMarkerPositions(
  * Restores the internal file-bug boundary used during collision resolution.
  * @param header The Markdown header.
  * @returns The header with a file-bug boundary.
- * @environment Needs review. Observed imports: `./templateSections`.
+ * @environment
  */
 export function ensureFileBugSection(header: string): string {
   if (heading.test(header)) return header;
@@ -63,7 +63,7 @@ export function ensureFileBugSection(header: string): string {
  * Removes the empty generated file-bug section while retaining manual content.
  * @param header The Markdown header.
  * @returns The header without an empty file-bug section.
- * @environment Needs review. Observed imports: `./templateSections`.
+ * @environment
  */
 export function removeEmptyFileBugSection(header: string): string {
   const heading =
@@ -95,7 +95,7 @@ export function removeEmptyFileBugSection(header: string): string {
  * @param fileName The source filename, including its extension.
  * @returns The bug descriptions in source order.
  * @param excludeFuncComments Whether to exclude bug comments found within function JSDoc blocks.
- * @environment Needs review. Observed imports: `ts-morph`, `../tsParsing/functionDeclarations`.
+ * @environment
  */
 export function extractJsDocBugs(
   content: string,
@@ -113,7 +113,7 @@ export function extractJsDocBugs(
  * @param source The parsed source file.
  * @param excludeFuncComments Whether to exclude function JSDoc blocks.
  * @returns The bug descriptions in source order.
- * @environment Needs review. Observed imports: `ts-morph`, `../tsParsing/functionDeclarations`.
+ * @environment
  */
 export function extractJsDocBugsFromSource(
   source: SourceFile,
@@ -131,13 +131,16 @@ export function extractJsDocBugsFromSource(
       ts.isToken(node) &&
       node.kind !== SyntaxKind.SingleLineCommentTrivia &&
       node.kind !== SyntaxKind.MultiLineCommentTrivia
-    ) tokens.push(node);
+    )
+      tokens.push(node);
     const children = node.getChildren(compilerSource);
-    for (let i = children.length - 1; i >= 0; i--)
-      pending.push(children[i]);
+    for (let i = children.length - 1; i >= 0; i--) pending.push(children[i]);
   }
   const spans = tokens
-    .map((token) => ({ start: token.getStart(compilerSource), end: token.getEnd() }))
+    .map((token) => ({
+      start: token.getStart(compilerSource),
+      end: token.getEnd(),
+    }))
     .sort((a, b) => a.start - b.start);
   const insideToken = (position: number) => {
     let low = 0;

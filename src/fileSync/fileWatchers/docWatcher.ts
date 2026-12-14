@@ -141,7 +141,7 @@ function updateDocWatcherStatus(
  * Pauses documentation event processing or replays queued events when resumed.
  * @param value Whether the watcher should be paused.
  * @returns A promise that resolves after the state change and any replay.
- * @environment Needs review. Observed imports: `../../config`, `../markdown`, `../fileSystem`.
+ * @environment
  */
 export async function setDocWatcherPaused(value: boolean): Promise<void> {
   if (
@@ -213,7 +213,7 @@ function getDocWatchPaths(): string[] {
 /**
  * Starts watching documentation and template files.
  * @param context The extension context used to register cleanup.
- * @environment Needs review. Observed imports: `chokidar`, `../paths`, `../markdown`, `node:path`, `../../config`, `../templateFiles`, `vscode`, `../../editorFeatures`, `./writeStability`.
+ * @environment
  */
 export function startDocWatcher(context: vscode.ExtensionContext): void {
   const watchPaths = getDocWatchPaths();
@@ -440,7 +440,7 @@ export function startDocWatcher(context: vscode.ExtensionContext): void {
 /**
  * Updates an active documentation watcher to use the current paths.
  * @returns A promise that resolves after watch paths are updated.
- * @environment Needs review. Observed imports: `../scheduling`, `../../config`.
+ * @environment
  */
 export async function reconfigureDocWatcher(): Promise<void> {
   if (!docWatcher) return;

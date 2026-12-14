@@ -45,8 +45,7 @@ async function captureDoc(filePath: string): Promise<DocumentSnapshot> {
 
 async function verifySnapshot(snapshot: DocumentSnapshot): Promise<void> {
   const { document, content } = snapshot;
-  if (!matchesDocSnapshot(snapshot))
-    throw new StaleHealthIssueError();
+  if (!matchesDocSnapshot(snapshot)) throw new StaleHealthIssueError();
   const stat = await fs.lstat(document.uri.fsPath);
   if (!stat.isFile() || stat.isSymbolicLink())
     throw new Error("The health issue file is no longer a regular file.");
@@ -75,7 +74,7 @@ async function verifyPair(
  * @param expectedSource The expected content of the source file, if applicable.
  * @param resolvePair Resolves the active document pair.
  * @returns A promise that resolves to a `HealthIssueEditSession` containing the captured range and document versions.
- * @environment Needs review. Observed imports: `./documentActions`.
+ * @environment
  */
 export async function prepareHealthIssueEdit(
   filePath: string,
@@ -99,9 +98,7 @@ export async function prepareHealthIssueEdit(
   )
     throw new Error("The health issue changed. Refresh and try again.");
   const source =
-    filePath === pair.sourcePath
-      ? target
-      : await captureDoc(pair.sourcePath);
+    filePath === pair.sourcePath ? target : await captureDoc(pair.sourcePath);
   if (expectedSource !== undefined && source.content !== expectedSource)
     throw new Error("The source changed. Refresh the health report.");
   await verifyPair(pair, resolvePair);
@@ -116,7 +113,7 @@ export async function prepareHealthIssueEdit(
  * @param replacement The replacement text to apply to the captured range.
  * @param resolvePair A function to resolve the current active document pair.
  * @returns A promise that resolves when the edit has been applied and saved.
- * @environment Needs review. Observed imports: `vscode`, `node:fs/promises`.
+ * @environment
  */
 export async function saveHealthIssueEdit(
   session: HealthIssueEditSession,

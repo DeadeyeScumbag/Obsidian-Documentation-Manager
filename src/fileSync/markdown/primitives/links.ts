@@ -18,7 +18,7 @@ export function mdLink(content: string, targetPath: string): string {
  * Formats a VS Code link to a supported source file.
  * @param filePath The source file path.
  * @returns The Markdown link to the source file.
- * @environment Needs review. Observed imports: `../../paths`, `../../../config`, `vscode`.
+ * @environment
  */
 export function mdSrcLink(filePath: string): MDSrcLink {
   const fileName = getBaseName(filePath);

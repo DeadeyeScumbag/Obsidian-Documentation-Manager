@@ -57,7 +57,7 @@ interface FieldGroupProps {
  * @param param1.onCancel Cancels editing.
  * @param param1.onDirty Reports an edit.
  * @returns The property definition field group.
- * @environment Needs review. Observed imports: `react`, `../../../config/docProperties`, `../fields/inputEvents`, `../display/EditIcon`, `./ListDefaultEditor`, `./TextListEditor`.
+ * @environment
  */
 export function FieldGroup({
   name,

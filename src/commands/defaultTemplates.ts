@@ -57,7 +57,7 @@ export async function getExistingDefaultTemplates(
  * @param destination The destination directory in the workspace.
  * @param replaceExisting Whether to replace existing templates with the same name.
  * @returns A promise that resolves to the number of templates copied.
- * @environment Needs review. Observed imports: `node:fs/promises`, `node:path`, `node:fs`.
+ * @environment Server and client
  */
 export async function createDefaultTemplates(
   source: string,
@@ -101,7 +101,7 @@ export async function createDefaultTemplates(
  * @param source The source directory containing the default templates.
  * @param destination The destination directory in the workspace.
  * @returns A promise that resolves when the initialization is complete.
- * @environment Needs review. Observed imports: `node:path`, `node:fs/promises`, `node:fs`.
+ * @environment Server and client
  */
 export async function initializeDefaultTemplates(
   source: string,

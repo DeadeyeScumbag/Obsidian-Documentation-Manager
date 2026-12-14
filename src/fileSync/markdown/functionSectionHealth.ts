@@ -9,7 +9,7 @@ import type { MDFence } from "./primitives/codeFence";
  * @param content The Markdown document content.
  * @param funcName The heading identifying the function.
  * @returns The section details, or undefined if the heading is absent.
- * @environment Needs review. Observed imports: `./functionDetails`, `./blocks/idBlocks`.
+ * @environment
  */
 export function inspectFuncSection(
   content: string,
@@ -23,7 +23,7 @@ export function inspectFuncSection(
  * @param content The Markdown document content.
  * @param funcNames The headings identifying the functions.
  * @returns A map of function names to their section details.
- * @environment Needs review. Observed imports: `./functionDetails`, `./primitives/codeFence`.
+ * @environment
  */
 export function inspectFuncSections(
   content: string,
@@ -168,15 +168,13 @@ function inspectSectionLines(
     }
     if (detailFence) continue;
     const key = FUNC_DETAIL_KEYS.find(
-      (candidate) =>
-        line.trim() === `<!-- id:${funcDetailId(candidate)} -->`,
+      (candidate) => line.trim() === `<!-- id:${funcDetailId(candidate)} -->`,
     );
     if (!key) continue;
     const close = sectionLines
       .slice(i + 1)
       .findIndex(
-        (candidate) =>
-          candidate.trim() === `<!-- /id:${funcDetailId(key)} -->`,
+        (candidate) => candidate.trim() === `<!-- /id:${funcDetailId(key)} -->`,
       );
     if (!foundDetails.has(key)) {
       foundDetails.set(key, {

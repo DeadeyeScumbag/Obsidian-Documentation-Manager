@@ -19,7 +19,7 @@ const emptyFooterPattern =
  * Removes verified generated bug blocks before resolving function collisions.
  * @param header The Markdown header.
  * @returns The header without generated function bug entries.
- * @environment Needs review. Observed imports: `./jsDocBugs`, `./blocks/propTables`.
+ * @environment
  */
 export function stripFuncBugBlocks(header: string): string {
   const { starts, ends } = bugMarkerPositions(header, "function");
@@ -56,7 +56,7 @@ export function stripFuncBugBlocks(header: string): string {
  * @param header The Markdown header without generated function bug blocks.
  * @param bugs Bugs keyed by documented function name.
  * @returns The header with generated function bug blocks.
- * @environment Needs review. Observed imports: `./blocks/propTables`, `./jsDocBugs`.
+ * @environment
  */
 export function updateFuncBugSections(
   header: string,
@@ -81,9 +81,10 @@ export function updateFuncBugSections(
       }
       continue;
     }
-    let headingEnd = headings.length === 1
-      ? headings[0].index + headings[0][0].length
-      : undefined;
+    let headingEnd =
+      headings.length === 1
+        ? headings[0].index + headings[0][0].length
+        : undefined;
     if (!headings.length) {
       const footer = footerPattern.exec(section.content);
       if (footer) {

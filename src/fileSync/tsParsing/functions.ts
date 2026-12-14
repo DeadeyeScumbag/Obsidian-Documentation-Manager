@@ -23,7 +23,7 @@ export { getExportedFuncs } from "./functionDeclarations";
  * Extracts positional arguments and object properties from a function.
  * @param fn The function to inspect.
  * @returns The extracted argument definitions.
- * @environment Needs review. Observed imports: `ts-morph`.
+ * @environment
  */
 export function getArguments(fn: ExtractedFunctionNode): ExtractedArgs[] {
   return fn.getParameters().map((param) => {
@@ -46,7 +46,7 @@ export function getArguments(fn: ExtractedFunctionNode): ExtractedArgs[] {
  * Gets the description from the last JSDoc block attached to a function.
  * @param fn The function to inspect.
  * @returns The description, or an empty string if none exists.
- * @environment Needs review. Observed imports: `./functionDeclarations`.
+ * @environment
  */
 export function getFuncDescription(fn: ExtractedFunctionNode): string {
   return getFuncJsDocs(fn).at(-1)?.getDescription().trim() ?? "";
@@ -352,7 +352,7 @@ function getComponentProps(parameter: ParameterDeclaration): string {
  * @param name The function name.
  * @param fn The function to inspect.
  * @returns Markdown containing the usage example.
- * @environment Needs review. Observed imports: `./functionDeclarations`, `ts-morph`, `.`.
+ * @environment
  */
 export function getDetailedUsageExample(
   name: string,
@@ -444,7 +444,7 @@ export function getDetailedUsageExample(
  * @param param The parameter declaration.
  * @param type The resolved parameter type.
  * @returns The extracted parameter properties and type information.
- * @environment Needs review. Observed imports: `.`.
+ * @environment
  */
 export function extractDestructuredParam(
   param: ParameterDeclaration,
@@ -468,7 +468,7 @@ export function extractDestructuredParam(
  * @param param The parameter declaration.
  * @param type The resolved parameter type.
  * @returns The argument definition.
- * @environment Needs review. Observed imports: `.`.
+ * @environment
  */
 export function extractPositionalParam(
   param: ParameterDeclaration,

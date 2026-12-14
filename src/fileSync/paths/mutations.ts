@@ -9,7 +9,7 @@ export { toPosixPath } from "./formatting";
  * Maps a source path to its documentation-relative path using the current roots.
  * @param sourcePath The source path to map.
  * @returns The documentation-relative path.
- * @environment Needs review. Observed imports: `./docRelative`, `../../config`.
+ * @environment
  */
 export function getDocRelativePath(sourcePath: string): string {
   return mapSourcePathToDocPath(sourcePath, projectRoot, srcRoots);
@@ -19,7 +19,7 @@ export function getDocRelativePath(sourcePath: string): string {
  * Converts a path to a validated project-relative path.
  * @param targetPath The absolute or project-relative target path.
  * @returns The path relative to the project root.
- * @environment Needs review. Observed imports: `../../config`.
+ * @environment
  */
 export function toRelPath(targetPath: string): string {
   return normalizePath(projectRoot, targetPath);
@@ -30,7 +30,7 @@ export function toRelPath(targetPath: string): string {
  * @param root The root directory.
  * @param target The absolute or root-relative target.
  * @returns The target path relative to the root.
- * @environment Needs review. Observed imports: `node:path`, `.`.
+ * @environment
  */
 export function normalizePath(root: string, target: string): string {
   const rootPath = path.resolve(root);

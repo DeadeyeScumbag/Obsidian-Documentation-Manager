@@ -8,10 +8,7 @@ import {
   getFuncJsDocs,
   getJsDocParamName,
 } from "./functionDeclarations";
-import {
-  getParamDescriptionChecks,
-  hasReturnDescription,
-} from "./jsDocHealth";
+import { getParamDescriptionChecks, hasReturnDescription } from "./jsDocHealth";
 
 type JsDocFindingTarget = Extract<
   DocumentationFindingTarget,
@@ -31,7 +28,7 @@ export interface JsDocFindingEdit {
  * @param content The full text content of the source file.
  * @param target The specific JSDoc finding target to resolve.
  * @returns The edit information to safely insert the missing JSDoc field.
- * @environment Needs review. Observed imports: `./functionDeclarations`, `./jsDocHealth`, `ts-morph`.
+ * @environment
  */
 export function resolveJsDocFindingEdit(
   sourceFile: SourceFile,

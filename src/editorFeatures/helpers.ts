@@ -19,19 +19,23 @@ import {
 } from "../fileSync/paths";
 import { isMissingFileError } from "../fileSync/errorHandling";
 import { readFile } from "../fileSync/fileSystem";
-import { mapVaultFiles, VAULT_READ_BATCH_SIZE } from "../fileSync/markdown/vaultReads";
-import { getFenceMarker, updateFence } from "../fileSync/markdown/primitives/codeFence";
+import {
+  mapVaultFiles,
+  VAULT_READ_BATCH_SIZE,
+} from "../fileSync/markdown/vaultReads";
+import {
+  getFenceMarker,
+  updateFence,
+} from "../fileSync/markdown/primitives/codeFence";
 import type { MDFence } from "../fileSync/markdown/primitives/codeFence";
 
 /**
  * Maps a file-backed source document to its paired Markdown path.
  * @param doc The source document.
  * @returns The paired Markdown path, or undefined if the document is outside the project.
- * @environment Needs review. Observed imports: `../fileSync/paths`, `../config`.
+ * @environment
  */
-export function getPairedMDPath(
-  doc: vscode.TextDocument,
-): string | undefined {
+export function getPairedMDPath(doc: vscode.TextDocument): string | undefined {
   if (doc.uri.scheme !== "file") return undefined;
 
   const relativePath = getRelPath(projectRoot, doc.uri.fsPath);
@@ -50,7 +54,7 @@ export function getPairedMDPath(
  * Reads task completion statistics from a Markdown file.
  * @param mdPath The Markdown file path.
  * @returns The completion statistics, or undefined if the file is missing.
- * @environment Needs review. Observed imports: `../fileSync/fileSystem`, `../fileSync/errorHandling`.
+ * @environment
  */
 export async function readCompletionStats(
   mdPath: string,
@@ -82,7 +86,7 @@ function* mdLines(md: string): Generator<string> {
  * Counts checked and total task checkboxes in Markdown.
  * @param md The Markdown content to inspect.
  * @returns The checked count, total count, and rounded completion percentage.
- * @environment Needs review. Observed imports: `../config`.
+ * @environment
  */
 export function countCompletionStats(md: string): {
   checked: number;
@@ -123,7 +127,7 @@ export interface CompletionHeading {
  * Removes all To Do checklist lines when every todo is completed.
  * @param md The Markdown content to inspect.
  * @returns The Markdown with completed todo lines removed, if all todos were complete.
- * @environment Needs review. Observed imports: `../config`.
+ * @environment
  */
 export function removeCompletedTodoTasks(md: string): string {
   const tasks = getCompletionTasks(md).filter((task) =>
@@ -142,7 +146,7 @@ export function removeCompletedTodoTasks(md: string): string {
  * Extracts task checkboxes and their surrounding heading hierarchy.
  * @param md The Markdown content to inspect.
  * @returns The task entries with source lines and heading context.
- * @environment Needs review. Observed imports: `../config`.
+ * @environment
  */
 export function getCompletionTasks(md: string): CompletionTask[] {
   const tasks: CompletionTask[] = [];
@@ -224,7 +228,7 @@ export function getCompletionTasks(md: string): CompletionTask[] {
  * Finds the documentation root corresponding to a source file.
  * @param sourcePath The source file path.
  * @returns The documentation root, or undefined if no source root matches.
- * @environment Needs review. Observed imports: `../config`, `../fileSync/paths`.
+ * @environment
  */
 export function getDocRootForSourceFile(
   sourcePath: string,
@@ -250,7 +254,7 @@ export class RootCompletionCache {
   /**
    * Scans the root and replaces cached completion statistics.
    * @returns The aggregate completion statistics.
-   * @environment Needs review. Observed imports: `node:fs/promises`, `../fileSync/paths`, `../config`.
+   * @environment
    */
   async load(): Promise<{ checked: number; total: number; percent: number }> {
     this.loaded = false;
@@ -294,7 +298,7 @@ export class RootCompletionCache {
    * Refreshes cached statistics after a file or directory changes.
    * @param target The changed path.
    * @returns The updated aggregate completion statistics.
-   * @environment Needs review. Observed imports: `../fileSync/paths`, `../config`, `node:fs/promises`, `../fileSync/errorHandling`.
+   * @environment
    */
   async refresh(
     target: string,
@@ -373,7 +377,7 @@ export class RootCompletionCache {
 
 /**
  * Notifies listeners that header CodeLenses should be refreshed.
- * @environment Needs review. Observed imports: `../config`.
+ * @environment
  */
 export function refreshHeaderCodeLenses(): void {
   codeLensChangeEmitter.fire();

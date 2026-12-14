@@ -19,7 +19,7 @@ export {
  * @param param1.value The current date string.
  * @param param1.onChange Receives the edited or selected date.
  * @returns The review date field.
- * @environment Needs review. Observed imports: `react`, `./reviewDate`, `./ReviewCalendar`. Observed runtime references: `document`.
+ * @environment
  */
 export function ReviewDateField({
   value,
@@ -110,7 +110,8 @@ export function ReviewDateField({
             onClick={() => setOpen(true)}
             onPaste={(event) => event.preventDefault()}
             onKeyDown={(event) => {
-              const { selectionStart, selectionEnd, value } = event.currentTarget;
+              const { selectionStart, selectionEnd, value } =
+                event.currentTarget;
               if (
                 event.key === "-" &&
                 selectionStart !== null &&

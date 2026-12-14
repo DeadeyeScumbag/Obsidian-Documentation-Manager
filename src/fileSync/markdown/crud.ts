@@ -45,12 +45,22 @@ import {
   createTemplateBaseline,
   readTemplateBaseline,
 } from "./templateSections";
-import { mergeTemplateBody, normalizeConflictResolution } from "./templateMerge";
+import {
+  mergeTemplateBody,
+  normalizeConflictResolution,
+} from "./templateMerge";
 import { chooseTemplateSections } from "./templateConflictPrompt";
 import { DocChangedError, guardDoc } from "./documentGuard";
-import { findVaultRoot, prepareObsidianLinkUpdates } from "./obsidianLinkUpdates";
+import {
+  findVaultRoot,
+  prepareObsidianLinkUpdates,
+} from "./obsidianLinkUpdates";
 import { parseYamlHeader, YAML_HEADER_OPTIONS } from "./blocks/yamlHeader";
-import { getFuncSections, getUniqueFuncSections, prepareFuncSections } from "./blocks/propTables";
+import {
+  getFuncSections,
+  getUniqueFuncSections,
+  prepareFuncSections,
+} from "./blocks/propTables";
 import { readComposedTemplate } from "./composedTemplate";
 import { prepareSharedTemplate, sharedSections } from "./sharedTemplate";
 import {
@@ -59,25 +69,45 @@ import {
   readGeneratedBaseline,
 } from "./generatedCollisions";
 import { saveDocBackup } from "./documentBackups";
-import { ensureFileBugSection, extractJsDocBugs, removeEmptyFileBugSection, updateJsDocBugs } from "./jsDocBugs";
+import {
+  ensureFileBugSection,
+  extractJsDocBugs,
+  removeEmptyFileBugSection,
+  updateJsDocBugs,
+} from "./jsDocBugs";
 import { getExportedFuncs } from "../tsParsing/functionDeclarations";
 import { analyzeFuncBugs } from "../tsParsing/functionBugs";
-import { stripFuncBugBlocks, updateFuncBugSections } from "./functionBugSections";
+import {
+  stripFuncBugBlocks,
+  updateFuncBugSections,
+} from "./functionBugSections";
 import type { FunctionBugEntry } from "./functionBugSections";
-import { setFuncBugDependencies, setFuncBugState } from "../fileParsing/functionBugDependencies";
+import {
+  setFuncBugDependencies,
+  setFuncBugState,
+} from "../fileParsing/functionBugDependencies";
 import { isWatchedFile, shouldIgnorePath } from "../fileWatchers/validation";
 import { SourceChangedError } from "../fileSystem/errors";
-import { isGitHubBugVisible, trackGitHubBugIssues, getGitHubBugIssueState } from "./githubBugIssues";
+import {
+  isGitHubBugVisible,
+  trackGitHubBugIssues,
+  getGitHubBugIssueState,
+} from "./githubBugIssues";
 import { mapVaultFiles } from "./vaultReads";
 
 const MAX_CONCURRENT_SNAPSHOT_READS = 8;
 
-async function readSnapshots(paths: readonly string[]): Promise<Map<string, string>> {
+async function readSnapshots(
+  paths: readonly string[],
+): Promise<Map<string, string>> {
   const snapshots = new Map<string, string>();
   for (let i = 0; i < paths.length; i += MAX_CONCURRENT_SNAPSHOT_READS) {
     const batch = paths.slice(i, i + MAX_CONCURRENT_SNAPSHOT_READS);
-    const contents = await Promise.all(batch.map((file) => fs.readFile(file, "utf8")));
-    for (const [offset, file] of batch.entries()) snapshots.set(file, contents[offset]);
+    const contents = await Promise.all(
+      batch.map((file) => fs.readFile(file, "utf8")),
+    );
+    for (const [offset, file] of batch.entries())
+      snapshots.set(file, contents[offset]);
   }
   return snapshots;
 }
@@ -91,8 +121,15 @@ async function readSourceBugs(targetPath: string, root: string) {
   const included = (file: string) =>
     srcRoots.some((sourceRoot) => {
       const relative = path.relative(sourceRoot, file);
-      return relative === "" || (!relative.startsWith(`..${path.sep}`) && relative !== ".." && !path.isAbsolute(relative));
-    }) && isWatchedFile(file) && !shouldIgnorePath(file);
+      return (
+        relative === "" ||
+        (!relative.startsWith(`..${path.sep}`) &&
+          relative !== ".." &&
+          !path.isAbsolute(relative))
+      );
+    }) &&
+    isWatchedFile(file) &&
+    !shouldIgnorePath(file);
   const dependencySnapshots = new Map<string, string>();
   const refreshAttempts = new Map<string, number>();
   let graph = analyzeFuncBugs(source, { shouldTraverseSource: included });
@@ -102,12 +139,15 @@ async function readSourceBugs(targetPath: string, root: string) {
     const snapshots = await readSnapshots(graph.dependencySourcePaths);
     for (const dependency of graph.dependencySourcePaths) {
       const dependencySource = source.getProject().getSourceFile(dependency);
-      if (!dependencySource) throw new Error(`Cannot read called source: ${dependency}`);
+      if (!dependencySource)
+        throw new Error(`Cannot read called source: ${dependency}`);
       const snapshot = snapshots.get(dependency);
-      if (snapshot === undefined) throw new Error(`Missing source snapshot: ${dependency}`);
+      if (snapshot === undefined)
+        throw new Error(`Missing source snapshot: ${dependency}`);
       if (dependencySource.getFullText() !== snapshot) {
         const attempts = (refreshAttempts.get(dependency) ?? 0) + 1;
-        if (attempts > MAX_READ_ATTEMPTS) throw new SourceChangedError(dependency);
+        if (attempts > MAX_READ_ATTEMPTS)
+          throw new SourceChangedError(dependency);
         refreshAttempts.set(dependency, attempts);
         dependencySource.refreshFromFileSystemSync();
         refreshed = true;
@@ -118,31 +158,50 @@ async function readSourceBugs(targetPath: string, root: string) {
     if (!refreshed) break;
     graph = analyzeFuncBugs(source, { shouldTraverseSource: included });
   }
-  const selected = new Set(getExportedFuncs(source, INCLUDE_NON_EXPORTED_FUNCS).map(({ name }) => name));
+  const selected = new Set(
+    getExportedFuncs(source, INCLUDE_NON_EXPORTED_FUNCS).map(
+      ({ name }) => name,
+    ),
+  );
   const fileBugs = extractJsDocBugs(content, path.basename(sourcePath), true);
   trackGitHubBugIssues(targetPath, [
     ...fileBugs,
-    ...graph.functions.filter((fn) => selected.has(fn.functionName)).flatMap((fn) => [
-      ...fn.ownBugs, ...fn.calledBugs.map((bug) => bug.description),
-    ]),
+    ...graph.functions
+      .filter((fn) => selected.has(fn.functionName))
+      .flatMap((fn) => [
+        ...fn.ownBugs,
+        ...fn.calledBugs.map((bug) => bug.description),
+      ]),
   ]);
   const available = new Map<string, Set<string>>();
   const docs = new Map<string, string>();
   const destinationPaths = new Map<string, string>();
-  const currentDoc = await resInRoot(docRoot, repExt(getDocRelativePath(targetPath), ".md"));
+  const currentDoc = await resInRoot(
+    docRoot,
+    repExt(getDocRelativePath(targetPath), ".md"),
+  );
   const bugOrigins = new Set(
-    graph.functions.filter((fn) => selected.has(fn.functionName))
-      .flatMap((fn) => fn.calledBugs.filter((bug) => isGitHubBugVisible(bug.description)).map((bug) => bug.origin.sourcePath))
+    graph.functions
+      .filter((fn) => selected.has(fn.functionName))
+      .flatMap((fn) =>
+        fn.calledBugs
+          .filter((bug) => isGitHubBugVisible(bug.description))
+          .map((bug) => bug.origin.sourcePath),
+      )
       .filter((origin) => origin !== sourcePath),
   );
   const vaultRoot = bugOrigins.size
-    ? (await findVaultRoot(currentDoc)) ?? docRoot
+    ? ((await findVaultRoot(currentDoc)) ?? docRoot)
     : docRoot;
   const originDocs = await mapVaultFiles(bugOrigins, async (dependency) => {
     const dependencySource = source.getProject().getSourceFile(dependency);
-    if (!dependencySource) throw new Error(`Cannot read called source: ${dependency}`);
+    if (!dependencySource)
+      throw new Error(`Cannot read called source: ${dependency}`);
     const relative = path.relative(root, dependency);
-    const mdPath = await resInRoot(docRoot, repExt(getDocRelativePath(relative), ".md"));
+    const mdPath = await resInRoot(
+      docRoot,
+      repExt(getDocRelativePath(relative), ".md"),
+    );
     try {
       const md = await fs.readFile(mdPath, "utf8");
       return { dependency, dependencySource, mdPath, md };
@@ -157,12 +216,20 @@ async function readSourceBugs(targetPath: string, root: string) {
     try {
       docs.set(mdPath, md);
       const sections = getUniqueFuncSections(md);
-      available.set(dependency, new Set(
-        getExportedFuncs(dependencySource, INCLUDE_NON_EXPORTED_FUNCS)
-          .map(({ name }) => name).filter((name) => sections.get(name) !== undefined),
-      ));
+      available.set(
+        dependency,
+        new Set(
+          getExportedFuncs(dependencySource, INCLUDE_NON_EXPORTED_FUNCS)
+            .map(({ name }) => name)
+            .filter((name) => sections.get(name) !== undefined),
+        ),
+      );
       const vaultRelative = path.relative(vaultRoot, mdPath);
-      if (vaultRelative !== ".." && !vaultRelative.startsWith(`..${path.sep}`) && !path.isAbsolute(vaultRelative))
+      if (
+        vaultRelative !== ".." &&
+        !vaultRelative.startsWith(`..${path.sep}`) &&
+        !path.isAbsolute(vaultRelative)
+      )
         destinationPaths.set(dependency, toPosixPath(vaultRelative));
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
@@ -171,26 +238,41 @@ async function readSourceBugs(targetPath: string, root: string) {
   const funcBugs = new Map<string, FunctionBugEntry[]>();
   for (const fn of graph.functions) {
     if (!selected.has(fn.functionName)) continue;
-    const entries: FunctionBugEntry[] = fn.ownBugs.filter(isGitHubBugVisible).map((description) => ({ description }));
+    const entries: FunctionBugEntry[] = fn.ownBugs
+      .filter(isGitHubBugVisible)
+      .map((description) => ({ description }));
     for (const bug of fn.calledBugs) {
       if (!isGitHubBugVisible(bug.description)) continue;
       const { sourcePath: originPath, functionName: funcName } = bug.origin;
       if (/[#[\]|\r\n]/.test(funcName)) continue;
       if (originPath === sourcePath) {
         if (selected.has(funcName))
-          entries.push({ description: bug.description, sourceLink: `[[#${funcName}]]` });
+          entries.push({
+            description: bug.description,
+            sourceLink: `[[#${funcName}]]`,
+          });
       } else if (available.get(originPath)?.has(funcName)) {
         const docPath = destinationPaths.get(originPath);
         if (!docPath) continue;
         if (/[#[\]|\r\n]/.test(docPath)) continue;
-        entries.push({ description: bug.description, sourceLink: `[[${docPath}#${funcName}]]` });
+        entries.push({
+          description: bug.description,
+          sourceLink: `[[${docPath}#${funcName}]]`,
+        });
       }
     }
     funcBugs.set(fn.functionName, entries);
   }
-  const dependencies = graph.dependencySourcePaths.map((file) => path.relative(root, file));
+  const dependencies = graph.dependencySourcePaths.map((file) =>
+    path.relative(root, file),
+  );
   const bugState = graph.functions.map((fn) => [
-    fn.functionName, fn.ownBugs.map((description) => [description, getGitHubBugIssueState(description)]), fn.directCalls,
+    fn.functionName,
+    fn.ownBugs.map((description) => [
+      description,
+      getGitHubBugIssueState(description),
+    ]),
+    fn.directCalls,
   ]);
   return {
     bugs: fileBugs.filter(isGitHubBugVisible),
@@ -198,13 +280,18 @@ async function readSourceBugs(targetPath: string, root: string) {
     recordDependencies: (md: string) => {
       const relative = path.relative(root, sourcePath);
       setFuncBugDependencies(relative, dependencies);
-      setFuncBugState(relative, JSON.stringify([
-        bugState, getFuncSections(md).map(({ name }) => name),
-      ]));
+      setFuncBugState(
+        relative,
+        JSON.stringify([bugState, getFuncSections(md).map(({ name }) => name)]),
+      );
     },
     verify: async () => {
-      const sourceSnapshots = await readSnapshots([sourcePath, ...dependencySnapshots.keys()]);
-      if (sourceSnapshots.get(sourcePath) !== content) throw new SourceChangedError(sourcePath);
+      const sourceSnapshots = await readSnapshots([
+        sourcePath,
+        ...dependencySnapshots.keys(),
+      ]);
+      if (sourceSnapshots.get(sourcePath) !== content)
+        throw new SourceChangedError(sourcePath);
       for (const [dependency, snapshot] of dependencySnapshots) {
         if (sourceSnapshots.get(dependency) !== snapshot)
           throw new SourceChangedError(dependency);
@@ -212,7 +299,9 @@ async function readSourceBugs(targetPath: string, root: string) {
       const docSnapshots = await readSnapshots([...docs.keys()]);
       for (const [docPath, snapshot] of docs) {
         if (docSnapshots.get(docPath) !== snapshot)
-          throw new DocChangedError(`The called documentation changed during sync: ${docPath}`);
+          throw new DocChangedError(
+            `The called documentation changed during sync: ${docPath}`,
+          );
       }
     },
   };
@@ -257,7 +346,7 @@ async function readComponentTemplate(
  * @param targetPath The corresponding source file path.
  * @param propTables Optional precomputed function tables.
  * @returns The generated Markdown and verification/persistence callbacks, or undefined if cancelled.
- * @environment Needs review. Observed imports: `../../config`, `vscode`, `./documentGuard`, `../tsParsing`, `.`, `./templateSections`.
+ * @environment
  */
 export async function updateComponentTemplate(
   componentType: string,
@@ -265,7 +354,12 @@ export async function updateComponentTemplate(
   targetPath: string,
   propTables?: PropsTable[],
 ): Promise<
-  { markdown: string; verifyTemplate: () => Promise<void>; recordDependencies: (md: string) => void } | undefined
+  | {
+      markdown: string;
+      verifyTemplate: () => Promise<void>;
+      recordDependencies: (md: string) => void;
+    }
+  | undefined
 > {
   const templatesRoot = templateRoot;
   const workspaceRoot = projectRoot;
@@ -303,10 +397,17 @@ export async function updateComponentTemplate(
     propTables,
   ).template;
   const header = addTemplateBaseline(
-    addGeneratedBaseline(addComponentTypeMarker(updateJsDocBugs(mdHeader(docProps, tables, ""), sourceBugs.bugs), componentType)),
+    addGeneratedBaseline(
+      addComponentTypeMarker(
+        updateJsDocBugs(mdHeader(docProps, tables, ""), sourceBugs.bugs),
+        componentType,
+      ),
+    ),
     createTemplateBaseline(componentType, effectiveTemplate),
   );
-  const headerWithBugs = removeEmptyFileBugSection(updateFuncBugSections(header, sourceBugs.functionBugs));
+  const headerWithBugs = removeEmptyFileBugSection(
+    updateFuncBugSections(header, sourceBugs.functionBugs),
+  );
   const verifyTemplate = async () => {
     await sourceBugs.verify();
     if (
@@ -339,7 +440,7 @@ export async function updateComponentTemplate(
  * @param propTables The generated function tables.
  * @param beforeCreate An optional check immediately before creating the file.
  * @returns Whether the document was created.
- * @environment Needs review. Observed imports: `../../config`, `../paths`, `.`, `./templateSections`, `./documentGuard`, `../scheduling`, `../fileSystem`.
+ * @environment
  */
 export async function scaffoldNewDoc(
   targetPath: string,
@@ -391,18 +492,17 @@ export async function scaffoldNewDoc(
     );
   }
   const md = `${removeEmptyFileBugSection(updateFuncBugSections(headerWithBaseline, sourceBugs.functionBugs))}${DOC_BODY_MARKER}${effectiveTemplate}`;
-  const created = await createMDFile(
-    root,
-    documentationPath,
-    md,
-    async () => {
-      await beforeCreate?.();
-      await sourceBugs.verify();
-      if (root !== docRoot || templatesRoot !== templateRoot || workspaceRoot !== projectRoot)
-        throw new DocChangedError(`The workspace changed during sync: ${mdPath}`);
-      markInternalWrite(mdPath);
-    },
-  );
+  const created = await createMDFile(root, documentationPath, md, async () => {
+    await beforeCreate?.();
+    await sourceBugs.verify();
+    if (
+      root !== docRoot ||
+      templatesRoot !== templateRoot ||
+      workspaceRoot !== projectRoot
+    )
+      throw new DocChangedError(`The workspace changed during sync: ${mdPath}`);
+    markInternalWrite(mdPath);
+  });
   if (!created) {
     throw new DocChangedError(
       `The Markdown document appeared during sync: ${mdPath}`,
@@ -418,7 +518,7 @@ export async function scaffoldNewDoc(
  * @param propTables The generated function tables.
  * @param verifySource Rechecks the source snapshot after an interactive collision.
  * @returns Whether synchronization completed, or false if an update was skipped.
- * @environment Needs review. Observed imports: `../../config`, `../paths`, `node:fs/promises`, `./documentGuard`, `./templateSections`, `./blocks/yamlHeader`, `.`, `../scheduling`, `../fileSystem`, `./obsidianLinkUpdates`, `./blocks/propTables`, `./templateMerge`, `./templateConflictPrompt`.
+ * @environment
  */
 export async function updateDoc(
   targetPath: string,
@@ -442,9 +542,7 @@ export async function updateDoc(
       templatesRoot !== templateRoot ||
       workspaceRoot !== projectRoot
     ) {
-      throw new DocChangedError(
-        `The workspace changed during sync: ${mdPath}`,
-      );
+      throw new DocChangedError(`The workspace changed during sync: ${mdPath}`);
     }
     return scaffoldNewDoc(targetPath, propTables, verifySource);
   }
@@ -552,7 +650,10 @@ export async function updateDoc(
     header: existingHeader,
     sections,
     hidden,
-  } = prepareFuncSections(stripFuncBugBlocks(ensureFileBugSection(headerWithoutBaseline)), propTables);
+  } = prepareFuncSections(
+    stripFuncBugBlocks(ensureFileBugSection(headerWithoutBaseline)),
+    propTables,
+  );
   const existingBody = existingContent.slice(
     markerIndex + DOC_BODY_MARKER.length,
   );
@@ -586,10 +687,13 @@ export async function updateDoc(
   }
   regeneratedHeader = updateJsDocBugs(regeneratedHeader, sourceBugs.bugs);
 
-  const collisionSetting = () => vscode.workspace.getConfiguration(
-    "source-doc-watcher",
-    vscode.Uri.file(path.resolve(workspaceRoot, targetPath)),
-  ).get<boolean>("markdownCollisionRemediation", true);
+  const collisionSetting = () =>
+    vscode.workspace
+      .getConfiguration(
+        "source-doc-watcher",
+        vscode.Uri.file(path.resolve(workspaceRoot, targetPath)),
+      )
+      .get<boolean>("markdownCollisionRemediation", true);
   const promptForCollisions = collisionSetting();
   const generated = await mergeGeneratedSections(
     sections,
@@ -598,17 +702,29 @@ export async function updateDoc(
     promptForCollisions,
     async (conflicts) => {
       await verifySource?.();
-      const selected = await chooseTemplateSections(mdPath, conflicts, [], true);
+      const selected = await chooseTemplateSections(
+        mdPath,
+        conflicts,
+        [],
+        true,
+      );
       return selected;
     },
   );
   if (!generated) return false;
-  const presentFuncs = new Set(getFuncSections(generated.header).map(({ name }) => name));
-  const funcBugs = new Map([...sourceBugs.functionBugs].map(([name, bugs]) => [
-    name,
-    bugs.filter((bug) => !bug.sourceLink?.startsWith("[[#") ||
-      presentFuncs.has(bug.sourceLink.slice(3, -2))),
-  ]));
+  const presentFuncs = new Set(
+    getFuncSections(generated.header).map(({ name }) => name),
+  );
+  const funcBugs = new Map(
+    [...sourceBugs.functionBugs].map(([name, bugs]) => [
+      name,
+      bugs.filter(
+        (bug) =>
+          !bug.sourceLink?.startsWith("[[#") ||
+          presentFuncs.has(bug.sourceLink.slice(3, -2)),
+      ),
+    ]),
+  );
   regeneratedHeader = updateFuncBugSections(generated.header, funcBugs);
   const mergedPropTables = mergePropDescriptions(
     propTables,
@@ -652,7 +768,10 @@ export async function updateDoc(
       const resolution = normalizeConflictResolution(selected);
       return {
         ...resolution,
-        keepExisting: new Set([...resolution.keepExisting, ...retained.map(({ key }) => key)]),
+        keepExisting: new Set([
+          ...resolution.keepExisting,
+          ...retained.map(({ key }) => key),
+        ]),
       };
     },
   );
@@ -661,7 +780,10 @@ export async function updateDoc(
     regeneratedHeader + hidden,
     componentType,
   );
-  const header = addTemplateBaseline(addGeneratedBaseline(generatedHeader, generated.baseline), merged.baseline);
+  const header = addTemplateBaseline(
+    addGeneratedBaseline(generatedHeader, generated.baseline),
+    merged.baseline,
+  );
   const bodyToWrite = merged.body;
   const updatedContent = `${removeEmptyFileBugSection(header)}${DOC_BODY_MARKER}${bodyToWrite}`;
   const linkUpdates = await prepareObsidianLinkUpdates(
@@ -696,9 +818,7 @@ export async function updateDoc(
       templatesRoot !== templateRoot ||
       workspaceRoot !== projectRoot
     ) {
-      throw new DocChangedError(
-        `The workspace changed during sync: ${mdPath}`,
-      );
+      throw new DocChangedError(`The workspace changed during sync: ${mdPath}`);
     }
   };
   await verifyBeforeWrite();

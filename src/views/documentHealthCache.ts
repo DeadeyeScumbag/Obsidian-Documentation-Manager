@@ -1,7 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { auditCurrentDoc } from "../commands/documentationHealth";
-import { DocLinkCache, DocLinkIndexCache } from "../fileSync/markdown/documentationHealth";
+import {
+  DocLinkCache,
+  DocLinkIndexCache,
+} from "../fileSync/markdown/documentationHealth";
 import type { DocumentationHealthReport } from "../fileSync/markdown/documentationHealth";
 import { findVaultRoot } from "../fileSync/markdown/obsidianLinkUpdates";
 import { DocVaultCache } from "../fileSync/markdown/documentationVaultCache";
@@ -42,7 +45,7 @@ export class DocHealthCache {
   /**
    * Invalidates the cache for the specified target file or the entire document link cache if no target is provided.
    * @param target The target file to invalidate. If not provided, the entire document link cache is cleared.
-   * @environment Needs review. Observed imports: `../fileSync/markdown/documentationHealth`, `../fileSync/markdown/obsidianLinkUpdates`, `../fileSync/markdown/documentationVaultCache`.
+   * @environment
    */
   invalidate(target?: string): void {
     this.vault.invalidate(target);
@@ -59,7 +62,7 @@ export class DocHealthCache {
    * @param mdPath The path to the markdown file being audited.
    * @param md The content of the markdown file. If undefined, the file will be read from disk.
    * @returns A report on the documentation health of the specified markdown document.
-   * @environment Needs review. Observed imports: `node:fs/promises`, `../fileSync/markdown/obsidianLinkUpdates`, `../commands/documentationHealth`.
+   * @environment
    */
   audit = async (
     sourcePath: string,
@@ -70,8 +73,7 @@ export class DocHealthCache {
     const docRoot = this.getDocRoot();
     const mdHash = md === undefined ? undefined : hashContent(md);
     const sourceStat = await fs.stat(sourcePath);
-    const mdStat =
-      md === undefined ? undefined : await fs.stat(mdPath);
+    const mdStat = md === undefined ? undefined : await fs.stat(mdPath);
     const key = JSON.stringify([
       sourcePath,
       sourceStat.mtimeMs,
@@ -86,13 +88,8 @@ export class DocHealthCache {
     if (this.cache?.key === key) return this.cache.report;
 
     let index = this.index;
-    if (
-      !index ||
-      index.root !== docRoot ||
-      index.revision !== revision
-    ) {
-      const vaultRoot =
-        (await findVaultRoot(mdPath)) ?? docRoot;
+    if (!index || index.root !== docRoot || index.revision !== revision) {
+      const vaultRoot = (await findVaultRoot(mdPath)) ?? docRoot;
       index = {
         root: docRoot,
         vaultRoot,

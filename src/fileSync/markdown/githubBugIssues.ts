@@ -122,7 +122,7 @@ function workspace(root: string): WorkspaceIssues {
  * @param description The text containing the GitHub issue URL.
  * @param root The root directory of the workspace.
  * @returns The state of the GitHub issue ("open", "closed", or "unverified") if available, otherwise undefined.
- * @environment Needs review. Observed imports: `../../config`.
+ * @environment
  */
 export function getGitHubBugIssueState(
   description: string,
@@ -138,7 +138,7 @@ export function getGitHubBugIssueState(
  * Determines whether the GitHub issue referenced in the description is visible (not closed).
  * @param description The text containing the GitHub issue URL.
  * @returns `true` if the GitHub issue is visible (not closed), otherwise `false`.
- * @environment Needs review. Observed imports: `../../config`, `./githubBugIssues`.
+ * @environment
  */
 export function isGitHubBugVisible(description: string): boolean {
   return getGitHubBugIssueState(description) !== "closed";
@@ -159,7 +159,7 @@ function isDue(data: WorkspaceIssues, url: string, now: number): boolean {
  * Registers a listener that is called whenever the state of GitHub bug issues changes for a workspace.
  * @param listener The callback function to invoke when GitHub bug issues change.
  * @returns A disposable object that can be used to unregister the listener.
- * @environment Needs review. Observed imports: `../../config`, `./githubBugIssues`.
+ * @environment
  */
 export function onDidChangeGitHubBugIssues(
   listener: (root: string) => void,
@@ -199,7 +199,7 @@ function issueSnapshot(
  * @param root The root path of the workspace.
  * @param urls The URLs of the GitHub issues to record as open.
  * @returns A promise that resolves once the issues have been recorded.
- * @environment Needs review. Observed imports: `../../config`, `./githubBugIssues`.
+ * @environment
  */
 export async function recordOpenGitHubBugIssues(
   root: string,
@@ -239,7 +239,7 @@ export async function recordOpenGitHubBugIssues(
  * @param sourcePath The relative path of the source file containing the GitHub issue references.
  * @param descriptions The descriptions containing GitHub issue URLs to track.
  * @param root The root path of the workspace.
- * @environment Needs review. Observed imports: `../../config`, `./githubBugIssues`.
+ * @environment
  */
 export function trackGitHubBugIssues(
   sourcePath: string,
@@ -463,7 +463,7 @@ function refresh(
  * Refreshes the GitHub bug issues for the current project root.
  * @param announce Whether to show an information message upon completion.
  * @returns A promise that resolves when the refresh operation is complete.
- * @environment Needs review. Observed imports: `../../config`.
+ * @environment
  */
 export function refreshGitHubBugIssues(announce = true): Promise<void> {
   return refresh(projectRoot, true, announce);

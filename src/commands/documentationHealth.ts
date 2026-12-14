@@ -11,10 +11,7 @@ import {
   ProjectHealthStorage,
   projectHealthBucket,
 } from "./projectHealthStorage";
-import {
-  auditCurrentDoc,
-  getFindings,
-} from "./documentHealthAudit";
+import { auditCurrentDoc, getFindings } from "./documentHealthAudit";
 import type { HealthFinding } from "./documentHealthAudit";
 import {
   createProjectHealthReport,
@@ -177,7 +174,7 @@ export class ProjectHealthCache {
    * @param now The current timestamp in milliseconds.
    * @param intervalMs The interval in milliseconds to determine if reconciliation is needed.
    * @returns `true` if the cache needs to be reconciled, `false` otherwise.
-   * @environment Needs review. Observed imports: `../fileSync/paths`.
+   * @environment
    */
   needsReconciliation(now: number, intervalMs: number): boolean {
     return (
@@ -217,7 +214,7 @@ export class ProjectHealthCache {
    * Invalidates the cached health information for a specific source file.
    * This will mark the source as needing to be re-audited.
    * @param target The path to the source file to invalidate.
-   * @environment Needs review. Observed imports: `../fileSync/paths`.
+   * @environment
    */
   invalidateSource(target: string): void {
     this.revision++;
@@ -240,7 +237,7 @@ export class ProjectHealthCache {
    * Invalidates the cached documentation links for a specific target.
    * This will mark the relevant markdown files as needing to be re-checked.
    * @param target The path to the target whose links should be invalidated.
-   * @environment Needs review. Observed imports: `../fileSync/paths`.
+   * @environment
    */
   invalidateLinks(target: string): void {
     this.revision++;
@@ -270,20 +267,15 @@ export class ProjectHealthCache {
     signal?.throwIfAborted();
     const entries = vaultIndex.entrySequence;
     const availableFiles = vaultIndex.paths;
-    const selectedFiles = docFiles.map((filePath) =>
-      path.resolve(filePath),
-    );
+    const selectedFiles = docFiles.map((filePath) => path.resolve(filePath));
     const fingerprint = hashContent(
       JSON.stringify([
         documentationRoot,
         vaultRoot,
-        Array.from(
-          entries,
-          ({ path: filePath, hash }): [string, string] => [
-            filePath,
-            hash,
-          ],
-        ).sort(([first], [second]) => first.localeCompare(second)),
+        Array.from(entries, ({ path: filePath, hash }): [string, string] => [
+          filePath,
+          hash,
+        ]).sort(([first], [second]) => first.localeCompare(second)),
         availableFiles.map((filePath) => path.resolve(filePath)).sort(),
         [...selectedFiles].sort(),
       ]),
@@ -328,7 +320,7 @@ export class ProjectHealthCache {
    * This will check all source files and their paired markdown documentation for completeness and correctness.
    * @param signal Optional abort signal to cancel the audit.
    * @returns The aggregated health report for the entire project.
-   * @environment Needs review. Observed imports: `../config`, `node:path`, `vscode`, `../config/sourceEntries`, `../fileSync/markdown/obsidianLinkUpdates`, `node:fs/promises`, `../fileSync/markdown/documentationHealth`.
+   * @environment
    */
   async audit(signal?: AbortSignal): Promise<ProjectHealthReport> {
     const config = getWatcherConfig();
@@ -350,7 +342,10 @@ export class ProjectHealthCache {
       this.reset();
       const stored = this.storage?.get<unknown>(storageKey);
       if (this.storageUri) {
-        const fileStorage = new ProjectHealthStorage(this.storageUri, config.projectRoot);
+        const fileStorage = new ProjectHealthStorage(
+          this.storageUri,
+          config.projectRoot,
+        );
         const loadRevision = this.revision;
         const files = await fileStorage.load();
         if (loadRevision !== this.revision)
@@ -380,9 +375,14 @@ export class ProjectHealthCache {
               !isRecord(value) ||
               typeof value.key !== "string" ||
               !isProjectHealthSources(value.sources) ||
-              value.sources.some(([filePath]) => projectHealthBucket(filePath) !== bucket)
+              value.sources.some(
+                ([filePath]) => projectHealthBucket(filePath) !== bucket,
+              )
             ) {
-              console.warn("Ignoring an invalid project health cache bucket:", bucket);
+              console.warn(
+                "Ignoring an invalid project health cache bucket:",
+                bucket,
+              );
               valid = false;
               continue;
             }
@@ -392,7 +392,10 @@ export class ProjectHealthCache {
             }
             for (const [filePath, source] of value.sources) {
               if (this.sources.has(filePath)) {
-                console.warn("Ignoring a duplicate project health cache source:", filePath);
+                console.warn(
+                  "Ignoring a duplicate project health cache source:",
+                  filePath,
+                );
                 valid = false;
               } else {
                 this.sources.set(filePath, source);
@@ -463,7 +466,8 @@ export class ProjectHealthCache {
       signal,
     );
 
-    const index = this.index ?? await this.loadIndex(documentationRoot, signal);
+    const index =
+      this.index ?? (await this.loadIndex(documentationRoot, signal));
     const issuesByFile = new Map<string, DocumentationLinkAudit["issues"]>();
     for (const issue of index.linkAudit.issues) {
       const filePath = path.resolve(issue.filePath);
@@ -558,9 +562,10 @@ export class ProjectHealthCache {
       ) {
         report = cached.report;
       } else {
-        const md = mdHash === undefined
-          ? undefined
-          : await this.vault.readContent(mdPath, mdHash);
+        const md =
+          mdHash === undefined
+            ? undefined
+            : await this.vault.readContent(mdPath, mdHash);
         signal?.throwIfAborted();
         report = auditCurrentDoc(
           sourcePath,
@@ -612,7 +617,10 @@ export class ProjectHealthCache {
     if (revision !== this.revision) {
       throw new Error("Project health cache changed during the audit.");
     }
-    if (this.fileStorage && (!sameSources || this.sources.size !== sources.size)) {
+    if (
+      this.fileStorage &&
+      (!sameSources || this.sources.size !== sources.size)
+    ) {
       for (const filePath of this.sources.keys())
         if (!sourceSet.has(filePath)) changedPaths.add(filePath);
     }
@@ -627,12 +635,16 @@ export class ProjectHealthCache {
           };
     if (
       (this.storage || this.fileStorage) &&
-      (!unchanged || !this.persisted || this.pendingWrites || this.legacySnapshot)
+      (!unchanged ||
+        !this.persisted ||
+        this.pendingWrites ||
+        this.legacySnapshot)
     ) {
       const storage = this.storage;
       const fileStorage = this.fileStorage;
       const legacySnapshot = this.legacySnapshot;
-      const fullWrite = !this.persisted || !!this.pendingWrites || legacySnapshot;
+      const fullWrite =
+        !this.persisted || !!this.pendingWrites || legacySnapshot;
       const buckets = fileStorage
         ? prepareProjectHealthBuckets(
             sources,
@@ -648,9 +660,24 @@ export class ProjectHealthCache {
             key,
             sources: Array.from(
               sources,
-              ([filePath, { hash, markdownPath: mdPath, markdownHash: mdHash, links, report }]) => [
+              ([
                 filePath,
-                { hash, markdownPath: mdPath, markdownHash: mdHash, links, report },
+                {
+                  hash,
+                  markdownPath: mdPath,
+                  markdownHash: mdHash,
+                  links,
+                  report,
+                },
+              ]) => [
+                filePath,
+                {
+                  hash,
+                  markdownPath: mdPath,
+                  markdownHash: mdHash,
+                  links,
+                  report,
+                },
               ],
             ),
             index: snapshotIndex,
@@ -748,7 +775,7 @@ export class ProjectHealthCache {
  * Audits the documentation for all source files and their paired markdown documentation.
  * This will check for missing or incomplete JSDoc comments and broken internal links.
  * @returns A promise that resolves when the audit is complete.
- * @environment Needs review. Observed imports: `../config`, `vscode`, `node:path`, `../config/sourceEntries`, `../fileSync/markdown/obsidianLinkUpdates`, `node:fs/promises`, `../fileSync/markdown/documentationHealth`.
+ * @environment
  */
 export async function auditDoc(): Promise<void> {
   const config = getWatcherConfig();
@@ -800,11 +827,15 @@ export async function auditDoc(): Promise<void> {
           ? vaultIndex.paths
           : (
               await vscode.workspace.findFiles(
-                new vscode.RelativePattern(vscode.Uri.file(documentationRoot), "**/*"),
+                new vscode.RelativePattern(
+                  vscode.Uri.file(documentationRoot),
+                  "**/*",
+                ),
               )
             ).map((uri) => uri.fsPath);
       const hashesByPath = new Map<string, string>();
-      for (const entry of vaultIndex.entrySequence) hashesByPath.set(entry.path, entry.hash);
+      for (const entry of vaultIndex.entrySequence)
+        hashesByPath.set(entry.path, entry.hash);
       const findings: HealthFinding[] = [];
 
       for (const sourcePath of sourceFiles) {
@@ -815,27 +846,24 @@ export async function auditDoc(): Promise<void> {
           sourceRoots,
         );
         const mdHash = hashesByPath.get(mdPath);
-        const md = mdHash === undefined
-          ? undefined
-          : await vault.readContent(mdPath, mdHash);
-        findings.push(
-          ...getFindings(
-            sourcePath,
-            mdPath,
-            md,
-          ),
-        );
+        const md =
+          mdHash === undefined
+            ? undefined
+            : await vault.readContent(mdPath, mdHash);
+        findings.push(...getFindings(sourcePath, mdPath, md));
       }
 
       findings.push(
-        ...(await inspectDocLinksStreamed(
-          vaultIndex.entrySequence,
-          documentationRoot,
-          vaultIndex.paths,
-          documentationFiles,
-          vaultRoot,
-          (filePath, hash) => vault.readContent(filePath, hash),
-        )).issues.map(({ filePath, line, destination }) => ({
+        ...(
+          await inspectDocLinksStreamed(
+            vaultIndex.entrySequence,
+            documentationRoot,
+            vaultIndex.paths,
+            documentationFiles,
+            vaultRoot,
+            (filePath, hash) => vault.readContent(filePath, hash),
+          )
+        ).issues.map(({ filePath, line, destination }) => ({
           filePath,
           line,
           message: `Broken internal link: ${destination}`,

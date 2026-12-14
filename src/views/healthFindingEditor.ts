@@ -60,7 +60,8 @@ function getHealthFindingGuidance(
   }
   if (target.kind === "link") {
     return {
-      description: "Update this broken local link so it points to an existing documentation page.",
+      description:
+        "Update this broken local link so it points to an existing documentation page.",
       exampleLabel: "Expected Markdown example",
       expectedExample: "[API guide](./api-guide.md)",
     };
@@ -80,25 +81,30 @@ function getHealthFindingGuidance(
       };
     case "returnDetails":
       return {
-        description: "Explain what the function returns and how callers should interpret the result.",
+        description:
+          "Explain what the function returns and how callers should interpret the result.",
         exampleLabel: "Expected Markdown example",
-        expectedExample: "Returns the created item, or undefined when no item is available.",
+        expectedExample:
+          "Returns the created item, or undefined when no item is available.",
       };
     case "sideEffects":
       return {
-        description: "Describe any observable changes the function makes outside its return value.",
+        description:
+          "Describe any observable changes the function makes outside its return value.",
         exampleLabel: "Expected Markdown example",
         expectedExample: "Writes the updated settings to the active document.",
       };
     case "failureBehavior":
       return {
-        description: "Explain when the function can fail and how it reports or handles failures.",
+        description:
+          "Explain when the function can fail and how it reports or handles failures.",
         exampleLabel: "Expected Markdown example",
         expectedExample: "Throws an error when the document cannot be read.",
       };
     case "environment":
       return {
-        description: "Document runtime or environment requirements that callers need to know.",
+        description:
+          "Document runtime or environment requirements that callers need to know.",
         exampleLabel: "Expected Markdown example",
         expectedExample: "Requires an active VS Code workspace.",
       };
@@ -113,7 +119,7 @@ function getHealthFindingGuidance(
  * @param resolvePair Resolves the active document pair.
  * @param allowMoved Whether to find the same issue at a new source offset.
  * @returns The prepared health finding with its edit session and related metadata.
- * @environment Needs review. Observed imports: `./documentActions`, `node:fs/promises`, `../fileSync/tsParsing/files`, `../fileSync/tsParsing/healthIssueJsDoc`, `../fileSync/tsParsing/functionDeclarations`, `../fileSync/markdown/healthIssueRanges`, `../fileSync/markdown/documentationHealth`, `./healthIssueEdits`.
+ * @environment
  */
 export async function prepareHealthFinding(
   finding: DocumentationHealthFinding,
@@ -156,8 +162,10 @@ export async function prepareHealthFinding(
       item.target.kind !== finding.target.kind
     )
       return false;
-    return JSON.stringify({ ...item.target, sourceOffset: 0 }) ===
-      JSON.stringify({ ...finding.target, sourceOffset: 0 });
+    return (
+      JSON.stringify({ ...item.target, sourceOffset: 0 }) ===
+      JSON.stringify({ ...finding.target, sourceOffset: 0 })
+    );
   });
   if (matches.length !== 1)
     throw new Error("The health issue changed. Refresh the health report.");
@@ -210,17 +218,11 @@ export async function prepareHealthFinding(
       initial = md.slice(start, end);
       formatReplacement = (value) => {
         return (
-          (resolved.before ?? "") +
-          formatMD(value) +
-          (resolved.after ?? "")
+          (resolved.before ?? "") + formatMD(value) + (resolved.after ?? "")
         );
       };
     } else {
-      const resolved = resolveDocLinkRange(
-        md,
-        target,
-        finding.destination,
-      );
+      const resolved = resolveDocLinkRange(md, target, finding.destination);
       ({ start, end } = resolved);
       if (resolved.requiresContext)
         unsupportedReason =
@@ -249,9 +251,12 @@ export async function prepareHealthFinding(
     ...guidance,
     content: initial,
     functionSource: funcSource,
-    functionLanguage: funcSource === undefined
-      ? undefined
-      : /\.(?:[cm]?js|jsx)$/i.test(pair.sourcePath) ? "javascript" : "typescript",
+    functionLanguage:
+      funcSource === undefined
+        ? undefined
+        : /\.(?:[cm]?js|jsx)$/i.test(pair.sourcePath)
+          ? "javascript"
+          : "typescript",
     unsupportedReason,
     formatReplacement,
   };

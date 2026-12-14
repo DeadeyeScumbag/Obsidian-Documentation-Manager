@@ -8,7 +8,7 @@ import { escapeHtml } from "./escapeHtml";
  * @param body The HTML content to include within the body of the webview.
  * @param bodyClass An optional CSS class to apply to the body element.
  * @returns The complete HTML content as a string.
- * @environment Needs review. Observed imports: `vscode`, `./escapeHtml`.
+ * @environment
  */
 export function createWebviewHtml(
   webview: vscode.Webview,

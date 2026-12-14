@@ -25,7 +25,7 @@ interface PropEditorProps {
  * @param param1.documentKey The document identity used to reset list editors.
  * @param param1.onChange Receives the edited value.
  * @returns The appropriate property editor.
- * @environment Needs review. Observed imports: `./FormField`, `../display/AuthorChips`, `./CheckboxField`, `../forms/ListDefaultEditor`, `./ChoiceChips`, `./PropertyOptionsField`, `./ReviewDateField`.
+ * @environment
  */
 export function PropEditor({
   prop,
@@ -45,8 +45,7 @@ export function PropEditor({
     );
   }
   const isNumber =
-    prop.type === "number" ||
-    (!prop.type && typeof prop.value === "number");
+    prop.type === "number" || (!prop.type && typeof prop.value === "number");
   if (prop.key === "Author") {
     const authors =
       typeof value === "string"
@@ -122,8 +121,7 @@ export function PropEditor({
         label={prop.key}
         checked={value === true}
         disabled={
-          prop.options.length > 0 &&
-          !prop.options.includes(value !== true)
+          prop.options.length > 0 && !prop.options.includes(value !== true)
         }
         onChange={onChange}
       />
@@ -131,13 +129,7 @@ export function PropEditor({
   }
 
   if (prop.options.length) {
-    return (
-      <PropOptionsField
-        prop={prop}
-        value={value}
-        onChange={onChange}
-      />
-    );
+    return <PropOptionsField prop={prop} value={value} onChange={onChange} />;
   }
 
   if (prop.key === "lastReviewed" && typeof value === "string") {

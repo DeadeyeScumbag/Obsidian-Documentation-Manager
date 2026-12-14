@@ -70,7 +70,7 @@ interface HealthIssueEditorProps {
  * @param param1.onSave Callback to save the edited content.
  * @param param1.onCancel Callback to cancel the editing.
  * @returns The rendered health issue editor component.
- * @environment Needs review. Observed imports: `react`, `@tiptap/react`, `@tiptap/starter-kit`, `@tiptap/markdown`.
+ * @environment
  */
 export function HealthIssueEditor({
   description,
@@ -89,9 +89,10 @@ export function HealthIssueEditor({
   const [link, setLink] = useState("");
   const [linkError, setLinkError] = useState("");
   const highlightedSource = useMemo(
-    () => funcSource === undefined
-      ? undefined
-      : hljs.highlight(funcSource, { language: funcLanguage }).value,
+    () =>
+      funcSource === undefined
+        ? undefined
+        : hljs.highlight(funcSource, { language: funcLanguage }).value,
     [funcSource, funcLanguage],
   );
   const editor = useEditor(
@@ -124,8 +125,7 @@ export function HealthIssueEditor({
         unsupported:
           Boolean(unsupportedReason) ||
           hasWikiLink(content) ||
-          mdStructure(content) !==
-            mdStructure(editor.getMarkdown()),
+          mdStructure(content) !== mdStructure(editor.getMarkdown()),
       },
     [editor, content, unsupportedReason],
   );
@@ -140,7 +140,10 @@ export function HealthIssueEditor({
   return (
     <main className="health-editor-panel native-scrollbar">
       {description && (
-        <section className="health-editor-description" aria-label="Issue description">
+        <section
+          className="health-editor-description"
+          aria-label="Issue description"
+        >
           <h3>Issue description</h3>
           <p>{description}</p>
         </section>
@@ -148,13 +151,22 @@ export function HealthIssueEditor({
       {expectedExample && (
         <section className="health-editor-example" aria-label={exampleLabel}>
           <h3>{exampleLabel}</h3>
-          <pre className="native-scrollbar"><code>{expectedExample}</code></pre>
+          <pre className="native-scrollbar">
+            <code>{expectedExample}</code>
+          </pre>
         </section>
       )}
       {funcSource !== undefined && (
         <>
-          <pre className="health-editor-source native-scrollbar" role="region" aria-label="Function source" tabIndex={0}>
-            <code dangerouslySetInnerHTML={{ __html: highlightedSource ?? "" }} />
+          <pre
+            className="health-editor-source native-scrollbar"
+            role="region"
+            aria-label="Function source"
+            tabIndex={0}
+          >
+            <code
+              dangerouslySetInnerHTML={{ __html: highlightedSource ?? "" }}
+            />
           </pre>
           <hr className="health-editor-source-divider" />
         </>
@@ -243,7 +255,10 @@ export function HealthIssueEditor({
           {linkError}
         </p>
       )}
-      <EditorContent editor={editor} className="health-editor-content native-scrollbar" />
+      <EditorContent
+        editor={editor}
+        className="health-editor-content native-scrollbar"
+      />
       {error && (
         <p className="error" role="alert">
           {error}

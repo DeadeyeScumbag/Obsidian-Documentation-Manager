@@ -8,7 +8,7 @@ import { createWebviewHtml } from "./webviewHtml";
  * Initializes a dashboard webview with its loading layout and resource URIs.
  * @param view The webview view to initialize.
  * @param extensionUri The extension installation URI.
- * @environment Needs review. Observed imports: `vscode`, `./dashboardLoading`.
+ * @environment
  */
 export function initializeDashboardWebview(
   view: vscode.WebviewView,
@@ -19,7 +19,10 @@ export function initializeDashboardWebview(
     enableScripts: true,
     localResourceRoots: [resources],
   };
-  view.webview.html = createWebviewHtml(view.webview, resources, `  <div id="root">
+  view.webview.html = createWebviewHtml(
+    view.webview,
+    resources,
+    `  <div id="root">
     <main class="panel-shell">
       <div class="dashboard-panel" aria-busy="true">
         <section class="content-card" aria-labelledby="properties-title" aria-busy="true">${loadingProps}</section>
@@ -33,7 +36,8 @@ export function initializeDashboardWebview(
         </nav>
       </div>
     </main>
-  </div>`);
+  </div>`,
+  );
 }
 
 /**
@@ -42,7 +46,7 @@ export function initializeDashboardWebview(
  * @param load The function that loads the dashboard provider.
  * @param profile Records dashboard initialization phases.
  * @returns The deferred webview view provider and settings action.
- * @environment Needs review. Observed imports: `vscode`, `../errorMessage`.
+ * @environment
  */
 export function createDeferredDashboardProvider(
   extensionUri: vscode.Uri,
@@ -53,7 +57,10 @@ export function createDeferredDashboardProvider(
   return {
     openSettings() {
       if (openSettings) openSettings();
-      else void vscode.window.showErrorMessage("Open the ODM dashboard to access settings.");
+      else
+        void vscode.window.showErrorMessage(
+          "Open the ODM dashboard to access settings.",
+        );
     },
     resolveWebviewView(view) {
       let disposed = false;

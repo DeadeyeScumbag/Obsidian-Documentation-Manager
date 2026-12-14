@@ -142,7 +142,7 @@ export async function initializeSchedulerDefaults(
  * @param storage The storage for the measured defaults.
  * @param root The workspace root to benchmark.
  * @returns The measured scheduler defaults.
- * @environment Needs review. Observed imports: `node:os`.
+ * @environment
  */
 export async function reanalyzeSchedulerDefaults(
   storage: vscode.Memento,

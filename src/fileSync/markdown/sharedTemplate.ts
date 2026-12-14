@@ -22,7 +22,7 @@ const TEXT_INPUT_EXAMPLE = `## Example
  * @param body The Markdown content to search within.
  * @param title The title of the sections to retrieve.
  * @returns An array of sections that match the specified title at level 2.
- * @environment Needs review. Observed imports: `./templateSections`.
+ * @environment
  */
 export function sharedSections(body: string, title: string) {
   const sections = parseTemplateSections(body);
@@ -43,9 +43,7 @@ function removeSharedContracts(body: string): string {
       section.path[0].title !== "Behavior contract"
     )
       return [];
-    const next = sections
-      .slice(i + 1)
-      .find((item) => item.path.length === 1);
+    const next = sections.slice(i + 1).find((item) => item.path.length === 1);
     return [{ start: section.start, end: next?.start ?? body.length }];
   });
   if (!ranges.length) return body;
@@ -93,7 +91,7 @@ function removeSharedContracts(body: string): string {
  * @param existingBody The existing body content to merge with the template.
  * @param hidden A flag indicating whether the template is hidden.
  * @returns An object containing the processed template and the updated body content.
- * @environment Needs review. Observed imports: `./templateSections`, `./usageExample`.
+ * @environment
  */
 export function prepareSharedTemplate(
   template: string,

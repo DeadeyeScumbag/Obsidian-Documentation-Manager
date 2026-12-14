@@ -123,7 +123,7 @@ export class DocVaultCache {
   /**
    * Invalidates the specified target file or the entire cache if no target is provided.
    * @param target The target file to invalidate, or undefined to invalidate the entire cache.
-   * @environment Needs review. Observed imports: `../paths`.
+   * @environment
    */
   invalidate(target?: string): void {
     this.currentRevision++;
@@ -192,7 +192,7 @@ export class DocVaultCache {
    * @param filePath The path to the Markdown file to read.
    * @param expectedHash The expected hash of the file content.
    * @returns A promise that resolves to the content of the Markdown file if the hash matches.
-   * @environment Needs review. Observed imports: `node:path`, `node:fs/promises`, `../../hashContent`.
+   * @environment
    */
   async readContent(filePath: string, expectedHash: string): Promise<string> {
     const resolved = path.resolve(filePath);

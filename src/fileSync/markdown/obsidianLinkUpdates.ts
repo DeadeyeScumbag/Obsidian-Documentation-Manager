@@ -40,8 +40,9 @@ function mayReferenceDoc(
   docPath: string,
   aliases: readonly string[],
 ): boolean {
-  const names = [path.basename(docPath).replace(/\.md$/i, ""), ...aliases]
-    .map((name) => name.toLowerCase());
+  const names = [path.basename(docPath).replace(/\.md$/i, ""), ...aliases].map(
+    (name) => name.toLowerCase(),
+  );
   const lower = content.toLowerCase();
   if (names.some((name) => lower.includes(name))) return true;
   if (!/%[0-9a-f]{2}/i.test(content)) return false;
@@ -69,7 +70,7 @@ export interface ObsidianLinkUpdate {
  * Searches upward from a document for an Obsidian vault.
  * @param documentPath The document path.
  * @returns The vault root, or undefined if none is found.
- * @environment Needs review. Observed imports: `node:path`, `node:fs/promises`, `../errorHandling/checks`.
+ * @environment
  */
 export async function findVaultRoot(
   documentPath: string,
@@ -93,7 +94,7 @@ export async function findVaultRoot(
  * @param root The documentation root to scan.
  * @param templates The template directory to exclude from the scan.
  * @returns The sorted Markdown file paths.
- * @environment Needs review. Observed imports: `node:fs/promises`, `node:path`.
+ * @environment
  */
 export async function mdFiles(
   root: string,
@@ -136,7 +137,7 @@ function targetLabel(target: ObsidianTarget): string {
  * @param options Options controlling replacement prompts.
  * @param options.promptForReplacements Whether to prompt for replacement targets.
  * @returns The updated document and guarded link-write callbacks, or undefined if cancelled.
- * @environment Needs review. Observed imports: `../../config`, `./obsidianLinks`, `node:fs/promises`, `vscode`, `./documentGuard`, `../scheduling`, `../fileSystem`, `node:path`, `../../errorMessage`.
+ * @environment
  */
 export async function prepareObsidianLinkUpdates(
   documentPath: string,
@@ -185,8 +186,7 @@ export async function prepareObsidianLinkUpdates(
     const content =
       file === documentPath ? updated : await fs.readFile(file, "utf8");
     const open = vscode.workspace.textDocuments.find(
-      (doc) =>
-        doc.uri.scheme === "file" && doc.uri.fsPath === file,
+      (doc) => doc.uri.scheme === "file" && doc.uri.fsPath === file,
     );
     const inputs =
       open?.isDirty && file !== documentPath
@@ -194,9 +194,7 @@ export async function prepareObsidianLinkUpdates(
         : [content];
     for (const [i, input] of inputs.entries()) {
       const cached =
-        i === 0 && file !== documentPath
-          ? parsedLinks.get(file)
-          : undefined;
+        i === 0 && file !== documentPath ? parsedLinks.get(file) : undefined;
       if (
         file !== documentPath &&
         cached?.content !== input &&
@@ -218,7 +216,9 @@ export async function prepareObsidianLinkUpdates(
       for (const link of inputLinks) {
         while (
           blockIndex < generatedBugBlocks.length &&
-          generatedBugBlocks[blockIndex].index + generatedBugBlocks[blockIndex][0].length < link.start
+          generatedBugBlocks[blockIndex].index +
+            generatedBugBlocks[blockIndex][0].length <
+            link.start
         )
           blockIndex++;
         const block = generatedBugBlocks[blockIndex];
