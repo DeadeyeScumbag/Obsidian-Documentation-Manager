@@ -8,6 +8,7 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
+  - "[projectHealthController](src/commands/projectHealthController.md)"
   - "[documentationPanel](src/views/documentationPanel.md)"
   - "[documentHealthCache](src/views/documentHealthCache.md)"
 ---

@@ -20,6 +20,7 @@ whereUsed:
   - "[BugsPanel](src/views/components/BugsPanel.md)"
   - "[DocHealthPanel](src/views/components/DocHealthPanel.md)"
   - "[SettingsPanel](src/views/components/SettingsPanel.md)"
+  - "[TodoPanel](src/views/components/TodoPanel.md)"
   - "[CompletionSummary](src/views/components/display/CompletionSummary.md)"
   - "[WatcherStatus](src/views/components/display/WatcherStatus.md)"
   - "[PropertyEditor](src/views/components/fields/PropertyEditor.md)"

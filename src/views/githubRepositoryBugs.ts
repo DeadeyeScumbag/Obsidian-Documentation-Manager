@@ -55,9 +55,9 @@ export function parseGitHubRemoteRepo(remotes: string): string {
 }
 
 /**
- *
- * @param value
- * @returns
+ * Checks if the given value conforms to the `RepositoryBug` interface.
+ * @param value The value to check.
+ * @returns `true` if the value is a valid repository bug, otherwise `false`.
  * @environment Needs review. Observed imports: `../fileSync/markdown/githubBugIssues`.
  */
 export function isRepoBug(value: unknown): value is RepositoryBug {

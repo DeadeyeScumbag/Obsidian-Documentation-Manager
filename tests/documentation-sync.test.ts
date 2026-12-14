@@ -47,6 +47,7 @@ it("queues the current document and saves pending edits before syncing", async (
   const send = (data: object) =>
     act(() => window.dispatchEvent(new MessageEvent("message", { data })));
   send({ type: "state", state });
+  fireEvent.click(screen.getByRole("tab", { name: "Props" }));
   const suggestion = screen.getByText("Suggested component type:", {
     exact: false,
   });

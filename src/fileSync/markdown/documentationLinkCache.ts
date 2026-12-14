@@ -12,9 +12,9 @@ export interface CachedLinkFile {
 }
 
 /**
- *
- * @param file
- * @param content
+ * Populates the selected links and aliases for a cached link file based on its content.
+ * @param file The cached link file to populate.
+ * @param content The content of the file used to extract links and aliases.
  * @environment Needs review. Observed imports: `./obsidianLinks`, `./documentationLinkParsing`.
  */
 export function populateSelectedLinks(
@@ -37,11 +37,11 @@ export function populateSelectedLinks(
 }
 
 /**
- *
- * @param file
- * @param selected
- * @returns
- * @environment
+ * Determines if a cached link file needs its link content populated.
+ * @param file The cached link file to check.
+ * @param selected Whether the file is selected for detailed link parsing.
+ * @returns `true` if the link content needs to be populated, `false` otherwise.
+ * @environment Needs review. Observed imports: `./obsidianLinks`, `./documentationLinkParsing`.
  */
 export function needsLinkContent(
   file: CachedLinkFile,
@@ -55,10 +55,10 @@ export function needsLinkContent(
 }
 
 /**
- *
- * @param file
- * @param content
- * @param selected
+ * Populates the link content for a cached link file based on its selection status.
+ * @param file The cached link file to populate.
+ * @param content The content of the file used to extract links and aliases.
+ * @param selected Whether the file is selected for detailed link parsing.
  * @environment Needs review. Observed imports: `./obsidianLinks`.
  */
 export function populateLinkContent(
@@ -78,7 +78,7 @@ export class DocLinkCache {
 
   /**
    * Clears all cached link information.
-   * @environment
+   * @environment Needs review. Observed imports: none.
    */
   clear(): void {
     this.files.clear();
@@ -87,7 +87,7 @@ export class DocLinkCache {
   /**
    * Removes cached entries not present in the supplied paths.
    * @param paths The file paths to retain.
-   * @environment
+   * @environment Needs review. Observed imports: none.
    */
   retain(paths: Iterable<string>): void {
     const current = new Set(paths);
@@ -114,9 +114,9 @@ export class DocLinkCache {
    * @param filePath The Markdown file path.
    * @param lines The Markdown content split into lines.
    * @param contentHash The optional hash of the content.
+   * @param content The current Markdown content.
    * @returns Whether the document has local links.
    * @environment Needs review. Observed imports: `../../hashContent`.
-   * @param content
    */
   hasLinks(filePath: string, content: string, contentHash?: string): boolean {
     const hash = contentHash ?? hashContent(content);

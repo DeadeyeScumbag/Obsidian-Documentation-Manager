@@ -1,13 +1,13 @@
 import type { PanelState } from "../documentationPanel";
 import { SettingEditor } from "./forms/SettingEditor";
 import type { SettingStatus } from "./forms/SettingEditor";
-import { PanelTabPanel } from "./layout/PanelTabPanel";
 import { BUILT_IN_FRAMEWORKS } from "../../config/frameworkRegistry";
 import { isRecord } from "../../isRecord";
 
 interface SettingsPanelProps {
   state: PanelState;
   hidden: boolean;
+  onBack(): void;
   loading?: boolean;
   pendingSettings: Set<string>;
   pendingBrowses: Set<string>;
@@ -26,6 +26,7 @@ interface SettingsPanelProps {
  * @param param1 The settings panel properties.
  * @param param1.state The dashboard state containing settings.
  * @param param1.hidden Whether the panel is hidden.
+ * @param param1.onBack Returns to the dashboard.
  * @param param1.loading Whether settings are loading.
  * @param param1.pendingSettings The keys of settings being saved.
  * @param param1.pendingBrowses The keys with directory dialogs in progress.
@@ -37,13 +38,14 @@ interface SettingsPanelProps {
  * @param param1.analyzingScheduler Whether scheduler analysis is in progress.
  * @param param1.schedulerAnalysisError An error from scheduler analysis.
  * @param param1.onAnalyzeScheduler Starts scheduler analysis.
- * @returns The settings tab panel.
- * @environment Needs review. Observed imports: `../../config/frameworkRegistry`, `./layout/PanelTabPanel`, `./forms/SettingEditor`.
+ * @returns The settings panel.
+ * @environment Needs review. Observed imports: `../../config/frameworkRegistry`, `./forms/SettingEditor`.
  * @Bug The scheduler analysis button may not reflect the correct state if `analyzingScheduler` changes rapidly.
  */
 export function SettingsPanel({
   state,
   hidden,
+  onBack,
   loading,
   pendingSettings,
   pendingBrowses,
@@ -75,15 +77,22 @@ export function SettingsPanel({
     ]),
   ];
   return (
-    <PanelTabPanel
+    <section
       id="settings-panel"
       className="settings-panel"
-      labelledBy="settings-tab"
+      aria-labelledby="settings-title"
       hidden={hidden}
     >
       <header className="settings-intro">
         <span className="eyebrow">PREFERENCES</span>
-        <h2>Settings</h2>
+        <div className="settings-title">
+          <button id="settings-back" type="button" className="quiet-button" aria-label="Back to dashboard" title="Back to dashboard" onClick={onBack}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+          </button>
+          <h2 id="settings-title">Settings</h2>
+        </div>
         <p className="muted">
           Configure watched folders, document defaults, and sync behavior.
         </p>
@@ -140,6 +149,6 @@ export function SettingsPanel({
           </details>
         ))
       )}
-    </PanelTabPanel>
+    </section>
   );
 }

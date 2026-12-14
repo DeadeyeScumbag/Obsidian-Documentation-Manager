@@ -30,7 +30,21 @@ it("places function filtering first under Markdown Generation", () => {
   expect(Object.keys(mdGeneration?.properties ?? {})[0]).toBe(key);
 });
 
-it("reports tab changes and runs scheduler analysis from Settings", async () => {
+it("adds a settings cog to the dashboard title", () => {
+  const manifest = JSON.parse(readFileSync("package.json", "utf8")) as {
+    contributes: {
+      commands: Array<{ command: string; icon?: string }>;
+      menus: { "view/title": Array<{ command: string; when: string; group: string }> };
+    };
+  };
+  const command = "source-doc-watcher.openDashboardSettings";
+  expect(manifest.contributes.commands).toContainEqual(expect.objectContaining({ command, icon: "$(gear)" }));
+  expect(manifest.contributes.menus["view/title"]).toContainEqual({
+    command, when: "view == source-doc-watcher.dashboard", group: "navigation",
+  });
+});
+
+it("opens settings, returns to the previous tab, and runs scheduler analysis", async () => {
   const postMessage = vi.fn();
   vi.stubGlobal("acquireVsCodeApi", () => ({ postMessage }));
   vi.stubGlobal("matchMedia", () => ({ matches: true }));
@@ -38,6 +52,17 @@ it("reports tab changes and runs scheduler analysis from Settings", async () => 
   await act(async () => {
     await import("../src/views/documentationPanelApp");
   });
+  act(() => window.dispatchEvent(new MessageEvent("message", {
+    data: { type: "initializationError", error: "Open a workspace." },
+  })));
+  act(() => window.dispatchEvent(new MessageEvent("message", {
+    data: { type: "openDashboardSettings" },
+  })));
+  expect(screen.getByRole("alert").textContent).toBe("Open a workspace.");
+  fireEvent.click(screen.getByRole("button", { name: "Back to dashboard" }));
+  act(() => window.dispatchEvent(new MessageEvent("message", {
+    data: { type: "initializing" },
+  })));
   const state = {
     watcher: { status: "watching" },
     documentationWatcher: { status: "watching" },
@@ -61,7 +86,13 @@ it("reports tab changes and runs scheduler analysis from Settings", async () => 
   fireEvent.click(screen.getByRole("tab", { name: "Health" }));
   expect(screen.getByRole("heading", { name: "Project" })).toBeTruthy();
   expect(screen.getByRole("heading", { name: "Document: First" })).toBeTruthy();
-  fireEvent.click(screen.getByRole("tab", { name: "Settings" }));
+  expect(screen.queryByRole("tab", { name: "Settings" })).toBeNull();
+  act(() => window.dispatchEvent(new MessageEvent("message", {
+    data: { type: "openDashboardSettings" },
+  })));
+  expect(screen.getByRole("heading", { name: "Settings" })).toBeTruthy();
+  expect(screen.queryByRole("tablist")).toBeNull();
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Back to dashboard" }));
   expect(postMessage).toHaveBeenCalledWith({
     type: "setDashboardTab",
     settings: true,
@@ -89,12 +120,13 @@ it("reports tab changes and runs scheduler analysis from Settings", async () => 
     );
   });
   expect(button.disabled).toBe(false);
-  fireEvent.click(screen.getByRole("tab", { name: /Props/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Back to dashboard" }));
   expect(postMessage).toHaveBeenCalledWith({
     type: "setDashboardTab",
     settings: false,
   });
-  fireEvent.click(screen.getByRole("tab", { name: "Health" }));
+  expect(screen.getByRole("tab", { name: "Health", selected: true })).toBeTruthy();
+  expect(document.activeElement).toBe(screen.getByRole("tab", { name: "Health" }));
   expect(screen.getByRole("heading", { name: "Project" })).toBeTruthy();
   expect(screen.getByRole("heading", { name: "Document: First" })).toBeTruthy();
   act(() => {
@@ -103,6 +135,8 @@ it("reports tab changes and runs scheduler analysis from Settings", async () => 
     }));
   });
   expect(screen.getByRole("heading", { name: "Document: Second" })).toBeTruthy();
-  fireEvent.click(screen.getByRole("tab", { name: "Settings" }));
+  act(() => window.dispatchEvent(new MessageEvent("message", {
+    data: { type: "openDashboardSettings" },
+  })));
   expect(settingsGroup.open).toBe(true);
 });

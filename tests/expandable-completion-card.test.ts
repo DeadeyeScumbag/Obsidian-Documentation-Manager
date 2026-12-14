@@ -216,24 +216,26 @@ it("keeps project and document health cards expanded when clicked", () => {
       actionError: false,
       onOpenFinding: () => undefined,
       onOpenFile: () => undefined,
-      onToggleTask: () => undefined,
     }),
   );
   const cards = container.querySelectorAll<HTMLElement>(".status-card");
 
-  for (const [i, title, label, caption] of [
-    [0, "Project: admin", "Admin completion:", "3 of 10 tasks completed"],
-    [1, "Document: Button", "Button completion:", "1 of 2 tasks completed"],
+  for (const [i, title, label] of [
+    [0, "Project: admin", "Project health"],
+    [1, "Document: Button", "Document health"],
   ] as const) {
     const card = within(cards[i]);
     expect(card.queryByRole("button", { name: /(?:Expand|Collapse).*details/ })).toBeNull();
     expect(card.getByRole("heading", { name: title })).toBeTruthy();
     for (const target of [cards[i], card.getByRole("progressbar", { name: label })]) {
       fireEvent.click(target);
-      expect(card.getByText(label).closest(".completion-reveal")?.getAttribute("aria-hidden")).toBe("false");
-      expect(card.getByText(caption).closest(".completion-reveal")?.getAttribute("aria-hidden")).toBe("false");
+      expect(card.getByRole("progressbar", { name: label })).toBeTruthy();
+      expect(card.getByText("(documentation checks):").closest(".completion-reveal")?.getAttribute("aria-hidden")).toBe("false");
     }
   }
+  expect(screen.queryByText("3 of 10 tasks completed")).toBeNull();
+  expect(screen.queryByText("1 of 2 tasks completed")).toBeNull();
+  expect(screen.queryByRole("checkbox", { name: "Task" })).toBeNull();
 });
 
 it.each([

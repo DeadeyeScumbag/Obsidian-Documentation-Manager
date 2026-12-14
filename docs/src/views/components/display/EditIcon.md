@@ -8,6 +8,7 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
+  - "[DocPropertyFieldGroup](src/views/components/forms/DocPropertyFieldGroup.md)"
   - "[SettingEditor](src/views/components/forms/SettingEditor.md)"
   - "[TableHeaderCellEditor](src/views/components/forms/TableHeaderCellEditor.md)"
   - "[TextListEditor](src/views/components/forms/TextListEditor.md)"

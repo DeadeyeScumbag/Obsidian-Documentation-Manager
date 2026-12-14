@@ -422,8 +422,8 @@ input[type="checkbox"][role="switch"]:checked::after {
 }
 
 .panel-tabs {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   padding: 10px 0 8px;
   background: var(--vscode-sideBar-background);
@@ -431,11 +431,13 @@ input[type="checkbox"][role="switch"]:checked::after {
 
 .panel-tabs button {
   display: flex;
+  flex: 1 0 auto;
   align-items: center;
   justify-content: center;
   min-width: 0;
   gap: 4px;
   padding: 4px 2px;
+  white-space: nowrap;
   color: var(--vscode-descriptionForeground);
   background: transparent;
   border-color: transparent;
@@ -470,6 +472,15 @@ input[type="checkbox"][role="switch"]:checked::after {
   text-align: center;
 }
 
+.tab-unsaved-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.4em;
+  height: 1.4em;
+  padding: 2px;
+}
+
 .health-count-badge[data-health-tone] {
   color: var(--vscode-editor-background);
 }
@@ -492,6 +503,7 @@ input[type="checkbox"][role="switch"]:checked::after {
 }
 
 .dashboard-panel,
+.todo-panel,
 .doc-health-panel,
 .bugs-panel,
 .settings-panel {
@@ -552,7 +564,6 @@ input[type="checkbox"][role="switch"]:checked::after {
 }
 
 .completion-card-toggle:focus-visible,
-.health-audit summary:focus-visible,
 .health-finding-link:focus-visible,
 .completion-task-section > summary:focus-visible {
   outline: 1px solid var(--vscode-focusBorder);
@@ -663,22 +674,19 @@ input[type="checkbox"][role="switch"]:checked::after {
 
 @supports (interpolate-size: allow-keywords) and (transition-behavior: allow-discrete) {
   .settings-group,
-  .completion-task-section,
-  .health-audit {
+  .completion-task-section {
     interpolate-size: allow-keywords;
   }
 
   .settings-group::details-content,
-  .completion-task-section::details-content,
-  .health-audit::details-content {
+  .completion-task-section::details-content {
     block-size: 0;
     overflow: clip;
     transition: block-size 250ms ease, content-visibility 250ms allow-discrete;
   }
 
   .settings-group[open]::details-content,
-  .completion-task-section[open]::details-content,
-  .health-audit[open]::details-content {
+  .completion-task-section[open]::details-content {
     block-size: auto;
   }
 }
@@ -692,8 +700,7 @@ input[type="checkbox"][role="switch"]:checked::after {
   }
 
   .settings-group::details-content,
-  .completion-task-section::details-content,
-  .health-audit::details-content {
+  .completion-task-section::details-content {
     transition: none;
   }
 }
@@ -798,15 +805,6 @@ progress::-webkit-progress-value {
   background: transparent;
   text-align: left;
   text-decoration: underline;
-}
-
-.health-audit summary {
-  cursor: pointer;
-  list-style: none;
-}
-
-.health-audit summary::-webkit-details-marker {
-  display: none;
 }
 
 .health-audit-content {
@@ -1364,6 +1362,12 @@ progress::-webkit-progress-value {
 
 .settings-intro {
   padding: 2px 2px 4px;
+}
+
+.settings-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .settings-intro p {

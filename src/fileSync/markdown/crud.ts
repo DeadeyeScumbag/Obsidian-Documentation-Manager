@@ -68,6 +68,7 @@ import { setFuncBugDependencies, setFuncBugState } from "../fileParsing/function
 import { isWatchedFile, shouldIgnorePath } from "../fileWatchers/validation";
 import { SourceChangedError } from "../fileSystem/errors";
 import { isGitHubBugVisible, trackGitHubBugIssues, getGitHubBugIssueState } from "./githubBugIssues";
+import { mapVaultFiles } from "./vaultReads";
 
 const MAX_CONCURRENT_SNAPSHOT_READS = 8;
 
@@ -137,13 +138,23 @@ async function readSourceBugs(targetPath: string, root: string) {
   const vaultRoot = bugOrigins.size
     ? (await findVaultRoot(currentDoc)) ?? docRoot
     : docRoot;
-  for (const dependency of bugOrigins) {
+  const originDocs = await mapVaultFiles(bugOrigins, async (dependency) => {
     const dependencySource = source.getProject().getSourceFile(dependency);
     if (!dependencySource) throw new Error(`Cannot read called source: ${dependency}`);
     const relative = path.relative(root, dependency);
     const mdPath = await resInRoot(docRoot, repExt(getDocRelativePath(relative), ".md"));
     try {
       const md = await fs.readFile(mdPath, "utf8");
+      return { dependency, dependencySource, mdPath, md };
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      return undefined;
+    }
+  });
+  for (const originDoc of originDocs) {
+    if (!originDoc) continue;
+    const { dependency, dependencySource, mdPath, md } = originDoc;
+    try {
       docs.set(mdPath, md);
       const sections = getUniqueFuncSections(md);
       available.set(dependency, new Set(

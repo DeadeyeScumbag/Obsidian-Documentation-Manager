@@ -30,10 +30,10 @@ export function initializeDashboardWebview(
       <div class="panel-bottom">
         <footer class="panel-footer" aria-busy="true">${loadingFooter}</footer>
         <nav class="panel-tabs" role="tablist" aria-label="ODM panel">
+          <button type="button" role="tab" aria-selected="false" disabled>To Do</button>
           <button type="button" role="tab" aria-selected="true" disabled>Props</button>
           <button type="button" role="tab" aria-selected="false" disabled>Health</button>
           <button type="button" role="tab" aria-selected="false" disabled>Bugs</button>
-          <button type="button" role="tab" aria-selected="false" disabled>Settings</button>
         </nav>
       </div>
     </main>
@@ -45,19 +45,26 @@ export function initializeDashboardWebview(
  * @param extensionUri The extension installation URI.
  * @param load The function that loads the dashboard provider.
  * @param profile Records dashboard initialization phases.
- * @returns The deferred webview view provider.
+ * @returns The deferred webview view provider and settings action.
  * @environment Needs review. Observed imports: `vscode`, `../errorMessage`.
  */
 export function createDeferredDashboardProvider(
   extensionUri: vscode.Uri,
   load: () => Promise<DocPanelProvider>,
   profile: (phase: string) => void,
-): vscode.WebviewViewProvider {
+): vscode.WebviewViewProvider & { openSettings(): void } {
+  let openSettings: (() => void) | undefined;
   return {
+    openSettings() {
+      if (openSettings) openSettings();
+      else void vscode.window.showErrorMessage("Open the ODM dashboard to access settings.");
+    },
     resolveWebviewView(view) {
       let disposed = false;
       let ready = false;
       let started = false;
+      let attached = false;
+      let settingsRequested = false;
       let initializationError: string | undefined;
       const postMessage = (message: object) => {
         void Promise.resolve(view.webview.postMessage(message)).then(
@@ -84,6 +91,11 @@ export function createDeferredDashboardProvider(
           });
         }
       };
+      const requestSettings = () => {
+        if (ready) postMessage({ type: "openDashboardSettings" });
+        else settingsRequested = true;
+      };
+      openSettings = requestSettings;
       const messages = view.webview.onDidReceiveMessage((message: unknown) => {
         if (
           message &&
@@ -92,8 +104,14 @@ export function createDeferredDashboardProvider(
           message.type === "ready"
         ) {
           ready = true;
-          profile("dashboard webview ready");
-          reportError();
+          if (!attached) {
+            profile("dashboard webview ready");
+            reportError();
+          }
+          if (settingsRequested) {
+            settingsRequested = false;
+            postMessage({ type: "openDashboardSettings" });
+          }
         }
       });
       const start = () => {
@@ -110,7 +128,7 @@ export function createDeferredDashboardProvider(
           .then((provider) => {
             if (disposed) return;
             provider.attachWebviewView(view, ready);
-            messages.dispose();
+            attached = true;
             workspaceChanges.dispose();
           })
           .catch((error: unknown) => {
@@ -127,6 +145,7 @@ export function createDeferredDashboardProvider(
         vscode.workspace.onDidChangeWorkspaceFolders(start);
       view.onDidDispose(() => {
         disposed = true;
+        if (openSettings === requestSettings) openSettings = undefined;
         messages.dispose();
         workspaceChanges.dispose();
       });

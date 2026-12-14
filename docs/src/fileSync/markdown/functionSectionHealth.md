@@ -10,6 +10,7 @@ Author:
 whereUsed:
   - "[documentationHealth](src/commands/documentationHealth.md)"
   - "[documentHealthAudit](src/commands/documentHealthAudit.md)"
+  - "[projectHealthController](src/commands/projectHealthController.md)"
   - "[projectHealthReport](src/commands/projectHealthReport.md)"
   - "[projectHealthSnapshot](src/commands/projectHealthSnapshot.md)"
   - "[documentationPanel](src/views/documentationPanel.md)"

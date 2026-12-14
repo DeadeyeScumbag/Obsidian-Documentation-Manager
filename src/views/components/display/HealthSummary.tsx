@@ -153,10 +153,7 @@ export function HealthSummary({
                 : "No documentation issues found. Test results are not included."}
       </span>
       {report && (
-        <details className="health-audit">
-          <summary className="muted completion-caption completion-toggle">
-            View audit
-          </summary>
+        <div className="health-audit">
           <ul className="health-checks">
             {report.checks.map((check) => (
               <li
@@ -207,7 +204,7 @@ export function HealthSummary({
               </p>
             )}
           </div>
-        </details>
+        </div>
       )}
     </HealthSummaryShell>
   );
@@ -363,7 +360,7 @@ function HealthAffectedFiles({
 }
 
 /**
- * Displays project health and an expandable list of affected files.
+ * Displays project health and a list of affected files.
  * @param param1 The project health summary properties.
  * @param param1.report The latest available project health report.
  * @param param1.error An audit error to display.
@@ -387,7 +384,6 @@ export function ProjectHealthSummary({
   onOpenFile(i: number): void;
 }) {
   const tooltipId = useId();
-  const [expanded, setExpanded] = useState(false);
   const [hovered, setHovered] = useState<{ index: number; top: number }>();
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
@@ -440,36 +436,14 @@ export function ProjectHealthSummary({
         </span>
       )}
       {!!report?.files.length && (
-        <details
-          className="health-audit"
-          open={expanded}
-          onToggle={(event) => {
-            const open = event.currentTarget.open;
-            setExpanded(open);
-            if (!open) cancelPopup();
-          }}
-        >
-          <summary
-            className="muted completion-caption completion-toggle"
-            onClick={(event) => {
-              event.preventDefault();
-              if (expanded) cancelPopup();
-              setExpanded(!expanded);
-            }}
-          >
-            View affected files
-          </summary>
-          {expanded && (
-            <HealthAffectedFiles
-              files={report.files}
-              hovered={hovered}
-              tooltipId={tooltipId}
-              onOpenFile={onOpenFile}
-              onSchedulePopup={schedulePopup}
-              onCancelPopup={cancelPopup}
-            />
-          )}
-        </details>
+        <HealthAffectedFiles
+          files={report.files}
+          hovered={hovered}
+          tooltipId={tooltipId}
+          onOpenFile={onOpenFile}
+          onSchedulePopup={schedulePopup}
+          onCancelPopup={cancelPopup}
+        />
       )}
       {!compact &&
         !!hoveredFile?.findings?.length &&

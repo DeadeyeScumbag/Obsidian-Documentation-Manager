@@ -1,7 +1,7 @@
 {
   "name": "obsidian-doc-manager",
   "displayName": "Obsidian Documentation Manager",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "publisher": "local",
   "repository": {
     "type": "git",
@@ -501,7 +501,27 @@
         }
       }
     ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "source-doc-watcher.openDashboardSettings",
+          "when": "view == source-doc-watcher.dashboard",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "source-doc-watcher.openDashboardSettings",
+          "when": "false"
+        }
+      ]
+    },
     "commands": [
+      {
+        "command": "source-doc-watcher.openDashboardSettings",
+        "title": "Open Dashboard Settings",
+        "icon": "$(gear)"
+      },
       {
         "command": "source-doc-watcher.sync",
         "title": "ODM: Generate or Update"

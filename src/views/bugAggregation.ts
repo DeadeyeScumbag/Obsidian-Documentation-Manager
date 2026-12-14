@@ -1,4 +1,7 @@
-import { getGitHubBugIssueState, getGitHubBugIssueUrl } from "../fileSync/markdown/githubBugIssues";
+import {
+  getGitHubBugIssueState,
+  getGitHubBugIssueUrl,
+} from "../fileSync/markdown/githubBugIssues";
 import type { BugLocation, DashboardBug } from "./bugDashboard";
 import type { RepositoryBug } from "./githubRepositoryBugs";
 
@@ -7,6 +10,14 @@ export interface LocalBug {
   location: BugLocation;
 }
 
+/**
+ * Merges local bugs and GitHub repository issues into a unified list of dashboard bugs.
+ * @param root The root directory of the project.
+ * @param local An array of local bugs.
+ * @param issues An array of GitHub repository issues.
+ * @returns An array of merged dashboard bugs.
+ * @environment Needs review. Observed imports: `../fileSync/markdown/githubBugIssues`.
+ */
 export function mergeBugs(
   root: string,
   local: LocalBug[],
@@ -27,7 +38,8 @@ export function mergeBugs(
   const openUrls = new Set(issues.map((issue) => issue.issueUrl.toLowerCase()));
   for (const { description, location } of local) {
     const issueUrl = getGitHubBugIssueUrl(description);
-    const key = issueUrl?.toLowerCase() ??
+    const key =
+      issueUrl?.toLowerCase() ??
       JSON.stringify([location.sourcePath, location.functionName, description]);
     const state: "open" | "closed" | "unverified" =
       issueStates.get(key) ??
@@ -68,7 +80,10 @@ export function mergeBugs(
         bug.descriptions.push(text);
       }
     }
-    const locationKey = JSON.stringify([location.sourcePath, location.functionName]);
+    const locationKey = JSON.stringify([
+      location.sourcePath,
+      location.functionName,
+    ]);
     let locations = locationsByBug.get(key);
     if (!locations) {
       locations = new Set(

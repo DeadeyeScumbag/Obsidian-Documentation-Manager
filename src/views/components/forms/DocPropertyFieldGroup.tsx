@@ -57,6 +57,7 @@ interface FieldGroupProps {
  * @param param1.onCancel Cancels editing.
  * @param param1.onDirty Reports an edit.
  * @returns The property definition field group.
+ * @environment Needs review. Observed imports: `react`, `../../../config/docProperties`, `../fields/inputEvents`, `../display/EditIcon`, `./ListDefaultEditor`, `./TextListEditor`.
  */
 export function FieldGroup({
   name,
@@ -99,8 +100,7 @@ export function FieldGroup({
   const dirtyBeforeOptionEdit = useRef(false);
   const [constrained, setConstrained] = useState(field.validValues.length > 0);
   const [error, setError] = useState("");
-  const fixed =
-    !isNew && BUILT_IN_DOC_PROPS.some((prop) => prop === name);
+  const fixed = !isNew && BUILT_IN_DOC_PROPS.some((prop) => prop === name);
   const effectiveDefault =
     name === "componentType"
       ? defaultText || resolveDefaultComponentType(componentKinds)
@@ -194,11 +194,7 @@ export function FieldGroup({
       if (!inline) setError(validation);
       return validation;
     }
-    const saveError = onSave(
-      nextName,
-      next as DocPropDefinition,
-      automatic,
-    );
+    const saveError = onSave(nextName, next as DocPropDefinition, automatic);
     if (saveError && !inline) setError(saveError);
     if (!saveError) setError("");
     return saveError;
@@ -519,7 +515,11 @@ export function FieldGroup({
                           : "text"
                   }
                   step={
-                    type === "number" ? "any" : type === "datetime" ? 1 : undefined
+                    type === "number"
+                      ? "any"
+                      : type === "datetime"
+                        ? 1
+                        : undefined
                   }
                   value={defaultText}
                   disabled={busy}

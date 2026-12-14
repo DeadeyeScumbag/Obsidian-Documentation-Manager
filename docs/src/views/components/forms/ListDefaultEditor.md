@@ -9,6 +9,7 @@ Author:
   - deadman
 whereUsed:
   - "[PropertyEditor](src/views/components/fields/PropertyEditor.md)"
+  - "[DocPropertyFieldGroup](src/views/components/forms/DocPropertyFieldGroup.md)"
 ---
 # ListDefaultEditor
 ---

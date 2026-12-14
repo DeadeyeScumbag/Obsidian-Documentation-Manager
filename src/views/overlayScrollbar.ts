@@ -1,11 +1,11 @@
 /**
- *
- * @param scrollHeight
- * @param viewportHeight
- * @param scrollTop
- * @param trackHeight
- * @returns
- * @environment
+ * Calculates the metrics for an overlay scrollbar based on the scrollable content and viewport dimensions.
+ * @param scrollHeight The total height of the scrollable content.
+ * @param viewportHeight The height of the viewport.
+ * @param scrollTop The current scroll position from the top.
+ * @param trackHeight The height of the scrollbar track.
+ * @returns An object containing the scrollbar metrics: `height`, `top`, `position`, and `maxScroll`.
+ * @environment Needs review. Observed runtime references: `document`, `window`.
  */
 export function getScrollbarMetrics(
   scrollHeight: number,
@@ -30,8 +30,8 @@ export function getScrollbarMetrics(
 }
 
 /**
- *
- * @returns
+ * Retrieves the track metrics for the editor scrollbar.
+ * @returns An object containing the `top` offset and `height` of the scrollbar track.
  * @environment Needs review. Observed runtime references: `document`, `window`.
  */
 export function getEditorScrollbarTrack() {
@@ -41,12 +41,12 @@ export function getEditorScrollbarTrack() {
 
 // Keep this initializer self-contained so the inline remediation webview can use it too.
 /**
- *
- * @param element
- * @param measure
- * @param getTrack
- * @param observed
- * @returns
+ * Mounts an overlay scrollbar on the specified element and synchronizes it with the observed scrollable elements.
+ * @param element The container element for the overlay scrollbar.
+ * @param measure The function to calculate scrollbar metrics.
+ * @param getTrack The function to retrieve the scrollbar track metrics.
+ * @param observed An array of elements whose scroll positions should be observed.
+ * @returns Nothing.
  * @environment Needs review. Observed runtime references: `document`, `window`.
  */
 export function mountOverlayScrollbar(

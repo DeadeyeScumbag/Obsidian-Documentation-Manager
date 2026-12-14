@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
 vi.mock("../src/views/components/layout/OverlayScrollbar", () => ({
@@ -25,6 +25,8 @@ it("defers autosaves while text or multiline properties are focused", async () =
   await act(async () => {
     await import("../src/views/documentationPanelApp");
   });
+  expect(screen.getByRole("tab", { name: "To Do", selected: true })).toBeTruthy();
+  expect(screen.getByRole("tabpanel", { name: "To Do" })).toBeTruthy();
   const state = {
     watcher: { status: "stopped" },
     documentationWatcher: { status: "stopped" },
@@ -57,6 +59,8 @@ it("defers autosaves while text or multiline properties are focused", async () =
       }),
     );
   });
+  expect(screen.getByRole("tab", { name: "To Do", selected: true })).toBeTruthy();
+  fireEvent.click(screen.getByRole("tab", { name: "Props" }));
   expect(
     screen.getByText(
       'Existing value for "broken" is invalid. Edit the field to replace it.',
@@ -130,6 +134,8 @@ it("defers autosaves while text or multiline properties are focused", async () =
   const note = screen.getByRole("textbox", { name: "note" });
   act(() => note.focus());
   fireEvent.change(note, { target: { value: "new" } });
+  const propsTab = screen.getByRole("tab", { name: "Props, Unsaved changes" });
+  expect(within(propsTab).getByRole("status").querySelector("svg")).toBeTruthy();
   act(() => {
     window.dispatchEvent(
       new MessageEvent("message", {

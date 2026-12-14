@@ -2,12 +2,12 @@ import * as vscode from "vscode";
 import { escapeHtml } from "./escapeHtml";
 
 /**
- *
- * @param webview
- * @param resources
- * @param body
- * @param bodyClass
- * @returns
+ * Creates the HTML content for a VS Code webview with the specified resources and body content.
+ * @param webview The VS Code webview instance.
+ * @param resources The base URI for the webview resources.
+ * @param body The HTML content to include within the body of the webview.
+ * @param bodyClass An optional CSS class to apply to the body element.
+ * @returns The complete HTML content as a string.
  * @environment Needs review. Observed imports: `vscode`, `./escapeHtml`.
  */
 export function createWebviewHtml(

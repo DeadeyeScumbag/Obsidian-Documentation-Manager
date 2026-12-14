@@ -138,8 +138,26 @@ describe("completion summaries", () => {
         saveError ? "tab-save-status error" : "tab-save-status muted",
       );
       expect(activityTab).toContain(saveStatus);
-      expect(html.split('id="settings-tab"')[1]).not.toContain(saveStatus);
+      expect(html.split('id="doc-health-tab"')[1]).not.toContain(saveStatus);
     }
+  });
+
+  it("shows an accessible alert badge for unsaved properties", () => {
+    const html = renderToStaticMarkup(
+      createElement(PanelTabs, {
+        activeTab: "dashboard",
+        healthCount: 0,
+        saveStatus: "Unsaved changes",
+        saveError: false,
+        onChange: () => undefined,
+      }),
+    );
+    const tab = html.split('id="dashboard-tab"')[1].split("</button>")[0];
+    expect(tab).toContain('class="tab-count-badge tab-unsaved-badge"');
+    expect(tab).toContain('role="status" title="Unsaved changes"');
+    expect(tab).toContain('<svg width="12" height="12"');
+    expect(tab).toContain('<span class="visually-hidden">Unsaved changes</span>');
+    expect(tab).not.toContain("tab-save-status");
   });
 
   it("keeps a completion caption while loading or when there are no tasks", () => {
@@ -164,7 +182,7 @@ describe("completion summaries", () => {
     expect(empty).toContain("No tasks");
   });
 
-  it("only makes the current document task count expandable", () => {
+  it("keeps completion counts and tasks out of health", () => {
     const html = renderToStaticMarkup(
       createElement(DocHealthPanel, {
         state: {
@@ -192,15 +210,13 @@ describe("completion summaries", () => {
         actionError: false,
         onOpenFinding: () => undefined,
         onOpenFile: () => undefined,
-        onToggleTask: () => undefined,
       }),
     );
 
-    expect(html).toContain('aria-expanded="false"');
     expect(html).toContain(">Project</span>");
-    expect(html.match(/aria-expanded=/g)).toHaveLength(1);
-    expect(html).toContain(">0 of 1 tasks completed</button>");
-    expect(html).toContain(">0 of 2 tasks completed</span>");
+    expect(html).not.toContain('aria-label="Document tasks"');
+    expect(html).not.toContain(">0 of 1 tasks completed</span>");
+    expect(html).not.toContain(">0 of 2 tasks completed</span>");
   });
 
   it("nests tasks under collapsed headings while preserving unheaded tasks and document order", () => {

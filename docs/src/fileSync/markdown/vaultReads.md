@@ -15,6 +15,7 @@ whereUsed:
   - "[documentationPanel](src/views/documentationPanel.md)"
   - "[documentHealthCache](src/views/documentHealthCache.md)"
   - "[sourceInventory](src/fileSync/fileWatchers/sourceInventory.md)"
+  - "[crud](src/fileSync/markdown/crud.md)"
   - "[documentationHealth](src/fileSync/markdown/documentationHealth.md)"
 ---
 # mapVaultFiles

@@ -319,26 +319,31 @@ export async function activate(
     return propertiesSync;
   };
 
+  const deferredDashboard = createDeferredDashboardProvider(
+    context.extensionUri,
+    async () => {
+      const runtime = await getRuntime();
+      dashboardProvider = new runtime.views.DocPanelProvider(
+        context.extension.packageJSON.contributes.configuration,
+        context.extensionUri,
+        profile,
+        context.workspaceState,
+        context.extension.packageJSON.version,
+        context.storageUri,
+      );
+      return dashboardProvider;
+    },
+    profile,
+  );
   context.subscriptions.push(
     vscode.window.registerWebviewViewProvider(
       "source-doc-watcher.dashboard",
-      createDeferredDashboardProvider(
-        context.extensionUri,
-        async () => {
-          const runtime = await getRuntime();
-          dashboardProvider = new runtime.views.DocPanelProvider(
-            context.extension.packageJSON.contributes.configuration,
-            context.extensionUri,
-            profile,
-            context.workspaceState,
-            context.extension.packageJSON.version,
-            context.storageUri,
-          );
-          return dashboardProvider;
-        },
-        profile,
-      ),
+      deferredDashboard,
       { webviewOptions: { retainContextWhenHidden: true } },
+    ),
+    vscode.commands.registerCommand(
+      "source-doc-watcher.openDashboardSettings",
+      () => deferredDashboard.openSettings(),
     ),
     vscode.commands.registerCommand(
       "obsidian-comment-links.open",

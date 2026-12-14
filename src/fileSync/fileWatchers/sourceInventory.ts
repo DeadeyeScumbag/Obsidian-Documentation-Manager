@@ -18,8 +18,9 @@ export class SourceInventoryCache {
   private current?: SourceInventory;
 
   /**
-   *
-   * @param target
+   * Invalidates the source inventory cache for the specified target file or directory.
+   * If no target is provided, the entire cache is invalidated.
+   * @param target The target file or directory to invalidate in the cache. If omitted, the entire cache is invalidated.
    * @environment Needs review. Observed imports: `../paths`, `node:path`.
    */
   invalidate(target?: string): void {
@@ -41,14 +42,14 @@ export class SourceInventoryCache {
   }
 
   /**
-   *
-   * @param roots
-   * @param key
-   * @param intervalMs
-   * @param scan
-   * @param force
-   * @param signal
-   * @returns
+   * Loads the source inventory for the specified roots and key, refreshing it if necessary based on the provided interval.
+   * @param roots The root directories to include in the source inventory.
+   * @param key The key identifying the current source inventory state.
+   * @param intervalMs The interval in milliseconds to determine if a refresh is needed.
+   * @param scan A function that scans and returns the list of files for the source inventory.
+   * @param force Whether to force a refresh of the source inventory, ignoring the interval.
+   * @param signal An optional AbortSignal to cancel the operation.
+   * @returns A promise that resolves to the list of files in the source inventory.
    * @environment Needs review. Observed imports: `node:fs/promises`, `../errorHandling/checks`, `node:path`.
    */
   async load(

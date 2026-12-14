@@ -78,6 +78,7 @@ vi.mock("../src/fileSync/fileWatchers", () => ({
 }));
 
 import { syncChangedDoc } from "../src/commands/docSync";
+import { expandAffectedDependents } from "../src/commands/syncDependencies";
 
 describe("startup dependency resolution", () => {
   beforeEach(() => {
@@ -127,5 +128,12 @@ describe("startup dependency resolution", () => {
       "src/barrel.ts",
       "src/consumer.ts",
     ]);
+  });
+
+  it("does not scan dependency graphs when no files are affected", () => {
+    const graph = new Map([["src/a.ts", new Set(["src/b.ts"])]]);
+    const iterator = vi.spyOn(graph, Symbol.iterator);
+    expandAffectedDependents(new Set(), new Map([["src/a.ts", true]]), graph);
+    expect(iterator).not.toHaveBeenCalled();
   });
 });

@@ -11,7 +11,7 @@ whereUsed:
   - "[ActivityPanel](src/views/components/ActivityPanel.md)"
   - "[BugsPanel](src/views/components/BugsPanel.md)"
   - "[DocHealthPanel](src/views/components/DocHealthPanel.md)"
-  - "[SettingsPanel](src/views/components/SettingsPanel.md)"
+  - "[TodoPanel](src/views/components/TodoPanel.md)"
 ---
 # PanelTabPanel
 ---

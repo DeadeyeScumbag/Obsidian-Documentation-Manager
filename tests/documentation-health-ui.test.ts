@@ -11,6 +11,7 @@ import {
   summarizeDocHealthIssues,
 } from "../src/views/components/display/HealthSummary";
 import { DocHealthPanel } from "../src/views/components/DocHealthPanel";
+import { TodoPanel } from "../src/views/components/TodoPanel";
 import { PanelTabs } from "../src/views/components/layout/PanelTabs";
 
 afterEach(() => {
@@ -66,6 +67,27 @@ it.each([
   }
 });
 
+it("wraps whole tabs while keeping their titles on one line", () => {
+  const style = document.createElement("style");
+  style.textContent = readFileSync(join(__dirname, "../src/views/documentationPanel.css"), "utf8");
+  document.head.append(style);
+  try {
+    render(createElement(PanelTabs, {
+      activeTab: "dashboard", healthCount: 2, healthSeverity: "warning",
+      bugCount: 3, saveStatus: "", saveError: false, onChange: vi.fn(),
+    }));
+    const tablist = getComputedStyle(screen.getByRole("tablist"));
+    expect(tablist.display).toBe("flex");
+    expect(tablist.flexWrap).toBe("wrap");
+    for (const tab of screen.getAllByRole("tab"))
+      expect(getComputedStyle(tab).whiteSpace).toBe("nowrap");
+    const health = screen.getByRole("tab", { name: "Health, 2 issues, warning severity" });
+    expect(getComputedStyle(health.querySelector(".tab-count-badge")!).flexShrink).toBe("0");
+  } finally {
+    style.remove();
+  }
+});
+
 it("keeps health navigation and read-only protection in the Health panel", () => {
   const onOpenFinding = vi.fn();
   const onOpenFile = vi.fn();
@@ -85,10 +107,10 @@ it("keeps health navigation and read-only protection in the Health panel", () =>
   const props = { state, hidden: false, readOnly: false, actionStatus: "", actionError: false, onOpenFinding, onOpenFile };
   const { rerender } = render(createElement(DocHealthPanel, props));
   const projectCard = screen.getByRole("heading", { name: "Project" }).closest<HTMLElement>(".status-card")!;
-  fireEvent.click(within(projectCard).getByText("View affected files"));
+  expect(screen.queryByText("View affected files")).toBeNull();
+  expect(screen.queryByText("View audit")).toBeNull();
   fireEvent.click(within(projectCard).getByRole("button", { name: /docs\/file.md/ }));
   expect(onOpenFile).toHaveBeenCalledWith(0);
-  fireEvent.click(screen.getByText("View audit"));
   fireEvent.click(screen.getByRole("button", { name: /Broken link/ }));
   expect(onOpenFinding).toHaveBeenCalledWith(0);
   rerender(createElement(DocHealthPanel, {
@@ -98,9 +120,36 @@ it("keeps health navigation and read-only protection in the Health panel", () =>
   expect(screen.getByText("Document actions disabled.")).toBeTruthy();
 });
 
-it("keeps moved document controls and tasks usable and respects read-only mode", () => {
+it("clears project health popups when the Health tab is hidden", () => {
+  vi.useFakeTimers();
+  const finding = {
+    category: "link" as const, filePath: "/workspace/docs/file.md", line: 0, destination: "",
+    target: targets.link, message: "Broken link",
+  };
+  const state = {
+    watcher: { status: "stopped" as const }, documentationWatcher: { status: "stopped" as const },
+    pendingFiles: [], settingGroups: [], componentKinds: [],
+    projectHealth: {
+      score: 50, sourceCount: 1,
+      files: [{ filePath: finding.filePath, label: "docs/file.md", line: 0, issueCount: 1, findings: [finding] }],
+    },
+  };
+  const props = { state, hidden: false, readOnly: false, actionStatus: "", actionError: false, onOpenFinding: vi.fn(), onOpenFile: vi.fn() };
+  const { rerender } = render(createElement(DocHealthPanel, props));
+  fireEvent.mouseEnter(screen.getByRole("button", { name: /docs\/file.md/ }));
+  act(() => vi.advanceTimersByTime(1000));
+  expect(screen.getByRole("tooltip")).toBeTruthy();
+  rerender(createElement(DocHealthPanel, { ...props, hidden: true }));
+  expect(screen.queryByRole("tooltip")).toBeNull();
+  rerender(createElement(DocHealthPanel, props));
+  fireEvent.mouseEnter(screen.getByRole("button", { name: /docs\/file.md/ }));
+  rerender(createElement(DocHealthPanel, { ...props, hidden: true }));
+  act(() => vi.advanceTimersByTime(1000));
+  expect(screen.queryByRole("tooltip")).toBeNull();
+});
+
+it("keeps document controls usable and respects read-only mode", () => {
   const task = { line: 1, source: "- [ ] Task", label: "Task", checked: false, headings: [] };
-  const onToggleTask = vi.fn();
   const onSyncAll = vi.fn();
   const onSyncDocument = vi.fn();
   const onRestoreDocument = vi.fn();
@@ -113,7 +162,7 @@ it("keeps moved document controls and tasks usable and respects read-only mode",
   };
   const props = {
     state, hidden: false, readOnly: false, actionStatus: "", actionError: false,
-    onOpenFinding: vi.fn(), onOpenFile: vi.fn(), onToggleTask, onSyncAll,
+    onOpenFinding: vi.fn(), onOpenFile: vi.fn(), onSyncAll,
     onSyncDocument, onRestoreDocument, onOpenInObsidian,
   };
   const { rerender } = render(createElement(DocHealthPanel, props));
@@ -125,16 +174,59 @@ it("keeps moved document controls and tasks usable and respects read-only mode",
   expect(onSyncDocument).toHaveBeenCalledOnce();
   expect(onRestoreDocument).toHaveBeenCalledOnce();
   expect(onOpenInObsidian).toHaveBeenCalledOnce();
-  fireEvent.click(screen.getByRole("button", { name: "0 of 1 tasks completed" }));
-  fireEvent.click(screen.getByRole("checkbox", { name: "Task" }));
-  expect(onToggleTask).toHaveBeenCalledWith(task, true);
+  expect(screen.queryByRole("checkbox", { name: "Task" })).toBeNull();
 
   rerender(createElement(DocHealthPanel, { ...props, state: { ...state, previewReadOnly: true }, readOnly: true }));
   expect(screen.getByRole("button", { name: "Sync document" })).toHaveProperty("disabled", true);
   expect(screen.getByRole("button", { name: "Restore previous document" })).toHaveProperty("disabled", true);
   expect(screen.getByRole("button", { name: "Open in Obsidian" })).toHaveProperty("disabled", true);
   expect(screen.getByRole("button", { name: "Sync all documentation" })).toHaveProperty("disabled", false);
+});
+
+it("shows tasks in the To Do panel and respects read-only mode", () => {
+  const task = { line: 1, source: "- [ ] Task", label: "Task", checked: false, headings: [] };
+  const onToggleTask = vi.fn();
+  const state = {
+    watcher: { status: "stopped" as const }, documentationWatcher: { status: "stopped" as const },
+    pendingFiles: [], settingGroups: [], componentKinds: [],
+    propertiesFile: "/docs/file.md", documentName: "file", completionTasks: [task],
+    documentationRootName: "docs",
+    rootCompletionStats: { checked: 3, total: 10, percent: 30 },
+    completionStats: { checked: 0, total: 1, percent: 0 },
+  };
+  const props = { state, hidden: false, readOnly: false, onToggleTask };
+  const { rerender } = render(createElement(TodoPanel, props));
+  expect(screen.getByRole("heading", { name: "To Do: file" })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Project: docs" })).toBeTruthy();
+  expect(screen.getByRole("progressbar", { name: "Docs completion:" })).toBeTruthy();
+  expect(screen.getByRole("progressbar", { name: "file completion:" })).toBeTruthy();
+  expect(screen.getByText("3 of 10 tasks completed")).toBeTruthy();
+  expect(screen.getByText("0 of 1 tasks completed")).toBeTruthy();
+  fireEvent.click(screen.getByRole("checkbox", { name: "Task" }));
+  expect(onToggleTask).toHaveBeenCalledWith(task, true);
+  rerender(createElement(TodoPanel, {
+    ...props, state: { ...state, previewReadOnly: true }, readOnly: true, taskError: "Save failed",
+  }));
   expect(screen.getByRole("checkbox", { name: "Task" })).toHaveProperty("disabled", true);
+  expect(screen.getByRole("alert").textContent).toBe("Save failed");
+  expect(screen.getByRole("status").textContent).toContain("Preview file cannot be verified");
+});
+
+it("shows project completion loading and errors in To Do", () => {
+  const state = {
+    watcher: { status: "stopped" as const }, documentationWatcher: { status: "stopped" as const },
+    pendingFiles: [], settingGroups: [], componentKinds: [],
+    rootCompletionLoading: true,
+  };
+  const props = { state, hidden: false, readOnly: false, onToggleTask: vi.fn() };
+  const { rerender } = render(createElement(TodoPanel, props));
+  expect(screen.getByRole("progressbar", { name: "Root completion:" }).hasAttribute("value")).toBe(false);
+  expect(screen.getByText("Loading…")).toBeTruthy();
+  rerender(createElement(TodoPanel, {
+    ...props, state: { ...state, rootCompletionLoading: false, rootCompletionError: "Unable to count tasks" },
+  }));
+  expect(screen.getByText("Unable to count tasks")).toBeTruthy();
+  expect(screen.queryByRole("progressbar", { name: "Root completion:" })).toBeNull();
 });
 
 it("refreshes project health and disables the action while loading", () => {
@@ -157,7 +249,7 @@ it("refreshes project health and disables the action while loading", () => {
 });
 
 describe("document health summary", () => {
-  it("only mounts affected files while the project list is expanded", () => {
+  it("shows affected files immediately without a disclosure", () => {
     const report = {
       score: 0,
       sourceCount: 1,
@@ -166,14 +258,11 @@ describe("document health summary", () => {
         issueCount: 1, findings: [],
       }],
     };
-    const { container } = render(createElement(ProjectHealthSummary, {
+    render(createElement(ProjectHealthSummary, {
       report, onOpenFile: vi.fn(),
     }));
-    expect(container.querySelector(".health-affected-files")).toBeNull();
-    fireEvent.click(screen.getByText("View affected files"));
     expect(screen.getByRole("button", { name: /src\/file.ts/ })).toBeTruthy();
-    fireEvent.click(screen.getByText("View affected files"));
-    expect(container.querySelector(".health-affected-files")).toBeNull();
+    expect(screen.queryByText("View affected files")).toBeNull();
   });
 
   it("keeps health heading parentheticals together when wrapping", () => {
@@ -295,7 +384,6 @@ describe("document health summary", () => {
       },
       onOpenFinding,
     }));
-    fireEvent.click(screen.getByText("View audit"));
     categories.forEach((category, i) => {
       const link = screen.getByRole("button", { name: new RegExp(`${category} issue`) });
       expect(link.getAttribute("data-health-tone")).toBe(tones[i]);
@@ -327,7 +415,6 @@ describe("document health summary", () => {
       },
       onOpenFile: vi.fn(),
     }));
-    fireEvent.click(screen.getByText("View affected files"));
     const file = screen.getByRole("button", { name: /src\/file.ts/ });
     expect(file.getAttribute("data-health-tone")).toBe("error");
     fireEvent.mouseEnter(file);
@@ -363,7 +450,6 @@ describe("document health summary", () => {
         },
         onOpenFinding,
       }));
-      fireEvent.click(screen.getByText("View audit"));
       const lastFinding = screen.getByRole("button", { name: /Broken link 12/ });
       const audit = lastFinding.closest(".health-audit-content");
       expect(audit).not.toBeNull();
@@ -418,7 +504,6 @@ describe("document health summary", () => {
           report: { score: 0, sourceCount: files.length, files },
           onOpenFile,
         }));
-        fireEvent.click(screen.getByText("View affected files"));
         const scroll = container.querySelector<HTMLElement>(".health-affected-files")!;
         Object.defineProperty(scroll, "scrollHeight", { value: 48 * files.length + 48 });
         Object.defineProperty(scroll, "scrollTo", {
@@ -505,7 +590,6 @@ describe("document health summary", () => {
           }),
         );
 
-        fireEvent.click(screen.getByText("View affected files"));
         const list = screen
           .getByRole("button", { name: /src\/file.ts/ })
           .closest(".health-audit-content");
@@ -540,7 +624,6 @@ describe("document health summary", () => {
           },
           onOpenFile: vi.fn(),
         }));
-        fireEvent.click(screen.getByText("View affected files"));
         const path = screen.getByRole("button", { name: /src\/long-name\/file.ts/ })
           .querySelector(".health-file-path")!;
         expect(path.textContent).toBe("src/long-name/file.ts");
@@ -574,7 +657,6 @@ describe("document health summary", () => {
           },
           onOpenFile: vi.fn(),
         }));
-        fireEvent.click(screen.getByText("View affected files"));
         const list = screen.getByRole("button", { name: /src\/first.ts/ }).closest("ul")!;
         const items = list.querySelectorAll("li");
         expect(getComputedStyle(list).gap).toBe("4px");
@@ -609,7 +691,6 @@ describe("document health summary", () => {
           },
           onOpenFile: vi.fn(),
         }));
-        fireEvent.click(screen.getByText("View affected files"));
         const file = screen.getByRole("button", { name: /src\/file.ts/ });
         fireEvent.mouseEnter(file);
         act(() => vi.advanceTimersByTime(1000));
@@ -660,7 +741,6 @@ describe("document health summary", () => {
           }) as HTMLProgressElement
         ).value,
       ).toBe(60);
-      fireEvent.click(screen.getByText("View affected files"));
       expect(screen.getAllByRole("button")).toHaveLength(2);
       const sourceFile = screen.getByRole("button", { name: /src\/missing.ts/ });
       fireEvent.mouseEnter(sourceFile);
@@ -699,7 +779,6 @@ describe("document health summary", () => {
         },
         onOpenFile: vi.fn(),
       }));
-      fireEvent.click(screen.getByText("View affected files"));
       const file = screen.getByRole("button", { name: /src\/file.ts/ });
       fireEvent.mouseEnter(file);
       fireEvent.mouseLeave(file);
@@ -718,7 +797,7 @@ describe("document health summary", () => {
       expect(vi.getTimerCount()).toBe(0);
     });
 
-    it("keeps the affected list expanded across audits and removes resolved files", async () => {
+    it("keeps affected files visible across audits and removes resolved files", () => {
       const report = {
         score: 60,
         sourceCount: 2,
@@ -741,20 +820,17 @@ describe("document health summary", () => {
       };
       const onOpenFile = vi.fn();
       const { rerender } = render(createElement(ProjectHealthSummary, { report, onOpenFile }));
-      fireEvent.click(screen.getByText("View affected files"));
-      await act(async () => {});
-      expect(screen.getByText("View affected files").closest("details")?.open).toBe(true);
+      expect(screen.getByRole("button", { name: /src\/first.ts/ })).toBeTruthy();
 
       rerender(createElement(ProjectHealthSummary, { report, loading: true, onOpenFile }));
       expect((screen.getByRole("progressbar", { name: "Project health" }) as HTMLProgressElement).value).toBe(60);
       expect(screen.getByText("60%")).toBeTruthy();
       expect(screen.getByText("2 files with documentation issues.")).toBeTruthy();
-      expect(screen.getByText("View affected files").closest("details")?.open).toBe(true);
+      expect(screen.getByRole("button", { name: /src\/first.ts/ })).toBeTruthy();
       rerender(createElement(ProjectHealthSummary, {
         report: { ...report, files: [report.files[1]] },
         onOpenFile,
       }));
-      expect(screen.getByText("View affected files").closest("details")?.open).toBe(true);
       expect(screen.queryByText("src/first.ts")).toBeNull();
       fireEvent.click(screen.getByRole("button", { name: /src\/second.ts/ }));
       expect(onOpenFile).toHaveBeenCalledWith(0);
@@ -786,7 +862,6 @@ describe("document health summary", () => {
       };
       const onOpenFile = vi.fn();
       const { rerender } = render(createElement(ProjectHealthSummary, { report, onOpenFile }));
-      fireEvent.click(screen.getByText("View affected files"));
       fireEvent.mouseEnter(screen.getByRole("button", { name: /src\/file.ts/ }));
       act(() => vi.advanceTimersByTime(600));
       rerender(createElement(ProjectHealthSummary, {
@@ -843,7 +918,6 @@ describe("document health summary", () => {
         }) as HTMLProgressElement
       ).value,
     ).toBe(80);
-    fireEvent.click(screen.getByText("View audit"));
     fireEvent.click(
       screen.getByRole("button", {
         name: /Broken internal link: \.\/missing\.md/,
@@ -876,7 +950,6 @@ describe("document health summary", () => {
     };
     const onOpenFinding = vi.fn();
     render(createElement(HealthSummary, { report, onOpenFinding }));
-    fireEvent.click(screen.getByText("View audit"));
     expect(screen.getByText("Function contract details")).toBeTruthy();
     expect(screen.getByText("3/4")).toBeTruthy();
     const finding = screen.getByRole("button", { name: /side effects/ });
@@ -905,7 +978,6 @@ describe("document health summary", () => {
       },
       onOpenFinding: vi.fn(),
     }));
-    fireEvent.click(screen.getByText("View audit"));
     expect(screen.getByText("Missing JSDoc description for parameter value")).toBeTruthy();
     const location = screen.getByText("src/file.ts:4").parentElement;
     expect(within(location as HTMLElement).getByText("run")).toBeTruthy();

@@ -215,6 +215,7 @@
 - [DocHealthPanel](src/views/components/DocHealthPanel.md)
 - [HealthIssueEditor](src/views/components/HealthIssueEditor.md)
 - [SettingsPanel](src/views/components/SettingsPanel.md)
+- [TodoPanel](src/views/components/TodoPanel.md)
 - [useActivityPanelAnimation](src/views/components/useActivityPanelAnimation.md)
 
 ## views/components/display

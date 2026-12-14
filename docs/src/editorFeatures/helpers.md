@@ -10,7 +10,7 @@ Author:
 whereUsed:
   - "[documentationPanel](src/views/documentationPanel.md)"
   - "[taskChanges](src/views/taskChanges.md)"
-  - "[DocHealthPanel](src/views/components/DocHealthPanel.md)"
+  - "[TodoPanel](src/views/components/TodoPanel.md)"
   - "[CompletionSummary](src/views/components/display/CompletionSummary.md)"
   - "[CompletionTaskList](src/views/components/display/CompletionTaskList.md)"
 ---

@@ -10,6 +10,8 @@ export function expandAffectedDependents(
   files: ReadonlyMap<string, unknown>,
   ...graphs: ReadonlyMap<string, Set<string>>[]
 ): void {
+  if (!affected.size) return;
+
   const dependents = new Map<string, Set<string>>();
   for (const graph of graphs) {
     for (const [file, dependencies] of graph) {

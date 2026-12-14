@@ -10,6 +10,7 @@ Author:
 whereUsed:
   - "[ActivityPanel](src/views/components/ActivityPanel.md)"
   - "[DocHealthPanel](src/views/components/DocHealthPanel.md)"
+  - "[TodoPanel](src/views/components/TodoPanel.md)"
   - "[AddPropertyForm](src/views/components/forms/AddPropertyForm.md)"
   - "[PropertiesForm](src/views/components/forms/PropertiesForm.md)"
   - "[PropsTableHeaderContent](src/views/components/forms/PropsTableHeaderContent.md)"

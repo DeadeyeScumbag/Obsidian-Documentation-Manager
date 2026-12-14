@@ -1,6 +1,6 @@
 import type { HealthSeverity } from "../display/HealthSummary";
 
-export type PanelTab = "dashboard" | "doc-health" | "bugs" | "settings";
+export type PanelTab = "todo" | "dashboard" | "doc-health" | "bugs";
 
 interface PanelTabsProps {
   activeTab: PanelTab;
@@ -34,24 +34,45 @@ export function PanelTabs({
   saveError,
   onChange,
 }: PanelTabsProps) {
+  const unsaved = saveStatus === "Unsaved changes" && !saveError;
   return (
     <nav className="panel-tabs" role="tablist" aria-label="ODM panel">
+      <button
+        id="todo-tab"
+        type="button"
+        role="tab"
+        aria-selected={activeTab === "todo"}
+        aria-controls="todo-panel"
+        onClick={() => onChange("todo")}
+      >
+        To Do
+      </button>
       <button
         id="dashboard-tab"
         type="button"
         role="tab"
+        aria-label={unsaved ? `Props, ${saveStatus}` : undefined}
         aria-selected={activeTab === "dashboard"}
         aria-controls="dashboard-panel"
         onClick={() => onChange("dashboard")}
       >
         <span>Props</span>
-        <span
-          className={`tab-save-status ${saveError ? "error" : "muted"}`}
-          role="status"
-          title={saveStatus}
-        >
-          {saveStatus}
-        </span>
+        {unsaved ? (
+          <span className="tab-count-badge tab-unsaved-badge" role="status" title={saveStatus}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true" focusable="false">
+              <path d="M12 5v9M12 19h.01" />
+            </svg>
+            <span className="visually-hidden">{saveStatus}</span>
+          </span>
+        ) : (
+          <span
+            className={`tab-save-status ${saveError ? "error" : "muted"}`}
+            role="status"
+            title={saveStatus}
+          >
+            {saveStatus}
+          </span>
+        )}
       </button>
       <button
         id="doc-health-tab"
@@ -84,16 +105,6 @@ export function PanelTabs({
             {bugCount}
           </span>
         )}
-      </button>
-      <button
-        id="settings-tab"
-        type="button"
-        role="tab"
-        aria-selected={activeTab === "settings"}
-        aria-controls="settings-panel"
-        onClick={() => onChange("settings")}
-      >
-        Settings
       </button>
     </nav>
   );

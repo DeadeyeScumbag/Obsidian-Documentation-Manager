@@ -120,6 +120,7 @@ describe("checkbox settings", () => {
       onSaveSetting,
       onBrowseDirectory: vi.fn(),
       onSettingDirty: vi.fn(),
+      onBack: vi.fn(),
     };
     const { rerender } = render(createElement(SettingsPanel, props));
     fireEvent.click(screen.getByText("Markdown Generation"));
@@ -219,6 +220,7 @@ describe("checkbox settings", () => {
         onSaveSetting,
         onBrowseDirectory: vi.fn(),
         onSettingDirty: vi.fn(),
+        onBack: vi.fn(),
       }),
     );
     const details = screen.getByText("Document Properties").closest("details");
@@ -299,6 +301,7 @@ describe("framework settings", () => {
         onSaveSetting,
         onBrowseDirectory: vi.fn(),
         onSettingDirty: vi.fn(),
+        onBack: vi.fn(),
       }),
     );
     const details = screen.getByText("File Watcher").closest("details");
@@ -470,6 +473,7 @@ describe("scheduler sliders", () => {
         onSaveSetting: vi.fn(),
         onBrowseDirectory: vi.fn(),
         onSettingDirty: vi.fn(),
+        onBack: vi.fn(),
         onAnalyzeScheduler,
       }),
     );
@@ -1800,6 +1804,7 @@ describe("inline setting editing", () => {
         onSaveSetting: vi.fn(),
         onBrowseDirectory: vi.fn(),
         onSettingDirty: vi.fn(),
+        onBack: vi.fn(),
       }),
     );
     const details = screen.getByText("Document").closest("details");

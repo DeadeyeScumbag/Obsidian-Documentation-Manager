@@ -7,9 +7,9 @@ function backupKey(filePath: string): string {
 }
 
 /**
- *
- * @param workspaceStorage
- * @environment
+ * Initializes the document backup system with the provided workspace storage.
+ * @param workspaceStorage The workspace storage used for document backups.
+ * @environment Needs review. Observed imports: `vscode`.
  */
 export function initializeDocBackups(
   workspaceStorage: vscode.Memento,
@@ -18,11 +18,11 @@ export function initializeDocBackups(
 }
 
 /**
- *
- * @param workspaceStorage
- * @param filePath
- * @returns
- * @environment
+ * Retrieves the backup content for a specified document.
+ * @param workspaceStorage The workspace storage used for document backups.
+ * @param filePath The path of the document to retrieve the backup for.
+ * @returns The backup content if available, otherwise `undefined`.
+ * @environment Needs review. Observed imports: `vscode`.
  */
 export function getDocBackup(
   workspaceStorage: vscode.Memento,
@@ -35,11 +35,11 @@ export function getDocBackup(
 }
 
 /**
- *
- * @param filePath
- * @param content
- * @returns
- * @environment
+ * Saves the backup content for a specified document.
+ * @param filePath The path of the document to save the backup for.
+ * @param content The content to be backed up.
+ * @returns A promise that resolves when the backup is saved.
+ * @environment Needs review. Observed imports: `vscode`.
  */
 export async function saveDocBackup(
   filePath: string,

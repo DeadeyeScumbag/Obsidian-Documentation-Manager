@@ -102,13 +102,42 @@ describe("deferred dashboard provider", () => {
       await vi.waitFor(() =>
         expect(attach).toHaveBeenCalledWith(view, readyBeforeAttachment),
       );
-      expect(listeners.size).toBe(1);
+      expect(listeners.size).toBe(2);
       if (!readyBeforeAttachment) {
+        provider.openSettings();
+        expect(view.webview.postMessage).not.toHaveBeenCalledWith({ type: "openDashboardSettings" });
         sendReady();
+        expect(view.webview.postMessage).toHaveBeenCalledWith({ type: "openDashboardSettings" });
         expect(readyAfterAttachment).toHaveBeenCalledWith({ type: "ready" });
       }
       dispose();
     }
+  });
+
+  it("opens settings after readiness, including requests made before attachment", async () => {
+    const { view, sendReady, dispose } = createView();
+    let release!: (provider: DocPanelProvider) => void;
+    const provider = createDeferredDashboardProvider(
+      {} as vscode.Uri,
+      () => new Promise<DocPanelProvider>((resolve) => { release = resolve; }),
+      () => undefined,
+    );
+    provider.resolveWebviewView(
+      view as unknown as vscode.WebviewView,
+      {} as vscode.WebviewViewResolveContext,
+      {} as vscode.CancellationToken,
+    );
+    provider.openSettings();
+    expect(view.webview.postMessage).not.toHaveBeenCalled();
+    sendReady();
+    expect(view.webview.postMessage).toHaveBeenCalledWith({ type: "openDashboardSettings" });
+    const attach = vi.fn();
+    release({ attachWebviewView: attach } as unknown as DocPanelProvider);
+    await vi.waitFor(() => expect(attach).toHaveBeenCalled());
+    view.webview.postMessage.mockClear();
+    provider.openSettings();
+    expect(view.webview.postMessage).toHaveBeenCalledWith({ type: "openDashboardSettings" });
+    dispose();
   });
 
   it("reports a missing workspace and starts when a folder opens", async () => {

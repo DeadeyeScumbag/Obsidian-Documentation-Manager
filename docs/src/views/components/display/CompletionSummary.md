@@ -8,7 +8,7 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
-  - "[DocHealthPanel](src/views/components/DocHealthPanel.md)"
+  - "[TodoPanel](src/views/components/TodoPanel.md)"
 ---
 # CompletionSummary
 ---

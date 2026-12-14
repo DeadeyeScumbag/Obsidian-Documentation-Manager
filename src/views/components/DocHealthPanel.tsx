@@ -1,6 +1,4 @@
 import type { PanelState } from "../documentationPanel";
-import type { CompletionTask } from "../../editorFeatures/helpers";
-import { CompletionSummary } from "./display/CompletionSummary";
 import { ExpandableCompletionCard } from "./display/ExpandableCompletionCard";
 import { HealthSummary, ProjectHealthSummary } from "./display/HealthSummary";
 import { StatusMessage } from "./display/StatusMessage";
@@ -56,7 +54,7 @@ function SyncButton({
 }
 
 /**
- * Renders the documentation health panel, displaying project and file health summaries, completion status, and sync actions.
+ * Renders the documentation health panel, displaying project and file health summaries and sync actions.
  * @param param1 The props object.
  * @param param1.state The current panel state containing documentation and health information.
  * @param param1.hidden Whether the panel is hidden.
@@ -71,8 +69,6 @@ function SyncButton({
  * @param param1.syncAllBusy Whether a sync-all operation is in progress.
  * @param param1.syncAllStatus The status of the sync-all operation.
  * @param param1.syncAllError Whether there was an error with the sync-all operation.
- * @param param1.taskError The error message for the current task, if any.
- * @param param1.onToggleTask Callback to toggle a task's completion state.
  * @param param1.onOpenInObsidian Callback to open the documentation in Obsidian.
  * @param param1.onSyncDocument Callback to sync the current document.
  * @param param1.onRestoreDocument Callback to restore the current document.
@@ -81,7 +77,7 @@ function SyncButton({
  * @param param1.onOpenFinding Callback to open a specific finding.
  * @param param1.onOpenFile Callback to open a specific file.
  * @returns The rendered documentation health panel component.
- * @environment Needs review. Observed imports: `./layout/PanelTabPanel`, `./display/ExpandableCompletionCard`, `./display/HealthSummary`, `./display/StatusMessage`, `./display/CompletionSummary`.
+ * @environment Needs review. Observed imports: `./layout/PanelTabPanel`, `./display/ExpandableCompletionCard`, `./display/HealthSummary`, `./display/StatusMessage`.
  */
 export function DocHealthPanel({
   state,
@@ -97,8 +93,6 @@ export function DocHealthPanel({
   syncAllBusy,
   syncAllStatus,
   syncAllError,
-  taskError,
-  onToggleTask,
   onOpenInObsidian,
   onSyncDocument,
   onRestoreDocument,
@@ -120,8 +114,6 @@ export function DocHealthPanel({
   syncAllBusy?: boolean;
   syncAllStatus?: string;
   syncAllError?: boolean;
-  taskError?: string;
-  onToggleTask?(task: CompletionTask, checked: boolean): void;
   onOpenInObsidian?(): void;
   onSyncDocument?(): void;
   onRestoreDocument?(): void;
@@ -130,7 +122,6 @@ export function DocHealthPanel({
   onOpenFinding(i: number): void;
   onOpenFile(i: number): void;
 }) {
-  const rootName = state.documentationRootName || "Root";
   return (
     <PanelTabPanel
       id="doc-health-panel"
@@ -148,19 +139,9 @@ export function DocHealthPanel({
               report={state.projectHealth}
               error={state.projectHealthError}
               loading={state.projectHealthLoading}
-              compact={!expanded}
+              compact={!expanded || hidden}
               onOpenFile={onOpenFile}
             />
-            {state.rootCompletionError ? (
-              <StatusMessage message={state.rootCompletionError} error />
-            ) : (
-              <CompletionSummary
-                completion={state.rootCompletionStats}
-                label={`${rootName[0].toUpperCase()}${rootName.slice(1)} completion:`}
-                loading={state.rootCompletionLoading}
-                compact={!expanded}
-              />
-            )}
             {syncAllStatus && (
               <StatusMessage message={syncAllStatus} error={!!syncAllError} />
             )}
@@ -198,19 +179,6 @@ export function DocHealthPanel({
               compact={!expanded}
               readOnly={readOnly}
               onOpenFinding={onOpenFinding}
-            />
-            <CompletionSummary
-              completion={state.completionStats}
-              compact={!expanded}
-              readOnly={readOnly}
-              tasks={state.completionTasks}
-              error={taskError}
-              onToggleTask={onToggleTask}
-              label={
-                state.documentName
-                  ? `${state.documentName} completion:`
-                  : undefined
-              }
             />
             {state.previewReadOnly && expanded && (
               <p className="muted" role="status">

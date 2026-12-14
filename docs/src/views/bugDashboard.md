@@ -8,6 +8,7 @@ reviewedBy: ""
 Author:
   - deadman
 whereUsed:
+  - "[bugAggregation](src/views/bugAggregation.md)"
   - "[documentActions](src/views/documentActions.md)"
   - "[documentationPanel](src/views/documentationPanel.md)"
   - "[BugSummary](src/views/components/display/BugSummary.md)"

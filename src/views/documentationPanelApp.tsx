@@ -5,6 +5,7 @@ import type { PanelState } from "./documentationPanel";
 import type { WatcherTarget } from "./documentationPanel";
 import { ActivityPanel } from "./components/ActivityPanel";
 import { DocHealthPanel } from "./components/DocHealthPanel";
+import { TodoPanel } from "./components/TodoPanel";
 import { BugsPanel } from "./components/BugsPanel";
 import { SettingsPanel } from "./components/SettingsPanel";
 import { HealthIssueEditor } from "./components/HealthIssueEditor";
@@ -68,7 +69,9 @@ const loadingState: PanelState = {
 function DocPanelApp() {
   const [state, setState] = useState<PanelState>();
   const [initializationError, setInitializationError] = useState("");
-  const [activeTab, setActiveTab] = useState<PanelTab>("dashboard");
+  const [activeTab, setActiveTab] = useState<PanelTab>("todo");
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const settingsWasOpen = useRef(false);
   const [draftProps, setDraftProps] = useState<
     Record<string, DocPropValue>
   >({});
@@ -137,6 +140,10 @@ function DocPanelApp() {
     const onMessage = (event: MessageEvent<PanelMessage>) => {
       const message = event.data;
       if (!message || typeof message !== "object") return;
+      if (message.type === "openDashboardSettings") {
+        setSettingsOpen(true);
+        return;
+      }
       if (message.type === "state") {
         setState(message.state as PanelState);
         setInitializationError("");
@@ -369,8 +376,14 @@ function DocPanelApp() {
   }, [state, syncAllStatus]);
 
   useEffect(() => {
-    if (state) vscode.postMessage({ type: "setDashboardTab", settings: activeTab === "settings" });
-  }, [activeTab, !!state]);
+    if (state) vscode.postMessage({ type: "setDashboardTab", settings: settingsOpen });
+  }, [settingsOpen, !!state]);
+
+  useLayoutEffect(() => {
+    if (settingsOpen) document.getElementById("settings-back")?.focus();
+    else if (settingsWasOpen.current) document.getElementById(`${activeTab}-tab`)?.focus();
+    settingsWasOpen.current = settingsOpen;
+  }, [settingsOpen, activeTab]);
 
   useLayoutEffect(() => {
     if (!state) return;
@@ -549,13 +562,30 @@ function DocPanelApp() {
   return (
     <main className="panel-shell">
       <OverlayScrollbar />
-      {initializationError && !state ? (
+      {initializationError && !state && (
         <p className="error" role="alert">{initializationError}</p>
-      ) : (
+      )}
+      {(!initializationError || state || settingsOpen) && (
         <>
+          <TodoPanel
+            state={displayState}
+            hidden={settingsOpen || activeTab !== "todo"}
+            readOnly={!!displayState.previewReadOnly || restoreBusy}
+            taskError={taskError && taskError.filePath === displayState.propertiesFile ? taskError.message : undefined}
+            onToggleTask={(task, checked) => {
+              const filePath = displayState.propertiesFile;
+              if (!filePath) return;
+              const pending = { filePath, task, checked };
+              const queue = [...taskPendingRef.current, pending];
+              taskPendingRef.current = queue;
+              setTaskPending(queue);
+              setTaskError(undefined);
+              if (queue.length === 1) sendTask(pending);
+            }}
+          />
           <ActivityPanel
             state={displayState}
-            hidden={activeTab !== "dashboard"}
+            hidden={settingsOpen || activeTab !== "dashboard"}
             draftProperties={
               displayState.propertiesFile === propsFile.current ? draftProps : {}
             }
@@ -625,7 +655,7 @@ function DocPanelApp() {
           />
           <DocHealthPanel
             state={displayState}
-            hidden={activeTab !== "doc-health"}
+            hidden={settingsOpen || activeTab !== "doc-health"}
             readOnly={!!displayState.previewReadOnly || restoreBusy}
             actionStatus={healthActionStatus}
             actionError={healthActionError}
@@ -637,17 +667,6 @@ function DocPanelApp() {
             syncAllBusy={syncAllBusy}
             syncAllStatus={syncAllStatus}
             syncAllError={syncAllError}
-            taskError={taskError && taskError.filePath === displayState.propertiesFile ? taskError.message : undefined}
-            onToggleTask={(task, checked) => {
-              const filePath = displayState.propertiesFile;
-              if (!filePath) return;
-              const pending = { filePath, task, checked };
-              const queue = [...taskPendingRef.current, pending];
-              taskPendingRef.current = queue;
-              setTaskPending(queue);
-              setTaskError(undefined);
-              if (queue.length === 1) sendTask(pending);
-            }}
             onOpenInObsidian={() => {
               setActionStatus("Opening Obsidian…");
               setActionError(false);
@@ -706,7 +725,7 @@ function DocPanelApp() {
           />
           <BugsPanel
             state={displayState}
-            hidden={activeTab !== "bugs"}
+            hidden={settingsOpen || activeTab !== "bugs"}
             onRefresh={() => {
               if (displayState.bugsLoading) return;
               setState((current) => current && { ...current, bugsLoading: true });
@@ -718,8 +737,9 @@ function DocPanelApp() {
           />
           <SettingsPanel
             state={displayState}
-            loading={!state}
-            hidden={activeTab !== "settings"}
+            loading={!state && !initializationError}
+            hidden={!settingsOpen}
+            onBack={() => setSettingsOpen(false)}
             pendingSettings={pendingSettings}
             pendingBrowses={pendingBrowses}
             settingStatuses={settingStatuses}
@@ -749,7 +769,7 @@ function DocPanelApp() {
           />
         </>
       )}
-      <div className="panel-bottom">
+      <div className="panel-bottom" hidden={settingsOpen}>
         {(!initializationError || state) && (
           state ? (
             <footer className="panel-footer">

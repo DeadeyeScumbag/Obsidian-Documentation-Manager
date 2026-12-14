@@ -111,4 +111,50 @@ it("requests an editor tab and reports generation results", async () => {
   expect(healthTab.querySelector(".health-count-badge")?.getAttribute("data-health-tone")).toBe("info");
   receive({ type: "state", state: { ...state, projectHealth, documentHealth: { score: 100, pairedDocument: true, checks: [], findings: [] } } });
   expect(screen.getByRole("tab", { name: "Health" }).querySelector(".health-count-badge")).toBeNull();
+
+  const task = { line: 2, source: "- [ ] Task", label: "Task", checked: false, headings: [] };
+  receive({ type: "state", state: {
+    ...state, propertiesFile: "/docs/file.md", documentName: "file",
+    completionTasks: [task], completionStats: { checked: 0, total: 1, percent: 0 },
+  } });
+  expect(screen.getAllByRole("tab").map((tab) => tab.id)).toEqual([
+    "todo-tab", "dashboard-tab", "doc-health-tab", "bugs-tab",
+  ]);
+  fireEvent.click(screen.getByRole("tab", { name: "To Do" }));
+  expect(screen.getByRole("tabpanel", { name: "To Do" }).id).toBe("todo-panel");
+  fireEvent.click(screen.getByRole("checkbox", { name: "Task" }));
+  expect(postMessage).toHaveBeenCalledWith({
+    type: "saveTask", filePath: "/docs/file.md", line: 2, source: "- [ ] Task", checked: true,
+  });
+  expect(screen.getByRole("checkbox", { name: "Task" })).toHaveProperty("checked", true);
+  receive({ type: "taskSaveResult", filePath: "/docs/file.md", line: 2, success: false, error: "Save failed" });
+  expect(screen.getByRole("checkbox", { name: "Task" })).toHaveProperty("checked", false);
+  expect(screen.getByRole("alert").textContent).toBe("Save failed");
+  fireEvent.click(screen.getByRole("checkbox", { name: "Task" }));
+  receive({ type: "taskSaveResult", filePath: "/docs/file.md", line: 2, success: true });
+  expect(screen.getByRole("checkbox", { name: "Task" })).toHaveProperty("checked", true);
+  fireEvent.click(screen.getByRole("tab", { name: "Health" }));
+  expect(screen.queryByRole("checkbox", { name: "Task" })).toBeNull();
+
+  const heading = { line: 0, level: 1, label: "To Do" };
+  const tasks = [
+    { ...task, headings: [heading] },
+    { ...task, line: 3, source: "- [ ] Other", label: "Other", headings: [heading] },
+  ];
+  receive({ type: "state", state: {
+    ...state, propertiesFile: "/docs/file.md", completionTasks: tasks,
+    completionStats: { checked: 0, total: 2, percent: 0 },
+  } });
+  fireEvent.click(screen.getByRole("tab", { name: "To Do" }));
+  postMessage.mockClear();
+  fireEvent.click(screen.getByRole("checkbox", { name: "Task" }));
+  fireEvent.click(screen.getByRole("checkbox", { name: "Other" }));
+  expect(screen.getByText("No tasks")).toBeTruthy();
+  expect(postMessage).toHaveBeenCalledTimes(1);
+  receive({ type: "taskSaveResult", filePath: "/docs/file.md", line: 2, success: true });
+  expect(postMessage).toHaveBeenCalledWith({
+    type: "saveTask", filePath: "/docs/file.md", line: 3, source: "- [ ] Other", checked: true,
+  });
+  receive({ type: "taskSaveResult", filePath: "/docs/file.md", line: 3, success: true });
+  expect(screen.getByText("No tasks")).toBeTruthy();
 });

@@ -7,6 +7,7 @@ const state = vi.hoisted(() => ({
   source: "",
   otherSources: new Map<string, string>(),
   otherDocs: new Map<string, string>(),
+  beforeRead: undefined as ((file: string) => Promise<void>) | undefined,
   prompt: false as boolean | undefined,
   tableMD: "",
   created: "",
@@ -28,6 +29,7 @@ vi.mock("../src/fileSync/markdown/templateConflictPrompt", () => ({
 vi.mock("node:fs/promises", () => ({
   default: {
     readFile: vi.fn(async (file: string) => {
+      await state.beforeRead?.(file);
       if (file === "/workspace/src/example.ts") return state.source;
       if (state.otherSources.has(file)) return state.otherSources.get(file)!;
       if (state.otherDocs.has(file)) return state.otherDocs.get(file)!;
@@ -149,6 +151,7 @@ import { addGeneratedBaseline } from "../src/fileSync/markdown/generatedCollisio
 import { FileKeptChangingError } from "../src/fileSync/fileSystem/errors";
 import { initializeGitHubBugIssues } from "../src/fileSync/markdown/githubBugIssues";
 import { getFuncBugDependencySnapshot, getFuncBugState } from "../src/fileSync/fileParsing/functionBugDependencies";
+import { VAULT_READ_BATCH_SIZE } from "../src/fileSync/markdown/vaultReads";
 import { extractIdBlock } from "../src/fileSync/markdown/blocks/idBlocks";
 import {
   extractExistingPropDescriptions,
@@ -259,6 +262,102 @@ it("reads documentation only for bug origins while tracking all called sources",
       .find(([file]) => file === "src/example.ts")?.[1];
     expect(dependencies).toHaveLength(count);
   } finally {
+    state.source = "";
+    state.otherSources.clear();
+    state.otherDocs.clear();
+  }
+});
+
+it("reads called-bug documents concurrently with a bounded batch", async () => {
+  const table = metaToPropTable({ name: "caller", arguments: [], return: "void" });
+  const count = VAULT_READ_BATCH_SIZE + 2;
+  const imports: string[] = [];
+  const calls: string[] = [];
+  for (let i = 0; i < count; i++) {
+    imports.push(`import { f${i} } from "./f${i}";`);
+    calls.push(`f${i}();`);
+    state.otherSources.set(`/workspace/src/f${i}.ts`, `/** @bug Issue ${i} */\nexport function f${i}() {}`);
+    state.otherDocs.set(`/docs/src/f${i}.md`, `# f${i}\n---\n`);
+  }
+  state.source = `${imports.join("\n")}\nexport function caller() { ${calls.join(" ")} }`;
+  state.markdown = "---\n---" + renderPropsSection(table) +
+    "\n## Bugs\n---\n<!-- component-type:generic -->\n<!-- DOC-BODY -->\ntemplate";
+  state.prompt = false;
+  let release = () => {};
+  const gate = new Promise<void>((resolve) => { release = resolve; });
+  let active = 0;
+  let peak = 0;
+  let started = 0;
+  state.beforeRead = async (file) => {
+    if (!/^\/docs\/src\/f\d+\.md$/.test(file)) return;
+    started++;
+    active++;
+    peak = Math.max(peak, active);
+    try {
+      await gate;
+    } finally {
+      active--;
+    }
+  };
+  const sync = updateDoc("src/example.ts", [table]);
+  try {
+    await vi.waitFor(() => expect(started).toBe(VAULT_READ_BATCH_SIZE));
+    expect(peak).toBe(VAULT_READ_BATCH_SIZE);
+    release();
+    await sync;
+    expect(peak).toBeLessThanOrEqual(VAULT_READ_BATCH_SIZE);
+    for (let i = 0; i < count; i++)
+      expect(state.markdown).toContain(`[[src/f${i}.md#f${i}]]`);
+  } finally {
+    release();
+    await Promise.allSettled([sync]);
+    state.beforeRead = undefined;
+    state.source = "";
+    state.otherSources.clear();
+    state.otherDocs.clear();
+  }
+});
+
+it("surfaces called-bug document read failures without writing", async () => {
+  const table = metaToPropTable({ name: "caller", arguments: [], return: "void" });
+  state.source = 'import { leaf } from "./leaf";\nexport function caller() { leaf(); }';
+  state.otherSources.set("/workspace/src/leaf.ts", "/** @bug Leaf issue */\nexport function leaf() {}");
+  state.markdown = "---\n---" + renderPropsSection(table) +
+    "\n## Bugs\n---\n<!-- component-type:generic -->\n<!-- DOC-BODY -->\ntemplate";
+  const original = state.markdown;
+  state.beforeRead = async (file) => {
+    if (file === "/docs/src/leaf.md") throw new Error("Read failed");
+  };
+  try {
+    await expect(updateDoc("src/example.ts", [table])).rejects.toThrow("Read failed");
+    expect(state.markdown).toBe(original);
+  } finally {
+    state.beforeRead = undefined;
+    state.source = "";
+    state.otherSources.clear();
+    state.otherDocs.clear();
+  }
+});
+
+it("rejects a changed called-bug document before writing", async () => {
+  const table = metaToPropTable({ name: "caller", arguments: [], return: "void" });
+  const docPath = "/docs/src/leaf.md";
+  state.source = 'import { leaf } from "./leaf";\nexport function caller() { leaf(); }';
+  state.otherSources.set("/workspace/src/leaf.ts", "/** @bug Leaf issue */\nexport function leaf() {}");
+  state.otherDocs.set(docPath, "# leaf\n---\n");
+  state.markdown = "---\n---" + renderPropsSection(table) +
+    "\n## Bugs\n---\n<!-- component-type:generic -->\n<!-- DOC-BODY -->\ntemplate";
+  const original = state.markdown;
+  let reads = 0;
+  state.beforeRead = async (file) => {
+    if (file === docPath && ++reads === 2) state.otherDocs.set(docPath, "Changed");
+  };
+  try {
+    await expect(updateDoc("src/example.ts", [table]))
+      .rejects.toThrow(`The called documentation changed during sync: ${docPath}`);
+    expect(state.markdown).toBe(original);
+  } finally {
+    state.beforeRead = undefined;
     state.source = "";
     state.otherSources.clear();
     state.otherDocs.clear();

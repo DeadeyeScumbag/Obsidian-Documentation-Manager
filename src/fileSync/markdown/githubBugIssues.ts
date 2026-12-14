@@ -30,10 +30,10 @@ const listeners = new Set<(root: string) => void>();
 class GitHubRateLimitError extends Error {}
 
 /**
- *
- * @param description
- * @returns
- * @environment
+ * Returns the GitHub issue URL if it exists in the description, otherwise undefined.
+ * @param description The text to search for a GitHub issue URL.
+ * @returns The GitHub issue URL if found, otherwise undefined.
+ * @environment Node.js
  */
 export function getGitHubBugIssueUrl(description: string): string | undefined {
   const url =
@@ -118,11 +118,11 @@ function workspace(root: string): WorkspaceIssues {
 }
 
 /**
- *
- * @param description
- * @returns
+ * Returns the state of the GitHub issue referenced in the description, if available.
+ * @param description The text containing the GitHub issue URL.
+ * @param root The root directory of the workspace.
+ * @returns The state of the GitHub issue ("open", "closed", or "unverified") if available, otherwise undefined.
  * @environment Needs review. Observed imports: `../../config`.
- * @param root
  */
 export function getGitHubBugIssueState(
   description: string,
@@ -135,10 +135,10 @@ export function getGitHubBugIssueState(
 }
 
 /**
- *
- * @param description
- * @returns
- * @environment
+ * Determines whether the GitHub issue referenced in the description is visible (not closed).
+ * @param description The text containing the GitHub issue URL.
+ * @returns `true` if the GitHub issue is visible (not closed), otherwise `false`.
+ * @environment Needs review. Observed imports: `../../config`, `./githubBugIssues`.
  */
 export function isGitHubBugVisible(description: string): boolean {
   return getGitHubBugIssueState(description) !== "closed";
@@ -156,10 +156,10 @@ function isDue(data: WorkspaceIssues, url: string, now: number): boolean {
 }
 
 /**
- *
- * @param listener
- * @returns
- * @environment
+ * Registers a listener that is called whenever the state of GitHub bug issues changes for a workspace.
+ * @param listener The callback function to invoke when GitHub bug issues change.
+ * @returns A disposable object that can be used to unregister the listener.
+ * @environment Needs review. Observed imports: `../../config`, `./githubBugIssues`.
  */
 export function onDidChangeGitHubBugIssues(
   listener: (root: string) => void,
@@ -195,11 +195,11 @@ function issueSnapshot(
 }
 
 /**
- *
- * @param root
- * @param urls
- * @returns
- * @environment
+ * Records the specified GitHub bug issues as open for a given workspace.
+ * @param root The root path of the workspace.
+ * @param urls The URLs of the GitHub issues to record as open.
+ * @returns A promise that resolves once the issues have been recorded.
+ * @environment Needs review. Observed imports: `../../config`, `./githubBugIssues`.
  */
 export async function recordOpenGitHubBugIssues(
   root: string,
@@ -235,11 +235,11 @@ export async function recordOpenGitHubBugIssues(
 }
 
 /**
- *
- * @param sourcePath
- * @param descriptions
- * @environment Needs review. Observed imports: `../../config`.
- * @param root
+ * Tracks the specified GitHub bug issues for a given source path within a workspace.
+ * @param sourcePath The relative path of the source file containing the GitHub issue references.
+ * @param descriptions The descriptions containing GitHub issue URLs to track.
+ * @param root The root path of the workspace.
+ * @environment Needs review. Observed imports: `../../config`, `./githubBugIssues`.
  */
 export function trackGitHubBugIssues(
   sourcePath: string,
@@ -274,10 +274,11 @@ export function trackGitHubBugIssues(
 
 /**
  *
- * @param workspaceStorage
- * @param changed
- * @returns
- * @environment
+ * Initializes the GitHub bug issue tracking system with the specified workspace storage and change listener.
+ * @param workspaceStorage The workspace storage to use for persisting GitHub bug issue data.
+ * @param changed The callback function to invoke when GitHub bug issues change for a workspace.
+ * @returns A disposable object that can be used to clean up the tracking system.
+ * @environment Needs review. Observed imports: `vscode`.
  */
 export function initializeGitHubBugIssues(
   workspaceStorage: vscode.Memento,
@@ -304,9 +305,9 @@ export function initializeGitHubBugIssues(
 }
 
 /**
- *
- * @param authenticate
- * @returns
+ * Retrieves the GitHub authentication session for accessing GitHub bug issues.
+ * @param authenticate Whether to prompt the user for authentication if no session exists.
+ * @returns A promise that resolves to the GitHub authentication session, or undefined if no session is available.
  * @environment Needs review. Observed imports: `vscode`.
  */
 export async function getGitHubBugAuthentication(
@@ -325,10 +326,10 @@ export async function getGitHubBugAuthentication(
 }
 
 /**
- *
- * @param url
- * @param token
- * @returns
+ * Fetches the response for a GitHub bug issue using the specified URL and authentication token.
+ * @param url The URL of the GitHub bug issue.
+ * @param token The GitHub authentication token, if available.
+ * @returns A promise that resolves to the fetch response for the GitHub bug issue.
  * @environment Needs review. Observed runtime references: `fetch`.
  */
 export async function fetchGitHubBugResponse(
@@ -460,10 +461,10 @@ function refresh(
 }
 
 /**
- *
- * @returns
+ * Refreshes the GitHub bug issues for the current project root.
+ * @param announce Whether to show an information message upon completion.
+ * @returns A promise that resolves when the refresh operation is complete.
  * @environment Needs review. Observed imports: `../../config`.
- * @param announce
  */
 export function refreshGitHubBugIssues(announce = true): Promise<void> {
   return refresh(projectRoot, true, announce);
