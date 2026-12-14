@@ -15,6 +15,9 @@ let initializedRoot: string | undefined;
 const pendingFileEvents = new Map<string, PendingFileEvent>();
 const queuedFileEvents = new Set<PendingFileEvent>();
 const deferredFileEvents = new Set<string>();
+const queuedFileCounts = new Map<string, number>();
+let queuedFileCount = 0;
+let deferredOverlap = 0;
 const fileEvents = new EventEmitter();
 let currentFileEvent: string | undefined;
 let beforeFilesystemTask: (() => Promise<void>) | undefined;
@@ -26,6 +29,18 @@ interface PendingFileEvent {
   attempt: number;
   force: boolean;
   completion: Promise<void>;
+}
+
+function updateQueuedFileCount(targetPath: string, change: 1 | -1): void {
+  const previous = queuedFileCounts.get(targetPath) ?? 0;
+  const next = previous + change;
+  queuedFileCount += change;
+  if (next) queuedFileCounts.set(targetPath, next);
+  else queuedFileCounts.delete(targetPath);
+  if (deferredFileEvents.has(targetPath)) {
+    if (!previous) deferredOverlap++;
+    else if (!next) deferredOverlap--;
+  }
 }
 
 /**
@@ -121,7 +136,10 @@ export function queueFileEvent(
 
   const existing = pendingFileEvents.get(targetPath);
   if (existing) {
+    const wasFile = existing.stats.isFile();
     existing.stats = stats;
+    if (wasFile !== stats.isFile())
+      updateQueuedFileCount(targetPath, wasFile ? -1 : 1);
     existing.detectCopies ||= detectCopies;
     existing.attempt = Math.min(existing.attempt, attempt);
     existing.force ||= force;
@@ -139,6 +157,7 @@ export function queueFileEvent(
   };
   pending.completion = enqueueFilesystemTask(async () => {
     queuedFileEvents.delete(pending);
+    if (pending.stats.isFile()) updateQueuedFileCount(targetPath, -1);
     if (pendingFileEvents.get(targetPath) === pending) {
       pendingFileEvents.delete(targetPath);
     }
@@ -165,6 +184,7 @@ export function queueFileEvent(
   );
   pendingFileEvents.set(targetPath, pending);
   queuedFileEvents.add(pending);
+  if (pending.stats.isFile()) updateQueuedFileCount(targetPath, 1);
   fileEvents.emit("change");
   return pending.completion;
 }
@@ -202,6 +222,15 @@ export function getPendingFileEvents(): string[] {
 }
 
 /**
+ * Counts queued and deferred file events without building a path list.
+ * @returns The number of pending file events.
+ * @environment
+ */
+export function getPendingFileEventCount(): number {
+  return queuedFileCount + deferredFileEvents.size - deferredOverlap;
+}
+
+/**
  * Replaces the list of deferred file events.
  * @param files The file paths awaiting deferred synchronization.
  * @environment
@@ -209,6 +238,10 @@ export function getPendingFileEvents(): string[] {
 export function setDeferredFileEvents(files: Iterable<string>): void {
   deferredFileEvents.clear();
   for (const file of files) deferredFileEvents.add(file);
+  deferredOverlap = 0;
+  for (const file of deferredFileEvents) {
+    if (queuedFileCounts.has(file)) deferredOverlap++;
+  }
   fileEvents.emit("change");
 }
 

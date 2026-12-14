@@ -18,6 +18,7 @@ whereUsed:
   - "[documentationPanel](src/views/documentationPanel.md)"
   - "[documentProperties](src/views/documentProperties.md)"
   - "[healthIssueEditorPanel](src/views/healthIssueEditorPanel.md)"
+  - "[watcherStatus](src/views/watcherStatus.md)"
   - "[handlers](src/fileSync/errorHandling/handlers.md)"
   - "[docWatcher](src/fileSync/fileWatchers/docWatcher.md)"
   - "[crud](src/fileSync/markdown/crud.md)"

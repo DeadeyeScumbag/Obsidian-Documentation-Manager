@@ -46,6 +46,10 @@ const mocks = vi.hoisted(() => ({
     cleanupDebounceMs: 1500,
   },
   output: { appendLine: vi.fn(), show: vi.fn(), dispose: vi.fn() },
+  statusItem: { text: "", show: vi.fn(), dispose: vi.fn() },
+  pendingCount: 0,
+  currentFile: undefined as string | undefined,
+  onSyncChange: undefined as (() => void) | undefined,
   beforeTask: undefined as (() => Promise<void>) | undefined,
   onFinish: undefined as ((success: boolean) => void) | undefined,
   onWillSave: undefined as ((event: vscode.TextDocumentWillSaveEvent) => void) | undefined,
@@ -70,6 +74,8 @@ vi.mock("vscode", () => {
   return {
     Disposable,
     ExtensionMode: { Development: 2 },
+    StatusBarAlignment: { Left: 1 },
+    ThemeColor: class { constructor(public id: string) {} },
     ConfigurationTarget: { Workspace: 2, WorkspaceFolder: 3 },
     commands: {
       registerCommand: (name: string, handler: () => Promise<void>) => {
@@ -94,6 +100,9 @@ vi.mock("vscode", () => {
       showWarningMessage: mocks.showWarningMessage,
       showErrorMessage: mocks.showErrorMessage,
       createOutputChannel: vi.fn(() => mocks.output),
+      createStatusBarItem: vi.fn((id: string) => id === "source-doc-watcher.syncStatus"
+        ? mocks.statusItem
+        : { show: vi.fn(), dispose: vi.fn() }),
     },
     workspace: {
       get workspaceFolders() {
@@ -154,6 +163,12 @@ vi.mock("../src/commands", () => ({
 vi.mock("../src/fileSync/indexing", () => ({ clearKnownHashes: vi.fn() }));
 vi.mock("../src/fileSync/scheduling", () => ({
   isAcceptingEvents: true,
+  getPendingFileEventCount: () => mocks.pendingCount,
+  getCurrentFileEvent: () => mocks.currentFile,
+  onDidChangeFileEvents: (callback: () => void) => {
+    mocks.onSyncChange = callback;
+    return () => { mocks.onSyncChange = undefined; };
+  },
   shutdownScheduling: mocks.shutdown,
   queueFilesystemCheckpoint: mocks.queueCheckpoint,
   initialize: vi.fn(async () => undefined),
@@ -170,6 +185,12 @@ vi.mock("../src/fileSync/scheduling", () => ({
   },
 }));
 vi.mock("../src/fileSync/fileWatchers", () => ({
+  getSourceWatcherStatus: () => ({ status: "stopped" }),
+  getDocWatcherStatus: () => ({ status: "stopped" }),
+  onDidChangeSourceWatcherStatus: () => () => undefined,
+  onDidChangeDocWatcherStatus: () => () => undefined,
+  setSourceWatcherPaused: vi.fn(),
+  setDocWatcherPaused: vi.fn(),
   startSourceWatcher: async () => undefined,
   startDocWatcher: () => undefined,
   refreshSourceDetection: mocks.refreshDetection,
@@ -245,6 +266,9 @@ describe("startup sync lifecycle", () => {
     mocks.invalidateSnapshot.mockReset().mockResolvedValue(undefined);
     mocks.beforeTask = undefined;
     mocks.onFinish = undefined;
+    mocks.pendingCount = 0;
+    mocks.currentFile = undefined;
+    mocks.onSyncChange = undefined;
     mocks.queueCheckpoint.mockImplementation(
       async (task: () => Promise<void>) => {
         try {
@@ -265,6 +289,16 @@ describe("startup sync lifecycle", () => {
     mocks.refreshDetection.mockResolvedValue(undefined);
     mocks.reconfigureSource.mockResolvedValue(undefined);
     mocks.reconfigureDocumentation.mockResolvedValue(undefined);
+  });
+
+  it("shows sync activity without opening the dashboard", async () => {
+    await activate(context);
+    await vi.waitFor(() => expect(mocks.onSyncChange).toBeDefined());
+    expect(mocks.statusItem.text).toBe("Pending syncs (0)");
+    mocks.pendingCount = 2;
+    mocks.currentFile = "src/current.ts";
+    mocks.onSyncChange?.();
+    expect(mocks.statusItem.text).toBe("$(sync~spin) Pending syncs (3): src/current.ts");
   });
 
   it("uses the generator command to complete destructured parameter documentation", async () => {

@@ -20,20 +20,3 @@ export const loadingProps = `
     </div>
   </div>`;
 
-export const loadingFooter = `
-  <span class="visually-hidden" role="status">Loading watcher and sync status…</span>
-  <section class="pending-syncs" aria-hidden="true">
-    <header class="pending-syncs-heading"><span>Pending syncs (—)</span></header>
-  </section>
-  <section aria-hidden="true">
-    <div class="section-heading watcher-heading">
-      <div class="watcher-label"><span class="eyebrow">SOURCE WATCHER</span></div>
-      <div class="watcher-controls"><span class="watcher-pill">—</span><button type="button" class="quiet-button" disabled tabindex="-1"><span class="loading-action"></span></button></div>
-    </div>
-  </section>
-  <section aria-hidden="true">
-    <div class="section-heading watcher-heading">
-      <div class="watcher-label"><span class="eyebrow">DOCUMENTATION WATCHER</span></div>
-      <div class="watcher-controls"><span class="watcher-pill">—</span><button type="button" class="quiet-button" disabled tabindex="-1"><span class="loading-action"></span></button></div>
-    </div>
-  </section>`;

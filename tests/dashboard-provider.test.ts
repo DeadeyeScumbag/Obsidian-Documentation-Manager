@@ -21,10 +21,7 @@ vi.mock("vscode", () => ({
 }));
 
 import { createDeferredDashboardProvider } from "../src/views/dashboardProvider";
-import {
-  loadingFooter,
-  loadingProps,
-} from "../src/views/dashboardLoading";
+import { loadingProps } from "../src/views/dashboardLoading";
 
 function createView() {
   const listeners = new Set<(message: { type: string }) => void>();
@@ -87,13 +84,11 @@ describe("deferred dashboard provider", () => {
       expect(view.webview.html).toContain("Loading properties…");
       expect(view.webview.html).not.toContain('class="status-card"');
       expect(view.webview.html).toContain(loadingProps);
-      expect(view.webview.html).toContain(loadingFooter);
+      expect(view.webview.html).not.toContain("watcher-heading");
       expect(view.webview.html).toContain("default-src 'none'; style-src test; script-src test;");
       expect(view.webview.html).toContain('<link rel="stylesheet" href="resource">');
       expect(view.webview.html).toContain('<script src="resource"></script>');
-      expect(view.webview.html.indexOf('class="panel-footer"')).toBeLessThan(
-        view.webview.html.indexOf('class="panel-tabs"'),
-      );
+      expect(view.webview.html).toContain('class="panel-tabs"');
       expect(load).toHaveBeenCalledOnce();
       if (readyBeforeAttachment) sendReady();
       release({

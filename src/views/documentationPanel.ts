@@ -56,7 +56,6 @@ import {
   getSourceWatcherStatus,
   setSourceWatcherPaused,
   getDocWatcherStatus,
-  onDidChangeDocWatcherStatus,
   setDocWatcherPaused,
 } from "../fileSync/fileWatchers";
 import { RootCompletionCache } from "../editorFeatures";
@@ -194,8 +193,6 @@ export interface WebviewMessageContext {
   refreshHealthFinding: (sourcePath: string, filePath: string) => void;
   refreshBugs: (force?: boolean) => void;
 }
-
-export type WatcherTarget = "source" | "documentation";
 
 export interface PanelSettingField {
   key: string;
@@ -807,19 +804,6 @@ export class DocPanelProvider implements vscode.WebviewViewProvider {
         }
       })();
     });
-    const stopDocWatcherUpdates = onDidChangeDocWatcherStatus((watcher) => {
-      if (!view.visible || !sessionState.webviewReady || disposed) return;
-      lastDeliveredStateHash = undefined;
-      publishSequence++;
-      void Promise.resolve(view.webview.postMessage({
-        type: "documentationWatcherStatus",
-        watcher,
-      })).then((delivered) => {
-        if (!delivered) console.error("Failed to deliver documentation watcher status.");
-      }, (error: unknown) => {
-        console.error("Failed to refresh documentation watcher status:", error);
-      });
-    });
     const refreshActiveDoc = () => {
       activeDocIdentity = getActiveDocIdentity();
       sessionState.editorVersion++;
@@ -842,7 +826,6 @@ export class DocPanelProvider implements vscode.WebviewViewProvider {
         disposed = true;
       }),
       new vscode.Disposable(stopSyncUpdates),
-      new vscode.Disposable(stopDocWatcherUpdates),
       onDidChangeGitHubBugIssues((root) => {
         if (!disposed && root === getProjectRoot() && !bugController.loading) refreshBugs();
       }),

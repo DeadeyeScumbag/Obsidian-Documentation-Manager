@@ -341,5 +341,5 @@ it("queues the current document and saves pending edits before syncing", async (
   send({ type: "syncState", state: { pendingFiles: ["src/other.ts"], currentFile: undefined } });
   send({ type: "syncAllResult", success: true, count: 0 });
   expect(screen.queryByText("Queued 0 source files for documentation sync.")).toBeNull();
-  expect(screen.getByText("Pending syncs (1)")).toBeTruthy();
+  expect(screen.queryByText("Pending syncs (1)")).toBeNull();
 });

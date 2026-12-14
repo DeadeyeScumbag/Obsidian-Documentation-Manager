@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 import { act, fireEvent, screen, within } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 
 vi.mock("../src/views/components/layout/OverlayScrollbar", () => ({
@@ -27,6 +29,17 @@ it("defers autosaves while text or multiline properties are focused", async () =
   });
   expect(screen.getByRole("tab", { name: "To Do", selected: true })).toBeTruthy();
   expect(screen.getByRole("tabpanel", { name: "To Do" })).toBeTruthy();
+  expect(screen.queryByRole("region", { name: /watcher/i })).toBeNull();
+  const style = document.createElement("style");
+  style.textContent = readFileSync(join(__dirname, "../src/views/documentationPanel.css"), "utf8");
+  document.head.append(style);
+  try {
+    const panelStyle = getComputedStyle(screen.getByRole("tabpanel", { name: "To Do" }));
+    expect(panelStyle.flexGrow).toBe("1");
+    expect(panelStyle.alignContent).toBe("start");
+  } finally {
+    style.remove();
+  }
   const state = {
     watcher: { status: "stopped" },
     documentationWatcher: { status: "stopped" },
@@ -60,6 +73,7 @@ it("defers autosaves while text or multiline properties are focused", async () =
     );
   });
   expect(screen.getByRole("tab", { name: "To Do", selected: true })).toBeTruthy();
+  expect(screen.queryByRole("region", { name: /watcher/i })).toBeNull();
   fireEvent.click(screen.getByRole("tab", { name: "Props" }));
   expect(
     screen.getByText(

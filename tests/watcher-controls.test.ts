@@ -128,6 +128,7 @@ vi.mock("../src/fileSync/markdown", () => ({
 
 import {
   getSourceWatcherStatus,
+  onDidChangeSourceWatcherStatus,
   reconfigureSourceWatcher,
   setSourceWatcherPaused,
   startSourceWatcher,
@@ -179,6 +180,27 @@ describe("watcher controls", () => {
       startDocWatcher(context);
       expect(listener).toHaveBeenLastCalledWith({ status: "starting", error: undefined });
       mocks.watchers[0].emit("ready");
+      expect(listener).toHaveBeenLastCalledWith({ status: "watching", error: undefined });
+      mocks.watchers[0].emit("error", new Error("Watcher failed"));
+      expect(listener).toHaveBeenLastCalledWith({ status: "error", error: "Error: Watcher failed" });
+      subscriptions.pop()?.dispose();
+      expect(listener).toHaveBeenLastCalledWith({ status: "stopped", error: undefined });
+    } finally {
+      unsubscribe();
+    }
+  });
+
+  it("reports source watcher status transitions immediately", async () => {
+    const listener = vi.fn();
+    const unsubscribe = onDidChangeSourceWatcherStatus(listener);
+    try {
+      await startSourceWatcher(context);
+      expect(listener).toHaveBeenLastCalledWith({ status: "starting", error: undefined });
+      mocks.watchers[0].emit("ready");
+      expect(listener).toHaveBeenLastCalledWith({ status: "watching", error: undefined });
+      await setSourceWatcherPaused(true);
+      expect(listener).toHaveBeenLastCalledWith({ status: "paused", error: undefined });
+      await setSourceWatcherPaused(false);
       expect(listener).toHaveBeenLastCalledWith({ status: "watching", error: undefined });
       mocks.watchers[0].emit("error", new Error("Watcher failed"));
       expect(listener).toHaveBeenLastCalledWith({ status: "error", error: "Error: Watcher failed" });

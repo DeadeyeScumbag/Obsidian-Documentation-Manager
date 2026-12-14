@@ -50,6 +50,7 @@ import {
   getCurrentFileEvent,
   forcePendingFileEvent,
   getPendingFileEvents,
+  getPendingFileEventCount,
   hasActiveFileEvents,
   onDidChangeFileEvents,
   onDidFinishFilesystemTask,
@@ -101,6 +102,33 @@ describe("file event queue", () => {
     ]);
     setDeferredFileEvents([]);
     expect(getPendingFileEvents()).toEqual([]);
+  });
+
+  it("counts duplicate, deferred, and retyped queued events consistently", async () => {
+    const directory = { ...makeStats(1, 3), isDirectory: () => true, isFile: () => false } as Stats;
+    const check = () => expect(getPendingFileEventCount()).toBe(getPendingFileEvents().length);
+    setDeferredFileEvents(["src/file.ts", "src/deferred.ts", "src/deferred.ts"]);
+    check();
+    const first = queueFileEvent("src/file.ts", makeStats(1, 2));
+    check();
+    const checkpoint = serializeFilesystemTask(async () => {});
+    const second = queueFileEvent("src/file.ts", makeStats(1, 2));
+    check();
+    queueFileEvent("src/file.ts", directory);
+    check();
+    queueFileEvent("src/file.ts", makeStats(1, 2));
+    check();
+    setDeferredFileEvents(["src/file.ts"]);
+    check();
+    const unsubscribe = onDidChangeFileEvents(check);
+    try {
+      await Promise.all([first, checkpoint, second]);
+      check();
+    } finally {
+      unsubscribe();
+      setDeferredFileEvents([]);
+    }
+    check();
   });
 
   it("coalesces repeated pending events while preserving copy detection", async () => {

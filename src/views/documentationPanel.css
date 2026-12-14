@@ -35,12 +35,6 @@
   border-radius: 4px;
 }
 
-.loading-action {
-  display: block;
-  width: 16px;
-  height: 16px;
-}
-
 .loading-chip,
 .author-chip,
 .chip-option span {
@@ -448,7 +442,6 @@ input[type="checkbox"][role="switch"]:checked::after {
 .tab-save-status,
 .completion-card-title > span,
 .date-calendar-heading > span,
-.pending-syncs-file,
 .directory-value,
 .setting-property-value {
   overflow: hidden;
@@ -508,10 +501,38 @@ input[type="checkbox"][role="switch"]:checked::after {
 .bugs-panel,
 .settings-panel {
   display: grid;
+  flex: 1 0 auto;
+  align-content: start;
   gap: 12px;
 }
 
-.bugs-panel {
+.doc-health-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.doc-health-panel > .status-card:nth-child(2) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+}
+
+.doc-health-panel > .status-card:nth-child(2) > .health-summary,
+.doc-health-panel > .status-card:nth-child(2) .health-summary > progress + .completion-reveal,
+.doc-health-panel > .status-card:nth-child(2) .completion-caption-content,
+.doc-health-panel > .status-card:nth-child(2) .health-audit {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.doc-health-panel > .status-card:nth-child(2) .health-audit-content {
+  flex: 1 1 10rem;
+  min-height: 10rem;
+  max-height: none;
+}
+
+.doc-health-panel > .status-card:nth-child(2) .health-findings {
   align-content: start;
 }
 
@@ -570,8 +591,7 @@ input[type="checkbox"][role="switch"]:checked::after {
   outline-offset: 1px;
 }
 
-.completion-card-title,
-.watcher-label {
+.completion-card-title {
   display: flex;
   flex-wrap: wrap;
   column-gap: 4px;
@@ -718,30 +738,6 @@ h2 {
   font-weight: 600;
 }
 
-.watcher-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 8px;
-  border-radius: 5px;
-  color: #fff;
-  background: #525252;
-  font-size: 0.85em;
-  text-transform: capitalize;
-}
-
-.watcher-pill.status-starting {
-  color: #000;
-  background: #facc15;
-}
-
-.watcher-pill.status-watching {
-  background: #166534;
-}
-
-.watcher-pill.status-error {
-  background: #b91c1c;
-}
-
 .completion {
   display: grid;
   gap: 7px;
@@ -770,14 +766,16 @@ progress {
   overflow: hidden;
   border: 0;
   border-radius: 6px;
-  background: var(--vscode-input-background);
+  background: color-mix(in srgb, var(--vscode-foreground) 60%, var(--vscode-editor-background));
 }
 
 progress::-webkit-progress-bar {
-  background: var(--vscode-input-background);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--vscode-foreground) 60%, var(--vscode-editor-background));
 }
 
 progress::-webkit-progress-value {
+  border-radius: 6px;
   background: var(--vscode-charts-green, #166534);
   transition: width 250ms linear;
 }
@@ -1026,31 +1024,6 @@ progress::-webkit-progress-value {
 
 .error {
   color: var(--vscode-errorForeground);
-}
-
-.watcher-heading {
-  align-items: center;
-}
-
-.watcher-label {
-  align-items: baseline;
-}
-
-.watcher-error {
-  min-width: 0;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-
-.watcher-heading .watcher-pill {
-  flex-shrink: 0;
-}
-
-.watcher-controls {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
 }
 
 .properties-heading {
@@ -1326,37 +1299,6 @@ progress::-webkit-progress-value {
 .count-badge {
   color: var(--vscode-descriptionForeground);
   font-size: 0.9em;
-  font-weight: 400;
-}
-
-.panel-footer {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
-  min-width: 0;
-  padding: 8px 12px 8px 4px;
-  background: var(--vscode-sideBar-background);
-}
-
-.pending-syncs-heading {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  font-weight: 600;
-}
-
-.pending-syncs-heading > span:first-child {
-  flex-shrink: 0;
-}
-
-.pending-syncs-file {
-  flex: 1 1 0;
-  min-width: 0;
-  direction: rtl;
-  text-align: right;
   font-weight: 400;
 }
 

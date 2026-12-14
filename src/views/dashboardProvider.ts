@@ -1,10 +1,7 @@
 import * as vscode from "vscode";
 import { getErrorMessage } from "../errorMessage";
 import type { DocPanelProvider } from "./documentationPanel";
-import {
-  loadingFooter,
-  loadingProps,
-} from "./dashboardLoading";
+import { loadingProps } from "./dashboardLoading";
 import { createWebviewHtml } from "./webviewHtml";
 
 /**
@@ -28,7 +25,6 @@ export function initializeDashboardWebview(
         <section class="content-card" aria-labelledby="properties-title" aria-busy="true">${loadingProps}</section>
       </div>
       <div class="panel-bottom">
-        <footer class="panel-footer" aria-busy="true">${loadingFooter}</footer>
         <nav class="panel-tabs" role="tablist" aria-label="ODM panel">
           <button type="button" role="tab" aria-selected="false" disabled>To Do</button>
           <button type="button" role="tab" aria-selected="true" disabled>Props</button>

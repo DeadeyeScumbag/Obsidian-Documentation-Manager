@@ -14,6 +14,7 @@ export {
   forcePendingFileEvent,
   queueWatchedFile,
   getPendingFileEvents,
+  getPendingFileEventCount,
   setDeferredFileEvents,
   getCurrentFileEvent,
   hasActiveFileEvents,

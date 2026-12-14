@@ -14,6 +14,7 @@ export {
   registerWatcherListeners,
   isInitialScanComplete,
   getSourceWatcherStatus,
+  onDidChangeSourceWatcherStatus,
   reconfigureSourceWatcher,
   refreshSourceDetection,
   startSourceWatcher,

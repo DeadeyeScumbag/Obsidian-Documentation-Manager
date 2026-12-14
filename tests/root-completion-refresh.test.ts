@@ -28,6 +28,7 @@ const mocks = vi.hoisted(() => ({
   onDispose: undefined as (() => void) | undefined,
   onSyncChange: undefined as (() => void) | undefined,
   onDocumentationWatcherChange: undefined as ((status: PanelState["documentationWatcher"]) => void) | undefined,
+  onSourceWatcherChange: undefined as ((status: PanelState["watcher"]) => void) | undefined,
   onMessage: undefined as
     | ((message: { type: string; [key: string]: unknown }) => void)
     | undefined,
@@ -536,6 +537,10 @@ vi.mock("../src/fileSync/scheduling", () => ({
 }));
 vi.mock("../src/fileSync/fileWatchers", () => ({
   getSourceWatcherStatus: () => ({ status: "watching" }),
+  onDidChangeSourceWatcherStatus: (callback: typeof mocks.onSourceWatcherChange) => {
+    mocks.onSourceWatcherChange = callback;
+    return () => { mocks.onSourceWatcherChange = undefined; };
+  },
   setSourceWatcherPaused: mocks.setWatcherPaused,
   getDocWatcherStatus: () => ({ status: "watching" }),
   onDidChangeDocWatcherStatus: (callback: typeof mocks.onDocumentationWatcherChange) => {
@@ -1382,11 +1387,6 @@ describe("root completion refresh", () => {
       const mdState = postMessage.mock.calls.map(([message]) => message.state)
         .find((state) => state?.componentSuggestion === "hook")!;
       expect(mdState.hasDocumentBackup).toBe(true);
-      mocks.onDocumentationWatcherChange?.({ status: "starting" });
-      expect(postMessage).toHaveBeenCalledWith({
-        type: "documentationWatcherStatus",
-        watcher: { status: "starting" },
-      });
       for (const key of ["propertiesFile", "properties", "completionStats", "completionTasks", "documentName", "documentationRoot", "documentHealth", "componentSuggestion"] as const) {
         expect(mdState[key]).toEqual(sourceState[key]);
       }

@@ -1,6 +1,7 @@
 import * as vscode from "vscode";
 import chokidar, { type FSWatcher } from "chokidar";
 import type { Stats } from "node:fs";
+import { EventEmitter } from "node:events";
 import {
   projectRoot,
   srcRoots,
@@ -36,6 +37,7 @@ export type SourceWatcherStatus =
   | "error";
 let sourceWatcherStatus: SourceWatcherStatus = "stopped";
 let sourceWatcherError: string | undefined;
+const statusEvents = new EventEmitter();
 let sourceWatcher: FSWatcher | undefined;
 let watchedSourceRoots: string[] = [];
 let watchedProjectRoot = "";
@@ -138,7 +140,7 @@ export async function setSourceWatcherPaused(value: boolean): Promise<void> {
   if (resuming) throw new Error("The source watcher is already resuming.");
   if (value) {
     paused = true;
-    sourceWatcherStatus = "paused";
+    updateSourceWatcherStatus("paused");
     return;
   }
   if (!paused) return;
@@ -185,7 +187,7 @@ export async function setSourceWatcherPaused(value: boolean): Promise<void> {
       processed++;
     }
     paused = false;
-    sourceWatcherStatus = "watching";
+    updateSourceWatcherStatus("watching");
   } finally {
     pausedEvents.splice(0, processed);
     resuming = false;
@@ -205,6 +207,24 @@ export function getSourceWatcherStatus(): {
 }
 
 /**
+ * Subscribes to source watcher status changes.
+ * @param listener Receives the updated status.
+ * @returns A function that removes the listener.
+ */
+export function onDidChangeSourceWatcherStatus(
+  listener: (status: ReturnType<typeof getSourceWatcherStatus>) => void,
+): () => void {
+  statusEvents.on("change", listener);
+  return () => statusEvents.off("change", listener);
+}
+
+function updateSourceWatcherStatus(status: SourceWatcherStatus, error?: string): void {
+  sourceWatcherStatus = status;
+  sourceWatcherError = error;
+  statusEvents.emit("change", getSourceWatcherStatus());
+}
+
+/**
  * Registers source watcher listeners and write-stability handling.
  * @param fsWatcher The filesystem watcher to attach to.
  * @returns A function that clears pending write timers.
@@ -212,8 +232,7 @@ export function getSourceWatcherStatus(): {
  */
 export function registerWatcherListeners(fsWatcher: FSWatcher): () => void {
   const reportError = (error: unknown) => {
-    sourceWatcherStatus = "error";
-    sourceWatcherError = String(error);
+    updateSourceWatcherStatus("error", String(error));
     console.error("Watcher error:", error);
   };
   const writes = new WriteStability(
@@ -227,8 +246,7 @@ export function registerWatcherListeners(fsWatcher: FSWatcher): () => void {
   fsWatcher
     .on("ready", () => {
       isInitialScanComplete = true;
-      sourceWatcherStatus = "watching";
-      sourceWatcherError = undefined;
+      updateSourceWatcherStatus("watching");
       const watchedLabels = srcRoots
         .map((root) => `@/${getRelPath(projectRoot, root)}/*`)
         .join(" & ");
@@ -256,15 +274,13 @@ export function registerWatcherListeners(fsWatcher: FSWatcher): () => void {
 export async function startSourceWatcher(
   context: vscode.ExtensionContext,
 ): Promise<void> {
-  sourceWatcherStatus = "starting";
-  sourceWatcherError = undefined;
+  updateSourceWatcherStatus("starting");
   isInitialScanComplete = false;
   try {
     await refreshSourceDetection();
     await initialize();
   } catch (error) {
-    sourceWatcherStatus = "error";
-    sourceWatcherError = String(error);
+    updateSourceWatcherStatus("error", String(error));
     throw error;
   }
 
@@ -291,7 +307,7 @@ export async function startSourceWatcher(
         watchedSourceRoots = [];
         watchedManifests.clear();
         watchedProjectRoot = "";
-        sourceWatcherStatus = "stopped";
+        updateSourceWatcherStatus("stopped");
         paused = false;
         pausedEvents.length = 0;
         clearPendingWrites = undefined;

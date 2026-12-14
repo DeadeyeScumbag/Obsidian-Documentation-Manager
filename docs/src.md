@@ -205,7 +205,9 @@
 - [overlayScrollbar](src/views/overlayScrollbar.md)
 - [restoreDocument](src/views/restoreDocument.md)
 - [settingSchema](src/views/settingSchema.md)
+- [syncStatus](src/views/syncStatus.md)
 - [taskChanges](src/views/taskChanges.md)
+- [watcherStatus](src/views/watcherStatus.md)
 - [webviewHtml](src/views/webviewHtml.md)
 
 ## views/components
@@ -227,10 +229,8 @@
 - [EditIcon](src/views/components/display/EditIcon.md)
 - [ExpandableCompletionCard](src/views/components/display/ExpandableCompletionCard.md)
 - [HealthSummary](src/views/components/display/HealthSummary.md)
-- [PendingSyncs](src/views/components/display/PendingSyncs.md)
 - [ProgressSummaryLayout](src/views/components/display/ProgressSummaryLayout.md)
 - [StatusMessage](src/views/components/display/StatusMessage.md)
-- [WatcherStatus](src/views/components/display/WatcherStatus.md)
 
 ## views/components/fields
 

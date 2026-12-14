@@ -9,7 +9,6 @@ Author:
   - deadman
 whereUsed:
   - "[dashboardProvider](src/views/dashboardProvider.md)"
-  - "[documentationPanelApp](src/views/documentationPanelApp.md)"
   - "[ActivityPanel](src/views/components/ActivityPanel.md)"
 ---
 <!-- component-type:generic -->

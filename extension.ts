@@ -1,6 +1,8 @@
 import * as vscode from "vscode";
 import path from "node:path";
 import { createDeferredDashboardProvider } from "./src/views/dashboardProvider";
+import { createSyncStatus } from "./src/views/syncStatus";
+import { createWatcherStatus } from "./src/views/watcherStatus";
 import {
   applyAnalyzedSchedulerOverrides,
   initializeSchedulerDefaults,
@@ -113,6 +115,21 @@ export async function activate(
   const getRuntime = async () => {
     const runtime = await (runtimePromise ??= loadRuntime().then((loaded) => {
       profile("runtime loaded");
+      context.subscriptions.push(createSyncStatus(loaded.scheduling));
+      context.subscriptions.push(
+        createWatcherStatus(
+          loaded.watchers.getSourceWatcherStatus,
+          loaded.watchers.onDidChangeSourceWatcherStatus,
+          loaded.watchers.setSourceWatcherPaused,
+          "source",
+        ),
+        createWatcherStatus(
+          loaded.watchers.getDocWatcherStatus,
+          loaded.watchers.onDidChangeDocWatcherStatus,
+          loaded.watchers.setDocWatcherPaused,
+          "documentation",
+        ),
+      );
       return loaded;
     }));
     if (vscode.workspace.workspaceFolders?.length) {

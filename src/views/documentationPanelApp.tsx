@@ -2,21 +2,17 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { createRoot } from "react-dom/client";
 import type { PanelState } from "./documentationPanel";
-import type { WatcherTarget } from "./documentationPanel";
 import { ActivityPanel } from "./components/ActivityPanel";
 import { DocHealthPanel } from "./components/DocHealthPanel";
 import { TodoPanel } from "./components/TodoPanel";
 import { BugsPanel } from "./components/BugsPanel";
 import { SettingsPanel } from "./components/SettingsPanel";
 import { HealthIssueEditor } from "./components/HealthIssueEditor";
-import { PendingSyncs } from "./components/display/PendingSyncs";
-import { WatcherStatus } from "./components/display/WatcherStatus";
 import { summarizeDocHealthIssues } from "./components/display/HealthSummary";
 import type { SettingStatus } from "./components/forms/SettingEditor";
 import { PanelTabs } from "./components/layout/PanelTabs";
 import { OverlayScrollbar } from "./components/layout/OverlayScrollbar";
 import type { PanelTab } from "./components/layout/PanelTabs";
-import { loadingFooter } from "./dashboardLoading";
 import { applyPendingTask } from "./taskChanges";
 import type { PendingTask } from "./taskChanges";
 import type { DocPropValue } from "../config/docProperties";
@@ -90,8 +86,6 @@ function DocPanelApp() {
   const [syncAllStatus, setSyncAllStatus] = useState("");
   const [syncAllError, setSyncAllError] = useState(false);
   const [suggestionBusy, setSuggestionBusy] = useState(false);
-  const [watcherBusy, setWatcherBusy] = useState<Record<WatcherTarget, boolean>>({ source: false, documentation: false });
-  const [watcherControlError, setWatcherControlError] = useState<Record<WatcherTarget, string>>({ source: "", documentation: "" });
   const [taskPending, setTaskPending] = useState<PendingTask[]>([]);
   const [taskError, setTaskError] = useState<{ filePath: string; message: string }>();
   const [settingStatuses, setSettingStatuses] = useState<
@@ -163,24 +157,6 @@ function DocPanelApp() {
           ...current,
           pendingFiles: syncState.pendingFiles,
           currentFile: syncState.currentFile,
-        });
-        return;
-      }
-      if (message.type === "documentationWatcherStatus") {
-        setState((current) => current && {
-          ...current,
-          documentationWatcher: message.watcher as PanelState["documentationWatcher"],
-        });
-        return;
-      }
-      if (message.type === "watcherControlResult") {
-        if (message.target !== "source" && message.target !== "documentation") return;
-        const target = message.target;
-        setWatcherBusy((current) => ({ ...current, [target]: false }));
-        setWatcherControlError((current) => ({ ...current, [target]: message.success ? "" : String(message.error) }));
-        setState((current) => current && {
-          ...current,
-          [target === "source" ? "watcher" : "documentationWatcher"]: message.watcher as PanelState["watcher"],
         });
         return;
       }
@@ -545,18 +521,6 @@ function DocPanelApp() {
     });
   };
 
-  const toggleWatcher = (target: WatcherTarget) => {
-    if (!state || watcherBusy[target]) return;
-    const watcher = target === "source" ? state.watcher : state.documentationWatcher;
-    setWatcherBusy((current) => ({ ...current, [target]: true }));
-    setWatcherControlError((current) => ({ ...current, [target]: "" }));
-    vscode.postMessage({
-      type: "setWatcherPaused",
-      target,
-      paused: watcher.status !== "paused",
-    });
-  };
-
   const displayState = taskPending.reduce(applyPendingTask, state ?? loadingState);
   const healthIssues = summarizeDocHealthIssues(state?.documentHealth);
   return (
@@ -770,33 +734,6 @@ function DocPanelApp() {
         </>
       )}
       <div className="panel-bottom" hidden={settingsOpen}>
-        {(!initializationError || state) && (
-          state ? (
-            <footer className="panel-footer">
-              <PendingSyncs files={state.pendingFiles} currentFile={state.currentFile} />
-              <WatcherStatus
-                watcher={state.watcher}
-                target="source"
-                busy={watcherBusy.source}
-                controlError={watcherControlError.source}
-                onToggle={() => toggleWatcher("source")}
-              />
-              <WatcherStatus
-                watcher={state.documentationWatcher}
-                target="documentation"
-                busy={watcherBusy.documentation}
-                controlError={watcherControlError.documentation}
-                onToggle={() => toggleWatcher("documentation")}
-              />
-            </footer>
-          ) : (
-            <footer
-              className="panel-footer"
-              aria-busy="true"
-              dangerouslySetInnerHTML={{ __html: loadingFooter }}
-            />
-          )
-        )}
         <PanelTabs
           activeTab={activeTab}
           bugCount={state?.bugs?.bugs.length}

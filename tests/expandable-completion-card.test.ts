@@ -17,6 +17,40 @@ import { ExpandableCompletionCard } from "../src/views/components/display/Expand
 
 afterEach(cleanup);
 
+it("keeps progress tracks distinct in light and dark themes and rounds the fill", () => {
+  const style = document.createElement("style");
+  style.textContent = readFileSync(join(__dirname, "../src/views/documentationPanel.css"), "utf8");
+  document.head.append(style);
+  const { container } = render(createElement("progress", { value: 50, max: 100 }));
+  const progress = container.querySelector("progress")!;
+  const luminance = (value: number) => value <= 0.04045
+    ? value / 12.92
+    : ((value + 0.055) / 1.055) ** 2.4;
+  const contrast = (a: number, b: number) => {
+    const values = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (values[0] + 0.05) / (values[1] + 0.05);
+  };
+  try {
+    for (const [background, foreground, input] of [
+      [30, 204, 60],
+      [255, 59, 255],
+    ]) {
+      progress.style.setProperty("--vscode-editor-background", `rgb(${background}, ${background}, ${background})`);
+      progress.style.setProperty("--vscode-foreground", `rgb(${foreground}, ${foreground}, ${foreground})`);
+      const color = getComputedStyle(progress).backgroundColor;
+      const track = Number(/^color\(srgb ([\d.]+)/.exec(color)?.[1]);
+      expect(contrast(track, background / 255)).toBeGreaterThan(3);
+      expect(contrast(track, background / 255)).toBeGreaterThan(contrast(input / 255, background / 255));
+    }
+    const fill = [...style.sheet!.cssRules].find(
+      (rule) => rule instanceof CSSStyleRule && rule.selectorText === "progress::-webkit-progress-value",
+    ) as CSSStyleRule;
+    expect(fill.style.borderRadius).toBe("6px");
+  } finally {
+    style.remove();
+  }
+});
+
 it("wraps only between the card title and its unbroken subtitle", () => {
   const style = document.createElement("style");
   style.textContent = readFileSync(

@@ -88,6 +88,46 @@ it("wraps whole tabs while keeping their titles on one line", () => {
   }
 });
 
+it("lets the document health findings fill remaining card space", () => {
+  const style = document.createElement("style");
+  style.textContent = readFileSync(join(__dirname, "../src/views/documentationPanel.css"), "utf8");
+  document.head.append(style);
+  try {
+    render(createElement(DocHealthPanel, {
+      state: {
+        watcher: { status: "stopped" }, documentationWatcher: { status: "stopped" },
+        pendingFiles: [], settingGroups: [], componentKinds: [],
+        documentHealth: {
+          score: 50, pairedDocument: true, checks: [],
+          findings: [{
+            category: "link", filePath: "/workspace/docs/file.md", line: 0,
+            destination: "", target: targets.link, message: "Broken link",
+          }],
+        },
+      },
+      hidden: false, readOnly: false, actionStatus: "", actionError: false,
+      documentActionStatus: "Saved",
+      onOpenFinding: vi.fn(), onOpenFile: vi.fn(),
+    }));
+    const project = screen.getByRole("heading", { name: "Project" }).closest(".status-card")!;
+    const documentCard = screen.getByRole("heading", { name: "Document" }).closest(".status-card")!;
+    const panel = documentCard.parentElement!;
+    expect(getComputedStyle(panel).display).toBe("flex");
+    expect(getComputedStyle(panel).flexDirection).toBe("column");
+    expect(getComputedStyle(project).flexGrow).not.toBe("1");
+    expect(getComputedStyle(documentCard).flexGrow).toBe("1");
+    expect(getComputedStyle(documentCard).flexShrink).toBe("0");
+    const audit = screen.getByRole("button", { name: /Broken link/ }).closest(".health-audit-content")!;
+    expect(getComputedStyle(audit).flexGrow).toBe("1");
+    expect(getComputedStyle(audit).minHeight).toBe("160px");
+    expect(getComputedStyle(audit).maxHeight).toBe("none");
+    expect(getComputedStyle(audit).overflowY).toBe("auto");
+    expect(getComputedStyle(audit.querySelector(".health-findings")!).alignContent).toBe("start");
+  } finally {
+    style.remove();
+  }
+});
+
 it("keeps health navigation and read-only protection in the Health panel", () => {
   const onOpenFinding = vi.fn();
   const onOpenFile = vi.fn();
